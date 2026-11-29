@@ -15,6 +15,9 @@
  *
  * Čísla za dnešek a včerejšek Search Console ještě doplňuje (označeno „neúplné“).
  * SPUŠTĚNÍ: node scripts/google-nabeh.mjs      (klíč .secrets/gsc-service-account.json, jako ceo-analytics.mjs)
+ *           node scripts/google-nabeh.mjs --mapa   TÝDENNÍ: zeptá se Googlu na KAŽDOU adresu z mapy webu (461 adres,
+ *           ~10 min, 4 dotazy souběžně; denní limit API je 2 000) a vypíše, kolik jich má v indexu podle typu stránky.
+ *           První měření 29. 11. 2026: 165 z 461 (žebříčky 44/48, články a nástroje 31/46, detaily fondů 69/339).
  */
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { createSign } from 'node:crypto';
@@ -60,6 +63,45 @@ const typ = (url) => {
 
 const chyby = [];
 const dnes = den(0);
+
+// ── TÝDENNÍ REŽIM --mapa: stav indexace všech adres z mapy webu ──
+if (process.argv.includes('--mapa')) {
+  const tok = await token('https://www.googleapis.com/auth/webmasters.readonly');
+  const xml = await (await fetch(`${WEB}/sitemap.xml`)).text();
+  // MAPA_LIMIT=N jen pro rychlou zkoušku skriptu (prvních N adres); výsledek se pak do historie NEukládá.
+  const limit = Number(process.env.MAPA_LIMIT) || 0;
+  const urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).slice(0, limit || undefined);
+  const vysl = {}; let i = 0;
+  const pracuj = async () => {
+    while (i < urls.length) {
+      const u = urls[i++];
+      for (let pokus = 0; pokus < 3; pokus++) {
+        try {
+          const r = await post('https://searchconsole.googleapis.com/v1/urlInspection/index:inspect', tok, { inspectionUrl: u, siteUrl: SITE, languageCode: 'cs' });
+          const x = r.inspectionResult?.indexStatusResult;
+          if (x) { vysl[u] = { ok: x.verdict === 'PASS', text: x.coverageState, prosel: String(x.lastCrawlTime || '').slice(0, 10) }; break; }
+          if (r.error?.code === 429) { await new Promise((z) => setTimeout(z, 5000)); continue; }
+          vysl[u] = { ok: false, text: 'nezjištěno', prosel: '' }; break;
+        } catch { if (pokus === 2) vysl[u] = { ok: false, text: 'nezjištěno', prosel: '' }; }
+      }
+    }
+  };
+  await Promise.all([pracuj(), pracuj(), pracuj(), pracuj()]);
+  const T = {};
+  for (const [u, x] of Object.entries(vysl)) { const t = (T[typ(u)] ??= { celkem: 0, ok: 0, stavy: {} }); t.celkem++; if (x.ok) t.ok++; else t.stavy[x.text] = (t.stavy[x.text] || 0) + 1; }
+  const ok = Object.values(vysl).filter((x) => x.ok).length;
+  let hist = []; try { if (existsSync(HIST)) hist = JSON.parse(readFileSync(HIST, 'utf8')); } catch { hist = []; }
+  const minulaMapa = [...hist].reverse().find((h) => h.mapa && h.den !== dnes)?.mapa;
+  const z = hist.find((h) => h.den === dnes) ?? { den: dnes };
+  z.mapa = { ok, celkem: urls.length, typy: Object.fromEntries(Object.entries(T).map(([k, v]) => [k, [v.ok, v.celkem]])) };
+  if (!limit) { try { writeFileSync(HIST, JSON.stringify([...hist.filter((h) => h.den !== dnes), z].slice(-120))); } catch { /* jen výpis */ } }
+  console.log(`STAV INDEXACE CELÉ MAPY WEBU – ${cz(dnes)} ${dnes.slice(0, 4)}: Google má v indexu ${ok} z ${urls.length} adres` + (minulaMapa ? ` (minule ${minulaMapa.ok} z ${minulaMapa.celkem})` : ' (první měření 29. 11. 2026: 165 z 461)') + '.');
+  for (const [t, v] of Object.entries(T).sort((a, b) => b[1].celkem - a[1].celkem)) console.log(`  ${t.padEnd(26)} ${String(v.ok).padStart(3)} z ${String(v.celkem).padStart(3)}` + (minulaMapa?.typy?.[t] ? ` (minule ${minulaMapa.typy[t][0]})` : '') + `   ${Object.entries(v.stavy).map(([k, n]) => `${k}: ${n}`).join(' · ')}`);
+  const dnyP = {}; for (const x of Object.values(vysl)) if (x.prosel) dnyP[x.prosel] = (dnyP[x.prosel] || 0) + 1;
+  console.log('  Kdy Google adresy naposledy prošel: ' + Object.entries(dnyP).sort().slice(-10).map(([d, n]) => `${cz(d)} ${n}`).join(' · '));
+  console.log('  Důležité stránky mimo index: ' + (Object.entries(vysl).filter(([u, x]) => !x.ok && !/detail|dvojice/.test(typ(u))).map(([u]) => u.replace(WEB, '') || '/').join(', ') || 'žádné'));
+  process.exit(0);
+}
 
 // ── 1) Search Console po dnech ──
 const gsc = await token('https://www.googleapis.com/auth/webmasters.readonly');
