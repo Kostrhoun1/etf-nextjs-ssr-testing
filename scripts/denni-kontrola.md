@@ -248,6 +248,13 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
   (`CAS_NAV`): rozdíl > 2,5 p. b., který u 2/3 období leží mezi Xetrou dne D a sousedního dne (po/před podle času NAV), je
   varování; když DB sedí do 0,3 p. b. na Xetru dne D−1 (data o den pozadu), dál poplach (zkouška: SXR8 19. 11. vydaný za 20. 11.
   = poplach; skutečná čísla 25. 11. = varování u všech 4). Ostatní varování beze změny proti 26. 11.
+- 29. 11. 2026 ~11 UTC (denní kontrola, neděle): web běží (200, build 27. 11. 10:33). Za 26 h všechny joby zelené a **bez poplachu**:
+  kontrola dat 28. 11. 22:11 UTC (17 varování), zlaté případy (0 selhalo / 0 XPASS), smoke test, sync indexů; týdenní přestavba
+  28. 11. Vercel přeskočil (build-time beze změny ✓); scraper o víkendu neběží (pátek 27. 11.: 5 200 fondů ✓). Jediné nové varování
+  (kolo8 B) EXX1 17,2 % k 25. 11. × EXI4 23,4 % k 24. 11. ověřeno burzou: EXX1.DE s dividendami 1R k 24. 11. +23,3 %, k 25. 11.
+  +16,9 % (banky 25. 11. ~−5 %) → obě čísla správná pro svůj den, chyba to není. Supabase: dotaz tříd fondů (GET) 364 / 24 h ✓.
+  Usage Vercelu přečetla ráno souběžná úloha (řádek 29. 11. v tabulce). **Čeká na majitele:** verdikt k zrušení Pro do 1. 12.
+  (podle 29. 11. pod 90 % až ~8.–9. 12.; 7. 12. čtení ~91–93 %) a přestavba 5. 12. (nechat / vynechat).
 - 7. 11. 2026: Fluid CPU 4 h 4 min / 4 h → Vercel ohlásil pozastavení účtu (majitel zvolil čekat, ne platit). Middleware
   zrušen (37 % CPU). **Vypnuté workflow** `zlate-pripady.yml` a `prod-smoke.yml` (šetří CPU) – znovu zapnout
   (`gh workflow enable … --repo Kostrhoun1/etf-nextjs-ssr-testing`), až bude rezerva CPU ≥ 30 min. Je-li web
