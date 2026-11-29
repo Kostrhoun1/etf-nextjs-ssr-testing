@@ -226,7 +226,7 @@ const main = async () => {
   if (bezNazvu.length) varovani.push({ co: `${bezNazvu.length} fondů BEZ NÁZVU – jsou vidět ve srovnávači i jako stránka „ETF fond"`, ukazka: ukazka(bezNazvu) });
   if (isinList.size > 4000) {
     const mimo = fondy.filter((x) => !isinList.has(x.isin));
-    if (mimo.length) varovani.push({ co: `${mimo.length} fondů už NENÍ v nabídce (chybí v seznamu scraperu), web je dál ukazuje jako aktuální`, ukazka: ukazka(mimo) });
+    if (mimo.length) varovani.push({ co: `${mimo.length} fondů už NENÍ v nabídce (chybí v seznamu scraperu) – data se jim neobnovují; žebříčky je vynechávají po 14 dnech, srovnávač po 30, detail ukazuje varování o stáří dat (ověřeno na produkci 29. 11. 2026)`, ukazka: ukazka(mimo) });
   } else {
     varovani.push({ co: `Seznam ISIN scraperu se nepodařilo načíst (${isinList.size} položek) – kontrola zmizelých fondů vynechána`, ukazka: [] });
   }
