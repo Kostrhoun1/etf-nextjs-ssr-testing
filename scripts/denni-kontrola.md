@@ -256,6 +256,16 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
   +16,9 % (banky 25. 11. ~−5 %) → obě čísla správná pro svůj den, chyba to není. Supabase: dotaz tříd fondů (GET) 364 / 24 h ✓.
   Usage Vercelu přečetla ráno souběžná úloha (řádek 29. 11. v tabulce). **Čeká na majitele:** verdikt k zrušení Pro do 1. 12.
   (podle 29. 11. pod 90 % až ~8.–9. 12.; 7. 12. čtení ~91–93 %) a přestavba 5. 12. (nechat / vynechat).
+- 30. 11. 2026 ~11–12 UTC (denní kontrola, pondělí): web běží (200, build 27. 11. 10:33). Kontrola dat 29. 11. 22:12 UTC **bez poplachu**
+  (18 známých varování), sync indexů zelený. **Nález: ranní scraper stáhl jen půlku** – „Scrape half 1“ spadl po 1 min na kroku
+  dělení ISIN.csv: `tail -n +2 ISIN.csv | head -n "$HALF"` se `set -o pipefail` → head zavřel rouru, tail dostal SIGPIPE („Broken
+  pipe“, exit 1; závodní podmínka, proto dřív náhodně procházelo). Kontrola „nahrály se fondy do DB?“ selhání správně chytila.
+  V DB 2 600 fondů k 30. 11. (výnosy k 26. 11.) a 2 600 s daty z pátku 27. 11. – web ukazuje jejich datum, chyba čísel to není.
+  Oprava: půlka 1 puštěna znovu (`gh run rerun 46356703830 --failed`, pokus 2, ~11:20 UTC) a dělení přepsáno na `sed -n`
+  (etf-astro PR #8, sloučen; ověřeno na 5 200 ISIN: 2 600 + 2 600 = celý seznam, půlka 1 shodná se starým výstupem).
+  **1. 12. ověřit:** pokus 2 doběhl a v DB je ~5 200 fondů se `scraping_date` 30. 11. nebo 1. 12.; ranní běh 1. 12. obě půlky zelené.
+  Dnes neověřeno: usage Vercelu (Chrome – volání nepovoleno), Supabase `query_logs` (dotaz tříd, timeout). Úklid kopií: smazáno 0,
+  s prací `ebud-deploy` (1 necommitnutý soubor, větev EBUD už v main) – nechat na majiteli. „Ověření předpokladů“ (pondělí) zatím neběželo.
 - 7. 11. 2026: Fluid CPU 4 h 4 min / 4 h → Vercel ohlásil pozastavení účtu (majitel zvolil čekat, ne platit). Middleware
   zrušen (37 % CPU). **Vypnuté workflow** `zlate-pripady.yml` a `prod-smoke.yml` (šetří CPU) – znovu zapnout
   (`gh workflow enable … --repo Kostrhoun1/etf-nextjs-ssr-testing`), až bude rezerva CPU ≥ 30 min. Je-li web
