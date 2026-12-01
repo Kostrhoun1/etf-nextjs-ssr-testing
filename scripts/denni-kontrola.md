@@ -267,6 +267,22 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
   **1. 12. ověřit:** pokus 2 doběhl a v DB je ~5 200 fondů se `scraping_date` 30. 11. nebo 1. 12.; ranní běh 1. 12. obě půlky zelené.
   Dnes neověřeno: usage Vercelu (Chrome – volání nepovoleno), Supabase `query_logs` (dotaz tříd, timeout). Úklid kopií: smazáno 0,
   s prací `ebud-deploy` (1 necommitnutý soubor, větev EBUD už v main) – nechat na majiteli. „Ověření předpokladů“ (pondělí) zatím neběželo.
+- 1. 12. 2026 ~11:30–13 UTC (denní kontrola, úterý): web běží (200, build 27. 11. 10:33). **Scraper opraven a ověřen**: pokus 2
+  půlky 1 z 30. 11. doběhl (12:15–16:47 UTC, kontrola nahrání zelená), ranní běh 1. 12. obě půlky zelené, v DB ~5 209 fondů se
+  `scraping_date` 1. 12. ✓. Sync indexů a ověření předpokladů (30. 11.) zelené. Supabase: dotaz tříd fondů (GET) 322 / 24 h ✓.
+  Kontrola dat (běh 1. 12. 05:58 UTC – GitHub ho spustil se zpožděním) – **3 poplachy, web chybu neměl, 1 krátkodobá chyba dat**:
+  (1) rozcestník × žebříček S&P 500 59 × 58 a Japonsko 92 × 91 při stejném „Data k 26. 11.“: opakovaná půlka scraperu nahrála
+  fondy 30. 11. v 16:47 UTC – mezi renderem žebříčku (15:24) a rozcestníku (19:34); S&P se mezitím obnovil (59 = 59). Kontrola
+  upravena: čas renderu z hlavičky `age`; když se mezi rendery DB změnila (fond stažen, nebo překročil hranici 14 dní), je to
+  varování, jinak dál poplach. (2) /sp500-nebo-cely-svet: složení k 30. 9., DB už 30. 10. (měsíční obnova složení) – článek
+  z cache, stejná třída jako varování u detailu SXR8 → starší datum = varování, novější/nesmysl dál poplach.
+  (3) **Osiřelý detail IE000JHYO4T6** (UBS MSCI Japan Climate PAB ir-hEUR, u zdroje i dnes v DB 30 mil. €; druhá třída 161 mil. €):
+  sitemapa vykreslená 30. 11. ~15:50 UTC ho měla v hlavě (≥ 2 000 mil. €) → po stažení 30. 11. měl v DB **chybnou velikost přes
+  2 mld. €** (detail z 28. 11. ukazuje správně 30 mil. €; dnešní stažení hodnotu opravilo). Jiný fond z té sitemapy pod prahem není
+  (porovnáno všech 343). Původní hodnotu už zjistit nejde (DB historii velikostí nemá, scraper ji neloguje). Kontrola teď u poplachu
+  vypíše velikost v DB a vyzve k ověření u zdroje. **Návrh pro majitele (etf-astro, nic nezměněno):** scraper by neměl zapsat
+  velikost, která proti předchozí hodnotě v DB skočí víc než 10× (ponechat starou + zapsat do logu).
+  Usage Vercelu dnes **nepřečteno** (Claude v Chromu nepřipojen, 3. den) → verdikt k zrušení Pro podle projekce z 29. 11.
 - 7. 11. 2026: Fluid CPU 4 h 4 min / 4 h → Vercel ohlásil pozastavení účtu (majitel zvolil čekat, ne platit). Middleware
   zrušen (37 % CPU). **Vypnuté workflow** `zlate-pripady.yml` a `prod-smoke.yml` (šetří CPU) – znovu zapnout
   (`gh workflow enable … --repo Kostrhoun1/etf-nextjs-ssr-testing`), až bude rezerva CPU ≥ 30 min. Je-li web

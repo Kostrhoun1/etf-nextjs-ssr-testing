@@ -678,10 +678,23 @@ const main = async () => {
   // Každá stránka je z ISR cache (1 den) s vlastním „Data k …“: po stažení nových dat se může jedna obnovit dřív než druhá
   // a počty fondů se pak liší oprávněně. Počty porovnáváme jen u stejného dne dat (3. 11. 2026).
   const denDat = (h) => h.replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;|\u00a0/g, ' ').match(/Data k\s*(\d{1,2}\.\s?\d{1,2}\.\s?\d{4})/)?.[1]?.replace(/\s/g, '') ?? null;
+  // „Data k“ ale nestačí: když scraper nahraje fondy znovu se stejným dnem výnosů (opakovaný běh půlky, 30. 11. 2026
+  // v 16:47 UTC – žebříček vykreslen 15:24, rozcestník 19:34, oba „Data k 26. 11.“, počty 58/59 a 91/92), nebo když
+  // fond mezi rendery překročí hranici čerstvosti 14 dní (cerstveOd = Date.now() − 14 dní), počty se liší oprávněně.
+  // Čas renderu = teď − hlavička `age` (ISR z CDN). Změnila-li se mezi rendery DB (scraping_date mezi nimi, nebo
+  // scraping_date + 14 dní mezi nimi), je to varování; jinak (DB beze změny) dál poplach.
+  const casRenderu = (r) => Date.now() - (Number(r.headers.get('age')) || 0) * 1000;
+  const casSd = (x) => Date.parse(String(x.scraping_date).replace(/(\d)$/, '$1Z'));
+  const dbZmenaMezi = (t1, t2) => {
+    const [a, b] = t1 < t2 ? [t1, t2] : [t2, t1];
+    if (b - a < 5 * 60e3) return 0;
+    return fondy.filter((x) => x.scraping_date && ((casSd(x) > a && casSd(x) <= b) || (casSd(x) + 14 * 864e5 > a && casSd(x) + 14 * 864e5 <= b))).length;
+  };
   let denRozcestniku = null;
+  let renderRozcestniku = Date.now();
   let pocetRozcestnik = new Map();
   try {
-    const h = await fetch(`${WEB_URL}/zebricky`).then((r) => (r.ok ? r.text() : ''));
+    const h = await fetch(`${WEB_URL}/zebricky`).then((r) => { renderRozcestniku = casRenderu(r); return r.ok ? r.text() : ''; });
     pocetRozcestnik = new Map([...h.matchAll(/data-pocet="(\d+)" data-slug="([a-z0-9-]+)"/g)].map((m) => [m[2], Number(m[1])]));
     denRozcestniku = denDat(h);
     if (!pocetRozcestnik.size) varovani.push({ co: 'Rozcestník /zebricky neukazuje počty fondů (data-pocet) – nenačetl se, nebo DB nedostupná', ukazka: [] });
@@ -690,13 +703,17 @@ const main = async () => {
 
   for (const z of ZLATA_SADA) {
     let html = '';
-    try { html = await fetch(`${WEB_URL}/nejlepsi-etf/${z.slug}`).then((r) => (r.ok ? r.text() : '')); } catch { /* níže */ }
+    let renderZebricku = Date.now();
+    try { html = await fetch(`${WEB_URL}/nejlepsi-etf/${z.slug}`).then((r) => { renderZebricku = casRenderu(r); return r.ok ? r.text() : ''; }); } catch { /* níže */ }
     if (!html) { poplach.push({ co: `Žebříček /nejlepsi-etf/${z.slug} se nenačetl`, ukazka: [] }); continue; }
     const pocetZebricek = Number(html.match(/data-pocet-fondu="(\d+)"/)?.[1] ?? NaN);
     const pocetHub = pocetRozcestnik.get(z.slug);
     if (pocetHub != null && Number.isFinite(pocetZebricek) && pocetHub !== pocetZebricek) {
       const denZ = denDat(html);
+      const zmeneno = dbZmenaMezi(renderRozcestniku, renderZebricku);
+      const kdy = (t) => new Date(t).toISOString().slice(5, 16).replace('T', ' ');
       if (denZ && denRozcestniku && denZ !== denRozcestniku) varovani.push({ co: `${z.slug}: rozcestník ${pocetHub} fondů (data k ${denRozcestniku}), žebříček ${pocetZebricek} (data k ${denZ}) – jiný den dat, nesrovnávám`, ukazka: [] });
+      else if (zmeneno) varovani.push({ co: `${z.slug}: rozcestník ${pocetHub} fondů (render ${kdy(renderRozcestniku)} UTC), žebříček ${pocetZebricek} (render ${kdy(renderZebricku)} UTC) – DB se mezi rendery změnila (${zmeneno} fondů staženo nebo překročilo 14 dní), nesrovnávám`, ukazka: [] });
       else nesouhlasi.push(`${z.slug}: rozcestník ${pocetHub}, žebříček ${pocetZebricek}`);
     }
     // Indexové žebříčky: sekce „Co v kategorii je“ musí u většiny fondů poznat sledovaný index (data-index-pocet).
@@ -2765,7 +2782,10 @@ const main = async () => {
         } catch { /* bez velikostí zůstane poplach */ }
         const uPrahu = (i) => { const v = Number(vel.get(i)?.fund_size_numeric); return Number.isFinite(prah) && vel.has(i) && Number.isFinite(v) && v < prah * 1.05; };
         const hranicni = osirele.filter(uPrahu), skutecne = osirele.filter((i) => !uPrahu(i));
-        if (skutecne.length) chyby.push(`Osiřelé detaily fondů ze sitemapy (bez vnitřního odkazu): ${skutecne.length} – ${skutecne.slice(0, 8).join(', ')}`);
+        // 1. 12. 2026: IE000JHYO4T6 (UBS MSCI Japan Climate ir-hEUR, 30 mil. €) měl po stažení 30. 11. v DB velikost přes
+        // 2 mld. € → sitemapa ho zařadila do hlavy, žebříčky ne. Osiřelý detail tak může znamenat chybnou velikost v DB –
+        // proto u poplachu i velikost (dnes) a výzva ověřit ji u zdroje.
+        if (skutecne.length) chyby.push(`Osiřelé detaily fondů ze sitemapy (bez vnitřního odkazu): ${skutecne.length} – ${skutecne.slice(0, 8).map((i) => `${i} (DB ${vel.has(i) ? Math.round(Number(vel.get(i)?.fund_size_numeric)) + ' mil. €' : '?'})`).join(', ')} – ověřit velikost u zdroje (skok velikosti = chyba dat)`);
         if (hranicni.length) varovani.push({ co: `Detaily fondů v sitemapě bez vnitřního odkazu, velikost u prahu hlavy ${prah} mil. € (${hranicni.length}) – sitemapa a žebříčky z cache různých hodin, srovná se do dne`, ukazka: hranicni.slice(0, 8).map((i) => `${i} ${vel.get(i)?.primary_ticker ?? ''} ${Math.round(Number(vel.get(i)?.fund_size_numeric))} mil. €`) });
       }
 
@@ -2965,7 +2985,11 @@ const main = async () => {
       const sw = (await vem('/sp500-nebo-cely-svet')).html;
       const swSk = sw.match(/data-slozeni-k="([^"]*)"/)?.[1];
       const swDb = ['IE00B5BMR087', 'IE00BK5BQT80'].map((i) => slozeniDb.get(i) ?? '').join(',');
-      if (/Co vlastně porovnáváme/.test(sw) && swSk !== swDb) chyby.push(`/sp500-nebo-cely-svet: složení fondů k „${swSk}“ ≠ DB holdings_as_of „${swDb}“ (dřív den stažení)`);
+      // Článek je v ISR cache (1 den): po měsíčním stažení nového složení (1. 12. 2026: SXR8 30. 9. → 30. 10.) má do obnovy
+      // starší datum než DB – datované, ne chyba (stejně jako detail výše). Chyba je novější datum než DB nebo nesmysl.
+      const swStarsi = (swSk ?? '').split(',').length === 2 && (swSk ?? '').split(',').every((d, i) => /^\d{4}-\d{2}-\d{2}$/.test(d) && swDb.split(',')[i] && d <= swDb.split(',')[i]);
+      if (/Co vlastně porovnáváme/.test(sw) && swSk !== swDb && swStarsi) varovani.push({ co: `/sp500-nebo-cely-svet: složení fondů k „${swSk}“, DB už „${swDb}“ – článek z cache před stažením nového složení (obnoví se do dne)`, ukazka: [] });
+      else if (/Co vlastně porovnáváme/.test(sw) && swSk !== swDb) chyby.push(`/sp500-nebo-cely-svet: složení fondů k „${swSk}“ ≠ DB holdings_as_of „${swDb}“ (dřív den stažení)`);
 
       // 8) /sp500-nebo-cely-svet: jedno číslo S&P 500 v Kč od 2008, kolísavost z měsíčních výnosů (= backtest),
       //    skutečný max. propad (= /kolik-vydelaly-etf), mezery a formáty.
