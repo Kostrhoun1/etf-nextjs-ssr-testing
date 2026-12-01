@@ -688,7 +688,10 @@ const main = async () => {
   const dbZmenaMezi = (t1, t2) => {
     const [a, b] = t1 < t2 ? [t1, t2] : [t2, t1];
     if (b - a < 5 * 60e3) return 0;
-    return fondy.filter((x) => x.scraping_date && ((casSd(x) > a && casSd(x) <= b) || (casSd(x) + 14 * 864e5 > a && casSd(x) + 14 * 864e5 <= b))).length;
+    // Stažení PO starším renderu (nejen mezi rendery): další stažení přepíše scraping_date, a stopa po nahrání mezi
+    // rendery tak zmizí (1. 12. 2026: Japonsko 92 × 91 dál, ač příčina byla nahrání 30. 11. 16:47). Skutečný rozchod
+    // filtrů se ukáže, jakmile se obě stránky vykreslí po posledním stažení (do dne) – pak je to dál poplach.
+    return fondy.filter((x) => x.scraping_date && (casSd(x) > a || (casSd(x) + 14 * 864e5 > a && casSd(x) + 14 * 864e5 <= b))).length;
   };
   let denRozcestniku = null;
   let renderRozcestniku = Date.now();
@@ -713,7 +716,7 @@ const main = async () => {
       const zmeneno = dbZmenaMezi(renderRozcestniku, renderZebricku);
       const kdy = (t) => new Date(t).toISOString().slice(5, 16).replace('T', ' ');
       if (denZ && denRozcestniku && denZ !== denRozcestniku) varovani.push({ co: `${z.slug}: rozcestník ${pocetHub} fondů (data k ${denRozcestniku}), žebříček ${pocetZebricek} (data k ${denZ}) – jiný den dat, nesrovnávám`, ukazka: [] });
-      else if (zmeneno) varovani.push({ co: `${z.slug}: rozcestník ${pocetHub} fondů (render ${kdy(renderRozcestniku)} UTC), žebříček ${pocetZebricek} (render ${kdy(renderZebricku)} UTC) – DB se mezi rendery změnila (${zmeneno} fondů staženo nebo překročilo 14 dní), nesrovnávám`, ukazka: [] });
+      else if (zmeneno) varovani.push({ co: `${z.slug}: rozcestník ${pocetHub} fondů (render ${kdy(renderRozcestniku)} UTC), žebříček ${pocetZebricek} (render ${kdy(renderZebricku)} UTC) – DB se od staršího renderu změnila (${zmeneno} fondů staženo nebo překročilo 14 dní), nesrovnávám; srovná se do dne`, ukazka: [] });
       else nesouhlasi.push(`${z.slug}: rozcestník ${pocetHub}, žebříček ${pocetZebricek}`);
     }
     // Indexové žebříčky: sekce „Co v kategorii je“ musí u většiny fondů poznat sledovaný index (data-index-pocet).

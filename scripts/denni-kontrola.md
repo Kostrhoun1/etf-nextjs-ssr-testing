@@ -273,7 +273,7 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
   Kontrola dat (běh 1. 12. 05:58 UTC – GitHub ho spustil se zpožděním) – **3 poplachy, web chybu neměl, 1 krátkodobá chyba dat**:
   (1) rozcestník × žebříček S&P 500 59 × 58 a Japonsko 92 × 91 při stejném „Data k 26. 11.“: opakovaná půlka scraperu nahrála
   fondy 30. 11. v 16:47 UTC – mezi renderem žebříčku (15:24) a rozcestníku (19:34); S&P se mezitím obnovil (59 = 59). Kontrola
-  upravena: čas renderu z hlavičky `age`; když se mezi rendery DB změnila (fond stažen, nebo překročil hranici 14 dní), je to
+  upravena: čas renderu z hlavičky `age`; když se od staršího renderu DB změnila (fond stažen – další stažení stopu přepíše –, nebo překročil hranici 14 dní), je to
   varování, jinak dál poplach. (2) /sp500-nebo-cely-svet: složení k 30. 9., DB už 30. 10. (měsíční obnova složení) – článek
   z cache, stejná třída jako varování u detailu SXR8 → starší datum = varování, novější/nesmysl dál poplach.
   (3) **Osiřelý detail IE000JHYO4T6** (UBS MSCI Japan Climate PAB ir-hEUR, u zdroje i dnes v DB 30 mil. €; druhá třída 161 mil. €):
