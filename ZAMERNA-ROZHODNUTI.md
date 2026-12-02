@@ -1354,7 +1354,7 @@ rozdíl nezávisle ověřit a zapsat do `OVERENY_ROZDIL` + sem.
 hlásí jen hrubé odchylky (≥ 8 p. b. za rok / ≥ 20 p. b. za 3 roky) jako varování; jemnější seznam na vyžádání:
 `node scripts/kontrola-cisty-index.mjs --cela-db`. Ověřené případy jsou v `OVERENY_ROZDIL_DB`.
 
-**Prověrka 2. 12. 2026 – šest fondů, všechna čísla na webu jsou SPRÁVNĚ (neopravovat, neskrývat).** Ověřeno třemi kroky:
+**Prověrka 2. 12. 2026 – osm fondů, všechny VÝNOSY na webu jsou SPRÁVNĚ (neopravovat, neskrývat).** Ověřeno třemi kroky:
 přepočet z burzovních cen (Yahoo, ceny včetně dividend), dokumenty emitenta (DWS: factsheet a „Information on past
 performance“; Amundi: stránka fondu), smysl (roční výnosy podle emitenta = web na desetinu procenta).
 
@@ -1367,6 +1367,7 @@ performance“; Amundi: stránka fondu), smysl (roční výnosy podle emitenta =
 | Xtrackers MSCI Europe Industrials (DXSL, LU0292106084) | 1. 6. 2026: Screened → Capped | 3 roky +44,0 % | +44,3 % | +62,0 % (iShares ESIN) |
 | Xtrackers MSCI Europe Financials (XS7R, LU0292103651) | 1. 6. 2026: Screened → Capped | 3 roky +106,3 % | +106,4 % | +116,9 % (iShares ESIF) |
 | Xtrackers MSCI China A (DBX9, LU0292109856) | 4. 12. 2024: FTSE China 50 → MSCI China A Inclusion | 3 roky +45,0 % | +43,8 % | +28,3 % (iShares 36BZ) |
+| Xtrackers MSCI EM Latin America Swap (DBX3, LU0292108619) | 1. 6. 2026: Low Carbon SRI Selection Capped → MSCI EM Latin America | 1 rok +11,0 %, 3 roky +25,9 % | +11,0 % / +26,0 % | +14,8 % / +31,5 % (Amundi AMEL) |
 
 - **Proč je rozdíl u XS8R tak velký:** index „Screened“ měl k 29. 5. 2026 jen **7 titulů a žádné ASML** (SAP 24,3 %, BESI
   20,2 %, Capgemini 15,2 %, Hexagon 13,5 %, Dassault 13,2 %, Sage 9,7 %, Nemetschek 3,7 % – factsheet DWS). Běžný index má
@@ -1377,9 +1378,10 @@ performance“; Amundi: stránka fondu), smysl (roční výnosy podle emitenta =
   metodika ve factsheetu); výnos za 1 rok už sedí s ostatními fondy do 0,4 p. b.
 - Roční výnosy podle DWS = web: XS8R 2022–2025 −28,8 / +37,3 / +0,7 / −11,7 %; DXSK −10,9 / +2,0 / −8,6 / −2,0 %; DXSL
   −20,0 / +24,9 / +10,5 / +14,8 %; XS7R −2,8 / +23,6 / +24,8 / +39,3 %; DBX9 (DWS v USD −20,1 / −13,5 / +27,2 / +26,0 %,
-  kurzem ECB v EUR −15,2 / −16,5 / +35,3 / +11,4 %).
+  kurzem ECB v EUR −15,2 / −16,5 / +35,3 / +11,4 %); DBX3 (DWS v USD +3,4 / +26,1 / −29,1 / +57,0 %, v EUR +9,8 / +21,7 /
+  −24,6 / +38,8 %). DBX3 sledoval „Low Carbon SRI“ index už od 25. 3. 2021 (do 26. 11. 2024 pod názvem SRI Leaders).
 - **Výjimka v hlídači má lhůtu** (`r1Do`, `r3Do`): jakmile starý index vypadne z okna 1 rok (XS8R: 30. 6. 2027) a 3 roky
-  (evropské sektory 30. 6. 2029, DBX9 31. 12. 2027), fond se hlásí znovu. Rozdíl v období, které výjimka nekryje (např.
+  (evropské sektory a DBX3 30. 6. 2029, DBX9 31. 12. 2027; u DBX3 i 1 rok do 30. 6. 2027), fond se hlásí znovu. Rozdíl v období, které výjimka nekryje (např.
   1 rok u DXSK), se hlásí hned – výjimka nezakryje novou chybu dat.
 
 *Fond je v pořádku, liší se skupina, se kterou ho zdroj srovnává:*
@@ -1392,8 +1394,21 @@ performance“; Amundi: stránka fondu), smysl (roční výnosy podle emitenta =
   +22,3 %. Vyšší výnos swapových fondů je tedy také skutečnost (potvrzuje ho emitent i burza), důvod emitent neuvádí.
   **Neopravovat ani jedno.** Výjimka je trvalá.
 
+- **iShares European Property Yield EUR (Acc) (IPRE, IE00BGDQ0L74): 1 rok −5,40 %, 3 roky +14,3 % v EUR.** Výnos sedí
+  s distribuční třídou téhož fondu (IQQP −5,28 / +14,4 %), s burzou (IPRE.DE −5,2 %) i s iShares (k 31. 10. 2026 fond za
+  rok −8,56 %, burza −8,7 %). Fond sleduje evropské nemovitosti **bez Británie** s dividendovým kritériem (iShares: „FTSE
+  EPRA Nareit Developed Europe ex UK Dividend Net Index“); hlídač ho srovnával s fondy **včetně** Británie (ty mají za rok
+  kolem 0 %), protože zdroj u této třídy uvádí zkrácený název indexu „FTSE EPRA/NAREIT Developed Europe“. Výjimka je trvalá.
+
+**OTEVŘENÁ CHYBA (není záměr, čeká na opravu webu):** detail IPRE kvůli tomu ukazuje špatný „Sledovaný index“ („FTSE
+EPRA/NAREIT Developed Europe“ místo „… ex UK Dividend+“) a v bloku „Další fondy na index“ nabízí fondy na jiný index.
+Stejný druh chyby (třídy téhož fondu s různým názvem indexu u zdroje) mají 2. 12. 2026 nejméně 3 další fondy z 1 120 skupin tříd
+(UBS Gender Equality GENDED bez „100 Leaders“, iShares Global Corporate CORC „Aggregate Bond“ místo „Corporate“, UBS CMCI
+UD07); zbylých ~10 nalezených skupin jsou jen jinak zapsané měnové zajištění. Oprava = změna webu + kontrola, která to
+hlídá; jde ven až s týdenní přestavbou.
+
 *Nový nález stejného druhu:* nejdřív otevřít dokument emitenta „Information on past performance“ (DWS:
 `https://etf.dws.com/Download/Past%20Performance/<ISIN>/LU/EN`) – píše, kdy fond změnil index, a má roční výnosy fondu
-i indexu. Změna indexu → položka s lhůtou v `OVERENY_ROZDIL_DB` + řádek sem. Jemnější seznam 2. 12. 2026 ještě hlásí
-iShares European Property Yield (IPRE, 1 rok −4,5 % vs. +0,8 %) a Xtrackers MSCI EM Latin America Swap (DBX3, 1 rok
-+12,1 % vs. +15,4 %) – **neprověřeno**.
+i indexu; **pozor, bývá starší než factsheet** (u DBX3 v něm změna z 1. 6. 2026 ještě nebyla – rozhoduje poznámka pod
+čarou u „Index name“ v posledním factsheetu). Změna indexu → položka s lhůtou v `OVERENY_ROZDIL_DB` + řádek sem.
+Jemnější seznam po prověrce hlásí už jen 6AQQ (vadný split u zdroje, web výnos skrývá – denní kontrola 2. 12.).
