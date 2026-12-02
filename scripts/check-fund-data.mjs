@@ -123,12 +123,24 @@ const overenoBurzou = async (x) => {
     const D = String(x.returns_as_of ?? '').slice(0, 10);
     const db = x.return_1y == null ? NaN : Number(x.return_1y);
     if (/^[A-Z0-9]{2,6}$/.test(t) && /^\d{4}-\d{2}-\d{2}$/.test(D) && Number.isFinite(db)) {
-      const j = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${t}.DE?interval=1d&range=2y`, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; etfpruvodce.cz kontrola dat)' } })
+      const j = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${t}.DE?interval=1d&range=2y&events=split`, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; etfpruvodce.cz kontrola dat)' } })
         .then((r) => (r.ok ? r.json() : null));
       const res = j?.chart?.result?.[0];
       const adj = res?.indicators?.adjclose?.[0]?.adjclose;
       if (res?.meta?.currency === 'EUR' && res?.timestamp && adj) {
-        const rada = res.timestamp.map((ts, i) => [new Date(ts * 1000).toISOString().slice(0, 10), adj[i]]).filter(([, v]) => v > 0);
+        let rada = res.timestamp.map((ts, i) => [new Date(ts * 1000).toISOString().slice(0, 10), adj[i]]).filter(([, v]) => v > 0);
+        // 2. 12. 2026: Yahoo u 6AQQ.DE (Amundi Nasdaq-100 Swap, split 60:1 16. 11. 2026) split v adjclose NEupravil
+        // (288,75 → 4,78 €) → bez úpravy „burza −98 %“ a každý fond po splitu by zůstal neověřený. Úprava jen když cena
+        // v okolí data splitu opravdu skočí zhruba o poměr splitu (± 30 %); už upravenou řadu nechá být. Yahoo datum splitu
+        // nesedí s cenami (6AQQ: událost 23. 11., skok cen 13.→16. 11.) → hledá se skok do 15 dní před/po datu události.
+        for (const s of Object.values(res.events?.splits ?? {})) {
+          const pomer = Number(s.numerator) / Number(s.denominator);
+          if (!(pomer > 0) || Math.abs(Math.log(pomer)) < Math.log(1.5)) continue;
+          const ud = s.date * 1000;
+          const i = rada.findIndex(([d], k) => k > 0 && Math.abs(new Date(d).getTime() - ud) <= 15 * 864e5
+            && Math.abs(Math.log((rada[k - 1][1] / rada[k][1]) / pomer)) < Math.log(1.3));
+          if (i > 0) { const den = rada[i][0]; rada = rada.map(([d, v]) => [d, d < den ? v / pomer : v]); }
+        }
         const kDni = (den) => rada.filter(([d]) => d <= den).at(-1);
         const pred = `${Number(D.slice(0, 4)) - 1}${D.slice(4)}`;
         const k = kDni(D), z = kDni(pred);
@@ -644,7 +656,20 @@ const main = async () => {
       if (b) { o.burza = true; burzou.push(`${o.t} – Xetra ${b.ticker} k ${b.den}: ${b.burza.toFixed(1)} % EUR × zdroj ${b.db.toFixed(1)} % EUR`); }
     }
     if (burzou.length) varovani.push({ co: `${burzou.length} fondů má výnos 12 m o víc než ${ODLEHLE_POPLACH_PB} p. b. mimo svůj trh, ale sedí s cenami Xetry (jiný čas ocenění u zdroje, skutečnost; web je skrývá „—“)`, ukazka: burzou.slice(0, 8) });
-    const velke = odlehle.filter((x) => x.o > ODLEHLE_POPLACH_PB && !x.burza), male = odlehle.filter((x) => x.o <= ODLEHLE_POPLACH_PB);
+    // 2. 12. 2026: > 5 p. b. a burza ho NEpotvrdí = vadná data zdroje. Po ručním ověření (burza + holá řada zdroje) a když
+    // web takový fond sám skrývá (nactiTrhy → detail „Výnosy za období neukazujeme“, žebříček i srovnávač „—“; zobrazení
+    // hlídá Kolo 6b) je to 30 dní varování, ne každodenní poplach. Pak znovu ověřit – zdroj mohl řadu opravit, nebo ne.
+    const OVERENE_VADNY_ZDROJ = {
+      // Amundi Nasdaq-100 Swap EUR Acc (6AQQ): split 60:1 16. 11. 2026; zdroj vydělil historii před splitem ~62,2 místo 60
+      // (řada zdroje 13. 11. 4,65 × Xetra 288,75 / 60 = 4,81), skok 22.→23. 11. +12,2 % × SXRV +7,4 %. Zdroj 1R k 30. 11.
+      // +18,7 % EUR × Xetra 6AQQ.DE (po splitu) 28. 11. 2025 → 30. 11. 2026 +14,05 %, SXRV.DE +13,86 %, XNAS.DE +13,97 %.
+      // Zasaženy všechny výnosy přes 23. 11. 2026; kalendářní roky do 2025 ne. Třída EUR Hedged (HNDX) split neměla, sedí.
+      LU1681038243: { overeno: '2026-12-02', dukaz: 'zdroj +18,7 % × Xetra 6AQQ.DE +14,05 % EUR (split 60:1 16. 11. 2026 chybně přepočtený u zdroje)' },
+    };
+    const vadnyOvereny = (isin) => OVERENE_VADNY_ZDROJ[isin] && (Date.now() - new Date(OVERENE_VADNY_ZDROJ[isin].overeno).getTime()) / 864e5 <= 30;
+    const znameVadne = odlehle.filter((x) => x.o > ODLEHLE_POPLACH_PB && !x.burza && vadnyOvereny(x.x.isin));
+    if (znameVadne.length) varovani.push({ co: `${znameVadne.length} fondů má výnos 12 m o víc než ${ODLEHLE_POPLACH_PB} p. b. mimo svůj trh – ověřeně vadná data zdroje (OVERENE_VADNY_ZDROJ, 30 dní), web je skrývá „—“`, ukazka: znameVadne.map((x) => `${x.t} – ${OVERENE_VADNY_ZDROJ[x.x.isin].dukaz}`).slice(0, 8) });
+    const velke = odlehle.filter((x) => x.o > ODLEHLE_POPLACH_PB && !x.burza && !vadnyOvereny(x.x.isin)), male = odlehle.filter((x) => x.o <= ODLEHLE_POPLACH_PB);
     if (velke.length) poplach.push({ co: `${velke.length} fondů má výnos 12 m o víc než ${ODLEHLE_POPLACH_PB} p. b. mimo svůj trh – vadná data u zdroje? Ověřit na burzovních cenách`, ukazka: velke.map((x) => x.t).slice(0, 8) });
     if (male.length) varovani.push({ co: `${male.length} fondů má výnos 12 m 1,5–${ODLEHLE_POPLACH_PB} p. b. mimo svůj trh (jiný čas ocenění u zdroje; web je skrývá „—“)`, ukazka: male.map((x) => x.t).slice(0, 8) });
     if (chybi.length) varovani.push({ co: `${chybi.length} fondů ze seznamu trhů chybí nebo nemá čerstvá data`, ukazka: chybi.slice(0, 6) });
@@ -890,7 +915,9 @@ const main = async () => {
         const doDen = q.get('do');
         const portfolio = (q.get('slozeni') || '').split(',').map((x) => x.split(':')).filter(([c, w]) => c && Number(w) > 0)
           .map(([c, w]) => ({ isin: c, name: c, indexCode: c, weight: Number(w) / 100, ter: 0 }));
-        const bt = await fetch(`${WEB_URL}/api/backtest/simulate`, {
+        // 2. 12. 2026: až 3 pokusy – jednorázový výpadek spojení (5 portfolií „nešlo ověřit“, hned poté API 200 za 0,6 s).
+        let bt = null;
+        for (let pokus = 0; pokus < 3 && !Number.isFinite(bt?.summary?.netAssetValue); pokus++) bt = await fetch(`${WEB_URL}/api/backtest/simulate`, {
           method: 'POST', headers: { 'content-type': 'application/json' },
           body: JSON.stringify({
             portfolio, startDate: q.get('start'), endDate: doDen, initialAmount: Number(q.get('amount') || 100000), currency: q.get('mena') || 'CZK', rebalancingStrategy: q.get('vyvazovani') || 'yearly',
@@ -2299,7 +2326,10 @@ const main = async () => {
           if (denZ && denDb && denZ !== denDb) { zastarale.push(`žebříček ${o.trh.href}: data k ${denZ}, DB ${o.isin} k ${denDb}`); continue; }
           const i = h.indexOf(`"isin":"${o.isin}","nazev"`);
           if (i < 0) continue; // fond v tabulce žebříčku není (mimo 300 největších / filtr)
-          const radek = h.slice(i, h.indexOf('"zajisteni"', i));
+          // 2. 12. 2026: řádek končil u '"zajisteni"' – nezajištěný fond to pole nemá → řez zasáhl i další fondy (6AQQ
+          // „má číslo výnosu“ z řádku N1UD). Konec řádku = začátek dalšího fondu.
+          const dalsi = h.indexOf('"isin":"', i + 8);
+          const radek = h.slice(i, dalsi > 0 ? dalsi : i + 2000);
           if (/"r[13]":\{[^}]*-?\d/.test(radek)) (o.o > 5 ? chyby : mirne).push(`žebříček ${o.trh.href}: ${o.isin} má v tabulce číslo výnosu`);
         }
         if (zastarale.length) varovani.push({ co: `Kolo 6b: odlehlý výnos se na ${zastarale.length} místech nekontroloval – stránka z cache má data k dřívějšímu dni`, ukazka: zastarale.slice(0, 6) });

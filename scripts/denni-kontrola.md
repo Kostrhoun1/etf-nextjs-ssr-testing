@@ -284,6 +284,25 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
   vypíše velikost v DB a vyzve k ověření u zdroje. **Návrh pro majitele (etf-astro, nic nezměněno):** scraper by neměl zapsat
   velikost, která proti předchozí hodnotě v DB skočí víc než 10× (ponechat starou + zapsat do logu).
   Usage Vercelu dnes **nepřečteno** (Claude v Chromu nepřipojen, 3. den) → verdikt k zrušení Pro podle projekce z 29. 11.
+- 2. 12. 2026 ~11–12 UTC (denní kontrola, středa): web běží (200, build 27. 11. 10:33). Scraper dnes v pořádku (~5 209 fondů
+  se `scraping_date` 2. 12., 4 255 s výnosy k 30. 11.; záložní běh 05:54 správně nic nedělal), sync indexů zelený, Supabase dotaz
+  tříd fondů (GET) 327 / 24 h ✓. **Plánovaná kontrola dat 1. 12. (cron 15:30 UTC) do 11 UTC 2. 12. vůbec neběžela** (GitHub
+  zpožďuje / vynechává naplánované běhy) → puštěna ručně. **1 poplach – skutečná vada dat zdroje, web chybu nemá:** Amundi
+  Nasdaq-100 Swap EUR Acc (LU1681038243, 6AQQ, 1,76 mld. €) 1R +19,9 % Kč × medián Nasdaq +14,5 %. Nezávisle: split 60:1
+  16. 11. 2026; Xetra 6AQQ.DE po splitu 28. 11. 2025 → 30. 11. 2026 +14,05 % EUR (SXRV.DE +13,86 %, XNAS.DE +13,97 %), zdroj
+  +18,7 % EUR – historii před splitem vydělil ~62,2 místo 60 (holá řada 13. 11. 4,65 × Xetra 288,75/60 = 4,81; skok 22.→23. 11.
+  +12,2 % × SXRV +7,4 %). Zasaženy všechny výnosy přes 23. 11. (1M, YTD, 1R, 3R, 5R), ne kalendářní roky do 2025. Zajištěná
+  třída HNDX split neměla, sedí. Web fond skrývá sám (pravidlo trhů: detail „Výnosy za období neukazujeme“, žebříček a srovnávač
+  „—“ – srovnávač ověřen na produkci, výnosy null); detail na produkci je zatím z buildu 27. 11. s daty k 19. 11. (před vadou).
+  Kontrola upravena: (1) `overenoBurzou` zohlední split, který Yahoo v adjclose neupravil (6AQQ.DE: událost 23. 11., skok cen
+  16. 11.) – jinak by správné číslo po splitu nikdy neprošlo (zkouška: zdroj 18,7 % = neověřeno, 14,0 % = ověřeno, SXRV a XMCM
+  beze změny); (2) `OVERENE_VADNY_ZDROJ` – ověřeně vadná data zdroje u fondu, který web skrývá, 30 dní varování (zobrazení dál
+  hlídá Kolo 6b). **Do 1. 1. 2027 znovu ověřit**, zda zdroj řadu opravil. Místní běh proti produkci pak ukázal 2 další falešné
+  poplachy: (3) Kolo 6b „žebříček Nasdaq: LU1681038243 má v tabulce číslo výnosu“ – v datech tabulky má r1/r3 null (ověřeno curl),
+  kontrola řezala řádek do pole `"zajisteni"`, které nezajištěný fond nemá, a chytila čísla dalšího fondu (N1UD) → řádek končí
+  u dalšího `"isin"` (zkouška: 6AQQ bez čísla, N1UD s číslem); (4) 5 modelových portfolií „konečnou hodnotu nešlo ověřit“ –
+  jednorázový výpadek spojení z Macu (API hned poté 200 za 0,6 s; GitHub běh ho neměl) → volání backtestu až 3 pokusy.
+  Usage Vercelu nepřečteno (Chrome nepřipojen, 3. den).
 - 7. 11. 2026: Fluid CPU 4 h 4 min / 4 h → Vercel ohlásil pozastavení účtu (majitel zvolil čekat, ne platit). Middleware
   zrušen (37 % CPU). **Vypnuté workflow** `zlate-pripady.yml` a `prod-smoke.yml` (šetří CPU) – znovu zapnout
   (`gh workflow enable … --repo Kostrhoun1/etf-nextjs-ssr-testing`), až bude rezerva CPU ≥ 30 min. Je-li web
