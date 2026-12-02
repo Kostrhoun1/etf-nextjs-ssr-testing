@@ -695,12 +695,19 @@ export default async function CategoryDetailPreview(
         </nav>
 
         {/* ÚVOD – krátký: název, jedna věta, počet fondů a datum. Žádná půlobrazovková infografika. */}
-        <section data-sekce="uvod" className="pt-2 pb-6">
+        <section data-sekce="uvod" className="pt-2 pb-4 md:pb-6">
           <h1 className="text-[28px] md:text-4xl font-bold tracking-tight leading-tight text-slate-900">{cfg.title}</h1>
           {/* Odpověď nahoře (SEO/GEO, kolo 6): fakta z dat stránky s datem – počet, nejnižší poplatek, největší fond, výnos v Kč. */}
+          {/* Mobil (revize 2. 12. 2026): odpověď má 6–7 řádků a tatáž čísla jsou hned pod ní v kartách → ukazují se 2 řádky
+              (datum a počet fondů) a zbytek na klepnutí. Jen vzhled (line-clamp + zaškrtávací pole), v HTML je text celý. */}
           {odpoved.length > 0 && (
-            <p data-odpoved="zebricek" className="mt-2 max-w-3xl text-sm md:text-base text-slate-800 leading-relaxed">{odpoved.join(' ')}
-              {odpovedPoznamka && <>{' '}<InfoTip label={odpovedPoznamka}>{null}</InfoTip></>}</p>
+            <div className="relative mt-2 max-w-3xl">
+              <input type="checkbox" id="odpoved-cela" aria-label="Zobrazit celou úvodní větu" className="peer sr-only" />
+              <p data-odpoved="zebricek" className="text-sm md:text-base text-slate-800 leading-relaxed line-clamp-3 peer-checked:line-clamp-none md:line-clamp-none">{odpoved.join(' ')}
+                {odpovedPoznamka && <>{' '}<InfoTip label={odpovedPoznamka}>{null}</InfoTip></>}</p>
+              {/* „více“ přes konec třetího řádku (pozadí stránky + přechod), ať rozbalení nezabírá vlastní řádek. */}
+              <label htmlFor="odpoved-cela" data-odpoved-vice className="md:hidden peer-checked:hidden absolute bottom-0 right-0 cursor-pointer bg-gradient-to-l from-slate-50 from-75% to-transparent pl-10 text-sm font-medium leading-relaxed text-teal-700">více</label>
+            </div>
           )}
           {/* Mobil: s odpovědí nahoře se popis kategorie neukazuje (zůstává v HTML) – ať tabulka nezačíná až pod ohybem (kolo 6). */}
           <p className={`mt-2 max-w-2xl text-sm md:text-[15px] text-slate-600 leading-relaxed ${odpoved.length > 0 ? 'hidden md:block' : ''}`}>{nbsp(lead)}</p>
@@ -723,9 +730,9 @@ export default async function CategoryDetailPreview(
             {slovoVyberu} = {slug === 'nejlevnejsi-etf' ? 'nejnižší poplatek, ne doporučení' : 'podle faktů, ne doporučení'}
             <InfoTip label={`Vybíráme podle faktů: ${kriteriaText} (fondy nad ${prahText}). Tabulku si seřadíte sami. Pořadí není placené ani doporučení.`}>{null}</InfoTip>
           </p>
-          <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-600">
+          <div className="mt-1.5 md:mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-slate-600">
             {/* Kolo 7: počet fondů nejvýš 2× (odpověď nahoře + věta nad tabulkou) – s odpovědí tu zůstává jen práh. */}
-            <span data-pocet-fondu={pocetDb ?? undefined} className="inline-flex items-center gap-1">
+            <span data-pocet-fondu={pocetDb ?? undefined} className={`${odpoved.length > 0 ? 'hidden md:inline-flex' : 'inline-flex'} items-center gap-1`}>
               {odpoved.length > 0
                 ? <span>Fondy nad {prah}{'\u00a0'}mil.{'\u00a0'}€</span>
                 : <span><strong className="font-semibold text-slate-900 tabular-nums">{celkem.toLocaleString('cs-CZ')}</strong> {fondu(celkem)} nad {prah}{'\u00a0'}mil.{'\u00a0'}€</span>}
@@ -737,46 +744,50 @@ export default async function CategoryDetailPreview(
 
         {/* VYBRANÉ PODLE DAT – tři fondy, každý s jedním hlavním číslem */}
         {recos.length > 0 && (
-          <section data-sekce="vybrane" className="pb-8" aria-labelledby="vybrane-h">
-            <h2 id="vybrane-h" className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Vybrané podle dat</h2>
+          <section data-sekce="vybrane" className="pb-4 md:pb-8" aria-labelledby="vybrane-h">
+            {/* Mobil: nadpis jen pro čtečky – štítky dlaždic („Největší fond“, „Nejnižší poplatek“) mluví samy. */}
+            <h2 id="vybrane-h" className="sr-only md:not-sr-only md:mb-2 md:text-xs md:font-semibold md:uppercase md:tracking-wide md:text-slate-500">Vybrané podle dat</h2>
             {/* Kolo 5: karty se neroztahují na výšku nejvyšší karty v řadě (u S&P 500 měla „Největší fond“ velkou prázdnou spodní část). */}
             {/* Kolo 7: bez karty „Jak vybrat“ (široké a neindexové žebříčky) mají karty stejnou výšku (Nejlepší ETF 2026, akciové:
                 „Největší“ a „Nejnižší poplatek“ různě vysoké); vedle vysoké „Jak vybrat“ zůstávají podle obsahu (kolo 5). */}
-            <div className={`grid gap-2 md:gap-3 ${indexova ? 'md:items-start' : 'md:items-stretch'} ${recos.length + (indexova ? 1 : 0) === 2 ? 'md:grid-cols-2 lg:max-w-4xl' : 'md:grid-cols-3'}`}>
+            {/* Mobil (revize 2. 12. 2026): dlaždice VEDLE sebe (štítek, číslo, fond) místo řádků pod sebou – 2–3 karty a návod
+                „Jak vybrat“ zabíraly ~250 px před tabulkou. Návod je na mobilu pod seznamem fondů (TabulkaFondu podTabulkou). */}
+            <div className={`grid gap-2 md:gap-3 ${recos.length >= 3 ? 'grid-cols-3' : recos.length === 2 ? 'grid-cols-2' : 'grid-cols-1'} ${indexova ? 'md:items-start' : 'md:items-stretch'} ${recos.length + (indexova ? 1 : 0) === 2 ? 'md:grid-cols-2 lg:max-w-4xl' : 'md:grid-cols-3'}`}>
               {recos.map(({ tag, icon: Icon, etf, hodnota, popis, pravidlo }) => {
                 const tk = tickery.get(etf.isin) ?? zobrazovanyTicker(etf as unknown as Record<string, unknown>);
                 return (
-                  <div key={etf.isin} className="group relative min-w-0 rounded-xl border border-slate-200 bg-white px-3.5 py-3 md:p-5 md:flex md:flex-col hover:border-teal-300 hover:shadow-sm transition-all">
+                  <div key={etf.isin} className="group relative min-w-0 rounded-xl border border-slate-200 bg-white px-2.5 py-2 md:p-5 md:flex md:flex-col hover:border-teal-300 hover:shadow-sm transition-all">
                     <div className="absolute right-3 top-3 z-10 hidden md:block">
                       <CompareButton isin={etf.isin} label={tk ?? shortName(etf.name)} variant="row" />
                     </div>
-                    {/* Mobil: jeden řádek (logo, štítek + název, číslo vpravo) – ať je tabulka fondů blízko. */}
-                    <Link href={`/etf/${etf.isin}`} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 md:flex md:flex-col md:items-stretch min-w-0">
-                      <span className="md:hidden"><EmitentLogo nazev={etf.name} size={32} monogram={etf.fund_provider} /></span>
-                      <span className="min-w-0">
-                        <span className="inline-flex items-center gap-1.5 text-[11px] md:text-xs font-semibold uppercase tracking-wide text-teal-700">
-                          <Icon className="w-3.5 h-3.5" /> {tag}
-                        </span>
-                        <span className="mt-0.5 md:mt-2.5 flex items-center gap-2.5 min-w-0">
-                          <span className="hidden md:inline-flex"><EmitentLogo nazev={etf.name} size={32} monogram={etf.fund_provider} /></span>
-                          <span className="min-w-0">
-                            <span className="text-[15px] font-semibold leading-snug text-slate-900 group-hover:text-teal-800 line-clamp-2">{nezlomitelne(nazevFondu(etf.name))}</span>
-                            <span className="block text-xs text-slate-500">{tk ?? etf.isin}<span className="md:hidden"> · {popis}</span></span>
-                          </span>
-                        </span>
+                    <Link href={`/etf/${etf.isin}`} className="flex min-w-0 flex-col md:items-stretch">
+                      {/* Mobil: krátký štítek malými písmeny („Největší“, „Nejlevnější“, „Nejvýkonnější“) – verzálky se do dlaždice nevešly. */}
+                      <span className="order-1 inline-flex items-center gap-1 md:gap-1.5 md:min-h-6 text-[11px] md:text-xs font-semibold md:uppercase leading-tight md:tracking-wide text-teal-700">
+                        <Icon className="hidden md:block w-3.5 h-3.5" />
+                        <span className="md:hidden">{KRATCE[tag] ?? tag}</span><span className="hidden md:inline">{tag}</span>
                       </span>
-                      <span className="text-right md:mt-3 md:flex md:items-baseline md:justify-between md:gap-3 md:border-t md:border-slate-100 md:pt-3">
-                        <span className={`text-lg md:text-2xl font-bold tabular-nums whitespace-nowrap ${Icon === TrendingUp ? 'text-emerald-700' : 'text-slate-900'}`}>{hodnota}</span>
+                      <span className="order-2 md:order-3 mt-0.5 md:mt-3 md:flex md:items-baseline md:justify-between md:gap-3 md:border-t md:border-slate-100 md:pt-3">
+                        <span className={`block ${recos.length >= 3 ? 'text-[15px]' : 'text-lg'} md:text-2xl font-bold tabular-nums whitespace-nowrap ${Icon === TrendingUp ? 'text-emerald-700' : 'text-slate-900'}`}>{hodnota}</span>
                         <span className="hidden md:inline text-xs text-slate-500 text-right leading-snug">{popis}</span>
+                        {/* Mobil: období u výnosu („za 3 roky v Kč“) musí být vidět; u velikosti a poplatku ho říká jednotka. */}
+                        {Icon === TrendingUp && <span className="md:hidden block text-[10px] leading-tight text-slate-500">{popis.split(' · ')[0]}</span>}
+                      </span>
+                      <span className={`order-3 md:order-2 mt-0.5 md:mt-2.5 flex items-center gap-2.5 min-w-0 ${pravidlo ? 'pr-5 md:pr-0' : ''}`}>
+                        <span className="hidden md:inline-flex"><EmitentLogo nazev={etf.name} size={32} monogram={etf.fund_provider} /></span>
+                        <span className="min-w-0">
+                          <span className="md:hidden block truncate text-[11px] text-slate-600">{tk && <span className="font-semibold text-slate-800">{tk} · </span>}{nezlomitelne(nazevFondu(etf.name))}</span>
+                          <span className="hidden md:block text-[15px] font-semibold leading-snug text-slate-900 group-hover:text-teal-800 line-clamp-2">{nezlomitelne(nazevFondu(etf.name))}</span>
+                          <span className="hidden md:block text-xs text-slate-500">{tk ?? etf.isin}</span>
+                        </span>
                       </span>
                     </Link>
                     {pravidlo && <p className="hidden md:block mt-2 text-[11px] leading-snug text-slate-500">{pravidlo}</p>}
-                    {/* Mobil: pravidlo výběru ve vysvětlivce vpravo nahoře, ať karta zabírá jeden řádek. */}
-                    {pravidlo && <span className="md:hidden absolute right-2.5 top-2"><InfoTip label={pravidlo}>{null}</InfoTip></span>}
+                    {/* Mobil: pravidlo výběru ve vysvětlivce vpravo nahoře, ať dlaždice zůstane nízká. */}
+                    {pravidlo && <span className="md:hidden absolute right-0 bottom-0"><InfoTip label={pravidlo}>{null}</InfoTip></span>}
                   </div>
                 );
               })}
-              {indexova && <JakVybrat druh={indexova} />}
+              {indexova && <div className="hidden md:block min-w-0"><JakVybrat druh={indexova} /></div>}
             </div>
           </section>
         )}
@@ -784,13 +795,16 @@ export default async function CategoryDetailPreview(
         {/* VŠECHNY FONDY KATEGORIE – řaditelná tabulka */}
         {radky.length > 0 && (
           <section data-sekce="tabulka" className="pb-10" aria-labelledby="tabulka-h">
-            <TabulkaFondu nadpisId="tabulka-h" radky={radky} celkem={celkem} vychozi={cfg.sortBy === 'ter_numeric' ? 'ter' : 'size'} datum={datumText} srovnavac={srovnavac} prah={prah} />
-            {z.neovereneVynosy.length > 0 && (
-              <p data-vynos-neovereny className="mt-2 text-xs text-slate-500">
-                {/* Kolo 8: seznam zahrnuje i ověřené chyby zdroje a třídy, které nesedí s jinou třídou téhož fondu. */}
-                {z.neovereneVynosy.map((e) => tickery.get(e.isin) ?? nazevFondu(e.name)).join(', ')}: výnosy neukazujeme („—“) – {VYNOS_NEOVERENY_TEXT.replace(/^Výnosy za období neukazujeme: /, '')}
-              </p>
-            )}
+            <TabulkaFondu nadpisId="tabulka-h" radky={radky} celkem={celkem} vychozi={cfg.sortBy === 'ter_numeric' ? 'ter' : 'size'} datum={datumText} srovnavac={srovnavac} prah={prah}
+              indexovy={!!indexova}
+              podTabulkou={indexova ? <JakVybrat druh={indexova} /> : undefined}
+              pocetPoznamek={z.neovereneVynosy.length > 0 ? 1 : 0}
+              poznamky={z.neovereneVynosy.length > 0 ? (
+                <p key="neoverene" data-vynos-neovereny className="mt-2 text-xs text-slate-500">
+                  {/* Kolo 8: seznam zahrnuje i ověřené chyby zdroje a třídy, které nesedí s jinou třídou téhož fondu. */}
+                  {z.neovereneVynosy.map((e) => tickery.get(e.isin) ?? nazevFondu(e.name)).join(', ')}: výnosy neukazujeme („—“) – {VYNOS_NEOVERENY_TEXT.replace(/^Výnosy za období neukazujeme: /, '')}
+                </p>
+              ) : undefined} />
             {radky.some((r) => r.druh === 'ETC' || r.druh === 'krypto ETP') && (
               <p data-sekce="vysvetlivka-druhu" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-sm leading-relaxed text-amber-900">
                 <strong>ETC a ETP nejsou klasické fondy:</strong> jde o dluhové cenné papíry emitenta kryté kovem nebo kryptoměnou.

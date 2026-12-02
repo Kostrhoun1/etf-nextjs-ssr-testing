@@ -36,7 +36,8 @@ export default function AktualnostDat({
       <span>
         {/* Odkaz na metodiku (SEO audit 20. 10. 2026): co „Data k …“ znamená a jak často se obnovují. Vzhled beze změny. */}
         <Link href="/metodika#datum" prefetch={false} title="Co znamená „Data k …“ – metodika" className="whitespace-nowrap hover:underline underline-offset-2">Data k <strong className="font-semibold">{fmt(datum)}</strong></Link>
-        {starsi && <> · u některých fondů starší (nejstarší {fmt(starsi)})</>}
+        {/* Mobil (revize 2. 12. 2026): krátká verze na jeden řádek – dlouhá se lámala na dva a odsouvala tabulku. */}
+        {starsi && <><span className="sm:hidden"> · některé fondy od {starsi.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' })}</span><span className="hidden sm:inline"> · u některých fondů starší (nejstarší {fmt(starsi)})</span></>}
       </span>
     </p>
   );
