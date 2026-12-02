@@ -93,6 +93,33 @@ export const VYJIMKY: Record<string, string> = {
   IE000K975W13: 'Avantis Emerging Markets Equity – aktivně řízený fond, ne index',
 };
 
+/**
+ * FONDY TRHU NA PŘÍBUZNÝ, ALE JINÝ INDEX (revize žebříčků 2. 12. 2026). ISIN → index.
+ *
+ * Do trhu patří (homepage = žebříček, rozhodnutí 19. 10. 2026), ale jejich výnos se od hlavního indexu trhu SKUTEČNĚ liší –
+ * index má navíc malé firmy. IS3N (iShares Core MSCI EM IMI, 37,5 mld. €, pátý největší akciový fond) měl 2. 12. 2026
+ * za rok +20,3 % v Kč proti mediánu fondů na MSCI EM +22,0 % (−1,7 p. b.) → test odlehlé hodnoty (1,5 p. b.) ho označil
+ * za „neověřený“ a web jeho výnosy skryl, přestože jsou správně: emitent NAV +12,18 % USD = +19,1 % EUR (zdroj +19,09 %),
+ * Xetra IS3N.DE +18,4 % vs. EUNM.DE (MSCI EM) +20,0 % = stejný rozdíl −1,6 p. b. i na burze.
+ * Pravidlo (src/lib/trhy.ts `spocitejTrh`): takový fond se NEPOČÍTÁ do mediánu trhu a za odlehlý se bere až od
+ * ODLEHLA_PB_JINY_INDEX (hrubá chyba dat – opožděná cena o několik procent – se pozná dál). Jinak je členem trhu jako
+ * každý jiný (nejlevnější, největší, rozpětí, nejvýkonnější).
+ * Přidat sem jen fond, jehož index je jiný než u většiny trhu A rozdíl je ověřen mimo zdroj dat (emitent, burza).
+ * Hlídá scripts/check-fund-data.mjs (odlehlý fond, který sedí s burzou = varování „nejspíš jiný index“) a
+ * scripts/trhy.test.mjs.
+ */
+export const JINY_INDEX: Readonly<Record<string, string>> = {
+  IE00BKM4GZ66: 'MSCI Emerging Markets IMI – i malé firmy (iShares Core MSCI EM IMI Acc, IS3N)',
+  IE00BD45KH83: 'MSCI Emerging Markets IMI – i malé firmy (iShares Core MSCI EM IMI Dist, IBC3)',
+  IE00B3YLTY66: 'MSCI ACWI IMI – i malé firmy (SPDR MSCI ACWI IMI Acc, SPYI)',
+  IE000DD75KQ5: 'MSCI ACWI IMI – i malé firmy (SPDR MSCI ACWI IMI Dist, SPSA)',
+  IE000VAHT5T0: 'FTSE Global All Cap – i malé firmy (Vanguard FTSE Global All-Cap Acc, VALL)',
+  IE000CVUM3N6: 'FTSE Global All Cap – i malé firmy (Vanguard FTSE Global All-Cap Dist, VGLD)',
+};
+/** Odlehlá hodnota u fondu z JINY_INDEX: až od tolika p. b. od mediánu hlavního indexu trhu. Malé firmy tvoří
+ *  10–15 % indexu IMI / All Cap; aby se index lišil o 4 p. b. za rok, musely by se od velkých odchýlit o ~30 p. b. */
+export const ODLEHLA_PB_JINY_INDEX = 4;
+
 /** Fond s výnosem dál než tolik p. b. od mediánu svého trhu = podezřelý (18. 10. 2026: tři třídy
  *  UBS MSCI EM +30,7 % vs. trh +23,6 % – vadná poslední cena u justETF, ověřeno na burzovních cenách).
  *  Nesmí vyhrát, nepočítá se do rozpětí; denní kontrola hlásí poplach. */

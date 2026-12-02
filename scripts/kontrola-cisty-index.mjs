@@ -17,6 +17,9 @@
  *  3. KÓD: každý akciový indexový žebříček (INDEXOVE v page.tsx) má v etf-data.ts `cistyIndex: true` a naopak;
  *     strukturovaná data (ItemList) začínají stejným fondem jako tabulka; poznámka pod tabulkou nemá datum natvrdo.
  *
+ *  4. CELÁ DATABÁZE (`odchylkyStejnyIndex`) a 5. PŘESNÉ JÁDRO fyzického zlata (`posunKonceRady` – posun konce řady
+ *     o desetiny procenta, který vrstva 1 s prahem 2 p. b. nevidí) – volá je denní kontrola nad databází.
+ *
  * Čte jen HTML žebříčků (data tabulky jsou v něm) – žádný klíč k databázi. 11 stránek, na produkci z cache CDN.
  * SPUŠTĚNÍ:  node scripts/kontrola-cisty-index.mjs [https://etfpruvodce.cz | http://localhost:3000]
  * Volá ho i denní kontrola scripts/check-fund-data.mjs (blok „kolo9 cisty index“).
@@ -255,6 +258,55 @@ export function odchylkyStejnyIndex(fondy, skryte = new Set(), { prah1 = 8, prah
         ven.push((OVERENY_ROZDIL_DB[f.isin] ? 'OVĚŘENÝ DŮVOD UŽ TOHLE NEOMLOUVÁ (jiné období, nebo po lhůtě) – ' : '') + `${f.isin} ${f.primary_ticker ?? ''} ${String(f.name).slice(0, 48)} – index „${k.split('|')[0].slice(0, 40)}“ (${fs.length} fondů): 1 rok ${cz(Number(f.return_1y_czk))} % vs. medián ${cz(m1)} %`
           + (d3 != null ? `, 3 roky ${cz(Number(f.return_3y_czk))} % vs. ${cz(m3)} %` : ''));
     }
+  }
+  return ven;
+}
+
+/* ── VRSTVA 5: PŘESNÉ JÁDRO (fyzické zlato a další kovy) ───────────────────────────────────────────────────────────────────────
+ * Vrstva 1 varuje u komodit až od 2 p. b. – produkty oceňované v jinou denní dobu (Xetra-Gold, EUWAX Gold) se od
+ * ostatních liší legitimně (ZAMERNA-ROZHODNUTI.md, kolo 7). Většina produktů na fyzické zlato se ale oceňuje stejnou
+ * cenou (odpolední fixing LBMA) a po odečtení poplatku se shoduje na SETINY procenta: 2. 12. 2026 mělo 12 produktů
+ * za rok −7,43 až −7,46 % (EUR, po přičtení poplatku). Invesco Physical Gold (SGLD, 23,4 mld. €) měl −7,90 %: bod
+ * 30. 11. 2026 je u zdroje o 0,49 % níž (poměr SGLD/SGLN u zdroje 4,9348 místo 4,9590–4,9597 ve všech okolních dnech;
+ * na Xetře 8PSG.DE/PPFB.DE ten den 4,9602 a v Londýně SGLD.L/IGLN.L 4,9595 – beze změny). Vadný bod konce řady posune
+ * VŠECHNA období stejným poměrem (1 měsíc −0,50 %, 1 rok −0,47 %, 3 roky −0,48 %) – podle toho se pozná od produktu
+ * s jiným časem ocenění (ten se v každém období liší jinak) a od skutečně jiného podkladu (rozdíl roste s délkou).
+ * Za rok 2026 měl SGLD u zdroje takových dnů 9 (0,25–0,83 %); každý zkreslí výnosy v den, kdy je koncem nebo začátkem
+ * období. Stejný den měly vadný bod i Invesco Physical Silver (−1,55 %) a Platinum (−0,76 %) – chyba je u zdroje
+ * společná produktům jednoho emitenta, kontrola proto běží pro zlato, stříbro, platinu i palladium. Další stažení chybu konce obvykle srovná → jen VAROVÁNÍ; trvá-li, patří fond do NEOVERENE_VYNOSY.
+ *
+ * fondy: [{isin, name, primary_ticker, ter_numeric, returns_as_of, return_1m, return_3m, return_6m, return_1y, return_3y}]
+ * (EUR, jedna skupina se stejným podkladem, bez zajištěných). Vrací popisy fondů, u kterých se aspoň 3 období (a všechna
+ * až na nejvýš jedno) liší od mediánu skupiny ke stejnému dni o ≥ `prah` % a navzájem nejvýš o `rozptyl` %.
+ * Těsný rozptyl 0,05 % je podstatný: produkt s jiným časem ocenění má společnou složku také (konec řady), ale jeho
+ * začátky období se od jádra liší náhodně o desetiny (BNPP Gold ETC 2. 12. 2026: −0,63 / −0,51 / −0,51 / −0,61) –
+ * produkt z jádra s vadným koncem ne (SGLD −0,50 / −0,49 / −0,49 / −0,48; Invesco Physical Silver −1,55 ve všech). */
+const ROKY_OBDOBI = { '1m': 1 / 12, '3m': 0.25, '6m': 0.5, '1y': 1, '3y': 3 };
+export function posunKonceRady(fondy, { prah = 0.25, rozptyl = 0.05, min = 6 } = {}) {
+  const den = (f) => String(f.returns_as_of ?? '').slice(0, 10);
+  const pocty = new Map();
+  for (const f of fondy) if (f.returns_as_of) pocty.set(den(f), (pocty.get(den(f)) ?? 0) + 1);
+  const vetsina = [...pocty].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? 1 : -1))[0]?.[0];
+  const sk = fondy.filter((f) => den(f) === vetsina);
+  if (sk.length < min) return [];
+  // Růst po přičtení poplatku (dražší produkt má zaostávat o TER × roky – to chyba není).
+  const rust = (f, o) => (f[`return_${o}`] == null ? null : (1 + Number(f[`return_${o}`]) / 100) * (1 + (Number(f.ter_numeric) > 0 ? Number(f.ter_numeric) : 0) / 100 * ROKY_OBDOBI[o]));
+  const med = {};
+  for (const o of Object.keys(ROKY_OBDOBI)) { const xs = sk.map((f) => rust(f, o)).filter((x) => x != null); med[o] = xs.length >= min ? median(xs) : null; }
+  const ven = [];
+  for (const f of sk) {
+    const e = Object.keys(ROKY_OBDOBI).filter((o) => med[o] != null && rust(f, o) != null).map((o) => [o, (rust(f, o) / med[o] - 1) * 100]);
+    if (e.length < 3) continue;
+    // Největší skupina období se stejnou odchylkou (do `rozptyl`); mimo smí zůstat nejvýš jedno období – to má vadný
+    // nebo jinak oceněný bod ZAČÁTKU (2. 12. 2026: začátek 3 měsíců padl na 28.–31. 8., britský svátek bez fixingu,
+    // a produkty se u něj rozdělily do tří hladin).
+    const serazene = [...e].sort((a, b) => a[1] - b[1]);
+    let shodne = [];
+    for (let i = 0; i < serazene.length; i++) { const okno = serazene.filter((x) => x[1] >= serazene[i][1] && x[1] - serazene[i][1] <= rozptyl); if (okno.length > shodne.length) shodne = okno; }
+    if (shodne.length < 3 || e.length - shodne.length > 1) continue;
+    const posun = shodne.reduce((a, b) => a + b[1], 0) / shodne.length;
+    if (Math.abs(posun) < prah) continue;
+    ven.push(`${f.isin} ${f.primary_ticker ?? ''} ${String(f.name).slice(0, 40)}: konec řady k ${vetsina} je u zdroje o ${cz(posun, 2)} % jinde než u ostatních ${sk.length - 1} produktů (${e.map(([o, x]) => `${o} ${cz(x, 2)} %`).join(', ')}) – výnos za rok ${cz(Number(f.return_1y), 2)} % místo ≈ ${cz((1 + Number(f.return_1y) / 100) / (1 + posun / 100) * 100 - 100, 2)} %`);
   }
   return ven;
 }

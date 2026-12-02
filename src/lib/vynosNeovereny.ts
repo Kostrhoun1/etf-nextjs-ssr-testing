@@ -16,6 +16,9 @@
  *   - 'dividenda' – zdroj nemá poslední vyplacenou dividendu distribuční třídy (I50D ex 15. 10. 2026 0,0398 USD,
  *                   XISP ex 19. 8. 2026 0,19 €: Yahoo ji má, cena v řadě zdroje v ex-den spadla, „s dividendami“
  *                   ne) → výnos s reinvesticí o 0,4–1,4 p. b. nižší, než byl (I50D 19,55 % vs. akumulační I500 20,23 %).
+ *                   Od 2. 12. 2026 distribuční třídu, která má akumulační DVOJČE, skrývá web sám (src/lib/tridyFondu.ts,
+ *                   vzor chybějící výplaty – ~55–70 tříd po každém ex-dni iShares/Vanguard). Ruční položka je potřeba
+ *                   jen pro třídu BEZ dvojčete (dividendové fondy) nebo pro výplatu pod prahem 0,25 %.
  *   - 'burza'     – (kolo 8) výnos nesedí s cenou na burze a s jinou třídou téhož fondu / se stejným zbožím, a pravidlo
  *                   tříd (src/lib/tridyFondu.ts `vynosTridNesedi`) ho nechytí, protože třídy mají výnosy k různým dnům
  *                   (USAC 1R +5,4 % vs. burza +18,7 % a Dist LYYB +17,8 %).

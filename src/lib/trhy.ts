@@ -3,7 +3,7 @@ import { supabaseAdmin } from '@/lib/supabase';
 import { zobrazovanyTicker, platnyTicker, SLOUPCE_TICKERU } from '@/lib/ticker';
 import { CERSTVOST_DNI, nabidkaOd } from '@/lib/etf-data';
 import { nejcastejsiDatumVynosu, datumVynosuIso } from '@/lib/datumVynosu';
-import { TRHY, ODLEHLA_PB, MIN_VELIKOST_VITEZE, MIN_FONDU, type Trh } from '@/data/trhyDvojcata';
+import { TRHY, ODLEHLA_PB, ODLEHLA_PB_JINY_INDEX, JINY_INDEX, MIN_VELIKOST_VITEZE, MIN_FONDU, type Trh } from '@/data/trhyDvojcata';
 import { RIZIKO_POLE, klicTridy, vynosTridNesedi, type RizikoPole, type VynosTridNesedi } from '@/lib/tridyFondu';
 import { sNeoverenymi } from '@/lib/vynosNeovereny';
 import { jednouZaBuild, vPametiNaCas } from '@/lib/buildMemo';
@@ -88,8 +88,12 @@ export function spocitejTrh(trh: Trh, fondy: FondTrhu[], ted = Date.now()): Rade
     ?.toISOString().slice(0, 10) ?? null;
   const pozadu = vetsina == null ? [] : sR1.filter((f) => den(f) !== vetsina);
   const sVynosem = sR1.filter((f) => !pozadu.includes(f));
-  const med0 = median(sVynosem.map((f) => f.r1!));
-  const odlehle = med0 == null ? [] : sVynosem.filter((f) => Math.abs(f.r1! - med0) > ODLEHLA_PB);
+  // Medián jen z fondů na HLAVNÍ index trhu (2. 12. 2026): fond na příbuzný index s malými firmami (JINY_INDEX –
+  // MSCI EM IMI, ACWI IMI, FTSE Global All Cap) se od něj liší skutečně, ne chybou dat (IS3N −1,7 p. b. = emitent i burza).
+  // Do mediánu se nepočítá a odlehlý je až od ODLEHLA_PB_JINY_INDEX. Kdyby hlavních fondů bylo málo, medián ze všech.
+  const hlavni = sVynosem.filter((f) => !JINY_INDEX[f.isin]);
+  const med0 = median((hlavni.length >= MIN_FONDU ? hlavni : sVynosem).map((f) => f.r1!));
+  const odlehle = med0 == null ? [] : sVynosem.filter((f) => Math.abs(f.r1! - med0) > (JINY_INDEX[f.isin] ? ODLEHLA_PB_JINY_INDEX : ODLEHLA_PB));
   const platneVynosy = sVynosem.filter((f) => !odlehle.includes(f));
   const velke = (xs: FondTrhu[]) => xs.filter((f) => (f.velikost ?? 0) >= MIN_VELIKOST_VITEZE);
 
@@ -170,7 +174,8 @@ export const odlehleIsiny = cache(async (): Promise<Set<string>> => {
 
 /**
  * VÝNOS TŘÍDY NESEDÍ S JINOU TŘÍDOU TÉHOŽ FONDU (kolo 8, src/lib/tridyFondu.ts `vynosTridNesedi`). Potřebuje celou
- * nabídku (sourozenci + kotva indexu) → jeden lehký dotaz (10 sloupců, ~5 200 řádků po 1 000) na render, React cache.
+ * nabídku (sourozenci + kotva indexu) → jeden lehký dotaz (14 sloupců, ~5 200 řádků po 1 000) na render, React cache.
+ * Od 2. 12. 2026 i výplata a výnosy za 1/3/6 měsíců – jemné pravidlo chybějící dividendy distribuční třídy.
  * NE unstable_cache: kratší revalidate by zkrátil ISR interval stránek (detail 30 dní) – viz src/lib/backtest/engine.ts.
  * Srovnávač (getScreenerRows) počítá totéž ze svých řádků bez dotazu navíc. Chyba dotazu = prázdná mapa (jako dřív).
  */
@@ -179,7 +184,7 @@ async function dotazTridy(): Promise<Map<string, TridaVynosNesedi>> {
   const radky: Record<string, unknown>[] = [];
   for (let od = 0; od < 20000; od += 1000) {
     const { data, error } = await supabaseAdmin.from('etf_funds')
-      .select('isin, name, fund_provider, primary_ticker, returns_as_of, index_name, is_leveraged, return_1y, return_3y, return_5y')
+      .select('isin, name, fund_provider, primary_ticker, returns_as_of, index_name, is_leveraged, distribution_policy, return_1m, return_3m, return_6m, return_1y, return_3y, return_5y')
       .gte('scraping_date', nabidkaOd()).not('name', 'is', null).order('isin').range(od, od + 999);
     if (error || !data) throw new Error(`třídy fondů: ${error?.message ?? 'bez dat'}`);
     radky.push(...(data as Record<string, unknown>[]));

@@ -167,6 +167,7 @@ export default async function Metodika() {
           <ul className="list-disc pl-5 space-y-2">
             <li>Chybí-li přepočet do korun nebo dolarů, je „—“ – výnos v eurech se nikdy nevydává za výnos v korunách.</li>
             <li>Když se výnos fondu za 12 měsíců liší o víc než 1,5 procentního bodu od ostatních fondů na stejný trh (nejčastěji kvůli opožděné ceně u zdroje), výnosy za období u něj neukazujeme a říkáme proč.</li>
+            <li>Výnosy počítáme s reinvesticí dividend, takže distribuční a akumulační třída téhož fondu mají ke stejnému dni vycházet stejně. Když distribuční třída vychází hůř (zdroj dat obvykle ještě nezapočítal poslední vyplacenou dividendu), její výnosy za období neukazujeme, dokud zdroj výplatu nedoplní.</li>
             <li>Když dvě třídy téhož fondu mají ve zdroji kolísavost nebo pokles, které spolu nesedí, a nedá se poznat, která je správně, je u obou „—“.</li>
             <li>Žebříčky vynechávají fondy, jejichž data se {CERSTVOST_DNI} a více dní neobnovila; srovnávač fondy starší {NABIDKA_DNI} dní (obvykle už nejsou v nabídce). Detail takového fondu zůstává dostupný se žlutým upozorněním, z kterého dne data jsou.</li>
             <li>Sektory jsou v klasifikaci zdroje dat, ne GICS – podíly se proto mohou lišit od údajů emitentů indexů. Složení fondu je podle posledního zveřejnění emitenta, obvykle 1–2 měsíce zpětně.</li>
