@@ -1349,3 +1349,14 @@ i proti místní kopii: `node scripts/kontrola-cisty-index.mjs http://localhost:
    začínají stejným fondem jako tabulka; poznámka pod tabulkou nemá datum natvrdo.
 Poplach z vrstvy výnosů se řeší jedním ze tří způsobů: vyřadit fond filtrem, skrýt jeho výnos (`vynosNeovereny.ts`), nebo
 rozdíl nezávisle ověřit a zapsat do `OVERENY_ROZDIL` + sem.
+
+**Celá databáze (vrstva 4 hlídače):** stejný princip pro všechny fondy se stejným `index_name` u zdroje – noční kontrola
+hlásí jen hrubé odchylky (≥ 8 p. b. za rok / ≥ 20 p. b. za 3 roky) jako varování; jemnější seznam na vyžádání:
+`node scripts/kontrola-cisty-index.mjs --cela-db`. Ověřené případy jsou v `OVERENY_ROZDIL_DB`:
+- **Xtrackers MSCI Europe Information Technology (XS8R, LU0292104469) −22,3 % za rok v EUR**, zatímco iShares ESIT a SPDR
+  SPYK na stejný index +23,9 % a +22,8 %. **Sedí s burzou** (Yahoo XS8R.DE konec 11/2025 105,02 → konec 11/2026 81,97 =
+  −21,9 %; ESIT.DE 8,31 → 10,28 = +23,7 %), takže to není chyba zdroje dat. Rozdíl vznikl postupně mezi 12/2025 a 5/2026,
+  od května se fondy vyvíjejí shodně. Příčina u emitenta neověřena (2. 12. 2026) – dokud ji neznáme, číslo neopravovat
+  ani neskrývat; ověřit ve factsheetu Xtrackers.
+- K prověření (jen rozdíl za 3 roky, zatím neověřeno burzou): Xtrackers MSCI Europe Consumer Staples (DXSK), Industrials
+  (DXSL), Financials (XS7R), MSCI China A (DBX9), Amundi MSCI China A (CNAA).

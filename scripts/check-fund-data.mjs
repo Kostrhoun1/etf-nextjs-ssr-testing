@@ -27,7 +27,7 @@
 
 import { appendFileSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { vytvorRezim } from './lib/cil.mjs';
-import { kontrolaCistyIndex } from './kontrola-cisty-index.mjs';
+import { kontrolaCistyIndex, odchylkyStejnyIndex } from './kontrola-cisty-index.mjs';
 
 const KEY = process.env.SUPABASE_KEY;
 const WEB_URL = process.env.WEB_URL || 'https://etfpruvodce.cz'; // pro test proti lokálnímu buildu
@@ -3853,6 +3853,23 @@ const main = async () => {
     varovani.push(...v9.varovani);
   } catch (e) {
     varovani.push({ co: `Kontrolu čistého indexu (kolo9) se nepodařilo provést: ${e.message}`, ukazka: [] });
+  }
+  //  Totéž v celé databázi (hrubé odchylky ≥ 8 p. b. za rok / ≥ 20 p. b. za 3 roky mezi fondy na stejný index_name):
+  //  2. 12. 2026 našlo XS8R (−22,3 % vs. +23 %), které žádná jiná kontrola neviděla. Jen varování – prověřit u emitenta.
+  try {
+    const f9 = [];
+    for (let od = 0; ; od += 1000) {
+      const r = await fetch(`${URL_DB}?select=isin,name,index_name,ter_numeric,return_1y_czk,return_3y_czk,returns_as_of,primary_ticker&scraping_date=gte.${new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10)}&order=isin`,
+        { headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, Range: `${od}-${od + 999}` } }).then((x) => x.json());
+      if (!Array.isArray(r)) throw new Error('čtení fondů selhalo');
+      f9.push(...r);
+      if (r.length < 1000) break;
+    }
+    const skryte9 = new Set([...readFileSync('src/lib/vynosNeovereny.ts', 'utf8').matchAll(/'([A-Z]{2}[A-Z0-9]{10})': \{ ticker:/g)].map((m) => m[1]));
+    const n9 = odchylkyStejnyIndex(f9, skryte9);
+    if (n9.length) varovani.push({ co: `Fondy na stejný index mají hrubě jiný výnos (${n9.length}) – prověřit u emitenta/burzy; pak skrýt výnos (src/lib/vynosNeovereny.ts), nebo zapsat do OVERENY_ROZDIL_DB (scripts/kontrola-cisty-index.mjs)`, ukazka: n9.slice(0, 10) });
+  } catch (e) {
+    varovani.push({ co: `Kontrolu „stejný index = stejný výnos“ v celé databázi (kolo9) se nepodařilo provést: ${e.message}`, ukazka: [] });
   }
   // --- konec kolo9 cisty index ---
 

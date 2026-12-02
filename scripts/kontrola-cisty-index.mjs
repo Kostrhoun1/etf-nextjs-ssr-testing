@@ -189,8 +189,73 @@ export async function kontrolaCistyIndex({ nacti, koren = '.' }) {
   return { poplach, varovani };
 }
 
+/* ── VRSTVA 4: CELÁ DATABÁZE ──────────────────────────────────────────────────────────────────────────────────────
+ * Stejný princip mimo žebříčky: fondy, které zdroj vede na STEJNÝ index (index_name) a mají výnosy ke stejnému dni,
+ * mají mít stejný výnos. 2. 12. 2026 to v 5 212 fondech našlo Xtrackers MSCI Europe Information Technology (XS8R):
+ * za rok −22,3 % v EUR, dva fondy na stejný index +22,8 % a +23,9 % – žádná jiná kontrola ho neviděla (není v žádném
+ * ručním seznamu trhů a má jedinou třídu). index_name je u zdroje špinavý (useknutý, bez varianty), proto jen HRUBÉ
+ * odchylky a jen varování: prověřit u emitenta/burzy → skrýt výnos (src/lib/vynosNeovereny.ts), nebo zapsat sem. */
+const JINA_KONSTRUKCE = /Buffer|Covered Call|Put ?Write|Leverag|LevDAX|\b[23]x\b|Short|Inverse|Daily|Stak(?:ed|ing)|Hedg|Hdg/i;
+/** Ověřené rozdíly v celé databázi (ISIN → důvod; podrobně v ZAMERNA-ROZHODNUTI.md). */
+export const OVERENY_ROZDIL_DB = {
+  LU0322252338: 'Xtrackers MSCI Pacific ex Japan 1C (DXS6): ověřeno burzou 20. 10. 2026 – skutečnost',
+  LU2755521270: 'Xtrackers MSCI Pacific ex Japan 1D (DXPJ): ověřeno burzou 20. 10. 2026 – skutečnost',
+  LU0292104469: 'Xtrackers MSCI Europe Information Technology (XS8R): za rok −22,3 % v EUR vs. iShares ESIT +23,9 % a SPDR SPYK +22,8 % – ověřeno burzou 2. 12. 2026 (Yahoo XS8R.DE konec 11/2025 105,02 → konec 11/2026 81,97 = −21,9 %; ESIT.DE 8,31 → 10,28 = +23,7 %). Rozdíl vznikl 12/2025–5/2026 postupně (ne jednorázový split), od 5/2026 se fondy vyvíjejí stejně. Příčina neověřena u emitenta (možná změna indexu fondu).',
+};
+/** fondy: [{isin, name, index_name, ter_numeric, return_1y_czk, return_3y_czk, returns_as_of, primary_ticker}],
+ *  skryte: Set ISINů, jejichž výnosy web neukazuje. Vrací popisy fondů s hrubou odchylkou. */
+export function odchylkyStejnyIndex(fondy, skryte = new Set(), { prah1 = 8, prah3 = 20, min = 3 } = {}) {
+  const skupiny = new Map();
+  for (const f of fondy) {
+    const ix = String(f.index_name ?? '').replace(/[®™]/g, '').replace(/\s+/g, ' ').trim();
+    if (!ix || f.return_1y_czk == null || !f.returns_as_of || JINA_KONSTRUKCE.test(`${f.name} ${ix}`)) continue;
+    const k = `${ix}|${f.returns_as_of}`;
+    if (!skupiny.has(k)) skupiny.set(k, []);
+    skupiny.get(k).push(f);
+  }
+  const ven = [];
+  for (const [k, fs] of skupiny) {
+    if (fs.length < min) continue;
+    const m1 = median(fs.map((f) => Number(f.return_1y_czk)));
+    const s3 = fs.filter((f) => f.return_3y_czk != null);
+    const m3 = s3.length >= min ? median(s3.map((f) => Number(f.return_3y_czk))) : null;
+    const tery = fs.filter((f) => Number(f.ter_numeric) > 0).map((f) => Number(f.ter_numeric));
+    const mTer = tery.length ? median(tery) : 0;
+    for (const f of fs) {
+      if (skryte.has(f.isin) || OVERENY_ROZDIL_DB[f.isin]) continue;
+      const dTer = Number(f.ter_numeric) > 0 ? Number(f.ter_numeric) - mTer : 0;
+      const d1 = Number(f.return_1y_czk) - m1 + dTer;
+      const d3 = m3 != null && f.return_3y_czk != null ? Number(f.return_3y_czk) - m3 + 3 * dTer : null;
+      if (Math.abs(d1) >= prah1 || (d3 != null && Math.abs(d3) >= prah3))
+        ven.push(`${f.isin} ${f.primary_ticker ?? ''} ${String(f.name).slice(0, 48)} – index „${k.split('|')[0].slice(0, 40)}“ (${fs.length} fondů): 1 rok ${cz(Number(f.return_1y_czk))} % vs. medián ${cz(m1)} %`
+          + (d3 != null ? `, 3 roky ${cz(Number(f.return_3y_czk))} % vs. ${cz(m3)} %` : ''));
+    }
+  }
+  return ven;
+}
+
 // Samostatné spuštění.
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  if (process.argv.includes('--cela-db')) {
+    // Jemnější seznam na vyžádání (prahy 3 / 7 p. b.) – čte databázi: SUPABASE_KEY, nebo .secrets/supabase.env.
+    let klic = process.env.SUPABASE_KEY;
+    try { klic ??= readFileSync('.secrets/supabase.env', 'utf8').match(/^SUPABASE_KEY=(.+)$/m)?.[1]?.trim(); } catch { /* níže */ }
+    if (!klic) { console.error('Chybí SUPABASE_KEY'); process.exit(2); }
+    const fondy = [];
+    for (let od = 0; ; od += 1000) {
+      const r = await fetch(`https://nbhwnatadyubiuadfakx.supabase.co/rest/v1/etf_funds?select=isin,name,index_name,ter_numeric,return_1y_czk,return_3y_czk,returns_as_of,primary_ticker&scraping_date=gte.${new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10)}&order=isin`,
+        { headers: { apikey: klic, Authorization: `Bearer ${klic}`, Range: `${od}-${od + 999}` } }).then((x) => x.json());
+      if (!Array.isArray(r)) { console.error('Čtení databáze selhalo'); process.exit(2); }
+      fondy.push(...r);
+      if (r.length < 1000) break;
+    }
+    let skryte = new Set();
+    try { skryte = new Set([...readFileSync('src/lib/vynosNeovereny.ts', 'utf8').matchAll(/'([A-Z]{2}[A-Z0-9]{10})': \{ ticker:/g)].map((m) => m[1])); } catch { /* bez seznamu */ }
+    const n = odchylkyStejnyIndex(fondy, skryte, { prah1: 3, prah3: 7 });
+    console.log(`STEJNÝ INDEX = STEJNÝ VÝNOS, celá databáze (${fondy.length} čerstvých fondů): ${n.length} k prověření`);
+    for (const x of n) console.log(`  - ${x}`);
+    process.exit(0);
+  }
   const web = (process.argv[2] || 'https://etfpruvodce.cz').replace(/\/$/, '');
   const nacti = async (cesta) => { try { const r = await fetch(`${web}${cesta}`); return r.ok ? await r.text() : ''; } catch { return ''; } };
   const v = await kontrolaCistyIndex({ nacti });
