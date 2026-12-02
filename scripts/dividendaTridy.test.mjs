@@ -140,6 +140,17 @@ test('neviditelný znak v názvu u zdroje nerozbije dvojici (iShares USD Corpora
   );
 });
 
+test('znak měny v názvu u zdroje („$“ × „USD“) nerozbije dvojici (iShares Treasury Bond 7-10yr EUR Hedged)', () => {
+  assert.equal(
+    klicTridy('iShares $ Treasury Bond 7-10yr UCITS ETF EUR Hedged (Dist)', 'iShares'),
+    klicTridy('iShares USD Treasury Bond 7-10yr UCITS ETF EUR Hedged (Acc)', 'iShares'),
+  );
+  // Skutečné hodnoty DB 2. 12. 2026 (IBB1 × CEMF): burza má výplatu ex 19. 11. 2026 0,0866 € = 2,35 %, zdroj ne.
+  const ibb1 = f('IE00BGPP6697', 'IBB1', 'iShares $ Treasury Bond 7-10yr UCITS ETF EUR Hedged (Dist)', 'iShares', D, [-2.1122, -2.8802, -4.3805, -6.2163]);
+  const cemf = f('IE000K1VI152', 'CEMF', 'iShares USD Treasury Bond 7-10yr UCITS ETF EUR Hedged (Acc)', 'iShares', A, [0.2016, -0.6, -2.1557, -4.0448]);
+  assert.deepEqual([...web([ibb1, cemf]).keys()], ['IE00BGPP6697']);
+});
+
 test('text u zaostání, které není jedna výplata (přes 4 %), o dividendě nemluví', () => {
   const text = vynosTridText({ obdobi: [], proti: ['X'], dividenda: { od: 'return_3m', rozdil: -6.08 } }, ['IEAU']);
   assert.doesNotMatch(text, /nezapočítal/);

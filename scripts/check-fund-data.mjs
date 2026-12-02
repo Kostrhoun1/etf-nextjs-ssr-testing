@@ -3175,8 +3175,8 @@ const main = async () => {
     try {
       // Seznam ověřených chyb (jeden fond = jeden řádek v src/lib/vynosNeovereny.ts).
       const zdrojSeznamu = readFileSync('src/lib/vynosNeovereny.ts', 'utf8');
-      const seznam = new Map([...zdrojSeznamu.matchAll(/'([A-Z]{2}[A-Z0-9]{10})': \{ ticker: '([^']*)', druh: '(skok|sum|dividenda|burza)'(?:, den: '(\d{4}-\d{2}-\d{2})')?/g)]
-        .map((m) => [m[1], { ticker: m[2], druh: m[3], den: m[4] }]));
+      const seznam = new Map([...zdrojSeznamu.matchAll(/'([A-Z]{2}[A-Z0-9]{10})': \{ ticker: '([^']*)', druh: '(skok|sum|dividenda|burza)'(?:, den: '(\d{4}-\d{2}-\d{2})')?(?:, overeno: '(\d{4}-\d{2}-\d{2})')?/g)]
+        .map((m) => [m[1], { ticker: m[2], druh: m[3], den: m[4], overeno: m[5] }]));
       if (seznam.size < 5) throw new Error(`seznam NEOVERENE_VYNOSY ve vynosNeovereny.ts nenalezen (${seznam.size} položek)`);
       const sloupce = `isin,name,primary_ticker,is_leveraged,fund_size_numeric,investment_focus,index_name,distribution_policy,distribution_frequency,scraping_date,returns_as_of,return_1m,return_3m,return_6m,return_ytd,return_1y,return_3y,return_5y,${BURZY.join(',')}`;
 
@@ -3328,7 +3328,7 @@ const main = async () => {
         for (const d of chybi) {
           const podil = d.castka / posl, stari = dnu7(d.den, dnes7);
           (stari > 21 ? nalezy.Cstare : podil >= 0.01 && stari > 5 ? nalezy.Cvelke : nalezy.C)
-            .push(`${f.isin} ${f.primary_ticker} (${y.sym}): ex ${d.den} ${d.castka} ${y.mena} ≈ ${(100 * podil).toFixed(2)} % ceny – zdroj ji nemá${bezDvojcete.has(f.isin) ? ' (třída bez akumulačního dvojčete)' : ''}`);
+            .push(`${f.isin} ${f.primary_ticker} (${y.sym}): ex ${d.den} ${d.castka} ${y.mena} ≈ ${(100 * podil).toFixed(2)} % ceny – zdroj ji nemá${bezDvojcete.has(f.isin) ? ' (kontrola k ní akumulační dvojče ke stejnému dni nenašla)' : ''}`);
         }
       }
 
@@ -3366,7 +3366,15 @@ const main = async () => {
         const OBD7 = /^(return_(1m|3m|6m|ytd|1y|3y|5y)(_czk|_usd)?)$/;
         const radky = api.filter((x) => seznam.has(x.isin));
         const zapojeno = radky.some((x) => x._vynX);
-        for (const x of radky) if (Object.entries(x).some(([k, v]) => OBD7.test(k) && v != null)) nalezy.web.push(`${x.isin} ${seznam.get(x.isin).ticker}: srovnávač ukazuje výnos za období`);
+        // 2. 12. 2026: položka zapsaná v posledních 8 dnech ještě nemusí být nasazená (web se staví jednou týdně, API
+        // srovnávače je navíc v cache CDN 24 h) → varování „čeká na nasazení“, ne poplach. Starší a pořád vidět = poplach.
+        const cerstve = [];
+        for (const x of radky) if (Object.entries(x).some(([k, v]) => OBD7.test(k) && v != null)) {
+          const z = seznam.get(x.isin);
+          const novy = z.overeno && (Date.now() - new Date(`${z.overeno}T00:00:00Z`).getTime()) / 864e5 <= 8;
+          (novy ? cerstve : nalezy.web).push(`${x.isin} ${z.ticker}: srovnávač ukazuje výnos za období${novy ? ` (zapsáno ${z.overeno})` : ''}`);
+        }
+        if (cerstve.length) varovani.push({ co: `Nově zapsané ověřeně chybné výnosy (src/lib/vynosNeovereny.ts) web ještě ukazuje – skryje je nejbližší nasazení (týdenní přestavba); po 8 dnech od zápisu je to poplach: ${cerstve.length}`, ukazka: cerstve.slice(0, 12) });
         if (nalezy.web.length) (zapojeno ? poplach : varovani).push({ co: `Ověřeně chybné výnosy (src/lib/vynosNeovereny.ts) jsou na webu vidět${zapojeno ? '' : ' – seznam ještě není zapojený v src/lib/trhy.ts (odlehleZTrhu → sNeoverenymi) a na detailu'}: ${nalezy.web.length}`, ukazka: nalezy.web.slice(0, 8) });
       } else varovani.push({ co: 'Kontrola kolo7 (F): /api/etf/screener se nenačetl – zobrazení seznamu neověřeno', ukazka: [] });
 

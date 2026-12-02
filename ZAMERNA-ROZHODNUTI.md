@@ -1421,7 +1421,7 @@ Jemnější seznam po prověrce hlásí už jen 6AQQ (vadný split u zdroje, web
 EUNK +15,02 %. Emitent (ishares.com): +15,41 / +15,43 %. Burza (Yahoo, s dividendami, 28. 11. 2025 → 30. 11. 2026):
 IQQY.DE +14,91 %, EUNK.DE +14,99 %. Výplatu s ex-dnem 19. 11. 2026 (0,1474 EUR = 0,37 %) burza i emitent mají, zdroj
 dat ne – jeho seznam končí 20. 8. 2026 a poměr řad IQQY/EUNK ten den spadl o 0,36 % a zůstal. **Je to plošné:** k 30. 11.
-2026 zaostávalo stejným způsobem 67 z ~660 distribučních tříd, které mají akumulační dvojče (iShares a Vanguard s ex-dnem
+2026 zaostávalo stejným způsobem 68 z ~660 distribučních tříd, které mají akumulační dvojče (iShares a Vanguard s ex-dnem
 19. 11.; dluhopisové fondy s pololetní výplatou o 1,5–2,9 %: EUNX −2,1 %, SXRH −2,9 %, IS0R −1,7 %).
 
 **Co scraper o dividendách ukládá:** jen `current_dividend_yield_numeric` a `dividends_12m_numeric` (+ měna). Seznam
@@ -1450,8 +1450,15 @@ zdroj výplatu doplní.
 - **Podle kotvy indexu se akumulační třída NEskrývá** (jen se nic neskryje, když kotva mluví proti distribuční): swapové
   fondy na S&P 500 jsou trvale o 0,2–0,3 p. b. nad fyzickými; první verze pravidla by skryla Amundi S&P 500 Swap EUR Acc
   (3,1 mld. €) kvůli třídě Dist s 5 mil. €.
-- **Ruční seznam `NEOVERENE_VYNOSY` (druh 'dividenda') zůstává** pro třídy BEZ akumulačního dvojčete (~1 030 z 1 310
-  distribučních tříd – hlavně dividendové fondy s nejvyššími výplatami) a pro výplaty pod prahem.
+- **Ruční seznam `NEOVERENE_VYNOSY` (druh 'dividenda') zůstává** pro třídy BEZ akumulačního dvojčete ke stejnému dni
+  (~1 030 z 1 310 distribučních tříd – hlavně dividendové a dluhopisové fondy s nejvyššími výplatami) a pro výplaty pod
+  prahem. 2. 12. 2026 do něj přibylo 9 tříd ověřených burzou (Yahoo má výplatu, seznam zdroje ne): výplata ex 19. 11. 2026
+  u 2B7M (iShares Core UK Gilts, 2,32 %), IUSM (2,23 %), IBCN (1,28 %), IUSC (1,55 %), TI5G (3,07 %), IQQQ (0,57 %),
+  QDVW (0,42 %), IUSD (0,49 %) a dvě dubnové výplaty CSSMIM (iShares SMIM CH, dohromady 0,63 %). IS3C má nově ex-den
+  19. 11. (výplatu z 15. 10. zdroj doplnil). Smazány I50D, IUSP, UDHY, IUS7 – zdroj výplatu z 15. 10. doplnil (I50D a IUS7
+  mají dvojče, hlídá je pravidlo samo). **Položku smazat, až ji denní kontrola nahlásí „zdroj ji už má“.**
+- **Dvojče s výnosy k JINÉMU dni se neporovnává** (IUSM Dist k 30. 11. × CBU0/IB7A Acc k 27. 11.) – mezi dny se hnul trh.
+  Proto je IUSM v ručním seznamu, i když akumulační třídu má.
 
 **Kontroly:** `scripts/kontrola-dividend.mjs` (nezávislá implementace – vlastní, přísnější klíč dvojčat; kalendář výplat
 `dividendaPoTerminu`), denní kontrola blok „kolo10 dividendy“ (třída se vzorem, kterou web ukazuje ≥ 500 mil. € = poplach
@@ -1462,8 +1469,9 @@ varování podle kalendáře výplat). Test `scripts/dividendaTridy.test.mjs`.
 **Co zbývá (návrh, nerozhodnuto):** ukládat ve scraperu seznam výplat, který zdroj posílá – pak web pozná chybějící
 výplatu i u tříd bez dvojčete (kalendář) a nebude k tomu potřeba ruční seznam ani denní dotazy na burzu.
 
-**Neviditelné znaky v názvech u zdroje** (mezera nulové šířky za „SRI“ u 7 fondů iShares) rozbíjely klíč třídy – dvojice
-iShares USD Corporate Bond ESG SRI EUR Hedged Dist × Acc se neporovnala. `klicTridy` je teď odstraňuje.
+**Neviditelné znaky a znak měny v názvech u zdroje** rozbíjely klíč třídy: mezera nulové šířky za „SRI“ u 7 fondů
+iShares (dvojice iShares USD Corporate Bond ESG SRI EUR Hedged Dist × Acc se neporovnala) a „$“ místo „USD“ (iShares
+$ Treasury Bond 7-10yr EUR Hedged Dist × iShares USD Treasury Bond 7-10yr EUR Hedged Acc). `klicTridy` obojí sjednocuje.
 
 ### Fondy trhu na příbuzný index (`JINY_INDEX`, src/data/trhyDvojcata.ts)
 

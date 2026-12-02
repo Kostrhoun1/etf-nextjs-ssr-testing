@@ -39,7 +39,10 @@ const TRIDA = /^(eur|usd|gbp|chf|jpy|sek|sgd|aud|cad|nok|dkk|hkd|pln|czk|mxn|cnh
 export function klicTridy(name: string | null | undefined, provider: string | null | undefined): string | null {
   // Zdroj má v části názvů neviditelné znaky (mezera nulové šířky za „SRI“ u iShares USD Corporate Bond ESG SRI EUR
   // Hedged Acc – třída Dist ji nemá → klíče se lišily a dvojice se neporovnala; 2. 12. 2026). Pevná mezera = mezera.
-  const n = String(name ?? '').replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/\u00A0/g, ' ');
+  // Tentýž fond má u zdroje v názvu jednou „USD“, jindy „$“ (iShares $ Treasury Bond 7-10yr EUR Hedged Dist × iShares USD
+  // Treasury Bond 7-10yr EUR Hedged Acc) → znak měny na kód.
+  const n = String(name ?? '').replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/\u00A0/g, ' ')
+    .replace(/\$/g, 'USD').replace(/€/g, 'EUR').replace(/£/g, 'GBP');
   const m = n.match(/^(.*)\b(?:UCITS\s+)?(?:ETF|ETC|ETP|ETN)\b(.*)$/i);
   if (!m || !m[1].trim()) return null;
   const zbytek = m[2].toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && !TRIDA.test(w)).join(' ');
@@ -165,7 +168,7 @@ export const ROZDIL_TRID_SKUTECNY: readonly (readonly string[])[] = [
  * MSCI Europe Dist (IQQY, 10,8 mld. €) za rok +14,58 % EUR, akumulační EUNK +15,02 %; emitent +15,41 / +15,43 %; burza
  * (Yahoo, s dividendami) IQQY.DE +14,91 %, EUNK.DE +14,99 %. Výplatu s ex-dnem 19. 11. 2026 (0,1474 EUR = 0,37 %) burza
  * má, zdroj ne – poměr řad IQQY/EUNK u zdroje ten den spadl o 0,36 % a zůstal. Totéž ten den u desítek tříd iShares a
- * Vanguard (EUNX −2,1 %, SXRH −2,9 %, IS0R −1,7 %, VECP −0,35 %…): 67 z ~660 distribučních tříd s akumulačním dvojčetem.
+ * Vanguard (EUNX −2,1 %, SXRH −2,9 %, IS0R −1,7 %, VECP −0,35 %…): 68 z ~660 distribučních tříd s akumulačním dvojčetem.
  * Hrubé pravidlo výš (1,5 / 3 / 5 %) vidí jen ty největší (a skrývá pak obě třídy) a ruční seznam (vynosNeovereny.ts,
  * druh 'dividenda') nestíhá.
  *
