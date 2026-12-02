@@ -17,6 +17,7 @@ import { jednouZaBuild, sOpakovanim } from '@/lib/buildMemo';
 import { isinPlatny } from '@/lib/isin';
 import { POPULAR_PAIRS, SITEMAP_PAIRS, HLAVNI_DVOJICE, KURATORSKE, obracenaKuratorska } from '@/lib/pairs';
 import { odkazDvojiceDetailu, parsePair, hledacSymbolu, vyberFondProSymbol, kanonikaDvojice, type FondProOdkaz } from '@/lib/odkazyDvojic';
+import { opravIndexy } from '@/lib/opravyIndexu';
 
 /** Pod tímto počtem detailů je to výpadek dat, ne skutečnost (31. 10. 2026: 5 226 fondů s názvem). */
 export const MIN_DETAILU = 4000;
@@ -35,7 +36,7 @@ async function vsechnyFondy(): Promise<Radek[]> {
   for (let od = 0; od < 50000; od += 1000) {
     const { data, error } = await supabaseAdmin.from('etf_funds').select(SLOUPCE).order('isin').range(od, od + 999);
     if (error || !data) throw new Error(`předgenerování: fondy se nenačetly – ${error?.message ?? 'bez dat'}`);
-    out.push(...(data as unknown as Radek[]));
+    out.push(...opravIndexy(data as unknown as Radek[]));
     if (data.length < 1000) return out;
   }
   throw new Error('předgenerování: přes 50 000 řádků etf_funds – nečekané, zkontroluj dotaz');

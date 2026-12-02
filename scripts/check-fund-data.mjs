@@ -28,6 +28,7 @@
 import { appendFileSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { vytvorRezim } from './lib/cil.mjs';
 import { kontrolaCistyIndex, odchylkyStejnyIndex } from './kontrola-cisty-index.mjs';
+import { nactiOpravy, kontrolaIndexuTrid, kontrolaWebuOprav, nactiFondyZDb } from './kontrola-index-trid.mjs';
 
 const KEY = process.env.SUPABASE_KEY;
 const WEB_URL = process.env.WEB_URL || 'https://etfpruvodce.cz'; // pro test proti lokálnímu buildu
@@ -3866,12 +3867,35 @@ const main = async () => {
       if (r.length < 1000) break;
     }
     const skryte9 = new Set([...readFileSync('src/lib/vynosNeovereny.ts', 'utf8').matchAll(/'([A-Z]{2}[A-Z0-9]{10})': \{ ticker:/g)].map((m) => m[1]));
-    const n9 = odchylkyStejnyIndex(f9, skryte9);
+    let opravy9 = {};
+    try { opravy9 = nactiOpravy(); } catch { /* větev bez src/lib/opravyIndexu.ts */ }
+    const n9 = odchylkyStejnyIndex(f9, skryte9, { opravy: opravy9 });
     if (n9.length) varovani.push({ co: `Fondy na stejný index mají hrubě jiný výnos (${n9.length}) – prověřit u emitenta/burzy; pak skrýt výnos (src/lib/vynosNeovereny.ts), nebo zapsat do OVERENY_ROZDIL_DB (scripts/kontrola-cisty-index.mjs)`, ukazka: n9.slice(0, 10) });
   } catch (e) {
     varovani.push({ co: `Kontrolu „stejný index = stejný výnos“ v celé databázi (kolo9) se nepodařilo provést: ${e.message}`, ukazka: [] });
   }
   // --- konec kolo9 cisty index ---
+
+  // --- kolo10 index trid --- (2. 12. 2026; pravidlo č. 1, bod 4 – každá oprava má kontrolu)
+  //  Třídy téhož fondu musí mít stejný index. Zdroj u některých tříd uvádí název JINÉHO indexu (iShares European Property
+  //  Yield Acc vedený na index s Británií, iShares Global Corp Bond CHF Hedged na index i se státními dluhopisy, Amundi
+  //  Prime Global Government Bond GBP Hedged, KraneShares California Carbon) → web ukazoval špatný „Sledovaný index“
+  //  a cizí „Další fondy na index“. Opravy: src/lib/opravyIndexu.ts; celé v scripts/kontrola-index-trid.mjs.
+  //  Web opravu dostane až se sobotní přestavbou 5. 12. 2026 → do té doby jen varování, od 6. 12. poplach.
+  try {
+    const opravy10 = nactiOpravy();
+    const v10 = kontrolaIndexuTrid(await nactiFondyZDb(KEY), opravy10);
+    if (v10.nove.length) varovani.push({ co: `Třídy téhož fondu mají u zdroje různý název indexu (${v10.nove.length}) – ověřit u emitenta; pak oprava v src/lib/opravyIndexu.ts, nebo (jen jiný zápis téhož indexu) ZNAME_SKUPINY v scripts/kontrola-index-trid.mjs`, ukazka: v10.nove.slice(0, 10) });
+    if (v10.neplatne.length) varovani.push({ co: `Oprava názvu indexu (src/lib/opravyIndexu.ts) se už neuplatňuje – zdroj hodnotu změnil; ověřit a položku smazat nebo upravit (${v10.neplatne.length})`, ukazka: v10.neplatne });
+    const nacti10 = async (cesta) => { try { const r = await fetch(`${WEB_URL}${cesta}`); return r.ok ? await r.text() : ''; } catch { return ''; } };
+    const w10 = await kontrolaWebuOprav(opravy10, nacti10);
+    const cekaNaNasazeni10 = Date.now() < Date.parse('2026-12-06T00:00:00Z');
+    if (w10.spatne.length) (cekaNaNasazeni10 ? varovani : poplach).push({ co: `Detail fondu ukazuje špatný sledovaný index, přestože je opravený v src/lib/opravyIndexu.ts (${w10.spatne.length})${cekaNaNasazeni10 ? ' – oprava z 2. 12. čeká na sobotní přestavbu 5. 12.' : ' – některé čtení fondů nejde přes opravIndex/opravIndexy'}`, ukazka: w10.spatne });
+    if (w10.nejde.length) varovani.push({ co: `Kontrolu opraveného indexu na detailu nešlo provést (${w10.nejde.length})`, ukazka: w10.nejde });
+  } catch (e) {
+    varovani.push({ co: `Kontrolu „třídy téhož fondu = stejný index“ (kolo10) se nepodařilo provést: ${e.message}`, ukazka: [] });
+  }
+  // --- konec kolo10 index trid ---
 
   // --- audit texty --- (audit nástrojů 22. 10. 2026; pravidlo č. 1, bod 4 – každá oprava má kontrolu)
   //  Statické texty a výpočty na stránkách (src/app/**/page.tsx): V4 /pruvodce (vzorec v kódu; čísla hlídá kolo6 bod 7),

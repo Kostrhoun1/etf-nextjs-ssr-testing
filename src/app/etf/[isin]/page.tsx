@@ -34,6 +34,7 @@ import { INDEX_BY_CODE } from '@/lib/backtest/indexes';
 import { nactiTrhy, odlehleIsiny, tridyVynosNesedi } from '@/lib/trhy';
 import { vynosTridText } from '@/lib/tridyFondu';
 import { duvodNeovereni, rizikoSkokem, rokNeovereny, ROK_NEOVERENY_TEXT } from '@/lib/vynosNeovereny';
+import { opravIndex } from '@/lib/opravyIndexu';
 import { TRHY } from '@/data/trhyDvojcata';
 import { platnyTicker, zobrazovanyTicker } from '@/lib/ticker';
 import { odkazDvojiceDetailu, type FondProOdkaz } from '@/lib/odkazyDvojic';
@@ -113,7 +114,8 @@ function overAdresu(isin: string) {
  *  detail (metadata si vybírala ~40 sloupců, stránka `*`) = při buildu ~5 300 dotazů na Supabase navíc (21. 11. 2026). */
 const nactiFond = cache(async (isin: string): Promise<Record<string, unknown> | null> => {
   const { data } = await supabaseAdmin.from('etf_funds').select('*').eq('isin', isin).single();
-  return (data as Record<string, unknown> | null) ?? null;
+  // Ověřená oprava názvu indexu (src/lib/opravyIndexu.ts) – hned u zdroje řádku, ať ji vidí vše na stránce.
+  return opravIndex((data as Record<string, unknown> | null) ?? null);
 });
 
 export async function generateMetadata(

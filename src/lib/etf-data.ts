@@ -20,6 +20,7 @@ import { rizikoNesedi, type RizikoPole } from '@/lib/tridyFondu';
 import { indexDetailu, klicPodobnych, prefixIndexu, zajisteniFondu, type FondDetailu } from '@/lib/detailFondu';
 import { odlehleIsiny, kotvyRizika, radkyTrhu, trhyZRadku, odlehleZTrhu, kotvyZRadku, tridyZRadku } from '@/lib/trhy';
 import { bezVynosuObdobi, bezOdlehlychVynosu, bezOdlehlehoVynosu } from '@/lib/vynosNeovereny';
+import { opravIndex, opravIndexy } from '@/lib/opravyIndexu';
 
 // Direct Supabase client for build-time data fetching (SSG/ISR).
 // Jen veřejný klíč – proč, viz src/lib/supabase-config.ts.
@@ -318,7 +319,7 @@ export async function getTopETFsForCategory(config: CategoryConfig): Promise<ETF
       return [];
     }
 
-    return (data || []) as ETFBasicInfo[];
+    return opravIndexy((data || []) as ETFBasicInfo[]);
   } catch (error) {
     console.error(`Error in getTopETFsForCategory for ${config.slug}:`, error);
     return [];
@@ -433,7 +434,7 @@ async function vsichniKandidatiPodobnych(): Promise<KandidatPodobnych[]> {
       .order('isin')
       .range(od, od + 999);
     if (error || !data) throw new Error(`kandidáti podobných fondů: ${error?.message ?? 'bez dat'}`);
-    out.push(...(data as unknown as KandidatPodobnych[]));
+    out.push(...opravIndexy(data as unknown as KandidatPodobnych[]));
     if (data.length < 1000) return out;
   }
   return out;
@@ -445,7 +446,10 @@ async function vsichniKandidatiPodobnych(): Promise<KandidatPodobnych[]> {
  * předgenerovaná dvojice se nemůžou rozejít (31. 10. 2026). Mimo build jeden dotaz na fond jako dřív. Řazení
  * velikost ↓ a při shodě ISIN ↑ (dřív při shodné velikosti náhodné pořadí z DB) – obě cesty dávají totéž.
  */
-export async function getPodobneFondy(fond: FondDetailu & { isin: string }): Promise<PodobnyFond[]> {
+export async function getPodobneFondy(vstup: FondDetailu & { isin: string }): Promise<PodobnyFond[]> {
+  // Ověřená oprava názvu indexu (src/lib/opravyIndexu.ts) u fondu i u kandidátů – jinak by IPRE (index bez Británie)
+  // stál mezi „dalšími fondy“ na index s Británií a naopak.
+  const fond = opravIndex(vstup);
   const klic = klicPodobnych(indexDetailu(fond));
   const prefix = prefixIndexu(fond.index_name);
   if (!klic || !prefix) return [];
@@ -473,7 +477,7 @@ export async function getPodobneFondy(fond: FondDetailu & { isin: string }): Pro
       .order('isin')
       .limit(PODOBNE_LIMIT);
     if (error || !data) return [];
-    return vyberPodobne(fond, data as unknown as KandidatPodobnych[]);
+    return vyberPodobne(fond, opravIndexy(data as unknown as KandidatPodobnych[]));
   } catch {
     return [];
   }
@@ -662,10 +666,10 @@ export async function getFeaturedETFs(): Promise<{
     ]);
 
     return {
-      bySize: (bySizeResult.data || []) as ETFBasicInfo[],
-      byPerformance: jedenNaTema((byPerformanceResult.data || []) as ETFBasicInfo[]).slice(0, 20),
-      byRating: (byRatingResult.data || []) as ETFBasicInfo[],
-      lowCost: (lowCostResult.data || []) as ETFBasicInfo[],
+      bySize: opravIndexy((bySizeResult.data || []) as ETFBasicInfo[]),
+      byPerformance: opravIndexy(jedenNaTema((byPerformanceResult.data || []) as ETFBasicInfo[]).slice(0, 20)),
+      byRating: opravIndexy((byRatingResult.data || []) as ETFBasicInfo[]),
+      lowCost: opravIndexy((lowCostResult.data || []) as ETFBasicInfo[]),
     };
   } catch (error) {
     console.error('Error in getFeaturedETFs:', error);
@@ -894,7 +898,7 @@ export async function getETFsByIsins(isins: string[]): Promise<ETFBasicInfo[]> {
       .select(ETF_SELECT_FIELDS)
       .in('isin', isins);
     if (error || !data) return [];
-    const byIsin = new Map((data as ETFBasicInfo[]).map((e) => [e.isin, e]));
+    const byIsin = new Map(opravIndexy(data as ETFBasicInfo[]).map((e) => [e.isin, e]));
     return isins.map((i) => byIsin.get(i)).filter((e): e is ETFBasicInfo => Boolean(e));
   } catch (e) {
     console.error('Error in getETFsByIsins:', e);
@@ -1029,7 +1033,7 @@ export async function getComparisonETFData(
     }
 
     // Výběr fondu pro ticker (hlavní ticker > XETRA > ostatní, při shodě větší fond): src/lib/odkazyDvojic.ts.
-    const radky = data as unknown as Record<string, unknown>[];
+    const radky = opravIndexy(data as unknown as Record<string, unknown>[]);
     const nejlepsi = (ticker: string) => vyberFondProSymbol(radky, ticker);
     // Odlehlý výnos (src/lib/vynosNeovereny.ts): výnosy za období null – stejně jako detail fondu.
     const odlehle = await odlehleP;
@@ -1121,7 +1125,7 @@ export async function getComparisonETFsByIsins(isins: string[]): Promise<Compari
     ]);
     if (error || !data) return [];
     // Odlehlý výnos (src/lib/vynosNeovereny.ts): výnosy za období null – stejně jako detail fondu a srovnávač.
-    const byIsin = new Map(bezOdlehlychVynosu(data as ComparisonETF[], odlehle).map((e) => [e.isin, e]));
+    const byIsin = new Map(bezOdlehlychVynosu(opravIndexy(data as ComparisonETF[]), odlehle).map((e) => [e.isin, e]));
     const vysledek = isins.map((i) => byIsin.get(i)).filter((e): e is ComparisonETF => !!e);
     // Ostatní třídy téhož fondu (stejný poskytovatel a název před „UCITS ETF“) – kontrola volatility.
     const sourozenci = await Promise.all(vysledek.map((e) => tridyTehozFondu(e)));
@@ -1219,7 +1223,7 @@ export async function getScreenerETFData(): Promise<ScreenerETF[]> {
         .order('isin', { ascending: true })
         .range(from, from + PAGE - 1);
       if (error || !data || data.length === 0) break;
-      all.push(...(data as unknown as ScreenerETF[]));
+      all.push(...opravIndexy(data as unknown as ScreenerETF[]));
       if (data.length < PAGE) break;
     }
     return all;

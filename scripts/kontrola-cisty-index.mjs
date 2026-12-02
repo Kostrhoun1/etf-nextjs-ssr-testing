@@ -23,6 +23,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { nactiOpravy, poOprave } from './kontrola-index-trid.mjs';
 
 /** Žebříčky, kde mají všechny fondy stejný podklad. 'akcie' = navíc kontrola jmen a `cistyIndex` v kódu. */
 export const STEJNY_PODKLAD = {
@@ -196,7 +197,8 @@ export async function kontrolaCistyIndex({ nacti, koren = '.' }) {
  * ručním seznamu trhů a má jedinou třídu). index_name je u zdroje špinavý (useknutý, bez varianty), proto jen HRUBÉ
  * odchylky a jen varování: prověřit u emitenta/burzy → skrýt výnos (src/lib/vynosNeovereny.ts), nebo zapsat sem.
  * Prověrka 2. 12. 2026 (8 fondů): žádný chybný výnos – 6× změna indexu fondu (Xtrackers), 1× fyzický fond ve skupině se
- * swapovými (Amundi China A), 1× špatný NÁZEV indexu u zdroje (iShares IPRE – výnos správně, skupina špatně). PRVNÍ KROK PŘI NOVÉM NÁLEZU: dokument emitenta „Information on past performance“
+ * swapovými (Amundi China A), 1× špatný NÁZEV indexu u zdroje (iShares IPRE – výnos správně, skupina špatně; opraveno
+ * v src/lib/opravyIndexu.ts, hlídá scripts/kontrola-index-trid.mjs). PRVNÍ KROK PŘI NOVÉM NÁLEZU: dokument emitenta „Information on past performance“
  * (u DWS https://etf.dws.com/Download/Past%20Performance/<ISIN>/LU/EN) – píše, kdy fond změnil index, a roční výnosy. */
 const JINA_KONSTRUKCE = /Buffer|Covered Call|Put ?Write|Leverag|LevDAX|\b[23]x\b|Short|Inverse|Daily|Stak(?:ed|ing)|Hedg|Hdg/i;
 /** Ověřené rozdíly v celé databázi (podrobně v ZAMERNA-ROZHODNUTI.md). ISIN → důvod, nebo { duvod, r1Do?, r3Do? }.
@@ -214,7 +216,8 @@ export const OVERENY_ROZDIL_DB = {
   LU0292103651: { r3Do: '2029-06-30', duvod: 'Xtrackers MSCI Europe Financials (XS7R): ZMĚNA INDEXU 1. 6. 2026 (DWS); od 1. 9. 2021 do té doby MSCI Europe Financials Screened 20-35 Select. Web k 30. 11. 2026 v EUR 3R +106,3 % vs. iShares ESIF +116,9 %; burza XS7R.DE 42,67 → 88,07 = +106,4 %, ESIF.DE +117,5 %. Roky podle DWS 2022 −2,8 / 2023 +23,6 / 2024 +24,8 / 2025 +39,3 % = web. 1 rok už sedí (+20,0 % vs. +20,2 %).' },
   LU0292109856: { r3Do: '2027-12-31', duvod: 'Xtrackers MSCI China A (DBX9): ZMĚNA INDEXU 4. 12. 2024 z FTSE China 50 na MSCI China A Inclusion (DWS, factsheet 30. 10. 2026 a „Information on past performance“; dřív Xtrackers FTSE China 50). Web k 30. 11. 2026 v EUR 3R +45,0 % vs. iShares 36BZ +28,3 %; burza DBX9.DE 23,00 → 33,06 = +43,8 %, 36BZ.DE +27,2 %. Roky podle DWS v USD 2022 −20,1 / 2023 −13,5 / 2024 +27,2 / 2025 +26,0 % → kurzem ECB v EUR −15,2 / −16,5 / +35,3 / +11,4 % = web. Od 4. 12. 2024 jde denně s 36BZ.DE (±0,4 p. b.); 1 rok sedí (+2,2 % vs. +2,1 %).' },
   LU0292108619: { r1Do: '2027-06-30', r3Do: '2029-06-30', duvod: 'Xtrackers MSCI EM Latin America Swap (DBX3): ZMĚNA INDEXU 1. 6. 2026 (DWS: factsheet 30. 10. 2026 a oznámení akcionářům, „Stichtag 1. Juni 2026“). Od 25. 3. 2021 do té doby MSCI EM Latin America Low Carbon SRI Leaders (od 26. 11. 2024 pod názvem Low Carbon SRI Selection Capped), teprve potom běžný MSCI EM Latin America. Web k 30. 11. 2026 v EUR 1R +11,0 % / 3R +25,9 % vs. Amundi AMEL +14,8 / +31,5 %; burza DBX3.DE 44,16 → 49,00 = +11,0 % / 38,89 → 49,00 = +26,0 %. Roky podle DWS v USD 2022 +3,4 / 2023 +26,1 / 2024 −29,1 / 2025 +57,0 % → kurzem ECB v EUR +9,8 / +21,7 / −24,6 / +38,8 % = web. Ověřeno 2. 12. 2026.' },
-  IE00BGDQ0L74: 'iShares European Property Yield EUR (Acc) (IPRE): výnos je v pořádku, ŠPATNĚ je název indexu u zdroje – vede třídu na „FTSE EPRA/NAREIT Developed Europe“, fond ale sleduje index BEZ Británie s dividendovým kritériem (iShares, factsheet k 31. 10. 2026: „FTSE EPRA Nareit Developed Europe ex UK Dividend Net Index in EUR“; distribuční třída IQQP má u zdroje správně „… ex UK Dividend+“). Web k 30. 11. 2026 v EUR 1R −5,40 % / 3R +14,3 % = třída IQQP −5,28 / +14,4 % a fondy bez Británie (SPDR ZPRP −5,8 %, Xtrackers XREA −5,4 %); burza IPRE.DE 4,823 → 4,570 = −5,2 %, IQQP.DE −5,2 %. iShares k 31. 10. 2026: fond za rok −8,56 % (index −8,98 %), burza IPRE.DE −8,7 %; 3 roky +23,8 % vs. burza +23,9 %. Trvalé, dokud zdroj název indexu neopraví. Ověřeno 2. 12. 2026. Web kvůli tomu ukazuje u IPRE špatný „Sledovaný index“ – viz ZAMERNA-ROZHODNUTI.md (otevřená oprava).',
+  // iShares European Property Yield Acc (IPRE, IE00BGDQ0L74) tu NENÍ: výnos měl správně, špatně byl název indexu u zdroje.
+  // Opraveno u příčiny – src/lib/opravyIndexu.ts (hlídač opravu uplatní před seskupením, viz `opravy` níže).
   FR0011720911: 'Amundi MSCI China A (CNAA): fond je v pořádku – FYZICKY kopíruje index (Amundi k 24. 11. 2026 v USD: fond 1R −5,83 % vs. index −5,65 %, 3R +20,97 % vs. +22,3 %) a sedí s ostatními fyzickými fondy (web k 30. 11. 2026 v EUR 1R +2,35 % / 3R +28,2 %; iShares 36BZ +2,09 / +28,3 %, HSBC H41K +2,20 / +28,3 %; burza 3R CNAA.PA +27,1 %, 36BZ.DE +27,2 %, H41K.DE +27,4 %). Liší se „medián“: zdroj ho vede na index „MSCI China A“ spolu se SWAPOVÝMI fondy (UBS CNUA, Amundi Core C024), které index trvale překonávají – Amundi Core Swap podle Amundi 1R −0,29 % vs. index −5,65 %, 3R +36,19 % vs. +22,3 %. Trvalý důvod (jiná konstrukce), dokud swapové fondy index překonávají.',
 };
 /** Omlouvá ověřený důvod odchylku za dané období ('r1' | 'r3') ke dni `den` (YYYY-MM-DD, den výnosů fondu)? */
@@ -226,11 +229,12 @@ export function overenoDb(isin, obdobi, den) {
   return !!doKdy && String(den ?? '') <= doKdy;
 }
 /** fondy: [{isin, name, index_name, ter_numeric, return_1y_czk, return_3y_czk, returns_as_of, primary_ticker}],
- *  skryte: Set ISINů, jejichž výnosy web neukazuje. Vrací popisy fondů s hrubou odchylkou. */
-export function odchylkyStejnyIndex(fondy, skryte = new Set(), { prah1 = 8, prah3 = 20, min = 3 } = {}) {
+ *  skryte: Set ISINů, jejichž výnosy web neukazuje; opravy: ověřené opravy názvu indexu (nactiOpravy() – fond se
+ *  seskupí podle opraveného názvu, stejně jako na webu). Vrací popisy fondů s hrubou odchylkou. */
+export function odchylkyStejnyIndex(fondy, skryte = new Set(), { prah1 = 8, prah3 = 20, min = 3, opravy = {} } = {}) {
   const skupiny = new Map();
   for (const f of fondy) {
-    const ix = String(f.index_name ?? '').replace(/[®™]/g, '').replace(/\s+/g, ' ').trim();
+    const ix = String(poOprave(f, opravy) ?? '').replace(/[®™]/g, '').replace(/\s+/g, ' ').trim();
     if (!ix || f.return_1y_czk == null || !f.returns_as_of || JINA_KONSTRUKCE.test(`${f.name} ${ix}`)) continue;
     const k = `${ix}|${f.returns_as_of}`;
     if (!skupiny.has(k)) skupiny.set(k, []);
@@ -276,7 +280,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     }
     let skryte = new Set();
     try { skryte = new Set([...readFileSync('src/lib/vynosNeovereny.ts', 'utf8').matchAll(/'([A-Z]{2}[A-Z0-9]{10})': \{ ticker:/g)].map((m) => m[1])); } catch { /* bez seznamu */ }
-    const n = odchylkyStejnyIndex(fondy, skryte, { prah1: 3, prah3: 7 });
+    let opravy = {};
+    try { opravy = nactiOpravy(); } catch { /* bez oprav */ }
+    const n = odchylkyStejnyIndex(fondy, skryte, { prah1: 3, prah3: 7, opravy });
     console.log(`STEJNÝ INDEX = STEJNÝ VÝNOS, celá databáze (${fondy.length} čerstvých fondů): ${n.length} k prověření`);
     for (const x of n) console.log(`  - ${x}`);
     process.exit(0);

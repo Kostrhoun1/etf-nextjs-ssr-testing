@@ -7,6 +7,7 @@ import { TRHY, ODLEHLA_PB, MIN_VELIKOST_VITEZE, MIN_FONDU, type Trh } from '@/da
 import { RIZIKO_POLE, klicTridy, vynosTridNesedi, type RizikoPole, type VynosTridNesedi } from '@/lib/tridyFondu';
 import { sNeoverenymi } from '@/lib/vynosNeovereny';
 import { jednouZaBuild, vPametiNaCas } from '@/lib/buildMemo';
+import { opravIndexy } from '@/lib/opravyIndexu';
 
 /* Výpočet pro homepage sekci „Nejlevnější, největší a nejvýkonnější ETF podle trhu“.
    Jeden dotaz (~130 fondů) při ISR renderu, nic na návštěvníka. Pravidlo č. 1:
@@ -182,7 +183,7 @@ async function dotazTridy(): Promise<Map<string, TridaVynosNesedi>> {
       .select('isin, name, fund_provider, primary_ticker, returns_as_of, index_name, is_leveraged, return_1y, return_3y, return_5y')
       .gte('scraping_date', nabidkaOd()).not('name', 'is', null).order('isin').range(od, od + 999);
     if (error || !data) throw new Error(`třídy fondů: ${error?.message ?? 'bez dat'}`);
-    radky.push(...(data as Record<string, unknown>[]));
+    radky.push(...opravIndexy(data as Record<string, unknown>[]));
     if (data.length < 1000) break;
   }
   return tridyZRadku(radky);
