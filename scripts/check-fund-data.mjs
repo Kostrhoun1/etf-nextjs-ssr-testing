@@ -27,6 +27,7 @@
 
 import { appendFileSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { vytvorRezim } from './lib/cil.mjs';
+import { kontrolaCistyIndex } from './kontrola-cisty-index.mjs';
 
 const KEY = process.env.SUPABASE_KEY;
 const WEB_URL = process.env.WEB_URL || 'https://etfpruvodce.cz'; // pro test proti lokálnímu buildu
@@ -3696,7 +3697,7 @@ const main = async () => {
         'nejlepsi-defense-etf': (f, t, fo) => /Defen[cs]e|Aerospace/i.test(fo) || /Defen[cs]e|Aerospace/i.test(t),
         'nejlepsi-kyberbezpecnost-etf': (f, t) => /Cyber|Security/i.test(t),
         'nejlepsi-robotika-etf': (f, t) => /Robot|Automation/i.test(t),
-        'nejlepsi-ai-etf': (f) => /Artificial Intelligence|\bAI\b|Machine Learning|Big Data/i.test(f.name) && !/AI Enhanced|AI Optimized/i.test(f.name),
+        'nejlepsi-ai-etf': (f) => /Artificial Intelligence|\bAI\b|Machine Learning|Big Data/i.test(f.name) && !/AI Enhanced|AI Optimized|ESG Machine Learning/i.test(f.name),
         'nejlepsi-komoditni-etf': (f, t, fo) => !/Cryptocurrenc/.test(fo) && !/Bitcoin|Ethereum|Solana|Crypto/i.test(f.name),
         'nejlepsi-zlato-etf': (f, t, fo) => /Gold/.test(fo),
         'nejlepsi-stribro-etf': (f, t, fo) => /Silver/.test(fo),
@@ -3835,6 +3836,25 @@ const main = async () => {
     }
   }
   // --- konec kolo8 zebricky ---
+
+  // --- kolo9 cisty index --- (revize žebříčků 2. 12. 2026; pravidlo č. 1, bod 4 – každá oprava má kontrolu)
+  //  Žebříčky fondů na JEDEN podklad (S&P 500, MSCI World, Nasdaq-100, DAX, STOXX 600, FTSE 100, celý svět, zlato,
+  //  stříbro, bitcoin). Revize našla ve STOXX 600 osm cizích fondů ze 17, v DAX tři ESG varianty, v Nasdaq-100 fond
+  //  s opční strategií. Kontroly výš (kolo6, kolo8 A) jsou seznamy slov psané po konkrétním nálezu; tahle hlídá vlastnost:
+  //  stejný podklad = stejný výnos (po odečtení poplatku). Cizí fond i chybná data tak pozná bez znalosti názvu.
+  //  Celé v scripts/kontrola-cisty-index.mjs (jde pustit samostatně, i proti místní kopii webu).
+  //  Do sobotní přestavby 5. 12. 2026 produkce opravu nemá → nálezy jen jako varování (majitel 5. 11. 2026: e-mail jen
+  //  když je třeba zasáhnout); od 6. 12. poplach.
+  try {
+    const nacti9 = async (cesta) => { try { const r = await fetch(`${WEB_URL}${cesta}`); return r.ok ? await r.text() : ''; } catch { return ''; } };
+    const v9 = await kontrolaCistyIndex({ nacti: nacti9 });
+    const cekaNaNasazeni9 = Date.now() < Date.parse('2026-12-06T00:00:00Z');
+    for (const p of v9.poplach) (cekaNaNasazeni9 ? varovani : poplach).push(cekaNaNasazeni9 ? { ...p, co: `${p.co} (oprava z 2. 12. čeká na sobotní přestavbu 5. 12.)` } : p);
+    varovani.push(...v9.varovani);
+  } catch (e) {
+    varovani.push({ co: `Kontrolu čistého indexu (kolo9) se nepodařilo provést: ${e.message}`, ukazka: [] });
+  }
+  // --- konec kolo9 cisty index ---
 
   // --- audit texty --- (audit nástrojů 22. 10. 2026; pravidlo č. 1, bod 4 – každá oprava má kontrolu)
   //  Statické texty a výpočty na stránkách (src/app/**/page.tsx): V4 /pruvodce (vzorec v kódu; čísla hlídá kolo6 bod 7),

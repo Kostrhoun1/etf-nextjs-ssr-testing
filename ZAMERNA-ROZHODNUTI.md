@@ -1314,3 +1314,38 @@ Majitel 21. 11. 2026: žádné placené služby (Vercel ani Supabase), bez ztrá
   Hlídá check-fund-data (audit naklady B2 – nezávislý vzorec z ceníků) a zlatý případ naklady-47.
 - **/kde-koupit na mobilu: hero bez úvodní věty, autora a „bez provizí“** (jsou od 640 px). Datum ceníků a odpověď
   s kurzem ČNB zůstávají. Záměr: kalkulačka nákladů má být na první obrazovce.
+
+## Žebříčky na jeden index = jen čistý index (revize žebříčků 2. 12. 2026)
+
+**Co se našlo:** ve STOXX 600 bylo 8 ze 17 fondů cizích (sektory Energy +39,7 % za rok, Healthcare, Industrials; ESG, SRI,
+Equal Weight, Top 20), v DAX tři ESG varianty (+12,3 až +12,9 % vedle +7,0 %), v Nasdaq-100 fond s opční strategií
+(„Moderate Buffer“ +7,9 % vedle +14,4 %), v AI Ossiam „Europe ESG Machine Learning“ (strojové učení jen používá).
+Příčina: každý žebříček si vedl vlastní seznam vyřazených slov a tři na něj zapomněly nebo psaly sektory jinak než emitent.
+
+**Pravidlo:** žebříček na jeden index má v `src/lib/etf-data.ts` příznak `cistyIndex: true` (S&P 500, MSCI World,
+Nasdaq-100, DAX, STOXX 600, FTSE 100, celý svět). `filtrKategorie` pak sám vyřadí sektory a faktory, varianty s jinou
+metodikou (ESG, SRI, Equal Weight, Leaders…) i opční, pákové a short strategie (`MIMO_CISTY_INDEX`). ESG varianty mají
+vlastní žebříček (`nejlepsi-esg-etf`), sektory své. **Nepřidávat do indexového žebříčku fond „aby tam nechyběl“.**
+
+**Co vypadá jako chyba, ale je záměr:**
+- **Emerging markets** je v `INDEXOVE` (nemá kartu „Nejvýkonnější“), ale čistý index to NENÍ – je to region. V tabulce
+  zůstávají ex-China, ESG i aktivní fondy (kolo 7). Proto nemá `cistyIndex` a hlídač výnosů ho nekontroluje.
+- **WisdomTree Gold (BULL) a WisdomTree Silver (SLVR)** v žebříčcích zlata a stříbra mají za 3 roky o ~10 p. b. nižší
+  výnos než ostatní. Sledují futures (index „Gold Future“ / „Silver Future“ u zdroje), ne fyzický kov – náklady rolování.
+  Ověřená skutečnost, v `OVERENY_ROZDIL` (scripts/kontrola-cisty-index.mjs).
+- **PEA fondy** (Amundi PEA S&P 500, PEA Monde…) v indexových žebříčcích zůstávají: index kopírují (swapem), jen jsou
+  určené pro francouzský daňový účet. Koupit je může kdokoli.
+- **„TER od X %“ v titulku × karta „Nejnižší poplatek“** se u 4 žebříčků liší (dividendové 0,12 % × 0,25 %, high yield,
+  ropa, Asie a Pacifik). Titulek = nejnižší TER v celé tabulce; karta bere jen fondy nad 100 mil. € bez měnového
+  zajištění a bez fondů se sídlem ve Švýcarsku. Karta to od 2. 12. 2026 říká výslovně („v tabulce je levnější …“).
+  Sjednocení titulku s kartou = změna titulků → až po náběhu v Googlu (ne dřív než po polovině prosince 2026).
+
+**Hlídač:** `scripts/kontrola-cisty-index.mjs` (volá ho denní kontrola, blok „kolo9 cisty index“; jde pustit samostatně
+i proti místní kopii: `node scripts/kontrola-cisty-index.mjs http://localhost:3000`). Tři nezávislé vrstvy:
+1. **výnosy** – stejný podklad = stejný výnos po odečtení poplatku; odchylka ≥ 4 p. b. za rok nebo ≥ 8 p. b. za 3 roky
+   = poplach (cizí fond, nebo chybná data), ≥ 2 / 4,5 p. b. = varování. Nepotřebuje znát žádné slovo z názvu.
+2. **jména** – vlastní výraz pro sektory, varianty a strategie, nezávislý na seznamech v etf-data.ts.
+3. **kód** – `INDEXOVE` (page.tsx) × `cistyIndex` (etf-data.ts) × seznam v hlídači si odpovídají; strukturovaná data
+   začínají stejným fondem jako tabulka; poznámka pod tabulkou nemá datum natvrdo.
+Poplach z vrstvy výnosů se řeší jedním ze tří způsobů: vyřadit fond filtrem, skrýt jeho výnos (`vynosNeovereny.ts`), nebo
+rozdíl nezávisle ověřit a zapsat do `OVERENY_ROZDIL` + sem.
