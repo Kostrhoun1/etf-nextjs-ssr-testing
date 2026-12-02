@@ -1352,11 +1352,48 @@ rozdíl nezávisle ověřit a zapsat do `OVERENY_ROZDIL` + sem.
 
 **Celá databáze (vrstva 4 hlídače):** stejný princip pro všechny fondy se stejným `index_name` u zdroje – noční kontrola
 hlásí jen hrubé odchylky (≥ 8 p. b. za rok / ≥ 20 p. b. za 3 roky) jako varování; jemnější seznam na vyžádání:
-`node scripts/kontrola-cisty-index.mjs --cela-db`. Ověřené případy jsou v `OVERENY_ROZDIL_DB`:
-- **Xtrackers MSCI Europe Information Technology (XS8R, LU0292104469) −22,3 % za rok v EUR**, zatímco iShares ESIT a SPDR
-  SPYK na stejný index +23,9 % a +22,8 %. **Sedí s burzou** (Yahoo XS8R.DE konec 11/2025 105,02 → konec 11/2026 81,97 =
-  −21,9 %; ESIT.DE 8,31 → 10,28 = +23,7 %), takže to není chyba zdroje dat. Rozdíl vznikl postupně mezi 12/2025 a 5/2026,
-  od května se fondy vyvíjejí shodně. Příčina u emitenta neověřena (2. 12. 2026) – dokud ji neznáme, číslo neopravovat
-  ani neskrývat; ověřit ve factsheetu Xtrackers.
-- K prověření (jen rozdíl za 3 roky, zatím neověřeno burzou): Xtrackers MSCI Europe Consumer Staples (DXSK), Industrials
-  (DXSL), Financials (XS7R), MSCI China A (DBX9), Amundi MSCI China A (CNAA).
+`node scripts/kontrola-cisty-index.mjs --cela-db`. Ověřené případy jsou v `OVERENY_ROZDIL_DB`.
+
+**Prověrka 2. 12. 2026 – šest fondů, všechna čísla na webu jsou SPRÁVNĚ (neopravovat, neskrývat).** Ověřeno třemi kroky:
+přepočet z burzovních cen (Yahoo, ceny včetně dividend), dokumenty emitenta (DWS: factsheet a „Information on past
+performance“; Amundi: stránka fondu), smysl (roční výnosy podle emitenta = web na desetinu procenta).
+
+*Fond změnil index – starší výnosy patří jinému indexu než dnešní název:*
+
+| Fond | Změna indexu (podle DWS) | Na webu k 30. 11. 2026 (EUR) | Burza (Yahoo) | Ostatní fondy na dnešní index |
+|---|---|---|---|---|
+| Xtrackers MSCI Europe Information Technology (XS8R, LU0292104469) | 1. 6. 2026: Screened 20-35 Select → 20-35 Capped | 1 rok −22,3 %, 3 roky −28,2 % | −21,9 % / −27,8 % | +23,9 % / +51,1 % (iShares ESIT) |
+| Xtrackers MSCI Europe Consumer Staples (DXSK, LU0292105359) | 1. 6. 2026: Screened → Capped | 3 roky +6,2 % | +6,3 % | +21,8 % (iShares ESIS) |
+| Xtrackers MSCI Europe Industrials (DXSL, LU0292106084) | 1. 6. 2026: Screened → Capped | 3 roky +44,0 % | +44,3 % | +62,0 % (iShares ESIN) |
+| Xtrackers MSCI Europe Financials (XS7R, LU0292103651) | 1. 6. 2026: Screened → Capped | 3 roky +106,3 % | +106,4 % | +116,9 % (iShares ESIF) |
+| Xtrackers MSCI China A (DBX9, LU0292109856) | 4. 12. 2024: FTSE China 50 → MSCI China A Inclusion | 3 roky +45,0 % | +43,8 % | +28,3 % (iShares 36BZ) |
+
+- **Proč je rozdíl u XS8R tak velký:** index „Screened“ měl k 29. 5. 2026 jen **7 titulů a žádné ASML** (SAP 24,3 %, BESI
+  20,2 %, Capgemini 15,2 %, Hexagon 13,5 %, Dassault 13,2 %, Sage 9,7 %, Nemetschek 3,7 % – factsheet DWS). Běžný index má
+  18 titulů a v čele ASML 31,3 %, dále mj. Infineon, Nokia, ASM International, STMicroelectronics (factsheet k 30. 10.
+  2026). Na burze rozdíl proti iShares ESIT narůstal hlavně od 8/2025 do 5/2026; od 4. 6. 2026 se fond denně hýbe stejně
+  jako ESIT (±0,3 p. b.). Proč index „Screened“ ASML neobsahoval, DWS v těchto dokumentech neuvádí.
+- Consumer Staples, Industrials a Financials sledovaly stejnou rodinu indexů „Screened“ (vyřazuje mj. tabák a zbraně –
+  metodika ve factsheetu); výnos za 1 rok už sedí s ostatními fondy do 0,4 p. b.
+- Roční výnosy podle DWS = web: XS8R 2022–2025 −28,8 / +37,3 / +0,7 / −11,7 %; DXSK −10,9 / +2,0 / −8,6 / −2,0 %; DXSL
+  −20,0 / +24,9 / +10,5 / +14,8 %; XS7R −2,8 / +23,6 / +24,8 / +39,3 %; DBX9 (DWS v USD −20,1 / −13,5 / +27,2 / +26,0 %,
+  kurzem ECB v EUR −15,2 / −16,5 / +35,3 / +11,4 %).
+- **Výjimka v hlídači má lhůtu** (`r1Do`, `r3Do`): jakmile starý index vypadne z okna 1 rok (XS8R: 30. 6. 2027) a 3 roky
+  (evropské sektory 30. 6. 2029, DBX9 31. 12. 2027), fond se hlásí znovu. Rozdíl v období, které výjimka nekryje (např.
+  1 rok u DXSK), se hlásí hned – výjimka nezakryje novou chybu dat.
+
+*Fond je v pořádku, liší se skupina, se kterou ho zdroj srovnává:*
+
+- **Amundi MSCI China A (CNAA, FR0011720911): 1 rok +2,35 %, 3 roky +28,2 % v EUR** (v Kč +3,4 / +28,8 %). Fond index
+  kopíruje fyzicky a sedí s ostatními fyzickými fondy (iShares 36BZ +2,09 / +28,3 %, HSBC H41K +2,20 / +28,3 %; burza za
+  3 roky CNAA.PA +27,1 %, 36BZ.DE +27,2 %). Amundi k 24. 11. 2026 v USD: fond za rok −5,83 %, index −5,65 %; za 3 roky
+  +20,97 % vs. +22,3 %. „Medián“ +9,1 / +45,2 % tvoří **swapové fondy** (UBS CNUA, Amundi Core C024), které index čínských
+  akcií A trvale překonávají: Amundi Core Swap podle Amundi za rok −0,29 % při indexu −5,65 %, za 3 roky +36,19 % vs.
+  +22,3 %. Vyšší výnos swapových fondů je tedy také skutečnost (potvrzuje ho emitent i burza), důvod emitent neuvádí.
+  **Neopravovat ani jedno.** Výjimka je trvalá.
+
+*Nový nález stejného druhu:* nejdřív otevřít dokument emitenta „Information on past performance“ (DWS:
+`https://etf.dws.com/Download/Past%20Performance/<ISIN>/LU/EN`) – píše, kdy fond změnil index, a má roční výnosy fondu
+i indexu. Změna indexu → položka s lhůtou v `OVERENY_ROZDIL_DB` + řádek sem. Jemnější seznam 2. 12. 2026 ještě hlásí
+iShares European Property Yield (IPRE, 1 rok −4,5 % vs. +0,8 %) a Xtrackers MSCI EM Latin America Swap (DBX3, 1 rok
++12,1 % vs. +15,4 %) – **neprověřeno**.

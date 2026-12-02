@@ -194,14 +194,35 @@ export async function kontrolaCistyIndex({ nacti, koren = '.' }) {
  * mají mít stejný výnos. 2. 12. 2026 to v 5 212 fondech našlo Xtrackers MSCI Europe Information Technology (XS8R):
  * za rok −22,3 % v EUR, dva fondy na stejný index +22,8 % a +23,9 % – žádná jiná kontrola ho neviděla (není v žádném
  * ručním seznamu trhů a má jedinou třídu). index_name je u zdroje špinavý (useknutý, bez varianty), proto jen HRUBÉ
- * odchylky a jen varování: prověřit u emitenta/burzy → skrýt výnos (src/lib/vynosNeovereny.ts), nebo zapsat sem. */
+ * odchylky a jen varování: prověřit u emitenta/burzy → skrýt výnos (src/lib/vynosNeovereny.ts), nebo zapsat sem.
+ * Prověrka 2. 12. 2026 (6 fondů): žádná chyba zdroje – 5× změna indexu fondu (Xtrackers), 1× fyzický fond ve skupině se
+ * swapovými (Amundi China A). PRVNÍ KROK PŘI NOVÉM NÁLEZU: dokument emitenta „Information on past performance“
+ * (u DWS https://etf.dws.com/Download/Past%20Performance/<ISIN>/LU/EN) – píše, kdy fond změnil index, a roční výnosy. */
 const JINA_KONSTRUKCE = /Buffer|Covered Call|Put ?Write|Leverag|LevDAX|\b[23]x\b|Short|Inverse|Daily|Stak(?:ed|ing)|Hedg|Hdg/i;
-/** Ověřené rozdíly v celé databázi (ISIN → důvod; podrobně v ZAMERNA-ROZHODNUTI.md). */
+/** Ověřené rozdíly v celé databázi (podrobně v ZAMERNA-ROZHODNUTI.md). ISIN → důvod, nebo { duvod, r1Do?, r3Do? }.
+ *  ZMĚNA INDEXU FONDU je dočasný důvod: starý index časem vypadne z okna 1 rok / 3 roky. Proto má položka den, do kdy
+ *  rozdíl za dané období omlouvá (r1Do, r3Do; chybí = neomlouvá vůbec). Po něm se fond hlásí znovu – výjimka tak
+ *  nezakryje budoucí skutečnou chybu dat. Prostý text = trvalý důvod (jiná konstrukce fondu).
+ *  Ověřeno 2. 12. 2026 třemi kroky: přepočet z burzovních cen (Yahoo, adjclose), dokumenty emitenta (factsheet a
+ *  „Information on past performance“ DWS, stránka fondu Amundi), smysl (roční výnosy emitenta = web na desetinu). */
 export const OVERENY_ROZDIL_DB = {
   LU0322252338: 'Xtrackers MSCI Pacific ex Japan 1C (DXS6): ověřeno burzou 20. 10. 2026 – skutečnost',
   LU2755521270: 'Xtrackers MSCI Pacific ex Japan 1D (DXPJ): ověřeno burzou 20. 10. 2026 – skutečnost',
-  LU0292104469: 'Xtrackers MSCI Europe Information Technology (XS8R): za rok −22,3 % v EUR vs. iShares ESIT +23,9 % a SPDR SPYK +22,8 % – ověřeno burzou 2. 12. 2026 (Yahoo XS8R.DE konec 11/2025 105,02 → konec 11/2026 81,97 = −21,9 %; ESIT.DE 8,31 → 10,28 = +23,7 %). Rozdíl vznikl 12/2025–5/2026 postupně (ne jednorázový split), od 5/2026 se fondy vyvíjejí stejně. Příčina neověřena u emitenta (možná změna indexu fondu).',
+  LU0292104469: { r1Do: '2027-06-30', r3Do: '2029-06-30', duvod: 'Xtrackers MSCI Europe Information Technology (XS8R): ZMĚNA INDEXU 1. 6. 2026 (DWS, factsheet 30. 10. 2026 a „Information on past performance“). Do té doby MSCI Europe Information Technology Screened 20-35 Select – k 29. 5. 2026 jen 7 titulů BEZ ASML (SAP 24,3 %, BESI 20,2 %, Capgemini 15,2 %, Hexagon 13,5 %, Dassault 13,2 %, Sage 9,7 %, Nemetschek 3,7 %); nový index 20-35 Capped má 18 titulů, ASML 31,3 %. Web k 30. 11. 2026 v EUR 1R −22,3 % / 3R −28,2 %; burza XS8R.DE 105,02 → 81,97 = −21,9 % / 113,58 → 81,97 = −27,8 % (ESIT.DE +23,7 % / +51,8 %). Roky podle DWS 2022 −28,8 / 2023 +37,3 / 2024 +0,7 / 2025 −11,7 % = web. Od 4. 6. 2026 jde denně s ESIT.DE (±0,3 p. b.).' },
+  LU0292105359: { r3Do: '2029-06-30', duvod: 'Xtrackers MSCI Europe Consumer Staples (DXSK): ZMĚNA INDEXU 1. 6. 2026 (DWS); od 15. 9. 2021 do té doby MSCI Europe Consumer Staples Screened 20-35 Select (rodina indexů vyřazující mj. tabák a zbraně). Web k 30. 11. 2026 v EUR 3R +6,2 % vs. iShares ESIS +21,8 %; burza DXSK.DE 148,20 → 157,48 = +6,3 %, ESIS.DE +22,1 %. Roky podle DWS 2022 −10,9 / 2023 +2,0 / 2024 −8,6 / 2025 −2,0 % = web. 1 rok už sedí (+15,0 % vs. +14,6 %).' },
+  LU0292106084: { r3Do: '2029-06-30', duvod: 'Xtrackers MSCI Europe Industrials (DXSL): ZMĚNA INDEXU 1. 6. 2026 (DWS); od 8. 9. 2021 do té doby MSCI Europe Industrials Screened 20-35 Select. Web k 30. 11. 2026 v EUR 3R +44,0 % vs. iShares ESIN +62,0 %; burza DXSL.DE 141,90 → 204,70 = +44,3 %, ESIN.DE +61,7 %. Roky podle DWS 2022 −20,0 / 2023 +24,9 / 2024 +10,5 / 2025 +14,8 % = web. 1 rok už sedí (+8,1 % vs. +8,4 %).' },
+  LU0292103651: { r3Do: '2029-06-30', duvod: 'Xtrackers MSCI Europe Financials (XS7R): ZMĚNA INDEXU 1. 6. 2026 (DWS); od 1. 9. 2021 do té doby MSCI Europe Financials Screened 20-35 Select. Web k 30. 11. 2026 v EUR 3R +106,3 % vs. iShares ESIF +116,9 %; burza XS7R.DE 42,67 → 88,07 = +106,4 %, ESIF.DE +117,5 %. Roky podle DWS 2022 −2,8 / 2023 +23,6 / 2024 +24,8 / 2025 +39,3 % = web. 1 rok už sedí (+20,0 % vs. +20,2 %).' },
+  LU0292109856: { r3Do: '2027-12-31', duvod: 'Xtrackers MSCI China A (DBX9): ZMĚNA INDEXU 4. 12. 2024 z FTSE China 50 na MSCI China A Inclusion (DWS, factsheet 30. 10. 2026 a „Information on past performance“; dřív Xtrackers FTSE China 50). Web k 30. 11. 2026 v EUR 3R +45,0 % vs. iShares 36BZ +28,3 %; burza DBX9.DE 23,00 → 33,06 = +43,8 %, 36BZ.DE +27,2 %. Roky podle DWS v USD 2022 −20,1 / 2023 −13,5 / 2024 +27,2 / 2025 +26,0 % → kurzem ECB v EUR −15,2 / −16,5 / +35,3 / +11,4 % = web. Od 4. 12. 2024 jde denně s 36BZ.DE (±0,4 p. b.); 1 rok sedí (+2,2 % vs. +2,1 %).' },
+  FR0011720911: 'Amundi MSCI China A (CNAA): fond je v pořádku – FYZICKY kopíruje index (Amundi k 24. 11. 2026 v USD: fond 1R −5,83 % vs. index −5,65 %, 3R +20,97 % vs. +22,3 %) a sedí s ostatními fyzickými fondy (web k 30. 11. 2026 v EUR 1R +2,35 % / 3R +28,2 %; iShares 36BZ +2,09 / +28,3 %, HSBC H41K +2,20 / +28,3 %; burza 3R CNAA.PA +27,1 %, 36BZ.DE +27,2 %, H41K.DE +27,4 %). Liší se „medián“: zdroj ho vede na index „MSCI China A“ spolu se SWAPOVÝMI fondy (UBS CNUA, Amundi Core C024), které index trvale překonávají – Amundi Core Swap podle Amundi 1R −0,29 % vs. index −5,65 %, 3R +36,19 % vs. +22,3 %. Trvalý důvod (jiná konstrukce), dokud swapové fondy index překonávají.',
 };
+/** Omlouvá ověřený důvod odchylku za dané období ('r1' | 'r3') ke dni `den` (YYYY-MM-DD, den výnosů fondu)? */
+export function overenoDb(isin, obdobi, den) {
+  const o = OVERENY_ROZDIL_DB[isin];
+  if (!o) return false;
+  if (typeof o === 'string') return true;
+  const doKdy = o[`${obdobi}Do`];
+  return !!doKdy && String(den ?? '') <= doKdy;
+}
 /** fondy: [{isin, name, index_name, ter_numeric, return_1y_czk, return_3y_czk, returns_as_of, primary_ticker}],
  *  skryte: Set ISINů, jejichž výnosy web neukazuje. Vrací popisy fondů s hrubou odchylkou. */
 export function odchylkyStejnyIndex(fondy, skryte = new Set(), { prah1 = 8, prah3 = 20, min = 3 } = {}) {
@@ -222,12 +243,14 @@ export function odchylkyStejnyIndex(fondy, skryte = new Set(), { prah1 = 8, prah
     const tery = fs.filter((f) => Number(f.ter_numeric) > 0).map((f) => Number(f.ter_numeric));
     const mTer = tery.length ? median(tery) : 0;
     for (const f of fs) {
-      if (skryte.has(f.isin) || OVERENY_ROZDIL_DB[f.isin]) continue;
+      if (skryte.has(f.isin)) continue;
       const dTer = Number(f.ter_numeric) > 0 ? Number(f.ter_numeric) - mTer : 0;
       const d1 = Number(f.return_1y_czk) - m1 + dTer;
       const d3 = m3 != null && f.return_3y_czk != null ? Number(f.return_3y_czk) - m3 + 3 * dTer : null;
-      if (Math.abs(d1) >= prah1 || (d3 != null && Math.abs(d3) >= prah3))
-        ven.push(`${f.isin} ${f.primary_ticker ?? ''} ${String(f.name).slice(0, 48)} – index „${k.split('|')[0].slice(0, 40)}“ (${fs.length} fondů): 1 rok ${cz(Number(f.return_1y_czk))} % vs. medián ${cz(m1)} %`
+      const mimo1 = Math.abs(d1) >= prah1 && !overenoDb(f.isin, 'r1', f.returns_as_of);
+      const mimo3 = d3 != null && Math.abs(d3) >= prah3 && !overenoDb(f.isin, 'r3', f.returns_as_of);
+      if (mimo1 || mimo3)
+        ven.push((OVERENY_ROZDIL_DB[f.isin] ? 'OVĚŘENÝ DŮVOD UŽ TOHLE NEOMLOUVÁ (jiné období, nebo po lhůtě) – ' : '') + `${f.isin} ${f.primary_ticker ?? ''} ${String(f.name).slice(0, 48)} – index „${k.split('|')[0].slice(0, 40)}“ (${fs.length} fondů): 1 rok ${cz(Number(f.return_1y_czk))} % vs. medián ${cz(m1)} %`
           + (d3 != null ? `, 3 roky ${cz(Number(f.return_3y_czk))} % vs. ${cz(m3)} %` : ''));
     }
   }
