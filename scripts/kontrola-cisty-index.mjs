@@ -53,7 +53,7 @@ export const OVERENY_ROZDIL = {
 };
 
 const SEKTOR = /\b(Industrials?|Energy|Health ?care|Financials?|Banks?|Technology|Utilities|Consumer|Materials|Telecom\w*|Insurance|Real Estate|Automobiles?|Chemicals|Media|Retail|Food|Basic Resources|Construction|Travel|Oil|Semiconductors?|Biotech\w*|Defen[cs]e|Aerospace|Infrastructure|Pharma\w*)\b/i;
-const VARIANTA = /\b(ESG|SRI|Screened|Scored|Leaders|Paris|Climate|PAB|CTB|Equal Weight|Islamic|Shariah|Enhanced|Active|Buffer|Covered Call|Put ?Write|Overwrite|Collar|Momentum|Quality|Value|Growth|Min(?:imum)? Vol\w*|Low Vol\w*|Dividend|Top \d+|Small ?Cap|Mid ?Cap|Catholic|Sustainab\w*|Socially|Universal|Selection|Capped|Leverag\w*|LevDAX|Short\w*|Inverse|[23]x|x[23]|VIX)\b/i;
+const VARIANTA = /\b(ESG|SRI|Screened|Scored|Leaders|Paris|Climate|PAB|CTB|Equal Weight|Islamic|Shariah|Enhanced|Active|Buffer|Covered Call|Put ?Write|Overwrite|Collar|Momentum|Quality|Value|Growth|Min(?:imum)? Vol\w*|Low Vol\w*|Dividend|Top \d+|Small ?Cap|Mid ?Cap|Catholic|Sustainab\w*|Socially|Universal|Selection|Min TE|Filtered|Capped|Leverag\w*|LevDAX|Short\w*|Inverse|[23]x|x[23]|VIX)\b/i;
 
 /** Řádky tabulky žebříčku z dat stránky (RSC payload, vlastnost „radky“ komponenty TabulkaFondu). */
 export function radkyZPayloadu(html) {

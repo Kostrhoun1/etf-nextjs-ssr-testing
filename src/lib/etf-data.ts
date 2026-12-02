@@ -1556,6 +1556,9 @@ const BROAD_MARKET_EXCLUDES = [
 const INDEX_VARIANTY = [
   'Equal Weight', 'ESG', ' SRI', 'Screened', 'Scored', 'Leaders', 'Paris', 'Climate', ' PAB', ' CTB',
   'Socially', 'Sustainable', 'Enhanced', ' Active', 'Universal', 'Islamic', 'Shariah', 'Selection', 'Catholic',
+  // Revize 2. 12. 2026 (ověření u emitenta): BNP Paribas Easy „MSCI World Min TE“ sleduje MSCI World Select Filtered
+  // Min TE (index s vyřazenými firmami), ne MSCI World – v názvu fondu to prozradí jen „Min TE“.
+  'Min TE',
 ];
 
 /** Strategie, které index jen používají jako podklad a NEKOPÍRUJÍ ho: opce (Buffer, Covered Call…), výběr části indexu
