@@ -1566,8 +1566,9 @@ po očekávané výplatě a seznam ji nemá, zdroj ji nejspíš nezapočítal a 
 - **Kontrola má vlastní, přísnější kalendář** (`dividendaPoTerminu`: medián všech rozestupů, seznam musí být celý
   pravidelný) než pravidlo v `src/`, které navíc umí fond po změně četnosti (WINC, IS0R). Nesjednocovat.
 
-**Pořadí nasazení:** 1) migrace `scraper/migrace/2026-12-02_dividend_history.sql` v databázi (jeden nullable sloupec, se
-souhlasem majitele), 2) scraper (smí i dřív – sloupec, který v DB není, neposílá). Web na ničem z toho nezávisí.
+**Nasazeno 3. 12. 2026 (souhlas majitele):** migrace `scraper/migrace/2026-12-02_dividend_history.sql` v databázi (jeden
+nullable sloupec; ověřeno – 223 → 224 sloupců, API ho vrací, scraper ho vidí) a scraper sloučen do `main` (etf-astro#9,
+commit 47c22c1). Sloupec se poprvé naplní nočním během 4. 12. 2026. Web na ničem z toho nezávisí.
 
 **Kontroly:** denní kontrola blok „kolo10 dividendy“ část c – sloupec chybí / scraper ho neplní (poplach, když seznam chybí
 u víc než 20 % tříd stažených týž den), třídy po termínu (varování se seznamem), třídy po stropu a třídy s dividendovým
