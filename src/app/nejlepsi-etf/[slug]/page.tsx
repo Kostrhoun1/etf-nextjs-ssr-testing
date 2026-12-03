@@ -236,7 +236,21 @@ function rozdelRiziko(t: string): [string, string] {
 
 /** „Jak vybrat mezi fondy na stejný index“ – fakta, ne doporučení. Desktop: karta se seznamem.
  *  Mobil: jeden kompaktní rozbalovací řádek („1 TER · 2 velikost · …“), ať tabulka začíná výš. */
-function JakVybrat({ druh }: { druh: 'akcie' | 'komodita' | 'krypto' | 'siroke' | 'dividendy' }) {
+/** Kolo 5 (nezávislá začátečnice: „jedna věta obyčejnou češtinou nad tabulkou, čím se fondy liší“). Jen fakta o tom, co
+ *  v seznamu je – žádné doporučení konkrétního fondu (jsme srovnávač). */
+function uvodSeznamu(slug: string, indexova: 'akcie' | 'komodita' | 'krypto' | undefined): string {
+  if (slug === 'nejlepsi-zlato-etf') return 'Na zlato se investuje hlavně přes ETC – kupují se na burze jako ETF a liší se hlavně poplatkem.';
+  if (slug === 'nejlepsi-stribro-etf') return 'Na stříbro se investuje hlavně přes ETC – kupují se na burze jako ETF a liší se hlavně poplatkem.';
+  if (slug === 'nejlepsi-bitcoin-etf') return 'Na bitcoin se investuje přes ETP – kupují se na burze jako ETF a liší se poplatkem a úschovou.';
+  if (indexova === 'akcie') return 'Fondy sledují stejný index – liší se hlavně poplatkem, velikostí a výplatou dividend.';
+  if (slug === 'nejlepsi-dividendove-etf') return 'Fondy vyplácejí dividendy – liší se výší dividendy, celkovým výnosem a poplatkem.';
+  if (slug === 'nejlepsi-etf-2026' || slug === 'nejlevnejsi-etf' || slug === 'nejlepsi-akumulacni-etf' || slug === 'nejlepsi-distribucni-etf')
+    return 'Jsou tu akcie, dluhopisy i komodity – nejdřív rozhoduje, do čeho fond investuje.';
+  if (/dluhopis|high-yield/.test(slug)) return 'Fondy se liší tím, čí dluhopisy drží, na jak dlouho a v jaké měně – pak poplatkem.';
+  return 'Fondy investují do různých trhů – o výnosu rozhoduje hlavně trh, pak poplatek a velikost.';
+}
+
+function JakVybrat({ druh, jenSeznam = false }: { druh: 'akcie' | 'komodita' | 'krypto' | 'siroke' | 'dividendy'; jenSeznam?: boolean }) {
   const nadpis = druh === 'akcie' ? 'Jak vybrat mezi fondy na stejný index' : druh === 'siroke' ? 'Jak vybrat ETF ze žebříčku'
     : druh === 'dividendy' ? 'Jak vybrat dividendové ETF' : 'Jak vybrat mezi produkty na stejný podklad';
   const kdeKoupit: [string, string, React.ReactNode] = ['kde koupit', 'Kde ho koupíte', <>ne každý broker má každý fond. <Link href="/kde-koupit" className="font-medium text-teal-700 underline underline-offset-2 hover:text-teal-800">Kde koupit</Link></>];
@@ -274,6 +288,8 @@ function JakVybrat({ druh }: { druh: 'akcie' | 'komodita' | 'krypto' | 'siroke' 
       ))}
     </ol>
   );
+  // Kolo 5: na mobilu se návod rozbaluje z věty nad seznamem – jen seznam bodů, bez vlastního rozbalovače.
+  if (jenSeznam) return <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 p-3" data-sekce="jak-vybrat">{seznam}</div>;
   return (
     <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50/70" data-sekce="jak-vybrat">
       <details className="group md:hidden">
@@ -794,8 +810,11 @@ export default async function CategoryDetailPreview(
         </section>
 
         {/* VYBRANÉ PODLE DAT – tři fondy, každý s jedním hlavním číslem */}
+        {/* Kolo 5 (nezávislá začátečnice 6,5 i art director 7): na mobilu dlaždice opakovaly první řádek tabulky, odporovaly
+            jejímu řazení a zabíraly první obrazovku → na mobilu se neukazují (v HTML zůstávají, na počítači beze změny).
+            Odpověď, čím se fondy liší, dává na mobilu věta nad seznamem (uvodSeznamu). */}
         {recos.length > 0 && (
-          <section data-sekce="vybrane" className="pb-4 md:pb-8" aria-labelledby="vybrane-h">
+          <section data-sekce="vybrane" className="hidden md:block pb-4 md:pb-8" aria-labelledby="vybrane-h">
             {/* Mobil: nadpis jen pro čtečky – štítky dlaždic („Největší fond“, „Nejnižší poplatek“) mluví samy. */}
             <h2 id="vybrane-h" className="sr-only md:not-sr-only md:mb-2 md:text-xs md:font-semibold md:uppercase md:tracking-wide md:text-slate-500">Vybrané podle dat</h2>
             {/* Kolo 5: karty se neroztahují na výšku nejvyšší karty v řadě (u S&P 500 měla „Největší fond“ velkou prázdnou spodní část). */}
@@ -856,11 +875,21 @@ export default async function CategoryDetailPreview(
           <section data-sekce="tabulka" className="pb-10" aria-labelledby="tabulka-h">
             <TabulkaFondu nadpisId="tabulka-h" radky={radky} celkem={celkem} vychozi={cfg.sortBy === 'ter_numeric' ? 'ter' : 'size'} datum={datumText} srovnavac={srovnavac} prah={prah}
               indexovy={!!indexova}
-              jakVybrat
               bezTypu={/zlato|stribro|bitcoin|komoditni|ropa/.test(slug)}
-              podTabulkou={(
+              nadTabulkou={(
                 <>
-                  <JakVybrat druh={indexova ?? (slug === 'nejlepsi-dividendove-etf' ? 'dividendy' : 'siroke')} />
+                  {/* Kolo 5: jedna věta, čím se fondy liší, a z ní rozbalitelný návod (jeden řádek místo dvou bloků). */}
+                  <details data-uvod-seznamu className="group">
+                    <summary className="cursor-pointer list-none text-[13px] leading-snug text-slate-700 [&::-webkit-details-marker]:hidden">
+                      {uvodSeznamu(slug, indexova)}{' '}
+                      <span className="inline-flex items-center gap-0.5 whitespace-nowrap font-semibold text-teal-700">Jak vybrat<ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" /></span>
+                    </summary>
+                    <div className="mt-2"><JakVybrat jenSeznam druh={indexova ?? (slug === 'nejlepsi-dividendove-etf' ? 'dividendy' : 'siroke')} /></div>
+                  </details>
+                </>
+              )}
+              podTabulkou={souvisi.length > 0 ? (
+                <>
                   {souvisi.length > 0 && (
                     <p className="mt-3 flex flex-col gap-1 text-sm">
                       {souvisi.map((l) => (
@@ -869,7 +898,7 @@ export default async function CategoryDetailPreview(
                     </p>
                   )}
                 </>
-              )}
+              ) : undefined}
               pocetPoznamek={(z.neovereneVynosy.length > 0 ? 1 : 0) + (maEtc ? 1 : 0)}
               poznamky={z.neovereneVynosy.length > 0 || maEtc ? (
                 <>
