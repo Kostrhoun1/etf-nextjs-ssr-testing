@@ -282,7 +282,8 @@ function JakVybrat({ druh, jenSeznam = false }: { druh: 'akcie' | 'komodita' | '
     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-semibold text-teal-800 ring-1 ring-slate-200">{i + 1}</span>
   );
   // Kolo 7 mobilní revize (Markéta): Swap, PEA, IMI, ESG v názvech fondů nebyly nikde vysvětlené.
-  const slovnicek = druh === 'akcie' || druh === 'siroke' || druh === 'dividendy';
+  // Jen na mobilu (rozbalení z věty nad seznamem) – na počítači odsouval tabulku o 146 px (desktop má zůstat beze změny).
+  const slovnicek = jenSeznam && (druh === 'akcie' || druh === 'siroke' || druh === 'dividendy');
   const seznam = (
     <>
       <ol className="space-y-1.5 text-sm text-slate-700">
@@ -510,8 +511,10 @@ function odpovedNahore(d: DataZebricku): { vety: string[]; poznamka: string | nu
   const velky = V && V.velikost != null ? `${jmeno(V)} s${NB}majetkem ${velikostText(V.velikost)}` : null;
   // Kolo 3 (Markéta, dividendové: titulek „TER od 0,12 %“ × věta „nejnižší má FUSD 0,25 %“): když je v žebříčku nižší TER,
   // věta řekne, mezi kterými fondy je to nejnižší (číslo prahu ne – ve větě smí být jen jeden práh; ⓘ za větou ho uvádí).
-  const kdeL = L && d.terOd != null && L.ter !== d.terOd ? ' (mimo švýcarské, malé a měnově zajištěné fondy)' : '';
-  const levny = L ? `${jmeno(L)}${kdeL}: TER ${terText(L.ter)}${dalsiTer(L.stejnyTer)}` : null;
+  // Kolo 8 (Markéta: titulek „TER od 0,12 %“ × úvod „FUSD 0,25 %“) – věta řekne i nejnižší poplatek celého žebříčku.
+  const jinyMin = !!L && d.terOd != null && L.ter !== d.terOd;
+  const kdeL = jinyMin ? ' (mimo švýcarské, malé a měnově zajištěné fondy)' : '';
+  const levny = L ? `${jmeno(L)}${kdeL}: TER ${terText(L.ter)}${dalsiTer(L.stejnyTer)}${jinyMin ? `; v${NB}celém žebříčku je nejnižší ${terText(d.terOd!)}` : ''}` : null;
   const mimoCH = V?.mimoCH ? ' mimo švýcarské fondy' : '';
   let vety: string[];
   if (zamer && !tentyz && (velky || levny)) {
@@ -775,7 +778,7 @@ export default async function CategoryDetailPreview(
 
         {/* ÚVOD – krátký: název, jedna věta, počet fondů a datum. Žádná půlobrazovková infografika. */}
         <section data-sekce="uvod" className="pt-0 md:pt-2 pb-4 md:pb-6">
-          <h1 className="text-[28px] md:text-4xl font-bold tracking-tight leading-tight text-slate-900">{cfg.title}</h1>
+          <h1 className="text-[28px] max-[360px]:text-2xl md:text-4xl font-bold tracking-tight leading-tight text-slate-900">{cfg.title}</h1>
           {/* Odpověď nahoře (SEO/GEO, kolo 6): fakta z dat stránky s datem – počet, nejnižší poplatek, největší fond, výnos v Kč. */}
           {/* Mobil (revize 2. 12. 2026): odpověď má 6–7 řádků a tatáž čísla jsou hned pod ní v kartách → ukazují se 2 řádky
               (datum a počet fondů) a zbytek na klepnutí. Jen vzhled (line-clamp + zaškrtávací pole), v HTML je text celý. */}
