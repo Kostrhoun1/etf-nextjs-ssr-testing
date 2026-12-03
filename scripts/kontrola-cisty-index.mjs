@@ -79,6 +79,7 @@ export function radkyZPayloadu(html) {
       isin: r.isin, nazev: String(r.nazev ?? '').replace(/ /g, ' '), ticker: r.ticker ?? null,
       ter: cislo(r.ter), velikost: cislo(r.velikost), r1: cislo(r.r1?.CZK), r3: cislo(r.r3?.CZK),
       zajisteni: r.zajisteni ?? null, vynosyK: r.vynosyK ?? null,
+      ...(r.div !== undefined ? { div: cislo(r.div) } : {}),
     }));
   } catch { return []; }
 }

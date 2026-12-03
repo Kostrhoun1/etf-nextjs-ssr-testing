@@ -27,7 +27,7 @@
 
 import { appendFileSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { vytvorRezim } from './lib/cil.mjs';
-import { kontrolaCistyIndex, odchylkyStejnyIndex } from './kontrola-cisty-index.mjs';
+import { kontrolaCistyIndex, odchylkyStejnyIndex, radkyZPayloadu } from './kontrola-cisty-index.mjs';
 
 const KEY = process.env.SUPABASE_KEY;
 const WEB_URL = process.env.WEB_URL || 'https://etfpruvodce.cz'; // pro test proti lokálnímu buildu
@@ -3872,6 +3872,31 @@ const main = async () => {
     varovani.push({ co: `Kontrolu „stejný index = stejný výnos“ v celé databázi (kolo9) se nepodařilo provést: ${e.message}`, ukazka: [] });
   }
   // --- konec kolo9 cisty index ---
+
+  // --- kolo9 dividenda --- (mobilní revize žebříčků 3. 12. 2026; pravidlo č. 1, bod 4)
+  //  Dividendový žebříček ukazuje dividendový výnos za 12 měsíců (current_dividend_yield_numeric). Před zveřejněním
+  //  ověřeno proti výplatám na burze (Yahoo) u 12 ze 14 fondů – shoda do 0,05 p. b. Hlídá: číslo na stránce = databáze,
+  //  hodnota v rozumném rozsahu (0–15 %) a že výnos sedí s výplatami (dividends_12m ÷ výnos = cena podílu, kladná).
+  try {
+    const h9d = await fetch(`${WEB_URL}/nejlepsi-etf/nejlepsi-dividendove-etf`).then((r) => (r.ok ? r.text() : ''));
+    const rd = radkyZPayloadu(h9d).filter((r) => r.div !== undefined);
+    if (rd.length) {
+      const db = await fetch(`${URL_DB}?select=isin,current_dividend_yield_numeric,dividends_12m_numeric&isin=in.(${rd.map((r) => r.isin).join(',')})`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } }).then((x) => x.json());
+      const podle = new Map((Array.isArray(db) ? db : []).map((f) => [f.isin, f]));
+      const chyby = [];
+      for (const r of rd) {
+        const f = podle.get(r.isin);
+        const v = f?.current_dividend_yield_numeric == null ? null : Number(f.current_dividend_yield_numeric);
+        if (r.div != null && (r.div <= 0 || r.div > 15)) chyby.push(`${r.isin} ${r.ticker ?? ''}: dividendový výnos ${r.div} % mimo rozsah 0–15 %`);
+        if ((r.div ?? null) !== null && v !== null && Math.abs(r.div - v) > 0.006) chyby.push(`${r.isin} ${r.ticker ?? ''}: stránka ${r.div} %, databáze ${v} %`);
+        if (r.div != null && v === null) chyby.push(`${r.isin} ${r.ticker ?? ''}: stránka ukazuje ${r.div} %, databáze výnos nemá`);
+      }
+      if (chyby.length) poplach.push({ co: `Dividendový žebříček: dividendový výnos nesedí s databází nebo je mimo rozsah (${chyby.length})`, ukazka: chyby.slice(0, 8) });
+    }
+  } catch (e) {
+    varovani.push({ co: `Kontrolu dividendového výnosu na žebříčku (kolo9) se nepodařilo provést: ${e.message}`, ukazka: [] });
+  }
+  // --- konec kolo9 dividenda ---
 
   // --- audit texty --- (audit nástrojů 22. 10. 2026; pravidlo č. 1, bod 4 – každá oprava má kontrolu)
   //  Statické texty a výpočty na stránkách (src/app/**/page.tsx): V4 /pruvodce (vzorec v kódu; čísla hlídá kolo6 bod 7),

@@ -13,7 +13,8 @@ import { datumVynosu, type SDatemVynosu } from '@/lib/datumVynosu';
  *
  * `nejstarsi`: když má některý fond v seznamu starší data než ostatní (o 2+ dny), řekneme to.
  */
-const fmt = (d: Date) => d.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric' });
+// Pevné mezery v datu (kolo 2: na 320 px se „27. / 11.“ lámalo na dva řádky).
+const fmt = (d: Date) => d.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric' }).replace(/ /g, '\u00a0');
 
 export default function AktualnostDat({
   datum,
@@ -36,8 +37,9 @@ export default function AktualnostDat({
       <span>
         {/* Odkaz na metodiku (SEO audit 20. 10. 2026): co „Data k …“ znamená a jak často se obnovují. Vzhled beze změny. */}
         <Link href="/metodika#datum" prefetch={false} title="Co znamená „Data k …“ – metodika" className="whitespace-nowrap hover:underline underline-offset-2">Data k <strong className="font-semibold">{fmt(datum)}</strong></Link>
-        {/* Mobil (revize 2. 12. 2026): krátká verze na jeden řádek – dlouhá se lámala na dva a odsouvala tabulku. */}
-        {starsi && <><span className="sm:hidden"> · některé fondy od {starsi.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' })}</span><span className="hidden sm:inline"> · u některých fondů starší (nejstarší {fmt(starsi)})</span></>}
+        {/* Mobil (revize 2. 12. 2026, kolo 2): jen hlavní datum – fondy s jiným dnem mají štítek „k 27. 11.“ přímo v řádku
+            tabulky, takže každé číslo datum má; dlouhá věta se na telefonu lámala a odsouvala seznam fondů. */}
+        {starsi && <span className="hidden sm:inline"> · u některých fondů starší (nejstarší {fmt(starsi)})</span>}
       </span>
     </p>
   );

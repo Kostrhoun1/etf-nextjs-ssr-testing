@@ -58,6 +58,9 @@ export interface ETFBasicInfo {
   index_name: string | null;
   /** Datum vzniku jako anglický text („8 April 2011“) – rok přes inceptionYear(). */
   inception_date?: string | null;
+  /** Dividendový výnos za posledních 12 měsíců v % (součet výplat ÷ cena, od zdroje k scraping_date). Revize 3. 12. 2026:
+   *  nezávisle ověřeno proti výplatám na burze (Yahoo) u 12 ze 14 fondů dividendového žebříčku – shoda do 0,05 p. b. */
+  current_dividend_yield_numeric?: number | null;
 }
 
 export interface CategoryConfig {
@@ -135,7 +138,8 @@ const ETF_SELECT_FIELDS = `
   index_name,
   inception_date,
   scraping_date,
-  returns_as_of
+  returns_as_of,
+  current_dividend_yield_numeric
 `;
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- builder Supabase dotazu má generický typ podle selectu */

@@ -4,7 +4,7 @@ import { Fragment, useEffect, useMemo, useState } from 'react';
 import { RADKU_TABULKY_VYCHOZI } from '@/lib/zebrickySouvisejici';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { ArrowRight, ArrowDown, ArrowUp, ChevronDown } from 'lucide-react';
+import { ArrowRight, ArrowDown, ArrowUp, ChevronDown, SlidersHorizontal } from 'lucide-react';
 import EmitentLogo from '@/components/home/EmitentLogo';
 import InfoTip from '@/components/design-preview/InfoTip';
 import CompareButton from '@/components/design-preview/CompareButton';
@@ -42,17 +42,24 @@ export interface RadekFondu {
   vynosyPozadu?: boolean;
   /** Švýcarský fond (sídlo CH) – štítek „sídlo CH – ověřte dostupnost u brokera“ (SEO audit 6b). */
   svycarsky?: boolean;
+  /** Výnos záměrně skrytý (nesedí s ostatními fondy na stejný trh / s burzou – src/lib/vynosNeovereny.ts) → u „—“ vysvětlivka. */
+  vynosSkryty?: true;
+  /** Dividendový výnos za 12 měsíců v % – jen na dividendovém žebříčku (undefined = sloupec se neukazuje, null = „—“). */
+  div?: number | null;
   /** Typ produktu ve smíšených žebříčcích („ETC“, „peněžní trh“, „dluhopisy“…); null = akcie / neukazovat. */
   druh?: string | null;
 }
 
-type Klic = 'size' | 'ter' | 'r1' | 'r3';
-const RAZENI: { id: Klic; label: string; mobil: string; kratce: string }[] = [
+type Klic = 'size' | 'ter' | 'r1' | 'r3' | 'div';
+// `uzky` = telefony pod 360 px (kolo 2, art director: „Výnos 1 r.“ se na 360 px lámal a na 320 px přetékal).
+const RAZENI: { id: Klic; label: string; mobil: string; uzky?: string; kratce: string }[] = [
   { id: 'size', label: 'Největší', mobil: 'Největší', kratce: 'velikost fondu' },
   { id: 'ter', label: 'Nejlevnější', mobil: 'Nejlevnější', kratce: 'poplatek ročně' },
-  { id: 'r1', label: 'Výnos 1 rok', mobil: 'Výnos 1 r.', kratce: 'výnos za 12 měs.' },
-  { id: 'r3', label: 'Výnos 3 roky', mobil: 'Výnos 3 r.', kratce: 'výnos za 3 roky' },
+  { id: 'r1', label: 'Výnos 1 rok', mobil: 'Výnos 1 r.', uzky: '1 rok', kratce: 'výnos za 12 měs.' },
+  { id: 'r3', label: 'Výnos 3 roky', mobil: 'Výnos 3 r.', uzky: '3 roky', kratce: 'výnos za 3 roky' },
+  { id: 'div', label: 'Dividenda', mobil: 'Dividenda', uzky: 'Divid.', kratce: 'dividendový výnos za 12 měsíců' },
 ];
+const TIP_DIVIDENDA = 'Dividendový výnos: kolik fond vyplatil za posledních 12 měsíců, v procentech dnešní ceny podílu. Minulé výplaty nezaručují budoucí – fond je může snížit.';
 // Počet řádků ve výchozím pohledu – sdílený se žebříčkem (vypisuje velké fondy, které tabulka hned neukáže).
 const KROK = RADKU_TABULKY_VYCHOZI;
 
@@ -70,7 +77,8 @@ const terUzel = (v: number | null) => (v === 0
 const bezRoku = (d: string) => d.replace(new RegExp(`\\s*${new Date().getFullYear()}$`), '');
 const jeVynos = (k: Klic) => k === 'r1' || k === 'r3';
 const vel = (v: number | null) => (v == null ? '—' : v >= 1000 ? `${cz(v / 1000)}${NB}mld.${NB}€` : `${Math.round(v)}${NB}mil.${NB}€`);
-const barva = (v: number | null) => (v == null ? 'text-slate-400' : v >= 0 ? 'text-emerald-700' : 'text-red-700');
+const barva = (v: number | null) => (v == null ? 'text-slate-500' : v >= 0 ? 'text-emerald-700' : 'text-red-700');
+const TEXT_SKRYTEHO = 'Výnos tohoto fondu neukazujeme: nesedí s ostatními fondy na stejný trh, s jinou třídou téhož fondu nebo s cenou na burze – nejčastěji kvůli opožděné nebo chybné ceně u zdroje dat. Raději žádné číslo než špatné.';
 const n0 = (n: number) => n.toLocaleString('cs-CZ');
 /** Skloňování „fond“ (1 fond, 2–4 fondy, 5+ fondů). */
 const fondu = (n: number) => (n === 1 ? 'fond' : n >= 2 && n <= 4 ? 'fondy' : 'fondů');
@@ -84,7 +92,8 @@ const TIP_ZAJISTENI = 'Měnově zajištěná třída je verze stejného fondu, k
 /** Přepínač – jedna výška (mobil 44 px, desktop 40 px) a jeden aktivní styl pro všechny přepínače v řadě. */
 function Prepinac<T extends string>({ label, moznosti, hodnota, onChange, mrizka }: {
   label: string;
-  moznosti: readonly (readonly [T, string, string?])[];
+  /** [hodnota, popisek, popisek na mobilu?, popisek pod 360 px?] */
+  moznosti: readonly (readonly [T, string, string?, string?])[];
   hodnota: T;
   onChange: (v: T) => void;
   /** Roztáhnout na celou šířku (mobil: řazení ve 4 stejných sloupcích). */
@@ -93,11 +102,14 @@ function Prepinac<T extends string>({ label, moznosti, hodnota, onChange, mrizka
   return (
     <div role="group" aria-label={label}
       className={`${mrizka ? 'grid w-full sm:inline-flex sm:w-auto' : 'inline-flex'} h-11 sm:h-10 gap-0.5 rounded-lg border border-slate-200 bg-white p-0.5`}
-      style={mrizka ? { gridTemplateColumns: `repeat(${moznosti.length}, minmax(0, 1fr))` } : undefined}>
-      {moznosti.map(([id, l, m]) => (
+      // Kolo 2: šířka segmentů podle obsahu (dřív 4 stejné – „Nejlevnější“ se na 320 px nevešel), text se nezalamuje.
+      style={mrizka ? { gridTemplateColumns: `repeat(${moznosti.length}, auto)` } : undefined}>
+      {moznosti.map(([id, l, m, u]) => (
         <button key={id} type="button" aria-pressed={hodnota === id} onClick={() => onChange(id)}
-          className={`h-full rounded-md px-2 sm:px-3 text-[13px] sm:text-sm font-medium leading-tight tabular-nums transition-colors ${hodnota === id ? 'bg-teal-700 text-white' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}>
-          {m ? <><span className="sm:hidden">{m}</span><span className="hidden sm:inline">{l}</span></> : l}
+          className={`h-full whitespace-nowrap rounded-md px-2 sm:px-3 text-[13px] sm:text-sm font-medium leading-tight tabular-nums transition-colors ${hodnota === id ? 'bg-teal-700 text-white' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}>
+          {m
+            ? <>{u ? <><span className="min-[360px]:hidden">{u}</span><span className="hidden min-[360px]:inline sm:hidden">{m}</span></> : <span className="sm:hidden">{m}</span>}<span className="hidden sm:inline">{l}</span></>
+            : l}
         </button>
       ))}
     </div>
@@ -105,8 +117,10 @@ function Prepinac<T extends string>({ label, moznosti, hodnota, onChange, mrizka
 }
 
 export default function TabulkaFondu({
-  radky, celkem, vychozi = 'size', datum, srovnavac, nadpisId, prah, indexovy = false, poznamky, pocetPoznamek = 0, podTabulkou,
+  radky, celkem, vychozi = 'size', datum, srovnavac, nadpisId, prah, indexovy = false, poznamky, pocetPoznamek = 0, podTabulkou, jakVybrat = false,
 }: {
+  /** Pod seznamem je návod „Jak vybrat“ → v záhlaví sloupců na mobilu odkaz na něj (návod byl z první obrazovky pryč). */
+  jakVybrat?: boolean;
   /** Žebříček na jeden podklad (S&P 500, zlato…): fondy se liší hlavně poplatkem → mobilní řádek ukazuje i TER
    *  (revize 2. 12. 2026: výchozí mobilní pohled ukazoval velikost a dvacetkrát skoro stejný výnos). */
   indexovy?: boolean;
@@ -167,7 +181,11 @@ export default function TabulkaFondu({
   const r1 = (r: RadekFondu) => r.r1[cur];
   const r3 = (r: RadekFondu) => r.r3[cur];
   const hodnota = (r: RadekFondu, k: Klic) =>
-    k === 'size' ? r.velikost : k === 'ter' ? (r.ter != null && r.ter > 0 ? r.ter : null) : k === 'r1' ? r1(r) : r3(r);
+    k === 'size' ? r.velikost : k === 'ter' ? (r.ter != null && r.ter > 0 ? r.ter : null) : k === 'div' ? (r.div ?? null) : k === 'r1' ? r1(r) : r3(r);
+  // Dividendový žebříček (revize 3. 12. 2026, obě hodnocení: „dividendový žebříček neukazuje dividendu“): řazení podle
+  // dividendy místo výnosu za 3 roky (ten zůstává v tabulce na počítači), na mobilu dividenda jako druhé číslo v řádku.
+  const sDividendou = radky.some((r) => r.div !== undefined);
+  const razeni = sDividendou ? RAZENI.filter((x) => x.id !== 'r3').sort((a, b) => ['size', 'ter', 'div', 'r1'].indexOf(a.id) - ['size', 'ter', 'div', 'r1'].indexOf(b.id)) : RAZENI.filter((x) => x.id !== 'div');
 
   const vyber = useMemo(() => {
     const f = radky.filter((r) => (typ === 'vse' || r.typ === typ) && (!bezZajisteni || !r.zajisteni));
@@ -215,16 +233,17 @@ export default function TabulkaFondu({
       ? `Ukazujeme ${celkem === 1 ? 'jediný fond' : `všech ${n0(celkem)} ${fondu(celkem)}`}`
       : `Ukazujeme ${n0(vyber.length)} ${typSlovo(typ, vyber.length)}z ${zCeho}`;
 
-  const zobrazene = vyber.slice(0, pocet);
+  // Kolo 2: „Zobrazit další 1“ byl 44px ovladač kvůli jednomu fondu – když zbývá nejvýš 5, ukážou se hned všechny.
+  const zobrazene = vyber.length - pocet <= 5 ? vyber : vyber.slice(0, pocet);
   const oddel = jeVynos(klic) ? zobrazene.findIndex((r) => !!r.vynosyK) : -1;
   const zbyva = vyber.length - zobrazene.length;
 
   // Mobil: dvě čísla nad sebou – hlavní podle řazení a výnos za 1 rok (USP: výnos v Kč i ve výchozím pohledu).
   // Žebříček na jeden podklad: druhé číslo je poplatek (při řazení podle poplatku velikost) – výnos je u všech skoro stejný.
-  const mobilVedlejsi: Klic = indexovy ? (klic === 'ter' ? 'size' : 'ter') : (klic === 'r1' ? 'size' : 'r1');
+  const mobilVedlejsi: Klic = sDividendou ? (klic === 'div' ? 'size' : 'div') : indexovy ? (klic === 'ter' ? 'size' : 'ter') : (klic === 'r1' ? 'size' : 'r1');
   // „3 roky celkem“: bez slova „celkem“ se +80 % četlo jako 80 % ročně (test se začátečnicí 2. 12. 2026).
-  const popisSloupce = (k: Klic) => (k === 'size' ? 'Velikost' : k === 'ter' ? 'Poplatek (TER)' : k === 'r1' ? `1 rok ${curText[cur]}` : `3 roky celkem ${curText[cur]}`);
-  const textHodnoty = (k: Klic, v: number | null, r?: RadekFondu) => (k === 'size' ? vel(v) : k === 'ter' ? (r?.ter === 0 ? terUzel(0) : terF(v)) : pct(v));
+  const popisSloupce = (k: Klic) => (k === 'size' ? 'Velikost' : k === 'ter' ? 'Poplatek (TER)' : k === 'div' ? 'Dividenda ročně' : k === 'r1' ? `1 rok ${curText[cur]}` : `3 roky celkem ${curText[cur]}`);
+  const textHodnoty = (k: Klic, v: number | null, r?: RadekFondu) => (k === 'size' ? vel(v) : k === 'ter' ? (r?.ter === 0 ? terUzel(0) : terF(v)) : k === 'div' ? terF(v) : pct(v));
 
   // Řadicí hlavička: tlačítko a vysvětlivka vedle sebe (InfoTip je tlačítko – nesmí být uvnitř jiného).
   const Hlavicka = ({ k, tip, children }: { k: Klic; tip?: string; children: React.ReactNode }) => (
@@ -238,7 +257,8 @@ export default function TabulkaFondu({
     </span>
   );
 
-  const zmenZajisteni = (skryt: boolean) => { setBezZajisteni(skryt); setPocet(KROK); };
+  // Kolo 2 (Markéta): „zobrazit je“ pod seznamem sbalilo rozbalených 28 řádků na 20 – počet zůstává.
+  const zmenZajisteni = (skryt: boolean) => { setBezZajisteni(skryt); };
 
   return (
     // Mobil (revize 2. 12. 2026): pořadí bloků se liší od desktopu jen vizuálně (flex order) – nadpis, řazení a hned
@@ -247,10 +267,11 @@ export default function TabulkaFondu({
       <div className="order-1 flex items-center justify-between gap-3">
         <h2 id={nadpisId} className="text-xl md:text-2xl font-bold tracking-tight text-slate-900">{nadpis}</h2>
         {/* Mobil: typ fondu a měna výnosů jsou sbalené pod tlačítkem se současným nastavením (šetří 44 px nad seznamem). */}
-        <button type="button" data-filtr-mobil aria-expanded={filtrOtevreny} aria-label="Typ fondu a měna výnosů" onClick={() => setFiltrOtevreny((v) => !v)}
-          className="sm:hidden inline-flex h-9 shrink-0 items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[13px] font-medium text-slate-700">
-          {maOba ? `${typ === 'vse' ? 'Vše' : typ === 'acc' ? 'Akum.' : 'Dist.'} · ` : ''}{cur === 'CZK' ? 'Kč' : cur}
-          <ChevronDown className={`h-4 w-4 text-slate-400 transition-transform ${filtrOtevreny ? 'rotate-180' : ''}`} />
+        {/* Kolo 2: popisek je akce („Filtr“), ne stav („Vše · Kč“); změněné nastavení je vidět za tečkou. */}
+        <button type="button" data-filtr-mobil aria-expanded={filtrOtevreny} aria-label="Filtr: typ fondu a měna výnosů" onClick={() => setFiltrOtevreny((v) => !v)}
+          className={`sm:hidden inline-flex h-10 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-medium ${typ !== 'vse' || cur !== 'CZK' ? 'border-teal-300 bg-teal-50 text-teal-800' : 'border-slate-200 bg-white text-slate-700'}`}>
+          <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+          Filtr{typ !== 'vse' || cur !== 'CZK' ? ` · ${[typ === 'acc' ? 'akumulační' : typ === 'dist' ? 'distribuční' : null, cur !== 'CZK' ? cur : null].filter(Boolean).join(', ')}` : ''}
         </button>
       </div>
       <p className="order-6 md:order-2 mt-3 md:mt-1 md:mb-3 text-sm text-slate-500 leading-relaxed" data-veta-pocty>
@@ -268,16 +289,17 @@ export default function TabulkaFondu({
       {/* Ovládání: řazení, typ, měna – jedna výška, jeden aktivní styl */}
       <div className="order-2 md:order-3 mt-2 md:mt-0 flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
         <Prepinac label="Řazení fondů" mrizka hodnota={klic} onChange={(k) => radit(k)}
-          moznosti={RAZENI.map((r) => [r.id, r.label, r.mobil] as const)} />
+          moznosti={razeni.map((r) => [r.id, r.label, r.mobil, r.uzky] as const)} />
         {/* Mobil: druhá řada přes celou šířku (kolo 6: nerovný pravý okraj vůči řazení nad ní). */}
-        <div className={`${filtrOtevreny ? 'grid' : 'hidden'} gap-2 sm:flex sm:flex-wrap sm:items-center ${maOba ? 'grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : 'grid-cols-1'}`}>
+        {/* Mobil: panel filtru pod sebou, celé české popisky (kolo 2: „Akum./Dist.“ a „CZK“ vedle „Kč“). */}
+        <div className={`${filtrOtevreny ? 'grid' : 'hidden'} grid-cols-1 gap-2 rounded-xl bg-slate-100/70 p-2 sm:bg-transparent sm:p-0 sm:flex sm:flex-wrap sm:items-center`}>
           {maOba && (
             <Prepinac label="Typ fondu" mrizka hodnota={typ} onChange={(t) => { setTyp(t); setPocet(KROK); }}
-              moznosti={[['vse', 'Vše'], ['acc', 'Akumulační', 'Akum.'], ['dist', 'Distribuční', 'Dist.']] as const} />
+              moznosti={[['vse', 'Vše', 'Všechny'], ['acc', 'Akumulační', 'Akumulační'], ['dist', 'Distribuční', 'Distribuční']] as const} />
           )}
-          <span className="flex min-w-0 items-center gap-2 sm:inline-flex">
-            <span className="hidden sm:inline text-xs font-medium text-slate-500">Výnosy v</span>
-            <Prepinac label="Měna výnosů" mrizka hodnota={cur} onChange={setCur} moznosti={CURRENCIES.map((c) => [c, c] as const)} />
+          <span className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-center gap-2 sm:inline-flex">
+            <span className="text-xs font-medium text-slate-500">Výnosy v</span>
+            <Prepinac label="Měna výnosů" mrizka hodnota={cur} onChange={setCur} moznosti={CURRENCIES.map((c) => [c, c, c === 'CZK' ? 'Kč' : c] as const)} />
           </span>
         </div>
       </div>
@@ -292,16 +314,18 @@ export default function TabulkaFondu({
             <span className="text-right"><Hlavicka k="ter" tip="TER = roční poplatek fondu, strhává se z jeho hodnoty. Swapové fondy mohou mít navíc swap poplatek – detail u fondu.">TER</Hlavicka></span>
             <span className="text-right"><Hlavicka k="size">Velikost</Hlavicka></span>
             <span className="text-right"><Hlavicka k="r1" tip={`Celkový výnos za posledních 12 měsíců ${curText[cur]}, k ${datum}. Minulý výnos nezaručuje budoucí.`}>1 rok</Hlavicka></span>
-            <span className="text-right"><Hlavicka k="r3" tip={`Celkový (ne roční) výnos za poslední 3 roky ${curText[cur]}, k ${datum}. Mladší fondy ho nemají („—“).`}>3 roky</Hlavicka></span>
+            {sDividendou
+              ? <span className="text-right"><Hlavicka k="div" tip={`${TIP_DIVIDENDA} Údaj k ${datum}.`}>Dividenda</Hlavicka></span>
+              : <span className="text-right"><Hlavicka k="r3" tip={`Celkový (ne roční) výnos za poslední 3 roky ${curText[cur]}, k ${datum}. Mladší fondy ho nemají („—“).`}>3 roky</Hlavicka></span>}
             <span className="sr-only">Porovnat</span>
           </div>
           {/* Mobil: co znamenají dvě čísla vpravo */}
-          <div className="md:hidden flex items-end justify-between gap-3 px-4 py-2 text-[11px] font-medium leading-tight text-slate-500">
-            <span>Fond</span>
-            <span className="text-right">
-              <span className="block text-slate-700">{popisSloupce(klic)}</span>
-              <span className="block">{popisSloupce(mobilVedlejsi)}</span>
-            </span>
+          <div className="md:hidden flex items-center justify-between gap-3 px-3 py-1.5 text-[11px] font-medium leading-tight text-slate-500">
+            {jakVybrat
+              ? <button type="button" data-jak-vybrat-odkaz onClick={() => { const d = document.querySelector<HTMLDetailsElement>('[data-pod-tabulkou] details'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }}
+                  className="-my-1.5 inline-flex min-h-9 items-center gap-0.5 font-semibold text-teal-700">Jak vybrat? <ArrowDown className="h-3 w-3" /></button>
+              : <span>Fond</span>}
+            <span className="text-right"><span className="text-slate-700">{popisSloupce(klic)}</span> · {popisSloupce(mobilVedlejsi)}</span>
           </div>
         </div>
 
@@ -312,7 +336,8 @@ export default function TabulkaFondu({
             // Třída za názvem („· Acc · USD“) už říká akumulační/distribuční – na mobilu se v řádku pod tím neopakuje.
             const iTr = r.nazev.indexOf('\u00a0· ');
             const tridaTxt = iTr < 0 ? null : r.nazev.slice(iTr + 3);
-            const tridaRikaTyp = !!tridaTxt && /(^|\s)(Acc|Dist)(\s|$)/.test(tridaTxt);
+            // Kolo 2 (obě revize): v řádku vždy české „akumulační / distribuční“, z třídy jen měna („Acc · USD“ → „USD“).
+            const tridaZbytek = tridaTxt ? tridaTxt.split('·').map((x) => x.trim()).filter((x) => x && !/^(Acc|Dist)$/i.test(x)).join(' · ') : '';
             return (
               <Fragment key={r.isin}>
               {i === oddel && (
@@ -341,8 +366,9 @@ export default function TabulkaFondu({
                       {/* Bez tickeru celý ISIN (useknutý „IE…ZB19“ působil jako rozbitý export) */}
                       <span className={r.ticker ? 'font-medium text-slate-600' : 'text-slate-500'}>{r.ticker ?? r.isin}</span>
                       {/* Mobil: rozlišující třída („Acc · USD“) v řádku s tickerem místo vlastního řádku – řádek je o 18 px nižší. */}
-                      {tridaTxt && <span data-trida-mobil className="md:hidden font-medium text-slate-700">· {tridaTxt}</span>}
-                      {r.typ && <span className={tridaRikaTyp ? 'hidden md:inline' : undefined}>· {r.typ === 'acc' ? 'akumulační' : 'distribuční'}</span>}
+
+                      {r.typ && <span>· {r.typ === 'acc' ? 'akumulační' : 'distribuční'}</span>}
+                      {tridaZbytek && <span data-trida-mobil className="md:hidden">· {tridaZbytek}</span>}
                       {r.rok && <span className="hidden md:inline">· od {r.rok}</span>}
                       {r.zajisteni && <span className="rounded bg-amber-50 px-1 text-[11px] font-medium text-amber-800 ring-1 ring-amber-200">zajištěno{r.zajisteni !== 'ano' ? ` ${r.zajisteni}` : ''}</span>}
                       {/* Kolo 7: o 1–3 pracovní dny jinak = neutrální šedé „k 16. 10.“, jantarová jen výrazně pozadu (> 3 prac. dny). */}
@@ -350,19 +376,34 @@ export default function TabulkaFondu({
                         ? <span data-vynosy-k={r.vynosyK} data-vynosy-pozadu title="Zdroj má ceny tohoto fondu o víc než 3 pracovní dny pozadu – jeho výnosy platí k jinému dni než ostatní." className="cursor-help rounded bg-amber-50 px-1 text-[11px] font-medium text-amber-800 ring-1 ring-amber-200">výnosy k {bezRoku(r.vynosyK)}</span>
                         : <span data-vynosy-k={r.vynosyK} title={`Výnosy tohoto fondu platí k ${r.vynosyK} – zdroj má jeho ceny o pár dní jinak než u ostatních.`} className="cursor-help rounded bg-slate-100 px-1 text-[11px] font-medium text-slate-500">k {bezRoku(r.vynosyK)}</span>)}
                       {r.druh && <span className="rounded bg-slate-100 px-1 text-[11px] font-medium text-slate-700 ring-1 ring-slate-200">{r.druh}</span>}
-                      {r.svycarsky && <span className="rounded bg-slate-100 px-1 text-[11px] font-medium text-slate-700 ring-1 ring-slate-200" title="Fond se sídlem ve Švýcarsku (není UCITS) – část brokerů ho českým investorům nenabízí.">sídlo CH – ověřte dostupnost u brokera</span>}
+                      {r.svycarsky && <span className="rounded bg-slate-100 px-1 text-[11px] font-medium text-slate-700 ring-1 ring-slate-200" title="Fond se sídlem ve Švýcarsku (není UCITS) – část brokerů ho českým investorům nenabízí."><span className="md:hidden">sídlo CH · jen část brokerů</span><span className="hidden md:inline">sídlo CH – ověřte dostupnost u brokera</span></span>}
                     </span>
                   </span>
                 </Link>
                 {/* Mobil: hlavní číslo podle řazení + výnos za 1 rok (při řazení podle 1 roku velikost) */}
                 <span className="md:hidden text-right">
-                  <span className={`block text-[15px] font-semibold tabular-nums whitespace-nowrap ${klic === 'r1' || klic === 'r3' ? barva(hlavni) : 'text-slate-900'}`}>{textHodnoty(klic, hlavni, r)}</span>
-                  <span className={`block text-xs tabular-nums whitespace-nowrap ${mobilVedlejsi === 'r1' ? barva(vedl) : 'text-slate-500'}`}>{textHodnoty(mobilVedlejsi, vedl, r)}</span>
+                  <span className={`block text-[15px] font-semibold tabular-nums whitespace-nowrap ${klic === 'r1' || klic === 'r3' ? barva(hlavni) : 'text-slate-900'}`}>
+                    {klic === 'ter' && r.ter === 0
+                      ? <span className="relative z-10 inline-flex items-center gap-0.5">{terF(0)}<InfoTip label={TER_NULA_TEXT}>{null}</InfoTip></span>
+                      : jeVynos(klic) && hlavni == null && r.vynosSkryty
+                        ? <span className="relative z-10 inline-flex items-center gap-0.5">—<InfoTip label={TEXT_SKRYTEHO}>{null}</InfoTip></span>
+                        : textHodnoty(klic, hlavni, r)}
+                  </span>
+                  <span className={`block text-[13px] tabular-nums whitespace-nowrap ${mobilVedlejsi === 'r1' ? barva(vedl) : 'text-slate-600'}`}>
+                    {/* Kolo 2: TER 0 % a skrytý výnos mají vysvětlivku přímo v řádku (nad vrstvou odkazu řádku). */}
+                    {mobilVedlejsi === 'ter' && r.ter === 0
+                      ? <span className="relative z-10 inline-flex items-center gap-0.5">{terF(0)}<InfoTip label={TER_NULA_TEXT}>{null}</InfoTip></span>
+                      : jeVynos(mobilVedlejsi) && vedl == null && r.vynosSkryty
+                        ? <span className="relative z-10 inline-flex items-center gap-0.5">—<InfoTip label={TEXT_SKRYTEHO}>{null}</InfoTip></span>
+                        : textHodnoty(mobilVedlejsi, vedl, r)}
+                  </span>
                 </span>
                 <span className={`hidden md:block text-right text-sm tabular-nums whitespace-nowrap ${klic === 'ter' ? 'font-semibold text-slate-900' : 'text-slate-700'}`}>{terUzel(r.ter)}</span>
                 <span className={`hidden md:block text-right text-sm tabular-nums whitespace-nowrap ${klic === 'size' ? 'font-semibold text-slate-900' : 'text-slate-700'}`}>{vel(r.velikost)}</span>
-                <span className={`hidden md:block text-right text-sm tabular-nums whitespace-nowrap ${barva(r1(r))} ${klic === 'r1' ? 'font-semibold' : ''}`}>{pct(r1(r))}</span>
-                <span className={`hidden md:block text-right text-sm tabular-nums whitespace-nowrap ${barva(r3(r))} ${klic === 'r3' ? 'font-semibold' : ''}`}>{pct(r3(r))}</span>
+                <span title={r1(r) == null && r.vynosSkryty ? TEXT_SKRYTEHO : undefined} className={`hidden md:block text-right text-sm tabular-nums whitespace-nowrap ${barva(r1(r))} ${klic === 'r1' ? 'font-semibold' : ''}`}>{pct(r1(r))}</span>
+                {sDividendou
+                  ? <span className={`hidden md:block text-right text-sm tabular-nums whitespace-nowrap text-slate-700 ${klic === 'div' ? 'font-semibold text-slate-900' : ''}`}>{terF(r.div ?? null)}</span>
+                  : <span title={r3(r) == null && r.vynosSkryty ? TEXT_SKRYTEHO : undefined} className={`hidden md:block text-right text-sm tabular-nums whitespace-nowrap ${barva(r3(r))} ${klic === 'r3' ? 'font-semibold' : ''}`}>{pct(r3(r))}</span>}
                 <span className="hidden md:flex justify-end"><CompareButton isin={r.isin} label={r.ticker ?? r.isin} variant="row" /></span>
               </li>
               </Fragment>
@@ -403,8 +444,8 @@ export default function TabulkaFondu({
       {podTabulkou && <div data-pod-tabulkou className="order-5 mt-2 md:hidden">{podTabulkou}</div>}
       <div className="order-4 md:order-6 mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         {zbyva > 0 ? (
-          <button type="button" onClick={() => setPocet((p) => p + 40)} className="inline-flex items-center gap-1 min-h-11 text-sm font-semibold text-teal-700 hover:text-teal-800">
-            <ChevronDown className="w-4 h-4" /> Zobrazit další {Math.min(40, zbyva)} {zbyva > 40 ? `(zbývá ${zbyva})` : ''}
+          <button type="button" onClick={() => setPocet((p) => p + 40)} className="inline-flex w-full md:w-auto items-center justify-center gap-1 min-h-11 rounded-xl md:rounded-none border border-slate-200 md:border-0 bg-white md:bg-transparent text-sm font-semibold text-teal-700 hover:text-teal-800">
+            <ChevronDown className="w-4 h-4" /> Zobrazit další {Math.min(40, zbyva) + (zbyva - 40 <= 5 && zbyva > 40 ? zbyva - 40 : 0)}<span className="font-normal text-slate-500">{' '}({n0(zobrazene.length)} z {n0(vyber.length)})</span>
           </button>
         ) : castecne ? (
           // 3.4: konec načtených řádků velkého žebříčku – zbytek kategorie je ve srovnávači (odkaz vpravo).
