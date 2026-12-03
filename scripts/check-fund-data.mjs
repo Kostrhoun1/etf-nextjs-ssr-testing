@@ -3768,7 +3768,7 @@ const main = async () => {
       const skupiny8 = new Map();
       for (const f of fondy8) { const k = klic8(f); if (k && f.returns_as_of) skupiny8.set(k, [...(skupiny8.get(k) ?? []), f]); }
       const pomer = (a, b) => Math.abs((1 + a / 100) / (1 + b / 100) - 1) * 100;
-      const vidi = [], jinyDen = [];
+      const vidi = [], jinyDen = [], zCache = [];
       for (const g of skupiny8.values()) {
         if (g.length < 2 || skutecne.some((par) => g.some((f) => par.includes(f.isin)))) continue;
         for (const o of Object.keys(PRAH8)) {
@@ -3779,14 +3779,19 @@ const main = async () => {
             const wa = web8.get(a.isin)[`return_${o}`], wb = web8.get(b.isin)[`return_${o}`];
             if (wa == null || wb == null) continue; // aspoň jedna třída už má „—“
             const popis = `${a.primary_ticker ?? a.isin} ${va.toFixed(1)} % vs ${b.primary_ticker ?? b.isin} ${vb.toFixed(1)} % (${o}; ${String(a.name).slice(0, 45)})`;
-            if (String(a.returns_as_of).slice(0, 10) === String(b.returns_as_of).slice(0, 10)) vidi.push(`${popis} – srovnávač ukazuje obě`);
+            // Srovnávač je v ISR cache (až ~24 h): když čísla, která sám ukazuje, jsou pod prahem, vykreslil je z dřívějších dat
+            // (tehdy v souladu) a pravidlo tříd je při příští obnově posoudí znovu → varování. Poplach jen když se nad práh liší
+            // i čísla na webu (3. 12. 2026: OM3F × SUA0 web −1,6 × −0,2 = 1,4 %, DB o den novější −1,8 × −0,2 = 1,6 %).
+            const webPodPrahem = pomer(Number(wa), Number(wb)) <= PRAH8[o];
+            if (String(a.returns_as_of).slice(0, 10) === String(b.returns_as_of).slice(0, 10)) (webPodPrahem ? zCache : vidi).push(webPodPrahem ? `${popis}; srovnávač z cache ukazuje ${wa} × ${wb} %` : `${popis} – srovnávač ukazuje obě (${wa} × ${wb} %)`);
             else if (pomer(va, vb) > 3 * PRAH8[o] && !neov.has(a.isin) && !neov.has(b.isin)) jinyDen.push(`${popis}, výnosy k ${String(a.returns_as_of).slice(0, 10)} a ${String(b.returns_as_of).slice(0, 10)}`);
           }
         }
       }
-      // Bez vlastní značky nasazení: srovnávač (API) se počítá při každém nasazení znovu a pravidlo tříd je v něm od kola 8.
-      const tridyNasazeny = radky8.some((r) => r.isin === 'LU2089238898' && r._vynX);
-      if (vidi.length) (tridyNasazeny ? poplach : varovani).push({ co: `Třídy téhož fondu ukazují výnosy ke stejnému dni, které se liší nad práh (kolo8 B; pravidlo vynosTridNesedi v src/lib/tridyFondu.ts je nechytilo) – ověřit burzou a doplnit OVERENY_VYNOS_TRIDY / ROZDIL_TRID_SKUTECNY${tridyNasazeny ? '' : ' (produkce ještě bez pravidla)'}: ${vidi.length}`, ukazka: vidi.slice(0, 10) });
+      // Pravidlo tříd je na produkci od kola 8 (9ec4303, ověřeno 3. 12. 2026 – předek nasazení 462d498). Dřívější značka
+      // „PRAR má _vynX“ zastarala, jakmile se PRAR po novém stažení srovnal s PR1R, a z poplachu dělala varování.
+      if (vidi.length) poplach.push({ co: `Třídy téhož fondu ukazují výnosy ke stejnému dni, které se liší nad práh (kolo8 B; pravidlo vynosTridNesedi v src/lib/tridyFondu.ts je nechytilo) – ověřit burzou a doplnit OVERENY_VYNOS_TRIDY / ROZDIL_TRID_SKUTECNY: ${vidi.length}`, ukazka: vidi.slice(0, 10) });
+      if (zCache.length) varovani.push({ co: `Třídy téhož fondu se v DB liší nad práh, srovnávač z cache je ukazuje ještě pod prahem (kolo8 B; pravidlo je posoudí při příští obnově cache – když se v DB rozdíl drží, má mít další den aspoň jedna třída „—“): ${zCache.length}`, ukazka: zCache.slice(0, 10) });
       if (jinyDen.length) varovani.push({ co: `Třídy téhož fondu s výnosy k různým dnům se liší víc, než pohyb trhu za pár dní vysvětlí (kolo8 B) – ověřit burzou, chybnou přidat do NEOVERENE_VYNOSY (druh 'burza'): ${jinyDen.length}`, ukazka: jinyDen.slice(0, 10) });
     } catch (e) {
       varovani.push({ co: `Kontrolu výnosů tříd téhož fondu (kolo8 B) se nepodařilo provést: ${e.message}`, ukazka: [] });

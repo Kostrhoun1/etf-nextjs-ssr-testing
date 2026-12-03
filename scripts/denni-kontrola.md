@@ -304,6 +304,19 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
   u dalšího `"isin"` (zkouška: 6AQQ bez čísla, N1UD s číslem); (4) 5 modelových portfolií „konečnou hodnotu nešlo ověřit“ –
   jednorázový výpadek spojení z Macu (API hned poté 200 za 0,6 s; GitHub běh ho neměl) → volání backtestu až 3 pokusy.
   Usage Vercelu nepřečteno (Chrome nepřipojen, 3. den).
+- 3. 12. 2026 ~10:30–11:30 UTC (denní kontrola, čtvrtek): web běží (200, build 27. 11. 10:33). Scraper dnes v pořádku (5 209 fondů
+  se `scraping_date` 3. 12., výnosy k 1. 12., 0 bez názvu; ranní běh 05:00 ruční záloha 4 h 47 min, plánovaný 10:21 nic nedělal),
+  sync indexů zelený. Usage Vercelu viz tabulka (zapsáno ráno). Plánovaná kontrola dat po opravě 4f3d89a (2. 12. 18:45 UTC) zatím
+  neběžela – běh 2. 12. 13:11 UTC (2 poplachy 6AQQ) byl ještě na starém kódu a oba poplachy už opravila 4f3d89a. Puštěno místně
+  proti produkci (pevná sada; `SUPABASE_KEY` = `NEXT_PUBLIC_SUPABASE_ANON_KEY` z `.env.local`): **bez poplachu**. Nové varování
+  kolo8 B – WGES × XAMB (1R 19,6 × 17,6 %) a OM3F × SUA0 (−1,8 × −0,2 %), třídy téhož fondu ke stejnému dni, „srovnávač ukazuje
+  obě“: web chybu nemá, srovnávač je z cache (~23 h) a sám ukazuje 17,4 × 17,3 % a −1,6 × −0,2 % = pod prahem 1,5 %; nad práh se
+  rozešla až dnešní data DB, pravidlo tříd je při příští obnově skryje. Burza (Xetra, 1. 12. 2025 → 1. 12. 2026, s dividendami):
+  XAMB +18,97 %, WGES +19,1–19,3 %, SUA0 −0,13 %, OM3F −0,24 % → OM3F u zdroje bez dividendy z 19. 11. (kolo7 C ji hlásí, známá
+  třída, zdroj doplní). Kontrola upravena: (1) poplach jen když se nad práh liší i čísla, která srovnávač sám ukazuje, jinak
+  varování „srovnávač z cache“; (2) zrušena zastaralá značka nasazení (PRAR `_vynX`) – pravidlo tříd je v produkci od kola 8
+  (9ec4303 je předkem 462d498), takže skutečný rozdíl na webu je zase poplach, ne varování. Jednorázově (1. místní běh) „kolo7 –
+  neplatná odpověď DB“, v opakovaném běhu ne (dotaz přes curl hned odpověděl) – výpadek spojení.
 - 7. 11. 2026: Fluid CPU 4 h 4 min / 4 h → Vercel ohlásil pozastavení účtu (majitel zvolil čekat, ne platit). Middleware
   zrušen (37 % CPU). **Vypnuté workflow** `zlate-pripady.yml` a `prod-smoke.yml` (šetří CPU) – znovu zapnout
   (`gh workflow enable … --repo Kostrhoun1/etf-nextjs-ssr-testing`), až bude rezerva CPU ≥ 30 min. Je-li web
