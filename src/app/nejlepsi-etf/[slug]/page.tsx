@@ -428,14 +428,21 @@ const nactiZebricek = reactCache(async (slug: string) => {
     : null;
   // Kolo 9 (Markéta: „dvě závorky a dvě nejnižší čísla“): proč mají fondy s nižším poplatkem než karta smůlu – jen typy
   // (švýcarské, malé…), aby úvod mohl říct jednou krátkou větou „Nižší poplatek (od 0,12 %) mají jen švýcarské fondy.“
-  const nizsiDuvody = !castecneNacteno && byTer[0]
-    ? [...new Set(etfs.filter((e) => e.ter_numeric != null && e.ter_numeric > 0 && e.ter_numeric < byTer[0].ter_numeric!).flatMap((e) => [
+  // Kolo 9b (Markéta: „švýcarské nebo malé“ – CHDVD 10 mld. € je švýcarský, ne malý): každý typ s vlastním nejnižším TER.
+  const nizsiDuvody = (() => {
+    if (castecneNacteno || !byTer[0]) return [] as { d: string; od: number }[];
+    const m = new Map<string, number>();
+    for (const e of etfs.filter((x) => x.ter_numeric != null && x.ter_numeric > 0 && x.ter_numeric < byTer[0].ter_numeric!)) {
+      const typy = [
         ...(jeSvycarskyFond(e.isin, e.name) ? ['švýcarské'] : []),
-        ...((e.fund_size_numeric ?? 0) < PRAH_KARET ? ['malé'] : []),
+        ...((e.fund_size_numeric ?? 0) < PRAH_KARET ? [`menší než ${PRAH_KARET}\u00a0mil.\u00a0€`] : []),
         ...(zajisteni(e.name) && !jeZajistKategorie ? ['měnově zajištěné'] : []),
         ...(!EX_NA_KARTACH.has(slug) && EX_VARIANTA.test(e.name) ? ['úžeji zaměřené (ex-…)'] : []),
-      ]))]
-    : [];
+      ];
+      for (const t of typy) m.set(t, Math.min(m.get(t) ?? Infinity, e.ter_numeric!));
+    }
+    return [...m].map(([d, od]) => ({ d, od })).sort((a, b) => a.od - b.od);
+  })();
   const s3 = kandidati.filter((e) => e.return_3y_czk != null);
   const vykonObdobi: '3y' | '1y' = s3.length >= 3 ? '3y' : '1y';
   const byPerf = (vykonObdobi === '3y' ? s3 : kandidati.filter((e) => e.return_1y_czk != null))
@@ -531,8 +538,11 @@ function odpovedNahore(d: DataZebricku): { vety: string[]; poznamka: string | nu
   // Kolo 8 (Markéta: titulek „TER od 0,12 %“ × úvod „FUSD 0,25 %“) – věta řekne i nejnižší poplatek celého žebříčku.
   const jinyMin = !!L && d.terOd != null && L.ter !== d.terOd;
   const duvody = d.nizsiDuvody ?? [];
+  const castiNizsi = duvody.map((x) => (x.d.startsWith('menší') ? `fondy ${x.d} (od ${terText(x.od)})` : `${x.d} fondy (od ${terText(x.od)})`));
   const nizsiVeta = jinyMin
-    ? `Nižší poplatek (od ${terText(d.terOd!)}) mají jen ${duvody.length ? `${duvody.slice(0, -1).join(', ')}${duvody.length > 1 ? ' nebo ' : ''}${duvody[duvody.length - 1]} fondy` : 'fondy, které do výběru nepočítáme'}.`
+    ? (castiNizsi.length
+      ? `Nižší poplatek mají už jen ${castiNizsi.slice(0, -1).join(', ')}${castiNizsi.length > 1 ? ' a ' : ''}${castiNizsi[castiNizsi.length - 1]}.`
+      : `Nižší poplatek (od ${terText(d.terOd!)}) mají jen fondy, které do tohoto srovnání nepočítáme.`)
     : null;
   const levny = L ? `${jmeno(L)}: TER ${terText(L.ter)}${dalsiTer(L.stejnyTer)}` : null;
   const mimoCH = V?.mimoCH ? ' mimo švýcarské fondy' : '';
@@ -838,7 +848,7 @@ export default async function CategoryDetailPreview(
             <span className="md:hidden text-[13px] text-slate-500 inline-flex items-center gap-1">
               {slug === 'nejlevnejsi-etf' ? 'Podle poplatku, ne doporučení' : 'Podle faktů, ne doporučení'}
               {/* Kolo 7 (Markéta): bublina mluvila o „kartách nahoře“, které na mobilu nejsou. */}
-              <InfoTip label={`Nic nedoporučujeme – fondy jen porovnáváme podle faktů. V seznamu ${castecneNacteno ? `je ${cfg.sortBy === 'ter_numeric' ? '300 nejlevnějších' : '300 největších'} z ${celkem.toLocaleString('cs-CZ')} fondů nad ${prah} mil. € (ostatní najdete ve srovnávači)` : `jsou všechny fondy nad ${prah} mil. €`}; seřadíte si ho sami podle velikosti, poplatku nebo výnosu. Pořadí není placené.`}>{null}</InfoTip>
+              <InfoTip label={`Nic nedoporučujeme – fondy jen porovnáváme podle faktů. V seznamu ${castecneNacteno ? `je ${cfg.sortBy === 'ter_numeric' ? '300 nejlevnějších' : '300 největších'} z ${celkem.toLocaleString('cs-CZ')} fondů nad ${prah} mil. € (ostatní najdete ve srovnávači)` : `jsou fondy nad ${prah} mil. € – verze zajištěné proti kurzu a téhož fondu v jiné měně jsou sbalené (počet je nad seznamem)`}; seřadíte si ho sami podle velikosti, poplatku nebo výnosu. Pořadí není placené.`}>{null}</InfoTip>
             </span>
             {/* Kolo 7: počet fondů nejvýš 2× (odpověď nahoře + věta nad tabulkou) – s odpovědí tu zůstává jen práh. */}
             <span data-pocet-fondu={pocetDb ?? undefined} className={`${odpoved.length > 0 ? 'hidden md:inline-flex' : 'inline-flex'} items-center gap-1`}>

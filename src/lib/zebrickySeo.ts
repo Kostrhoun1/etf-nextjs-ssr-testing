@@ -30,7 +30,7 @@ export interface DataZebricku {
   /** Nejnižší TER > 0 v celé kategorii; null = nelze ověřit z dat stránky. */
   terOd: number | null;
   /** Typy fondů s nižším TER než karta (švýcarské, malé…) – úvod žebříčku je vyjmenuje. */
-  nizsiDuvody?: string[];
+  nizsiDuvody?: { d: string; od: number }[];
   /** Karta „Nejnižší poplatek“. */
   nejlevnejsi: (FondSeo & { ter: number; stejnyTer: number }) | null;
   /** Karta „Největší fond“. */

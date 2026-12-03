@@ -396,7 +396,7 @@ export default function TabulkaFondu({
         {/* Mobil: druhá řada přes celou šířku (kolo 6: nerovný pravý okraj vůči řazení nad ní). */}
         {/* Mobil: panel filtru pod sebou, celé české popisky (kolo 2: „Akum./Dist.“ a „CZK“ vedle „Kč“). */}
         <div className={`${filtrOtevreny ? 'grid' : 'hidden'} grid-cols-1 gap-2 rounded-xl bg-slate-100/70 p-2 sm:bg-transparent sm:p-0 sm:flex sm:flex-wrap sm:items-center`}>
-          {maOba && (
+          {maOba && !bezTypu && (
             <Prepinac label="Typ fondu" mrizka hodnota={typ} onChange={(t) => { setTyp(t); setPocet(KROK); }}
               moznosti={[['vse', 'Vše', 'Všechny'], ['acc', 'Akumulační', 'Akumulační'], ['dist', 'Distribuční', 'Distribuční']] as const} />
           )}
@@ -432,7 +432,7 @@ export default function TabulkaFondu({
           // Kolo 8 (obě revize): u fondů na stejný index řadí výnos hlavně šum (den kurzu, měna třídy), ne kvalita fondu.
           ? podklad === 'podobne'
             ? 'Fondy sledují podobné, ne stejné indexy – část rozdílu ve výnosu dává index (např. i s malými firmami), ne kvalita fondu.'
-            : `${podklad === 'podklad' ? 'Produkty sledují stejný podklad' : 'Fondy sledují stejný index'} – rozdíly ve výnosu pod zhruba 0,5 procentního bodu jsou většinou jen šum. Dlouhodobě rozhoduje poplatek.`
+            : `${podklad === 'podklad' ? 'Produkty sledují stejný podklad' : 'Fondy sledují stejný index'} – rozdíly ve výnosu do zhruba půl procenta jsou většinou náhoda (jiný den kurzu, měna třídy). Dlouhodobě rozhoduje poplatek.`
           : 'Nejvyšší výnos za poslední období mívají úzké trhy a sektory – minulý výnos nezaručuje budoucí.'}</p>
       )}
       {klic === 'div' && (
