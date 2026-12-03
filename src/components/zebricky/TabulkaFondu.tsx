@@ -153,7 +153,7 @@ function Prepinac<T extends string>({ label, moznosti, hodnota, onChange, mrizka
 }
 
 export default function TabulkaFondu({
-  radky, celkem, vychozi = 'size', datum, srovnavac, nadpisId, prah, indexovy = false, poznamky, pocetPoznamek = 0, podTabulkou, jakVybrat = false, bezTypu = false, nadTabulkou,
+  radky, celkem, vychozi = 'size', datum, srovnavac, nadpisId, prah, indexovy = false, podklad, poznamky, pocetPoznamek = 0, podTabulkou, jakVybrat = false, bezTypu = false, nadTabulkou,
 }: {
   /** Na mobilu nad seznamem (pod nadpisem): věta, čím se fondy liší, a sbalený návod „Jak vybrat“ (kolo 5). Na počítači skryté. */
   nadTabulkou?: React.ReactNode;
@@ -164,6 +164,8 @@ export default function TabulkaFondu({
   /** Žebříček na jeden podklad (S&P 500, zlato…): fondy se liší hlavně poplatkem → mobilní řádek ukazuje i TER
    *  (revize 2. 12. 2026: výchozí mobilní pohled ukazoval velikost a dvacetkrát skoro stejný výnos). */
   indexovy?: boolean;
+  /** Co mají fondy indexového žebříčku společné – určuje poznámku u řazení podle výnosu (kolo 9: celosvětové ≠ stejný index). */
+  podklad?: 'index' | 'podobne' | 'podklad';
   /** Poznámky k datům ze stránky (skryté výnosy…) – na mobilu se sbalí s poznámkami tabulky pod jedno tlačítko. */
   poznamky?: React.ReactNode;
   pocetPoznamek?: number;
@@ -416,7 +418,9 @@ export default function TabulkaFondu({
       {jeVynos(klic) && (
         <p data-vynos-pozor className="order-3 md:order-4 mt-2 text-[13px] leading-snug text-slate-600">{indexovy
           // Kolo 8 (obě revize): u fondů na stejný index řadí výnos hlavně šum (den kurzu, měna třídy), ne kvalita fondu.
-          ? 'Fondy sledují stejný index – rozdíly ve výnosu pod zhruba 0,5 procentního bodu jsou většinou jen šum. Dlouhodobě rozhoduje poplatek.'
+          ? podklad === 'podobne'
+            ? 'Fondy sledují podobné, ne stejné indexy – část rozdílu ve výnosu dává index (např. i s malými firmami), ne kvalita fondu.'
+            : `${podklad === 'podklad' ? 'Produkty sledují stejný podklad' : 'Fondy sledují stejný index'} – rozdíly ve výnosu pod zhruba 0,5 procentního bodu jsou většinou jen šum. Dlouhodobě rozhoduje poplatek.`
           : 'Nejvyšší výnos za poslední období mívají úzké trhy a sektory – minulý výnos nezaručuje budoucí.'}</p>
       )}
       {klic === 'div' && (

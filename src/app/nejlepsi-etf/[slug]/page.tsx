@@ -226,6 +226,11 @@ const INDEXOVE: Record<string, 'akcie' | 'komodita' | 'krypto'> = {
   'nejlepsi-zlato-etf': 'komodita', 'nejlepsi-stribro-etf': 'komodita', 'nejlepsi-bitcoin-etf': 'krypto',
 };
 
+// Revize 3. 12. 2026 (art director, kolo 9 mobilu): „Fondy sledují stejný index“ na celosvětových ETF neplatí (FTSE All-World,
+// MSCI ACWI, ACWI IMI…), stejně u rozvíjejících se trhů (MSCI EM, EM IMI, FTSE EM). Indexové chování stránky (bez karty
+// „Nejvýkonnější“) zůstává, jen texty říkají „podobné indexy“. Hlídá kontrola „kolo12 stejný index“ v check-fund-data.mjs.
+const VICE_INDEXU = new Set(['nejlepsi-celosvetove-etf', 'nejlepsi-emerging-markets-etf']);
+
 /** Riziko „Hlavička: podrobnosti…“ → [hlavička, zbytek]. Hlavička jde do krátkého bodu, zbytek do rozbalení. */
 function rozdelRiziko(t: string): [string, string] {
   const m = t.match(/^(.{8,90}?)(?::\s|\s[–-]\s|\.\s)([\s\S]+)$/);
@@ -242,6 +247,7 @@ function uvodSeznamu(slug: string, indexova: 'akcie' | 'komodita' | 'krypto' | u
   if (slug === 'nejlepsi-zlato-etf') return 'Na zlato jsou hlavně ETC – kupují se jako ETF a liší se hlavně poplatkem.';
   if (slug === 'nejlepsi-stribro-etf') return 'Na stříbro jsou hlavně ETC – kupují se jako ETF a liší se hlavně poplatkem.';
   if (slug === 'nejlepsi-bitcoin-etf') return 'Na bitcoin jsou ETP – kupují se jako ETF a liší se poplatkem a úschovou.';
+  if (indexova === 'akcie' && VICE_INDEXU.has(slug)) return 'Fondy sledují podobné, ne stejné indexy – liší se šíří indexu, poplatkem a velikostí.';
   if (indexova === 'akcie') return 'Fondy sledují stejný index – liší se poplatkem, velikostí a dividendami.';
   if (slug === 'nejlepsi-dividendove-etf') return 'Fondy vyplácejí dividendy – liší se jejich výší, celkovým výnosem a poplatkem.';
   if (slug === 'nejlepsi-etf-2026' || slug === 'nejlevnejsi-etf' || slug === 'nejlepsi-akumulacni-etf' || slug === 'nejlepsi-distribucni-etf')
@@ -250,8 +256,8 @@ function uvodSeznamu(slug: string, indexova: 'akcie' | 'komodita' | 'krypto' | u
   return 'Fondy investují do různých trhů – o výnosu rozhoduje hlavně trh, pak poplatek.';
 }
 
-function JakVybrat({ druh, jenSeznam = false }: { druh: 'akcie' | 'komodita' | 'krypto' | 'siroke' | 'dividendy'; jenSeznam?: boolean }) {
-  const nadpis = druh === 'akcie' ? 'Jak vybrat mezi fondy na stejný index' : druh === 'siroke' ? 'Jak vybrat ETF ze žebříčku'
+function JakVybrat({ druh, jenSeznam = false, podobne = false }: { druh: 'akcie' | 'komodita' | 'krypto' | 'siroke' | 'dividendy'; jenSeznam?: boolean; podobne?: boolean }) {
+  const nadpis = druh === 'akcie' ? (podobne ? 'Jak vybrat mezi fondy na podobné indexy' : 'Jak vybrat mezi fondy na stejný index') : druh === 'siroke' ? 'Jak vybrat ETF ze žebříčku'
     : druh === 'dividendy' ? 'Jak vybrat dividendové ETF' : 'Jak vybrat mezi produkty na stejný podklad';
   const kdeKoupit: [string, string, React.ReactNode] = ['kde koupit', 'Kde ho koupíte', <>ne každý broker má každý fond. <Link href="/kde-koupit" className="font-medium text-teal-700 underline underline-offset-2 hover:text-teal-800">Kde koupit</Link></>];
   // Kolo 3 (Markéta): návod chyběl právě na širokých žebříčcích (1 780 fondů), kde je výběr nejtěžší. Fakta, ne doporučení.
@@ -898,7 +904,7 @@ export default async function CategoryDetailPreview(
                   </div>
                 );
               })}
-              {indexova && <div className="hidden md:block min-w-0"><JakVybrat druh={indexova} /></div>}
+              {indexova && <div className="hidden md:block min-w-0"><JakVybrat druh={indexova} podobne={VICE_INDEXU.has(slug)} /></div>}
             </div>
             {/* Kolo 3 (Markéta): dlaždice „Nejlevnější 0,25 %“ × tabulka začínající 0,12 % – na mobilu jedna věta pod dlaždicemi
                 (podrobný důvod u konkrétní karty v ⓘ, na počítači pod kartou). */}
@@ -911,6 +917,7 @@ export default async function CategoryDetailPreview(
           <section data-sekce="tabulka" className="pb-10" aria-labelledby="tabulka-h">
             <TabulkaFondu nadpisId="tabulka-h" radky={radky} celkem={celkem} vychozi={cfg.sortBy === 'ter_numeric' ? 'ter' : 'size'} datum={datumText} srovnavac={srovnavac} prah={prah}
               indexovy={!!indexova}
+              podklad={!indexova ? undefined : indexova !== 'akcie' ? 'podklad' : VICE_INDEXU.has(slug) ? 'podobne' : 'index'}
               bezTypu={/zlato|stribro|bitcoin|komoditni|ropa/.test(slug)}
               nadTabulkou={(
                 <>

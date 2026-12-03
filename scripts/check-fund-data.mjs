@@ -3926,6 +3926,30 @@ const main = async () => {
   }
   // --- konec kolo11 stejný TER ---
 
+  // --- kolo12 stejný index --- (mobilní revize žebříčků 3. 12. 2026, art director kolo 9; pravidlo č. 1, bod 4)
+  //  Celosvětové ETF tvrdily „Fondy sledují stejný index“ (FTSE All-World, MSCI ACWI, ACWI IMI…) a rozdíly ve výnosu
+  //  vydávaly za šum. Hlídá: kde stránka říká „stejný index“, musí ho podle bloku „Co v kategorii je“ („Sleduje ho X z Y“)
+  //  sledovat aspoň 80 % fondů žebříčku (názvy indexů od zdroje nejsou jednotné – DAX 7 z 8).
+  try {
+    const stranky12 = ['nejlepsi-sp500-etf', 'nejlepsi-msci-world-etf', 'nejlepsi-nasdaq-etf', 'nejlepsi-celosvetove-etf', 'nejlepsi-dax-etf',
+      'nejlepsi-stoxx600-etf', 'nejlepsi-ftse100-etf', 'nejlepsi-emerging-markets-etf'];
+    const chyby = [];
+    for (const s of stranky12) {
+      const h = await fetch(`${WEB_URL}/nejlepsi-etf/${s}`).then((r) => (r.ok ? r.text() : ''));
+      const t = h.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/<!-- -->|&nbsp;| /g, ' ').replace(/\s+/g, ' ');
+      if (!/Fondy sledují stejný index|mezi fondy na stejný index/.test(t)) continue;
+      const m = [...t.matchAll(/Sleduje ho ([\d ]+) z ([\d ]+) /g)].map((x) => [Number(x[1].replace(/\s/g, '')), Number(x[2].replace(/\s/g, ''))]);
+      const nej = m.reduce((a, b) => (b[0] > a[0] ? b : a), [0, 1]);
+      // Bez bloku „Sleduje ho…“ (stránka s jediným indexem ho neukazuje) se tvrzení z dat stránky ověřit nedá – přeskočit.
+      if (nej[0] / nej[1] < 0.8) chyby.push(`${s}: tvrdí „stejný index“, nejčastější index ale sleduje jen ${nej[0]} z ${nej[1]} fondů`);
+    }
+    // Do nasazení opravy (sobotní přestavba 12. 12.) je produkce známě špatně (celosvětové) → varování, pak poplach.
+    if (chyby.length) (new Date() >= new Date('2026-12-13') ? poplach : varovani).push({ co: `Žebříčky: věta „stejný index“ tam, kde fondy sledují různé indexy (${chyby.length})`, ukazka: chyby });
+  } catch (e) {
+    varovani.push({ co: `Kontrolu „stejný index“ (kolo12) se nepodařilo provést: ${e.message}`, ukazka: [] });
+  }
+  // --- konec kolo12 stejný index ---
+
   // --- audit texty --- (audit nástrojů 22. 10. 2026; pravidlo č. 1, bod 4 – každá oprava má kontrolu)
   //  Statické texty a výpočty na stránkách (src/app/**/page.tsx): V4 /pruvodce (vzorec v kódu; čísla hlídá kolo6 bod 7),
   //  V5 /investovani-pro-deti „ani ne třetina“ (35,2 %), N5 OG obrázek natvrdo, N4 kumulativní „5 let“, V6 odpočet úroků
