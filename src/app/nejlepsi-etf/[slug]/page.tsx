@@ -435,7 +435,7 @@ const nactiZebricek = reactCache(async (slug: string) => {
     for (const e of etfs.filter((x) => x.ter_numeric != null && x.ter_numeric > 0 && x.ter_numeric < byTer[0].ter_numeric!)) {
       const typy = [
         ...(jeSvycarskyFond(e.isin, e.name) ? ['švýcarské'] : []),
-        ...((e.fund_size_numeric ?? 0) < PRAH_KARET ? [`menší než ${PRAH_KARET}\u00a0mil.\u00a0€`] : []),
+        ...((e.fund_size_numeric ?? 0) < PRAH_KARET ? ['malé'] : []),
         ...(zajisteni(e.name) && !jeZajistKategorie ? ['měnově zajištěné'] : []),
         ...(!EX_NA_KARTACH.has(slug) && EX_VARIANTA.test(e.name) ? ['úžeji zaměřené (ex-…)'] : []),
       ];
@@ -531,20 +531,22 @@ function odpovedNahore(d: DataZebricku): { vety: string[]; poznamka: string | nu
   const zamer = zamerZebricku(d.slug);
   const zaklad = `K${NB}${den} ${sloveso} v${NB}žebříčku ${d.celkem.toLocaleString('cs-CZ')} ${fondu(d.celkem)} nad ${d.prah}${NB}mil.${NB}€`;
   // Kolo 4 (Markéta: „ještě 12“, v tabulce 8): počet je z celé kategorie, tabulka velkých žebříčků nese jen 300 fondů.
-  const dalsiTer = (n: number) => (n > 0 ? `, stejný ${n >= 2 && n <= 4 ? 'mají' : 'má'} ještě ${n} ${n === 1 ? 'fond' : n <= 4 ? 'fondy' : 'fondů'} nad ${d.prahKaret}${NB}mil.${NB}€` : '');
+  // Práh karet (100 mil. €) do věty nepatří – úvod smí mít jen jeden práh (kontrola kolo7); vysvětluje ho ⓘ za větou.
+  const dalsiTer = (n: number) => (n > 0 ? `, stejný ${n >= 2 && n <= 4 ? 'mají' : 'má'} ještě ${n} ${n === 1 ? 'další fond' : n <= 4 ? 'další fondy' : 'dalších fondů'}` : '');
   const velky = V && V.velikost != null ? `${jmeno(V)} s${NB}majetkem ${velikostText(V.velikost)}` : null;
   // Kolo 3 (Markéta, dividendové: titulek „TER od 0,12 %“ × věta „nejnižší má FUSD 0,25 %“): když je v žebříčku nižší TER,
   // věta řekne, mezi kterými fondy je to nejnižší (číslo prahu ne – ve větě smí být jen jeden práh; ⓘ za větou ho uvádí).
   // Kolo 8 (Markéta: titulek „TER od 0,12 %“ × úvod „FUSD 0,25 %“) – věta řekne i nejnižší poplatek celého žebříčku.
   const jinyMin = !!L && d.terOd != null && L.ter !== d.terOd;
   const duvody = d.nizsiDuvody ?? [];
-  const castiNizsi = duvody.map((x) => (x.d.startsWith('menší') ? `fondy ${x.d} (od ${terText(x.od)})` : `${x.d} fondy (od ${terText(x.od)})`));
-  const nizsiVeta = jinyMin
+  // Úvod smí mít nejvýš 2 věty (kontrola kolo7) → nižší poplatky jiných typů fondů jako dovětek téže věty.
+  const castiNizsi = duvody.map((x) => `${x.d} fondy (od ${terText(x.od)})`);
+  const nizsiDovetek = jinyMin
     ? (castiNizsi.length
-      ? `Nižší poplatek mají už jen ${castiNizsi.slice(0, -1).join(', ')}${castiNizsi.length > 1 ? ' a ' : ''}${castiNizsi[castiNizsi.length - 1]}.`
-      : `Nižší poplatek (od ${terText(d.terOd!)}) mají jen fondy, které do tohoto srovnání nepočítáme.`)
-    : null;
-  const levny = L ? `${jmeno(L)}: TER ${terText(L.ter)}${dalsiTer(L.stejnyTer)}` : null;
+      ? `; nižší mají už jen ${castiNizsi.slice(0, -1).join(', ')}${castiNizsi.length > 1 ? ' a ' : ''}${castiNizsi[castiNizsi.length - 1]}`
+      : `; nižší (od ${terText(d.terOd!)}) mají jen fondy, které do tohoto srovnání nepočítáme`)
+    : '';
+  const levny = L ? `${jmeno(L)}: TER ${terText(L.ter)}${dalsiTer(L.stejnyTer)}${nizsiDovetek}` : null;
   const mimoCH = V?.mimoCH ? ' mimo švýcarské fondy' : '';
   let vety: string[];
   if (zamer && !tentyz && (velky || levny)) {
@@ -576,9 +578,8 @@ function odpovedNahore(d: DataZebricku): { vety: string[]; poznamka: string | nu
     vety = [prvni];
     if (L && !tentyz) vety.push(`Nejnižší poplatek má ${levny}.`);
   }
-  if (nizsiVeta && levny && vety.some((v) => v.includes(levny))) vety.push(nizsiVeta);
   const poznamka = L || V
-    ? `Největší a nejlevnější fond vybíráme mezi fondy nad ${d.prahKaret}${NB}mil.${NB}€ bez měnového zajištění (nejlevnější s TER vyšším než 0 %).${d.prah !== d.prahKaret ? ` Žebříček sám bere fondy od ${d.prah}${NB}mil.${NB}€.` : ''}`
+    ? `Největší a nejlevnější fond vybíráme mezi fondy nad ${d.prahKaret}${NB}mil.${NB}€ bez měnového zajištění (nejlevnější s TER vyšším než 0 %)${duvody.some((x) => x.d === 'malé') ? `; „malé“ = pod ${d.prahKaret}${NB}mil.${NB}€` : ''}.${d.prah !== d.prahKaret ? ` Žebříček sám bere fondy od ${d.prah}${NB}mil.${NB}€.` : ''}`
     : null;
   return { vety, poznamka };
 }

@@ -138,6 +138,7 @@ export const PRAH_VYNOSU_TRID: Record<VynosTridPole, number> = { return_1y: 1.5,
 /** Třída a období, které jsme NEZÁVISLE ověřili (burza Yahoo s dividendami, kurz k týmž dnům; 22. 10. 2026) – rozhoduje
  *  spor dvou tříd. Hodnota = období, ve kterých třída sedí s burzou (do 1,1 p. b.). */
 export const OVERENY_VYNOS_TRIDY: Readonly<Record<string, readonly VynosTridPole[]>> = {
+  LU1109939865: ['return_1y'], // XHY1 Xtrackers Rolling Target Maturity 2027 EUR HY 1D (3. 12. 2026): DB +0,48 / +0,35 / +1,67 / +2,78 %, XHY1.DE +0,60 / +0,65 / +1,47 / +2,42 %; vadná je třída 1C XRTM (zamrzlá řada, NEOVERENE_VYNOSY)
   LU1931975152: ['return_1y'], // PR1R Amundi Prime Euro Gov Dist: DB −3,42 %, ETFGOV.MI −3,45 % (PRAR Acc DB −0,94 %, PRAR.DE −3,36 %)
   LU1931974775: ['return_1y'], // PR1J Amundi Prime Japan Dist: DB 24,26 %, ETFJAP.MI 23,41 % (PRAJ Acc DB 27,33 %)
   CH0017142719: ['return_1y'], // SMICHA UBS SMI dis: DB 16,69 %, SMICHA.SW 16,31 % CHF = 16,09 % EUR (SMIA acc DB 18,86 %, burza 15,28 % EUR)

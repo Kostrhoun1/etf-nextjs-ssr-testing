@@ -4005,9 +4005,9 @@ const main = async () => {
       const h = await fetch(`${WEB_URL}/nejlepsi-etf/${s}`).then((r) => (r.ok ? r.text() : ''));
       const p = (h.match(/<p data-odpoved="zebricek"[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '').replace(/<[^>]+>/g, '').replace(/<!-- -->|&nbsp;| /g, ' ').replace(/\s+/g, ' ');
       if (/v celé kategorii\)/.test(p)) { stare.push(s); continue; }
-      const m = p.match(/TER (\d+(?:,\d+)?) ?%(?: \(stejný poplatek|, stejný) (?:mají|má) ještě (\d+) \S+ nad (\d+) mil/);
+      const m = p.match(/TER (\d+(?:,\d+)?) ?%(?: \(stejný poplatek|, stejný) (?:mají|má) ještě (\d+) (?:\S+ )?\S+(?: nad (\d+) mil)?/);
       if (!m) continue;
-      const ter = Number(m[1].replace(',', '.')), n = Number(m[2]), prah = Number(m[3]);
+      const ter = Number(m[1].replace(',', '.')), n = Number(m[2]), prah = Number(m[3] ?? 100); // bez prahu ve větě = práh karet 100 mil. € (z ⓘ za větou)
       const celkem = Number((p.match(/v žebříčku ([\d ]+) fond/)?.[1] ?? '').replace(/\s/g, ''));
       const radky = radkyZPayloadu(h);
       if (!radky.length || radky.length < celkem) continue; // tabulka nenese celou kategorii – z ní se počet ověřit nedá
@@ -4037,7 +4037,7 @@ const main = async () => {
       const m = [...t.matchAll(/Sleduje ho ([\d ]+) z ([\d ]+) /g)].map((x) => [Number(x[1].replace(/\s/g, '')), Number(x[2].replace(/\s/g, ''))]);
       const nej = m.reduce((a, b) => (b[0] > a[0] ? b : a), [0, 1]);
       // Bez bloku „Sleduje ho…“ (stránka s jediným indexem ho neukazuje) se tvrzení z dat stránky ověřit nedá – přeskočit.
-      if (nej[0] / nej[1] < 0.8) chyby.push(`${s}: tvrdí „stejný index“, nejčastější index ale sleduje jen ${nej[0]} z ${nej[1]} fondů`);
+      if (m.length && nej[0] / nej[1] < 0.8) chyby.push(`${s}: tvrdí „stejný index“, nejčastější index ale sleduje jen ${nej[0]} z ${nej[1]} fondů`);
     }
     // Do nasazení opravy (sobotní přestavba 12. 12.) je produkce známě špatně (celosvětové) → varování, pak poplach.
     if (chyby.length) (new Date() >= new Date('2026-12-13') ? poplach : varovani).push({ co: `Žebříčky: věta „stejný index“ tam, kde fondy sledují různé indexy (${chyby.length})`, ukazka: chyby });
