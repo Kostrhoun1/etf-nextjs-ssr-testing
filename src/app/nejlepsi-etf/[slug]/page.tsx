@@ -236,9 +236,24 @@ function rozdelRiziko(t: string): [string, string] {
 
 /** „Jak vybrat mezi fondy na stejný index“ – fakta, ne doporučení. Desktop: karta se seznamem.
  *  Mobil: jeden kompaktní rozbalovací řádek („1 TER · 2 velikost · …“), ať tabulka začíná výš. */
-function JakVybrat({ druh }: { druh: 'akcie' | 'komodita' | 'krypto' }) {
-  const nadpis = druh === 'akcie' ? 'Jak vybrat mezi fondy na stejný index' : 'Jak vybrat mezi produkty na stejný podklad';
-  const body: [string, string, React.ReactNode][] = [
+function JakVybrat({ druh }: { druh: 'akcie' | 'komodita' | 'krypto' | 'siroke' | 'dividendy' }) {
+  const nadpis = druh === 'akcie' ? 'Jak vybrat mezi fondy na stejný index' : druh === 'siroke' ? 'Jak vybrat ETF ze žebříčku'
+    : druh === 'dividendy' ? 'Jak vybrat dividendové ETF' : 'Jak vybrat mezi produkty na stejný podklad';
+  const kdeKoupit: [string, string, React.ReactNode] = ['kde koupit', 'Kde ho koupíte', <>ne každý broker má každý fond. <Link href="/kde-koupit" className="font-medium text-teal-700 underline underline-offset-2 hover:text-teal-800">Kde koupit</Link></>];
+  // Kolo 3 (Markéta): návod chyběl právě na širokých žebříčcích (1 780 fondů), kde je výběr nejtěžší. Fakta, ne doporučení.
+  const body: [string, string, React.ReactNode][] = druh === 'siroke' ? [
+    ['trh', 'Trh nebo index', 'na co fond investuje (celý svět, USA, Evropa, jeden sektor…); fondy na různé trhy se liší výnosem i kolísáním'],
+    ['poplatek', 'Poplatek ročně (TER)', 'strhává se každý rok z hodnoty fondu'],
+    ['velikost', 'Velikost fondu', 'spravovaný majetek; malé fondy správci ruší častěji'],
+    ['akum./dist.', 'Akumulační, nebo distribuční', 'dividendy fond reinvestuje, nebo vyplácí'],
+    kdeKoupit,
+  ] : druh === 'dividendy' ? [
+    ['dividenda', 'Dividendový výnos', 'kolik fond vyplatil za posledních 12 měsíců; není zaručený, fond ho může snížit'],
+    ['celkový výnos', 'Celkový výnos', 'dividendy plus změna ceny – vysoká dividenda neznamená vysoký celkový výnos'],
+    ['poplatek', 'Poplatek ročně (TER)', 'strhává se každý rok z hodnoty fondu'],
+    ['daň', 'Daň z dividend', <>vyplacené dividendy se v Česku daní. <Link href="/dane-z-etf" className="font-medium text-teal-700 underline underline-offset-2 hover:text-teal-800">Daně z ETF</Link></>],
+    kdeKoupit,
+  ] : [
     ['TER', 'Poplatek (TER)', 'strhává se každý rok z hodnoty fondu'],
     ['velikost', 'Velikost fondu', 'spravovaný majetek; malé fondy správci ruší častěji'],
     druh === 'akcie'
@@ -246,8 +261,8 @@ function JakVybrat({ druh }: { druh: 'akcie' | 'komodita' | 'krypto' }) {
       : druh === 'krypto'
         // SEO audit 6b (Markéta): u bitcoinu rozhoduje krytí a úschova, ne měnové zajištění.
         ? ['krytí', 'Krytí, úschova a emitent', 'zda je produkt krytý skutečným bitcoinem, kdo ho uschovává a kdo produkt vydává (ETP je dluhový cenný papír emitenta)']
-        : ['zajištění', 'Zajištěná, nebo nezajištěná třída', 'zajištění tlumí kurz dolaru (ne koruny)'],
-    ['kde koupit', 'Kde ho koupíte', <>ne každý broker má každý fond. <Link href="/kde-koupit" className="font-medium text-teal-700 underline underline-offset-2 hover:text-teal-800">Kde koupit</Link></>],
+        : ['zajištění', 'Zajištěná, nebo nezajištěná třída', 'zajištěná třída tlumí výkyvy dolaru vůči euru – vůči koruně ne'],
+    kdeKoupit,
   ];
   const cislo = (i: number) => (
     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-semibold text-teal-800 ring-1 ring-slate-200">{i + 1}</span>
@@ -459,7 +474,10 @@ function odpovedNahore(d: DataZebricku): { vety: string[]; poznamka: string | nu
   const zaklad = `K${NB}${den} ${sloveso} v${NB}žebříčku ${d.celkem.toLocaleString('cs-CZ')} ${fondu(d.celkem)} nad ${d.prah}${NB}mil.${NB}€`;
   const dalsiTer = (n: number) => (n > 0 ? ` (stejný ${n >= 2 && n <= 4 ? 'mají' : 'má'} ještě ${n})` : '');
   const velky = V && V.velikost != null ? `${jmeno(V)} s${NB}majetkem ${velikostText(V.velikost)}` : null;
-  const levny = L ? `${jmeno(L)}: TER ${terText(L.ter)}${dalsiTer(L.stejnyTer)}` : null;
+  // Kolo 3 (Markéta, dividendové: titulek „TER od 0,12 %“ × věta „nejnižší má FUSD 0,25 %“): když je v žebříčku nižší TER,
+  // věta řekne, mezi kterými fondy je to nejnižší (číslo prahu ne – ve větě smí být jen jeden práh; ⓘ za větou ho uvádí).
+  const kdeL = L && d.terOd != null && L.ter !== d.terOd ? ' (mimo švýcarské, malé a měnově zajištěné fondy)' : '';
+  const levny = L ? `${jmeno(L)}${kdeL}: TER ${terText(L.ter)}${dalsiTer(L.stejnyTer)}` : null;
   const mimoCH = V?.mimoCH ? ' mimo švýcarské fondy' : '';
   let vety: string[];
   if (zamer && !tentyz && (velky || levny)) {
@@ -748,7 +766,7 @@ export default async function CategoryDetailPreview(
             {/* Mobil (kolo 2): „podle faktů, ne doporučení“ a datum dat v jednom řádku. */}
             <span className="md:hidden text-[13px] text-slate-500 inline-flex items-center gap-1">
               {slug === 'nejlevnejsi-etf' ? 'Podle poplatku, ne doporučení' : 'Podle faktů, ne doporučení'}
-              <InfoTip label={`${slovoVyberu} = vybíráme podle faktů: ${kriteriaText} (fondy nad ${prahText}). Tabulku si seřadíte sami. Pořadí není placené ani doporučení.`}>{null}</InfoTip>
+              <InfoTip label={`${slovoVyberu} = vybíráme podle faktů. Karty nahoře: ${kriteriaText} (jen fondy nad ${prahText}). Tabulka: všechny fondy nad ${prah} mil. €, seřadíte si ji sami. Pořadí není placené ani doporučení.`}>{null}</InfoTip>
             </span>
             {/* Kolo 7: počet fondů nejvýš 2× (odpověď nahoře + věta nad tabulkou) – s odpovědí tu zůstává jen práh. */}
             <span data-pocet-fondu={pocetDb ?? undefined} className={`${odpoved.length > 0 ? 'hidden md:inline-flex' : 'inline-flex'} items-center gap-1`}>
@@ -773,11 +791,11 @@ export default async function CategoryDetailPreview(
                 „Jak vybrat“ zabíraly ~250 px před tabulkou. Návod je na mobilu pod seznamem fondů (TabulkaFondu podTabulkou). */}
             {/* Kolo 2 (art director): tři dlaždice vedle sebe měly na 375 px 109 px a jména „VanEc…“ – na mobilu jsou v posuvném
                 pásu (třetí vykukuje), dvě zůstávají vedle sebe. Na dlaždici jen štítek, číslo, co číslo znamená a ticker. */}
-            <div className={`${recos.length >= 3 ? '-mx-4 flex snap-x overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:overflow-visible md:px-0' : `grid ${recos.length === 2 ? 'grid-cols-2' : 'grid-cols-1'}`} gap-2 md:gap-3 ${indexova ? 'md:items-start' : 'md:items-stretch'} ${recos.length + (indexova ? 1 : 0) === 2 ? 'md:grid-cols-2 lg:max-w-4xl' : 'md:grid-cols-3'}`}>
+            <div className={`${recos.length >= 3 ? '-mx-4 flex snap-x scroll-px-4 overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:mx-0 md:grid md:overflow-visible md:px-0' : `grid ${recos.length === 2 ? 'grid-cols-2' : 'grid-cols-1'}`} gap-2 md:gap-3 ${indexova ? 'md:items-start' : 'md:items-stretch'} ${recos.length + (indexova ? 1 : 0) === 2 ? 'md:grid-cols-2 lg:max-w-4xl' : 'md:grid-cols-3'}`}>
               {recos.map(({ tag, icon: Icon, etf, hodnota, popis, pravidlo }) => {
                 const tk = tickery.get(etf.isin) ?? zobrazovanyTicker(etf as unknown as Record<string, unknown>);
                 return (
-                  <div key={etf.isin} className={`group relative min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2 md:p-5 md:flex md:flex-col hover:border-teal-300 hover:shadow-sm transition-all ${recos.length >= 3 ? 'w-[9.5rem] shrink-0 snap-start md:w-auto' : ''}`}>
+                  <div key={etf.isin} className={`group relative min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2 md:p-5 md:flex md:flex-col hover:border-teal-300 hover:shadow-sm transition-all ${recos.length >= 3 ? 'w-[42vw] min-w-[8.25rem] max-w-[10rem] shrink-0 snap-start md:w-auto md:max-w-none' : ''}`}>
                     <div className="absolute right-3 top-3 z-10 hidden md:block">
                       <CompareButton isin={etf.isin} label={tk ?? shortName(etf.name)} variant="row" />
                     </div>
@@ -785,13 +803,15 @@ export default async function CategoryDetailPreview(
                       {/* Mobil: krátký štítek malými písmeny („Největší“, „Nejlevnější“, „Nejvýkonnější“) – verzálky se do dlaždice nevešly. */}
                       <span className="order-1 inline-flex items-center gap-1 md:gap-1.5 md:min-h-6 text-[11px] md:text-xs font-semibold md:uppercase leading-tight md:tracking-wide text-teal-700">
                         <Icon className="hidden md:block w-3.5 h-3.5" />
-                        <span className="md:hidden">{KRATCE[tag] ?? tag}</span><span className="hidden md:inline">{tag}</span>
+                        <span className="md:hidden">{Icon === TrendingUp ? 'Nejvyšší výnos' : (KRATCE[tag] ?? tag)}</span><span className="hidden md:inline">{tag}</span>
                       </span>
                       <span className="order-2 md:order-3 mt-0.5 md:mt-3 md:flex md:items-baseline md:justify-between md:gap-3 md:border-t md:border-slate-100 md:pt-3">
-                        <span className={`block text-lg md:text-2xl font-bold tabular-nums whitespace-nowrap ${Icon === TrendingUp ? 'text-emerald-700' : 'text-slate-900'}`}>{hodnota}</span>
+                        {/* Kolo 3 (art director): na mobilu výnos v neutrální barvě – velké zelené číslo působilo jako vítěz/tip. */}
+                        <span className={`block text-lg md:text-2xl font-bold tabular-nums whitespace-nowrap ${Icon === TrendingUp ? 'text-slate-900 md:text-emerald-700' : 'text-slate-900'}`}>{hodnota}</span>
                         <span className="hidden md:inline text-xs text-slate-500 text-right leading-snug">{popis}</span>
                         {/* Mobil: co číslo znamená („majetek fondu“, „poplatek ročně“, „za 3 roky v Kč“) – všechny dlaždice stejná stavba. */}
-                        <span className={`md:hidden block truncate text-[11px] leading-tight text-slate-500 ${pravidlo ? 'pr-4' : ''}`}><span className="text-[12px] font-semibold text-slate-800">{tk ?? etf.isin}</span> · {Icon === TrendingUp ? popis.split(' · ')[0] : Icon === Wallet ? 'ročně' : 'majetek'}</span>
+                        <span className={`md:hidden block truncate text-[11px] leading-tight text-slate-500 ${pravidlo ? 'pr-4' : ''}`}><span className="text-[12px] font-semibold text-slate-800">{tk ?? etf.isin}</span> · {Icon === TrendingUp ? popis.split(' · ')[0].replace('za 3 roky', '3 r.').replace('za 12 měsíců', '1 r.') : Icon === Wallet ? 'ročně' : 'majetek'}</span>
+
                       </span>
                       <span className="order-3 md:order-2 md:mt-2.5 flex items-center gap-2.5 min-w-0">
                         <span className="hidden md:inline-flex"><EmitentLogo nazev={etf.name} size={32} monogram={etf.fund_provider} /></span>
@@ -811,6 +831,11 @@ export default async function CategoryDetailPreview(
               })}
               {indexova && <div className="hidden md:block min-w-0"><JakVybrat druh={indexova} /></div>}
             </div>
+            {/* Kolo 3 (Markéta): dlaždice „Nejlevnější 0,25 %“ × tabulka začínající 0,12 % – na mobilu jedna věta pod dlaždicemi
+                (podrobný důvod u konkrétní karty v ⓘ, na počítači pod kartou). */}
+            {recos.some((r) => r.pravidlo && /V tabulce má (nižší poplatek|vyšší výnos)/.test(r.pravidlo)) && (
+              <p data-karty-vyhrada className="md:hidden mt-1 text-[11px] leading-snug text-slate-600">Tabulka má i fondy s lepším číslem – proč nejsou na kartě, vysvětluje ⓘ.</p>
+            )}
           </section>
         )}
 
@@ -819,10 +844,11 @@ export default async function CategoryDetailPreview(
           <section data-sekce="tabulka" className="pb-10" aria-labelledby="tabulka-h">
             <TabulkaFondu nadpisId="tabulka-h" radky={radky} celkem={celkem} vychozi={cfg.sortBy === 'ter_numeric' ? 'ter' : 'size'} datum={datumText} srovnavac={srovnavac} prah={prah}
               indexovy={!!indexova}
-              jakVybrat={!!indexova}
-              podTabulkou={indexova || souvisi.length > 0 ? (
+              jakVybrat
+              bezTypu={/zlato|stribro|bitcoin|komoditni|ropa/.test(slug)}
+              podTabulkou={(
                 <>
-                  {indexova && <JakVybrat druh={indexova} />}
+                  <JakVybrat druh={indexova ?? (slug === 'nejlepsi-dividendove-etf' ? 'dividendy' : 'siroke')} />
                   {souvisi.length > 0 && (
                     <p className="mt-3 flex flex-col gap-1 text-sm">
                       {souvisi.map((l) => (
@@ -831,7 +857,7 @@ export default async function CategoryDetailPreview(
                     </p>
                   )}
                 </>
-              ) : undefined}
+              )}
               pocetPoznamek={z.neovereneVynosy.length > 0 ? 1 : 0}
               poznamky={z.neovereneVynosy.length > 0 ? (
                 <p key="neoverene" data-vynos-neovereny className="mt-2 text-xs text-slate-500">

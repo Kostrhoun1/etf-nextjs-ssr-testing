@@ -39,7 +39,8 @@ export default function AktualnostDat({
         <Link href="/metodika#datum" prefetch={false} title="Co znamená „Data k …“ – metodika" className="whitespace-nowrap hover:underline underline-offset-2">Data k <strong className="font-semibold">{fmt(datum)}</strong></Link>
         {/* Mobil (revize 2. 12. 2026, kolo 2): jen hlavní datum – fondy s jiným dnem mají štítek „k 27. 11.“ přímo v řádku
             tabulky, takže každé číslo datum má; dlouhá věta se na telefonu lámala a odsouvala seznam fondů. */}
-        {starsi && <span className="hidden sm:inline"> · u některých fondů starší (nejstarší {fmt(starsi)})</span>}
+        {/* Kolo 3 (art director, pravidlo č. 1): výhrada k datům musí být vidět i na mobilu – krátce. */}
+        {starsi && <><span className="sm:hidden"> · část fondů k{'\u00a0'}{starsi.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric' }).replace(/ /g, '\u00a0')}</span><span className="hidden sm:inline"> · u některých fondů starší (nejstarší {fmt(starsi)})</span></>}
       </span>
     </p>
   );
