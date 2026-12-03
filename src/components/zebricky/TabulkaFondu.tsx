@@ -329,6 +329,15 @@ export default function TabulkaFondu({
   // Kolo 9 (art director): štítek dne výnosu na mobilu jen když řádek výnos ukazuje (v řazení Největší/Poplatek tam není);
   // na počítači vždy (sloupce výnosů jsou vidět pořád).
   const stitekVynosu = jeVynos(klic) || jeVynos(mobilVedlejsi) ? '' : 'max-md:hidden';
+  // Rozpětí výnosu za rok mezi fondy seznamu (jen indexové žebříčky, když řádek výnos neukazuje). Jen fondy s výnosy ke dni
+  // dat stránky (bez štítku „výnos k …“) – jiné období by rozpětí roztáhlo.
+  const rozpetiR1 = (() => {
+    if (!indexovy || jeVynos(klic) || jeVynos(mobilVedlejsi)) return null;
+    const v = vyber.filter((x) => !x.vynosyK).map(r1).filter((x): x is number => x != null);
+    if (v.length < 2) return null;
+    const lo = Math.min(...v), hi = Math.max(...v);
+    return pct(lo) === pct(hi) ? pct(lo) : `${pct(lo)} až ${pct(hi)}`;
+  })();
   // „3 roky celkem“: bez slova „celkem“ se +80 % četlo jako 80 % ročně (test se začátečnicí 2. 12. 2026).
   const popisSloupce = (k: Klic) => (k === 'size' ? 'Velikost' : k === 'ter' ? 'Poplatek ročně' : k === 'div' ? 'Dividenda/rok' : k === 'r1' ? `Výnos za 1 rok ${curText[cur]}` : `3 roky celkem ${curText[cur]}`);
   const textHodnoty = (k: Klic, v: number | null, r?: RadekFondu) => (k === 'size' ? vel(v) : k === 'ter' ? (r?.ter === 0 ? terUzel(0) : terF(v)) : k === 'div' ? terF(v) : pct(v));
@@ -399,10 +408,10 @@ export default function TabulkaFondu({
       </div>
 
       {/* Kolo 9 (art director: „úvod slibuje 59 fondů, seznam ukáže 31“ – vysvětlení bylo až pod seznamem): krátce nad seznamem. */}
-      {(castecne || vyber.length !== celkem) && (
+      {(castecne || vyber.length !== celkem || rozpetiR1) && (
         <p data-pocty-nad className="order-3 mt-2 text-[13px] leading-snug text-slate-500 md:hidden">
           {/* Kolo 9 (Markéta: „1 780… 283 z 300… 14… 3“ vypadá jako rozpor): jedno číslo a důvod slovy, podrobnosti pod seznamem. */}
-          V seznamu {n0(vyber.length)} z {n0(celkem)} {fondu(celkem)}
+          {(castecne || vyber.length !== celkem) && <>V seznamu {n0(vyber.length)} z {n0(celkem)} {fondu(celkem)}</>}
           {(() => {
             const proc = [
               castecne ? `načítáme ${n0(radky.length)} ${vychozi === 'ter' ? 'nejlevnějších' : 'největších'}, ostatní jsou ve srovnávači` : null,
@@ -413,6 +422,9 @@ export default function TabulkaFondu({
             // Jedna řádka (kolo 9: dvouřádkové vysvětlení odsouvalo seznam o 44 px) – důvody v bublině, celá věta pod seznamem.
             return proc.length ? <span className="relative z-10">{'\u00a0'}<InfoTip label={`Proč méně: ${proc.join('; ')}. Podrobně pod seznamem.`}>{null}</InfoTip></span> : null;
           })()}
+          {/* Kalibrace 3. 12. 2026 (art director: „výnos v Kč není ve výchozím pohledu“ – naše hlavní přednost): u žebříčků na
+              jeden podklad je výnos fondů skoro stejný, proto v řádku poplatek a tady jedno rozpětí výnosu za rok. */}
+          {rozpetiR1 && <span data-rozpeti-r1 className="block text-slate-600">Výnos za 1 rok {curText[cur]}: <strong className="font-semibold text-slate-800">{rozpetiR1}</strong> <span className="text-slate-500">(rozpětí fondů v seznamu)</span></span>}
         </p>
       )}
       {jeVynos(klic) && (
@@ -594,7 +606,7 @@ export default function TabulkaFondu({
       <div className="order-4 md:order-6 mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         {zbyva > 0 ? (
           <button type="button" onClick={() => { prvniNovy.current = zobrazene.length; setPocet((p) => p + 40); }} className="inline-flex w-full md:w-auto items-center justify-center gap-1 min-h-11 rounded-xl md:rounded-none border border-slate-200 md:border-0 bg-white md:bg-transparent text-sm font-semibold text-teal-700 hover:text-teal-800">
-            <ChevronDown className="w-4 h-4" /> Zobrazit dalších {Math.min(40, zbyva) + (zbyva - 40 <= 5 && zbyva > 40 ? zbyva - 40 : 0)}<span className="font-normal text-slate-500">{' '}· zobrazeno {n0(zobrazene.length)} z {n0(vyber.length)}</span>
+            <ChevronDown className="w-4 h-4" /> Zobrazit dalších {Math.min(40, zbyva) + (zbyva - 40 <= 5 && zbyva > 40 ? zbyva - 40 : 0)}<span className="hidden md:inline font-normal text-slate-500">{' '}· zobrazeno {n0(zobrazene.length)} z {n0(vyber.length)}</span>
           </button>
         ) : castecne ? (
           // 3.4: konec načtených řádků velkého žebříčku – zbytek kategorie je ve srovnávači (odkaz vpravo).
