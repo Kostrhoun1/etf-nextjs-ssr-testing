@@ -3892,6 +3892,8 @@ const main = async () => {
         if (r.div != null && v === null) chyby.push(`${r.isin} ${r.ticker ?? ''}: stránka ukazuje ${r.div} %, databáze výnos nemá`);
       }
       if (chyby.length) poplach.push({ co: `Dividendový žebříček: dividendový výnos nesedí s databází nebo je mimo rozsah (${chyby.length})`, ukazka: chyby.slice(0, 8) });
+      // Kalibrace 3. 12. 2026 (Markéta): častý dotaz tvrdil „dividendový výnos zde neuvádíme jako pevné číslo“, seznam ho přitom ukazuje.
+      if (/neuvádíme jako pevné číslo/.test(h9d)) (new Date() >= new Date('2026-12-13') ? poplach : varovani).push({ co: 'Dividendový žebříček: častý dotaz tvrdí, že dividendový výnos neuvádíme, seznam ho přitom ukazuje', ukazka: [] });
     }
   } catch (e) {
     varovani.push({ co: `Kontrolu dividendového výnosu na žebříčku (kolo9) se nepodařilo provést: ${e.message}`, ukazka: [] });
