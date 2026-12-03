@@ -4,7 +4,7 @@ import { zobrazovanyTicker, platnyTicker, SLOUPCE_TICKERU } from '@/lib/ticker';
 import { CERSTVOST_DNI, nabidkaOd } from '@/lib/etf-data';
 import { nejcastejsiDatumVynosu, datumVynosuIso } from '@/lib/datumVynosu';
 import { TRHY, ODLEHLA_PB, ODLEHLA_PB_JINY_INDEX, JINY_INDEX, MIN_VELIKOST_VITEZE, MIN_FONDU, type Trh } from '@/data/trhyDvojcata';
-import { RIZIKO_POLE, klicTridy, vynosTridNesedi, type RizikoPole, type VynosTridNesedi } from '@/lib/tridyFondu';
+import { RIZIKO_POLE, klicTridy, vynosTridNesedi, KALENDAR_VYPLAT_SKRYVA, type RizikoPole, type VynosTridNesedi } from '@/lib/tridyFondu';
 import { sNeoverenymi } from '@/lib/vynosNeovereny';
 import { jednouZaBuild, vPametiNaCas } from '@/lib/buildMemo';
 
@@ -180,6 +180,51 @@ export const odlehleIsiny = cache(async (): Promise<Set<string>> => {
  * Srovnávač (getScreenerRows) počítá totéž ze svých řádků bez dotazu navíc. Chyba dotazu = prázdná mapa (jako dřív).
  */
 export type TridaVynosNesedi = VynosTridNesedi & { tickery: string[] };
+
+/**
+ * SEZNAMY VÝPLAT distribučních tříd (etf_funds.dividend_history + četnost) pro kalendář výplat (src/lib/kalendarVyplat.ts,
+ * 3. 12. 2026). ZVLÁŠTNÍ dotaz, který SMÍ selhat: sloupec přidává ruční migrace (etf-astro
+ * scraper/migrace/2026-12-02_dividend_history.sql) a explicitní select sloupce, který v tabulce není, vrací chybu – kdyby
+ * byl ve společném dotazu tříd, shodil by všechna pravidla tříd (za běhu) nebo celý build. Chyba / chybějící sloupec =
+ * prázdná mapa → kalendář nic neskrývá (seznam neznámý) a ostatní pravidla běží dál; že sloupec chybí nebo se neplní,
+ * hlásí denní kontrola (scripts/check-fund-data.mjs, blok „kolo10 dividendy“). ~1 700 řádků, jen distribuční třídy.
+ */
+export type HistorieVyplat = Map<string, { distribution_frequency: string | null; dividend_history: unknown }>;
+async function dotazHistorieVyplat(): Promise<HistorieVyplat> {
+  const m: HistorieVyplat = new Map();
+  try {
+    for (let od = 0; od < 20000; od += 1000) {
+      const { data, error } = await supabaseAdmin.from('etf_funds')
+        .select('isin, distribution_frequency, dividend_history')
+        .eq('distribution_policy', 'Distributing').not('dividend_history', 'is', null)
+        .gte('scraping_date', nabidkaOd()).order('isin').range(od, od + 999);
+      if (error || !data) throw new Error(error?.message ?? 'bez dat');
+      for (const r of data as unknown as { isin: string; distribution_frequency: string | null; dividend_history: unknown }[])
+        m.set(r.isin, { distribution_frequency: r.distribution_frequency ?? null, dividend_history: r.dividend_history });
+      if (data.length < 1000) break;
+    }
+  } catch (e) {
+    const zprava = e instanceof Error ? e.message : String(e);
+    // Jen CHYBĚJÍCÍ SLOUPEC (migrace ještě neproběhla; Postgres 42703 „column … does not exist“) se bere jako „seznamy
+    // nejsou“. Jiná chyba (síť, výpadek DB) se nespolkne: při buildu po 3 pokusech build spadne (raději nenasadit než
+    // upéct 30denní stránky bez kontroly – src/lib/buildMemo.ts), za běhu ji zachytí volající (prázdná mapa na 1 pokus).
+    if (!/42703|does not exist|dividend_history/i.test(zprava)) throw e;
+    console.warn(`[kalendář výplat] sloupec dividend_history v etf_funds není (${zprava}) – kalendář výplat se nepoužije`);
+    return new Map();
+  }
+  return m;
+}
+/** Při buildu jednou za proces, za běhu nejvýš TRIDY_TTL_MS v paměti instance (stejně jako třídy fondů).
+ *  Dokud web podle kalendáře neskrývá (KALENDAR_VYPLAT_SKRYVA = false, rozhodnutí majitele 3. 12. 2026), NENAČÍTÁ SE NIC –
+ *  žádný dotaz ani přenos dat navíc. */
+export const historieVyplat = cache(async (): Promise<HistorieVyplat> =>
+  !KALENDAR_VYPLAT_SKRYVA ? new Map() : jednouZaBuild('historieVyplat', dotazHistorieVyplat) ?? vPametiNaCas('historieVyplat', TRIDY_TTL_MS, dotazHistorieVyplat).catch(() => new Map()));
+/** Řádky fondů doplněné o seznam výplat a četnost (jen distribuční třídy se seznamem). */
+export function sHistoriiVyplat<T extends Record<string, unknown>>(radky: T[], historie: HistorieVyplat): T[] {
+  if (!historie.size) return radky;
+  return radky.map((r) => { const h = historie.get(String(r.isin)); return h ? { ...r, ...h } : r; });
+}
+
 async function dotazTridy(): Promise<Map<string, TridaVynosNesedi>> {
   const radky: Record<string, unknown>[] = [];
   for (let od = 0; od < 20000; od += 1000) {
@@ -190,7 +235,7 @@ async function dotazTridy(): Promise<Map<string, TridaVynosNesedi>> {
     radky.push(...(data as Record<string, unknown>[]));
     if (data.length < 1000) break;
   }
-  return tridyZRadku(radky);
+  return tridyZRadku(sHistoriiVyplat(radky, await historieVyplat()));
 }
 // Při buildu jednou za proces (~1,5 MB; bez toho 1,5 MB na KAŽDÝ předgenerovaný detail a dvojici) a chyba = spadlý build
 // (src/lib/buildMemo.ts, 31. 10. 2026). Mimo build jako dřív: React cache, chyba = prázdná mapa.

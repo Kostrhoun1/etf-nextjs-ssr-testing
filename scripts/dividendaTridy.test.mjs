@@ -167,12 +167,13 @@ test('kalendář: čtvrtletní fond, poslední výplata u zdroje 20. 8. → k 30
   assert.equal(k.posledni, '2026-08-20');
   assert.equal(k.rozestup, 91);
   assert.equal(k.ocekavana, '2026-11-19', 'skutečný ex-den byl 19. 11. 2026 (burza, emitent)');
-  assert.equal(k.poTerminu, 1, '11 dní po očekávaném dni − rezerva 10');
+  assert.equal(k.poTerminu, 4, '11 dní po očekávaném dni − rezerva 7');
 });
 
 test('kalendář: před termínem a v rezervě mlčí', () => {
   assert.equal(dividendaPoTerminu(IQQY_ZDROJ, 'Quarterly', '2026-11-18'), null);
-  assert.equal(dividendaPoTerminu(IQQY_ZDROJ, 'Quarterly', '2026-11-27'), null);
+  assert.equal(dividendaPoTerminu(IQQY_ZDROJ, 'Quarterly', '2026-11-26'), null, '7 dní po očekávaném dni = ještě v rezervě');
+  assert.ok(dividendaPoTerminu(IQQY_ZDROJ, 'Quarterly', '2026-11-27'), '8. den už hlásí');
   assert.equal(dividendaPoTerminu([...IQQY_ZDROJ, '2026-11-19'], 'Quarterly', '2026-11-30'), null, 'zdroj výplatu má');
 });
 
@@ -183,9 +184,12 @@ test('kalendář: měsíční fond s výplatou naposledy 15. 10. → k 30. 11. p
   assert.equal(dividendaPoTerminu([...mesicni, '2026-11-19'], 'Monthly', '2026-11-30'), null);
 });
 
-test('kalendář: roční výplata má delší rezervu; jedna známá výplata se řídí frekvencí z DB', () => {
-  assert.equal(dividendaPoTerminu(['2025-09-10'], 'Annually', '2026-10-05'), null, '25 dní po výročí – v rezervě 30 dní');
-  assert.equal(dividendaPoTerminu(['2025-09-10'], 'Annually', '2026-10-20')?.ocekavana, '2026-09-10');
+test('kalendář: jedna známá výplata se řídí frekvencí z DB; po stropu 45 dní mlčí (fond výplatu nejspíš vynechal)', () => {
+  // Měření 3. 12. 2026: roční výplaty se proti výročí posouvají do 7 dní → stejná rezerva jako ostatní (dřív 30 dní).
+  assert.equal(dividendaPoTerminu(['2025-09-10'], 'Annually', '2026-09-17'), null, '7 dní po výročí – v rezervě');
+  assert.equal(dividendaPoTerminu(['2025-09-10'], 'Annually', '2026-10-05')?.ocekavana, '2026-09-10');
+  assert.ok(dividendaPoTerminu(['2025-09-10'], 'Annually', '2026-10-25'), '45 dní po výročí ještě hlásí');
+  assert.equal(dividendaPoTerminu(['2025-09-10'], 'Annually', '2026-10-26'), null, '46 dní = po stropu');
   assert.equal(dividendaPoTerminu(['2026-08-20'], null, '2026-12-30'), null, 'bez frekvence a bez rozestupů se nehádá');
   assert.equal(dividendaPoTerminu([], 'Quarterly', '2026-11-30'), null);
 });

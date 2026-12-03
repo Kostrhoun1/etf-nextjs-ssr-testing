@@ -18,7 +18,10 @@
  *                   ne) → výnos s reinvesticí o 0,4–1,4 p. b. nižší, než byl (I50D 19,55 % vs. akumulační I500 20,23 %).
  *                   Od 2. 12. 2026 distribuční třídu, která má akumulační DVOJČE, skrývá web sám (src/lib/tridyFondu.ts,
  *                   vzor chybějící výplaty – ~55–70 tříd po každém ex-dni iShares/Vanguard). Ruční položka je potřeba
- *                   jen pro třídu BEZ dvojčete (dividendové fondy) nebo pro výplatu pod prahem 0,25 %.
+ *                   pro třídu BEZ dvojčete (dividendové a dluhopisové fondy) nebo pro výplatu pod prahem 0,25 %.
+ *                   Kandidáty hledá denní kontrola: proti burze (kolo7 C) a od 3. 12. 2026 i podle kalendáře výplat
+ *                   nad seznamem výplat zdroje (kolo10 c, sloupec etf_funds.dividend_history). Web sám podle kalendáře
+ *                   NEskrývá (rozhodnutí majitele 3. 12. 2026, ZAMERNA-ROZHODNUTI.md „Kalendář výplat“).
  *   - 'burza'     – (kolo 8) výnos nesedí s cenou na burze a s jinou třídou téhož fondu / se stejným zbožím, a pravidlo
  *                   tříd (src/lib/tridyFondu.ts `vynosTridNesedi`) ho nechytí, protože třídy mají výnosy k různým dnům
  *                   (USAC 1R +5,4 % vs. burza +18,7 % a Dist LYYB +17,8 %).
@@ -90,6 +93,8 @@ export const NEOVERENE_VYNOSY: Readonly<Record<string, NeoverenyVynos>> = {
   'IE00BYYHSQ67': { ticker: 'QDVW', druh: 'dividenda', den: '2026-11-19', overeno: '2026-12-02', dukaz: 'iShares MSCI World Quality Dividend Advanced (1,6 mld. €): Yahoo QDVW.DE ex 19. 11. 2026 0,0369 € (≈ 0,42 %), seznam zdroje končí 20. 8. 2026; 1R zdroj +24,70 %' },
   'IE00B27YCN58': { ticker: 'IUSD', druh: 'dividenda', den: '2026-11-19', overeno: '2026-12-02', dukaz: 'iShares MSCI World Islamic (1,5 mld. €): Yahoo ISWD.L ex 19. 11. 2026 24,0957 GBp (≈ 0,49 %), seznam zdroje končí 21. 5. 2026' },
   'CH0019852802': { ticker: 'CSSMIM', druh: 'dividenda', den: '2026-04-02', overeno: '2026-12-02', dukaz: 'iShares SMIM (CH) (1,4 mld. €): Yahoo CSSMIM.SW výplaty 2. 4. 2026 0,92 CHF a 13. 4. 2026 1,22 CHF (≈ 0,27 + 0,36 %) zdroj nevede – jeho seznam za rok 2026 má jen 21. 4., 27. 5. a 21. 7.' },
+  // 3. 12. 2026: našla nová kontrola kalendáře výplat (kolo10 c, „po stropu“) – zdroj výplaty tohoto fondu trvale nevede.
+  'IE00B6YX5F63': { ticker: 'SYB3', druh: 'dividenda', den: '2026-08-03', overeno: '2026-12-03', dukaz: 'State Street SPDR Bloomberg 1-3 Year Euro Government Bond (786 mil. €): Yahoo GOVS.MI výplaty 4. 8. 2025 0,6205 €, 2. 2. 2026 0,571 € a 3. 8. 2026 0,5726 € (≈ 1,09 % ceny); seznam zdroje má od 6/2023 jedinou – 2. 2. 2026; 1R k 30. 11. 2026 zdroj −0,48 %, burza s výplatami +0,65 %; 6M −0,77 % vs. +0,33 %' },
   // Kolo 8 (22. 10. 2026): výnos nesedí s cenou na burze a s jinou třídou téhož fondu, třídy mají výnosy k RŮZNÝM dnům
   // (pravidlo tříd v src/lib/tridyFondu.ts je proto nechytí) nebo fond nemá sourozence se stejným dnem.
   'IE0006IP4XZ8': { ticker: 'USAC', druh: 'burza', overeno: '2026-10-22', dukaz: 'Amundi MSCI USA ESG Broad Transition Acc 3,2 mld. €: zdroj 1R +5,35 % k 16. 10.; burza USAC.PA 16. 10. 2025→2026 +18,71 %; třída Dist LYYB +17,80 % (LUSA.MI +17,95 %); justETF totéž co zdroj' },

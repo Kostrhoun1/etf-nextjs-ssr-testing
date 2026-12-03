@@ -18,7 +18,7 @@ import { detectHedging } from '@/utils/hedgingDetection';
 import { TRHY_SROVNAVACE, INDEXY_TRHU } from '@/lib/screenerTrhy';
 import { rizikoNesedi, type RizikoPole } from '@/lib/tridyFondu';
 import { indexDetailu, klicPodobnych, prefixIndexu, zajisteniFondu, type FondDetailu } from '@/lib/detailFondu';
-import { odlehleIsiny, kotvyRizika, radkyTrhu, trhyZRadku, odlehleZTrhu, kotvyZRadku, tridyZRadku } from '@/lib/trhy';
+import { odlehleIsiny, kotvyRizika, radkyTrhu, trhyZRadku, odlehleZTrhu, kotvyZRadku, tridyZRadku, historieVyplat, sHistoriiVyplat } from '@/lib/trhy';
 import { bezVynosuObdobi, bezOdlehlychVynosu, bezOdlehlehoVynosu } from '@/lib/vynosNeovereny';
 
 // Direct Supabase client for build-time data fetching (SSG/ISR).
@@ -1387,11 +1387,13 @@ export const getScreenerRows = reactCache(async (): Promise<{
   // Stejná definice „v nabídce“ jako getTotalETFCount (homepage, brokeři) – viz jeVNabidce.
   // Odlehlé výnosy (src/lib/vynosNeovereny.ts) – stejné pravidlo jako detail fondu: výnosy za období „—“.
   // Řádky trhů JEDNÍM dotazem (API route nemá React cache): z nich odlehlé ISINy i kotva rizika tříd (kolo 6b).
-  const [vse, trhIsiny, radkyT] = await Promise.all([getScreenerETFData(), nactiTrhySrovnavace(), radkyTrhu()]);
+  const [vse, trhIsiny, radkyT, vyplaty] = await Promise.all([getScreenerETFData(), nactiTrhySrovnavace(), radkyTrhu(), historieVyplat()]);
   const kotvy = kotvyZRadku(radkyT);
   const raw = vse.filter(jeVNabidce);
   // Kolo 8: výnos třídy, který nesedí s jinou třídou téhož fondu (src/lib/tridyFondu.ts) – ze stejných řádků, bez dotazu navíc.
-  const odlehle = new Set([...odlehleZTrhu(trhyZRadku(radkyT)), ...tridyZRadku(raw as unknown as Record<string, unknown>[]).keys()]);
+  // Seznamy výplat (kalendář výplat tříd bez dvojčete, src/lib/kalendarVyplat.ts) jsou zvláštní dotaz – sloupec ve
+  // SCREENER_COLUMNS není (dotaz by spadl, dokud ho migrace nepřidá; do řádků srovnávače se neposílá).
+  const odlehle = new Set([...odlehleZTrhu(trhyZRadku(radkyT)), ...tridyZRadku(sHistoriiVyplat(raw as unknown as Record<string, unknown>[], vyplaty)).keys()]);
 
   // Index každého fondu (čištění nabídky + odvození z názvu, viz src/utils/indexNormalization.ts).
   const { indexy, skupiny: vsechnySkupiny } = sestavIndexy(raw);
