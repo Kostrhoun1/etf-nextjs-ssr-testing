@@ -3909,7 +3909,7 @@ const main = async () => {
       const h = await fetch(`${WEB_URL}/nejlepsi-etf/${s}`).then((r) => (r.ok ? r.text() : ''));
       const p = (h.match(/<p data-odpoved="zebricek"[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '').replace(/<[^>]+>/g, '').replace(/<!-- -->|&nbsp;| /g, ' ').replace(/\s+/g, ' ');
       if (/v celé kategorii\)/.test(p)) { stare.push(s); continue; }
-      const m = p.match(/TER (\d+(?:,\d+)?) ?% \(stejný poplatek (?:mají|má) ještě (\d+) \S+ nad (\d+) mil/);
+      const m = p.match(/TER (\d+(?:,\d+)?) ?%(?: \(stejný poplatek|, stejný) (?:mají|má) ještě (\d+) \S+ nad (\d+) mil/);
       if (!m) continue;
       const ter = Number(m[1].replace(',', '.')), n = Number(m[2]), prah = Number(m[3]);
       const celkem = Number((p.match(/v žebříčku ([\d ]+) fond/)?.[1] ?? '').replace(/\s/g, ''));

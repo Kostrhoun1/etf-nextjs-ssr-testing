@@ -420,6 +420,16 @@ const nactiZebricek = reactCache(async (slug: string) => {
     ? etfs.filter((e) => e.ter_numeric != null && e.ter_numeric > 0 && e.ter_numeric < byTer[0].ter_numeric! && proc(e).length)
       .sort((a, b) => a.ter_numeric! - b.ter_numeric!)[0] ?? null
     : null;
+  // Kolo 9 (Markéta: „dvě závorky a dvě nejnižší čísla“): proč mají fondy s nižším poplatkem než karta smůlu – jen typy
+  // (švýcarské, malé…), aby úvod mohl říct jednou krátkou větou „Nižší poplatek (od 0,12 %) mají jen švýcarské fondy.“
+  const nizsiDuvody = !castecneNacteno && byTer[0]
+    ? [...new Set(etfs.filter((e) => e.ter_numeric != null && e.ter_numeric > 0 && e.ter_numeric < byTer[0].ter_numeric!).flatMap((e) => [
+        ...(jeSvycarskyFond(e.isin, e.name) ? ['švýcarské'] : []),
+        ...((e.fund_size_numeric ?? 0) < PRAH_KARET ? ['malé'] : []),
+        ...(zajisteni(e.name) && !jeZajistKategorie ? ['měnově zajištěné'] : []),
+        ...(!EX_NA_KARTACH.has(slug) && EX_VARIANTA.test(e.name) ? ['úžeji zaměřené (ex-…)'] : []),
+      ]))]
+    : [];
   const s3 = kandidati.filter((e) => e.return_3y_czk != null);
   const vykonObdobi: '3y' | '1y' = s3.length >= 3 ? '3y' : '1y';
   const byPerf = (vykonObdobi === '3y' ? s3 : kandidati.filter((e) => e.return_1y_czk != null))
@@ -440,7 +450,7 @@ const nactiZebricek = reactCache(async (slug: string) => {
 
   return {
     cfg, etfs, pocetDb, celkem, prah, dataDatum, bySize, indexova, sVykonem, nejvetsi, nejvetsiJeCH, jeEsgKategorie,
-    byTer, stejnyTer, levnejsiVTabulce, proc, castecneNacteno, vykonObdobi, byPerf, hodnotaVykonu, medianVykonu, terOd, neovereneVynosy,
+    byTer, stejnyTer, levnejsiVTabulce, proc, castecneNacteno, vykonObdobi, byPerf, hodnotaVykonu, medianVykonu, terOd, neovereneVynosy, nizsiDuvody,
   };
 });
 
@@ -463,6 +473,7 @@ function dataSeo(z: Zebricek): DataZebricku {
     celkem: z.celkem,
     prah: z.prah,
     terOd: z.terOd,
+    nizsiDuvody: z.nizsiDuvody,
     nejlevnejsi: L && L.ter_numeric != null ? { ...fondSeo(L), ter: L.ter_numeric, stejnyTer: z.stejnyTer } : null,
     nejvetsi: V ? { ...fondSeo(V), velikost: num(V.fund_size_numeric), r1Kc: num(V.return_1y_czk), mimoCH: z.nejvetsiJeCH } : null,
     median: z.medianVykonu != null ? { hodnota: z.medianVykonu, obdobi: z.vykonObdobi, pocet: z.byPerf.length, bezVariant: !z.jeEsgKategorie } : null,
@@ -507,14 +518,17 @@ function odpovedNahore(d: DataZebricku): { vety: string[]; poznamka: string | nu
   const zamer = zamerZebricku(d.slug);
   const zaklad = `K${NB}${den} ${sloveso} v${NB}žebříčku ${d.celkem.toLocaleString('cs-CZ')} ${fondu(d.celkem)} nad ${d.prah}${NB}mil.${NB}€`;
   // Kolo 4 (Markéta: „ještě 12“, v tabulce 8): počet je z celé kategorie, tabulka velkých žebříčků nese jen 300 fondů.
-  const dalsiTer = (n: number) => (n > 0 ? ` (stejný poplatek ${n >= 2 && n <= 4 ? 'mají' : 'má'} ještě ${n} ${n === 1 ? 'fond' : n <= 4 ? 'fondy' : 'fondů'} nad ${d.prahKaret}${NB}mil.${NB}€)` : '');
+  const dalsiTer = (n: number) => (n > 0 ? `, stejný ${n >= 2 && n <= 4 ? 'mají' : 'má'} ještě ${n} ${n === 1 ? 'fond' : n <= 4 ? 'fondy' : 'fondů'} nad ${d.prahKaret}${NB}mil.${NB}€` : '');
   const velky = V && V.velikost != null ? `${jmeno(V)} s${NB}majetkem ${velikostText(V.velikost)}` : null;
   // Kolo 3 (Markéta, dividendové: titulek „TER od 0,12 %“ × věta „nejnižší má FUSD 0,25 %“): když je v žebříčku nižší TER,
   // věta řekne, mezi kterými fondy je to nejnižší (číslo prahu ne – ve větě smí být jen jeden práh; ⓘ za větou ho uvádí).
   // Kolo 8 (Markéta: titulek „TER od 0,12 %“ × úvod „FUSD 0,25 %“) – věta řekne i nejnižší poplatek celého žebříčku.
   const jinyMin = !!L && d.terOd != null && L.ter !== d.terOd;
-  const kdeL = jinyMin ? ' (mimo švýcarské, malé a měnově zajištěné fondy)' : '';
-  const levny = L ? `${jmeno(L)}${kdeL}: TER ${terText(L.ter)}${dalsiTer(L.stejnyTer)}${jinyMin ? `; v${NB}celém žebříčku je nejnižší ${terText(d.terOd!)}` : ''}` : null;
+  const duvody = d.nizsiDuvody ?? [];
+  const nizsiVeta = jinyMin
+    ? `Nižší poplatek (od ${terText(d.terOd!)}) mají jen ${duvody.length ? `${duvody.slice(0, -1).join(', ')}${duvody.length > 1 ? ' nebo ' : ''}${duvody[duvody.length - 1]} fondy` : 'fondy, které do výběru nepočítáme'}.`
+    : null;
+  const levny = L ? `${jmeno(L)}: TER ${terText(L.ter)}${dalsiTer(L.stejnyTer)}` : null;
   const mimoCH = V?.mimoCH ? ' mimo švýcarské fondy' : '';
   let vety: string[];
   if (zamer && !tentyz && (velky || levny)) {
@@ -546,6 +560,7 @@ function odpovedNahore(d: DataZebricku): { vety: string[]; poznamka: string | nu
     vety = [prvni];
     if (L && !tentyz) vety.push(`Nejnižší poplatek má ${levny}.`);
   }
+  if (nizsiVeta && levny && vety.some((v) => v.includes(levny))) vety.push(nizsiVeta);
   const poznamka = L || V
     ? `Největší a nejlevnější fond vybíráme mezi fondy nad ${d.prahKaret}${NB}mil.${NB}€ bez měnového zajištění (nejlevnější s TER vyšším než 0 %).${d.prah !== d.prahKaret ? ` Žebříček sám bere fondy od ${d.prah}${NB}mil.${NB}€.` : ''}`
     : null;
@@ -912,9 +927,9 @@ export default async function CategoryDetailPreview(
               podTabulkou={souvisi.length > 0 ? (
                 <>
                   {souvisi.length > 0 && (
-                    <p className="mt-3 flex flex-col gap-1 text-sm">
+                    <p className="flex flex-col text-sm">
                       {souvisi.map((l) => (
-                        <Link key={l.href} href={l.href} className="inline-flex items-center gap-1 font-medium text-teal-700 underline underline-offset-2 hover:text-teal-800">{l.text} <ArrowRight className="w-3.5 h-3.5 shrink-0" /></Link>
+                        <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center gap-1 font-semibold text-teal-700 hover:text-teal-800">{l.text} <ArrowRight className="h-4 w-4 shrink-0" /></Link>
                       ))}
                     </p>
                   )}
