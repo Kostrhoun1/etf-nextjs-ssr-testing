@@ -37,7 +37,12 @@ const TRIDA = /^(eur|usd|gbp|chf|jpy|sek|sgd|aud|cad|nok|dkk|hkd|pln|czk|mxn|cnh
 
 /** Klíč „stejný fond, jiná třída“; null = název nejde spolehlivě rozdělit na fond a třídu. */
 export function klicTridy(name: string | null | undefined, provider: string | null | undefined): string | null {
-  const n = String(name ?? '');
+  // Zdroj má v části názvů neviditelné znaky (mezera nulové šířky za „SRI“ u iShares USD Corporate Bond ESG SRI EUR
+  // Hedged Acc – třída Dist ji nemá → klíče se lišily a dvojice se neporovnala; 2. 12. 2026). Pevná mezera = mezera.
+  // Tentýž fond má u zdroje v názvu jednou „USD“, jindy „$“ (iShares $ Treasury Bond 7-10yr EUR Hedged Dist × iShares USD
+  // Treasury Bond 7-10yr EUR Hedged Acc) → znak měny na kód.
+  const n = String(name ?? '').replace(/[\u200B-\u200D\u2060\uFEFF]/g, '').replace(/\u00A0/g, ' ')
+    .replace(/\$/g, 'USD').replace(/€/g, 'EUR').replace(/£/g, 'GBP');
   const m = n.match(/^(.*)\b(?:UCITS\s+)?(?:ETF|ETC|ETP|ETN)\b(.*)$/i);
   if (!m || !m[1].trim()) return null;
   const zbytek = m[2].toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && !TRIDA.test(w)).join(' ');
@@ -155,12 +160,45 @@ export const ROZDIL_TRID_SKUTECNY: readonly (readonly string[])[] = [
   ['IE00B86MWN23', 'IE00BG13YK79'], // iShares Edge MSCI Europe Min Vol EUN0 vs IS0H: MVEU.MI +12,52 %, MVED.L cena +9,23 % + div. 0,86 % (DB 12,37 / 10,08)
 ];
 
+/* ------------------------------------------------------------------------------------------------------
+ * CHYBĚJÍCÍ ČERSTVÁ DIVIDENDA DISTRIBUČNÍ TŘÍDY – automaticky (revize žebříčků 2. 12. 2026; pravidlo č. 1).
+ *
+ * Zdroj dat připisuje dividendy do řady „s dividendami“ se zpožděním (dny až týdny po ex-dni, někdy vůbec). Do té doby
+ * je řada distribuční třídy od ex-dne níž o celou výplatu a s ní VŠECHNY výnosy za období. 2. 12. 2026: iShares Core
+ * MSCI Europe Dist (IQQY, 10,8 mld. €) za rok +14,58 % EUR, akumulační EUNK +15,02 %; emitent +15,41 / +15,43 %; burza
+ * (Yahoo, s dividendami) IQQY.DE +14,91 %, EUNK.DE +14,99 %. Výplatu s ex-dnem 19. 11. 2026 (0,1474 EUR = 0,37 %) burza
+ * má, zdroj ne – poměr řad IQQY/EUNK u zdroje ten den spadl o 0,36 % a zůstal. Totéž ten den u desítek tříd iShares a
+ * Vanguard (EUNX −2,1 %, SXRH −2,9 %, IS0R −1,7 %, VECP −0,35 %…): 68 z ~660 distribučních tříd s akumulačním dvojčetem.
+ * Hrubé pravidlo výš (1,5 / 3 / 5 %) vidí jen ty největší (a skrývá pak obě třídy) a ruční seznam (vynosNeovereny.ts,
+ * druh 'dividenda') nestíhá.
+ *
+ * Pravidlo `vynosTridNesedi`, první průchod (před hrubým pravidlem): distribuční × akumulační třída téhož fondu
+ * (klicTridy, tedy i stejné měnové zajištění) ke STEJNÉMU dni. Zaostání = (1+Dist)/(1+Acc) − 1 v obdobích DIVIDENDA_POLE. Vzor chybějící výplaty
+ * = jednorázový schod: nejkratší období se zaostáním ≥ PRAH_DIVIDENDY a VŠECHNA delší období zaostávají stejně
+ * (± tolerance) – aspoň jedno delší musí existovat. Šum jednoho dne na začátku období (zaostání jen v 1 měsíci, v delších
+ * ne) ani rozdíl rostoucí s délkou období (jiná chyba – řeší hrubé pravidlo) vzor nesplní.
+ * Kdo je špatně: distribuční třída. Výjimky: ověřená distribuční třída (OVERENY_VYNOS_TRIDY – UBS (CH): zdroj tam
+ * naopak nadsazuje akumulační) → „—“ dostane akumulační; kotva indexu (≥ 3 jiné fondy na stejný index ke stejnému dni),
+ * se kterou sedí distribuční líp než akumulační → neskrývá se nic (nevíme, která je špatně; hlásí denní kontrola).
+ * Chybná třída = všechny výnosy za období „—“ (stejně jako hrubé pravidlo). Zmizí samo, jakmile zdroj výplatu doplní.
+ * Nezávislá kontrola: scripts/kontrola-dividend.mjs (volá ji denní kontrola), test scripts/dividendaTridy.test.mjs.
+ * ------------------------------------------------------------------------------------------------------ */
+export const DIVIDENDA_POLE = ['return_1m', 'return_3m', 'return_6m', 'return_1y'] as const;
+export type DividendaPole = (typeof DIVIDENDA_POLE)[number];
+/** Práh zaostání v % poměru růstu. Šum mezi třídami téhož fondu (2. 12. 2026, 673 dvojic, strana BEZ vlivu dividend –
+ *  distribuční před akumulační): 95 % dvojic do 0,10 %, 99 % do 0,20 %. Nejmenší ověřené výplaty: 0,30–0,37 %. */
+export const PRAH_DIVIDENDY = 0.25;
+/** Delší období smí mít zaostání jiné nejvýš o tolik (v % poměru): max(pevná část, podíl ze zaostání). */
+const TOLERANCE_SCHODU = { pevna: 0.2, podil: 0.4 };
+
 type FondVynosTridy = {
   isin: string; name: string | null; fund_provider: string | null; returns_as_of?: string | null;
-  index_name?: string | null; is_leveraged?: boolean | null;
-} & Partial<Record<VynosTridPole, number | string | null>>;
+  index_name?: string | null; is_leveraged?: boolean | null; distribution_policy?: string | null;
+} & Partial<Record<VynosTridPole | DividendaPole, number | string | null>>;
 
-export interface VynosTridNesedi { obdobi: VynosTridPole[]; proti: string[] }
+/** `dividenda` = distribuční třída zaostává za akumulační vzorem chybějící výplaty (od období `od` o `rozdil` %).
+ *  `obdobi` je u jemného pravidla prázdné (netýká se jednoho období, ale konce řady). */
+export interface VynosTridNesedi { obdobi: VynosTridPole[]; proti: string[]; dividenda?: { od: DividendaPole; rozdil: number } }
 
 const medianN = (xs: number[]) => { const s = [...xs].sort((a, b) => a - b); const m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
 const rust = (v: unknown) => (v == null || v === '' || !Number.isFinite(Number(v)) || Number(v) <= -100 ? null : 1 + Number(v) / 100);
@@ -201,7 +239,45 @@ export function vynosTridNesedi(fondy: FondVynosTridy[]): Map<string, VynosTridN
     for (const p of proti) if (p !== isin && !z.proti.includes(p)) z.proti.push(p);
     out.set(isin, z);
   };
-  for (const g of skupiny.values()) {
+  // ── Nejdřív: chybějící čerstvá dividenda distribuční třídy (jemný práh, popis nahoře u DIVIDENDA_POLE) ──
+  // Běží PŘED hrubým pravidlem: u pololetních výplat nad 1,5 % (dluhopisové fondy, 2. 12. 2026 EUNX −2,1 %, SXRH −2,9 %)
+  // by hrubé pravidlo u dvou tříd skrylo OBĚ („nevíme, která je správně“). Vzor schodu říká, která – skryje se jen ta.
+  // Skupina = klicTridy + den jako výš, ale VČETNĚ měnově zajištěných tříd se známou měnou (zajištěná distribuční ×
+  // zajištěná akumulační téhož fondu drží totéž; klíč zajištění obsahuje). Pákové ne.
+  const skupinyD = new Map<string, FondVynosTridy[]>();
+  for (const f of fondy) {
+    if (!f.returns_as_of || f.is_leveraged || detectHedging(f.name).hedgingType === 'other_hedged') continue;
+    const k = klicTridy(f.name, f.fund_provider);
+    if (k) skupinyD.set(`${k}|${den(f)}`, [...(skupinyD.get(`${k}|${den(f)}`) ?? []), f]);
+  }
+  for (const g of skupinyD.values()) {
+    if (g.length < 2 || ROZDIL_TRID_SKUTECNY.some((par) => g.some((f) => par.includes(f.isin)))) continue;
+    const acc = g.filter((f) => /accum/i.test(String(f.distribution_policy ?? '')));
+    const dist = g.filter((f) => /distrib/i.test(String(f.distribution_policy ?? '')));
+    if (!acc.length) continue;
+    for (const d of dist) {
+      const schody = acc.map((a) => ({ a, z: schodDividendy(d, a) })).filter((x): x is { a: FondVynosTridy; z: NonNullable<ReturnType<typeof schodDividendy>> } => x.z != null);
+      if (!schody.length || schody.length * 2 < acc.length) continue; // s většinou akumulačních tříd sedí
+      // Uvádí se nejmenší zaostání (proti třídě, se kterou sedí nejlíp) – odhad výplaty zdola.
+      const { a, z } = schody.sort((x, y) => y.z.rozdil - x.z.rozdil)[0];
+      const proti = schody.map((x) => x.a.isin);
+      // Ověřená distribuční třída (UBS CH: zdroj nadsazuje akumulační) → „—“ dostane akumulační.
+      if (OVERENY_VYNOS_TRIDY[d.isin]) { for (const x of schody) out.set(x.a.isin, { obdobi: [], proti: [d.isin] }); continue; }
+      // Kotva indexu (≥ 3 jiné fondy na stejný index ke stejnému dni): sedí-li s ní distribuční třída líp než akumulační,
+      // nevíme, která je špatně → neskrývat nic (hlásí denní kontrola). Kotva má sama rozptyl desetin p. b. (swapové fondy
+      // na S&P 500 jsou trvale o 0,2–0,3 p. b. nad fyzickými), proto podle ní akumulační třídu NEskrýváme
+      // (2. 12. 2026: Amundi S&P 500 Swap EUR Acc, 3,1 mld. €, by zmizel kvůli třídě Dist s 5 mil. €).
+      if (!detectHedging(d.name).isHedged) {
+        const kotva = kotvaIndexu(d, 'return_1y'), gd = rust(d.return_1y), ga = rust(a.return_1y);
+        if (kotva != null && gd != null && ga != null && (Math.abs(ga / kotva - 1) - Math.abs(gd / kotva - 1)) * 100 > PRAH_DIVIDENDY / 2) continue;
+      }
+      out.set(d.isin, { obdobi: [], proti, dividenda: { od: z.od, rozdil: z.rozdil } });
+    }
+  }
+
+  // ── Hrubé pravidlo (kolo 8). Třída, kterou už vyřadil vzor chybějící výplaty, se do sporu nepočítá. ──
+  for (const g0 of skupiny.values()) {
+    const g = g0.filter((f) => !out.has(f.isin));
     if (g.length < 2 || ROZDIL_TRID_SKUTECNY.some((par) => g.some((f) => par.includes(f.isin)))) continue;
     for (const o of VYNOS_TRID_POLE) {
       const s = g.map((f) => ({ f, g: rust(f[o]) })).filter((x): x is { f: FondVynosTridy; g: number } => x.g != null);
@@ -225,8 +301,27 @@ export function vynosTridNesedi(fondy: FondVynosTridy[]): Map<string, VynosTridN
   return out;
 }
 
+/** Zaostání distribuční třídy za akumulační vzorem „jednorázový schod“: nejkratší období se zaostáním ≥ PRAH_DIVIDENDY,
+ *  po kterém všechna delší období (aspoň jedno) zaostávají stejně. Vrací období a zaostání v % (záporné), jinak null. */
+export function schodDividendy(d: Partial<Record<DividendaPole, unknown>>, a: Partial<Record<DividendaPole, unknown>>): { od: DividendaPole; rozdil: number } | null {
+  const z = DIVIDENDA_POLE.map((o) => { const x = rust(d[o]), y = rust(a[o]); return x == null || y == null ? null : (x / y - 1) * 100; });
+  for (let i = 0; i < z.length; i++) {
+    const l = z[i];
+    if (l == null || l > -PRAH_DIVIDENDY) continue;
+    const delsi = z.slice(i + 1).filter((x): x is number => x != null);
+    const tol = Math.max(TOLERANCE_SCHODU.pevna, TOLERANCE_SCHODU.podil * Math.abs(l));
+    if (delsi.length && delsi.every((x) => Math.abs(x - l) <= tol)) return { od: DIVIDENDA_POLE[i], rozdil: l };
+  }
+  return null;
+}
+
+const MAX_DIVIDENDA_TEXT = 4;
 const OBDOBI_TEXT: Record<VynosTridPole, string> = { return_1y: '1 rok', return_3y: '3 roky', return_5y: '5 let' };
 /** Vysvětlivka u „—“ (detail fondu): `proti` = zobrazované tickery tříd, se kterými výnos nesedí. */
 export function vynosTridText(z: VynosTridNesedi, proti: string[]): string {
+  const tridy = proti.length ? ` (${proti.join(', ')})` : '';
+  // Zaostání nad MAX_DIVIDENDA_TEXT % není jedna výplata (pololetní dluhopisové fondy do ~3,5 %) → obecný text.
+  if (z.dividenda && Math.abs(z.dividenda.rozdil) <= MAX_DIVIDENDA_TEXT) return `Výnosy za období neukazujeme: distribuční třída vychází o ${Math.abs(z.dividenda.rozdil).toFixed(1).replace('.', ',')} % níž než akumulační třída téhož fondu${tridy} ke stejnému dni. Obě drží stejné portfolio a výnos počítáme s reinvesticí dividend, takže mají vycházet stejně – zdroj dat nejspíš ještě nezapočítal poslední vyplacenou dividendu. Jakmile ji doplní, výnosy se vrátí samy.`;
+  if (!z.obdobi.length) return `Výnosy za období neukazujeme: výnos od zdroje dat nesedí s jinou třídou téhož fondu${tridy}. Třídy drží stejné portfolio a výnos počítáme s reinvesticí dividend, takže musí vycházet stejně – rozdíl je chyba dat.`;
   return `Výnosy za období neukazujeme: výnos za ${z.obdobi.map((o) => OBDOBI_TEXT[o]).join(' a ')} od zdroje dat nesedí s jinou třídou téhož fondu${proti.length ? ` (${proti.join(', ')})` : ''}. Třídy drží stejné portfolio a výnos počítáme s reinvesticí dividend, takže musí vycházet stejně – rozdíl je chyba dat.`;
 }

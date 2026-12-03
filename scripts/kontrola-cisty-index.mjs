@@ -17,6 +17,9 @@
  *  3. KÓD: každý akciový indexový žebříček (INDEXOVE v page.tsx) má v etf-data.ts `cistyIndex: true` a naopak;
  *     strukturovaná data (ItemList) začínají stejným fondem jako tabulka; poznámka pod tabulkou nemá datum natvrdo.
  *
+ *  4. CELÁ DATABÁZE (`odchylkyStejnyIndex`) a 5. PŘESNÉ JÁDRO fyzického zlata (`posunKonceRady` – posun konce řady
+ *     o desetiny procenta, který vrstva 1 s prahem 2 p. b. nevidí) – volá je denní kontrola nad databází.
+ *
  * Čte jen HTML žebříčků (data tabulky jsou v něm) – žádný klíč k databázi. 11 stránek, na produkci z cache CDN.
  * SPUŠTĚNÍ:  node scripts/kontrola-cisty-index.mjs [https://etfpruvodce.cz | http://localhost:3000]
  * Volá ho i denní kontrola scripts/check-fund-data.mjs (blok „kolo9 cisty index“).
@@ -196,8 +199,8 @@ export async function kontrolaCistyIndex({ nacti, koren = '.' }) {
  * za rok −22,3 % v EUR, dva fondy na stejný index +22,8 % a +23,9 % – žádná jiná kontrola ho neviděla (není v žádném
  * ručním seznamu trhů a má jedinou třídu). index_name je u zdroje špinavý (useknutý, bez varianty), proto jen HRUBÉ
  * odchylky a jen varování: prověřit u emitenta/burzy → skrýt výnos (src/lib/vynosNeovereny.ts), nebo zapsat sem.
- * Prověrka 2. 12. 2026 (6 fondů): žádná chyba zdroje – 5× změna indexu fondu (Xtrackers), 1× fyzický fond ve skupině se
- * swapovými (Amundi China A). PRVNÍ KROK PŘI NOVÉM NÁLEZU: dokument emitenta „Information on past performance“
+ * Prověrka 2. 12. 2026 (8 fondů): žádný chybný výnos – 6× změna indexu fondu (Xtrackers), 1× fyzický fond ve skupině se
+ * swapovými (Amundi China A), 1× špatný NÁZEV indexu u zdroje (iShares IPRE – výnos správně, skupina špatně). PRVNÍ KROK PŘI NOVÉM NÁLEZU: dokument emitenta „Information on past performance“
  * (u DWS https://etf.dws.com/Download/Past%20Performance/<ISIN>/LU/EN) – píše, kdy fond změnil index, a roční výnosy. */
 const JINA_KONSTRUKCE = /Buffer|Covered Call|Put ?Write|Leverag|LevDAX|\b[23]x\b|Short|Inverse|Daily|Stak(?:ed|ing)|Hedg|Hdg/i;
 /** Ověřené rozdíly v celé databázi (podrobně v ZAMERNA-ROZHODNUTI.md). ISIN → důvod, nebo { duvod, r1Do?, r3Do? }.
@@ -214,6 +217,8 @@ export const OVERENY_ROZDIL_DB = {
   LU0292106084: { r3Do: '2029-06-30', duvod: 'Xtrackers MSCI Europe Industrials (DXSL): ZMĚNA INDEXU 1. 6. 2026 (DWS); od 8. 9. 2021 do té doby MSCI Europe Industrials Screened 20-35 Select. Web k 30. 11. 2026 v EUR 3R +44,0 % vs. iShares ESIN +62,0 %; burza DXSL.DE 141,90 → 204,70 = +44,3 %, ESIN.DE +61,7 %. Roky podle DWS 2022 −20,0 / 2023 +24,9 / 2024 +10,5 / 2025 +14,8 % = web. 1 rok už sedí (+8,1 % vs. +8,4 %).' },
   LU0292103651: { r3Do: '2029-06-30', duvod: 'Xtrackers MSCI Europe Financials (XS7R): ZMĚNA INDEXU 1. 6. 2026 (DWS); od 1. 9. 2021 do té doby MSCI Europe Financials Screened 20-35 Select. Web k 30. 11. 2026 v EUR 3R +106,3 % vs. iShares ESIF +116,9 %; burza XS7R.DE 42,67 → 88,07 = +106,4 %, ESIF.DE +117,5 %. Roky podle DWS 2022 −2,8 / 2023 +23,6 / 2024 +24,8 / 2025 +39,3 % = web. 1 rok už sedí (+20,0 % vs. +20,2 %).' },
   LU0292109856: { r3Do: '2027-12-31', duvod: 'Xtrackers MSCI China A (DBX9): ZMĚNA INDEXU 4. 12. 2024 z FTSE China 50 na MSCI China A Inclusion (DWS, factsheet 30. 10. 2026 a „Information on past performance“; dřív Xtrackers FTSE China 50). Web k 30. 11. 2026 v EUR 3R +45,0 % vs. iShares 36BZ +28,3 %; burza DBX9.DE 23,00 → 33,06 = +43,8 %, 36BZ.DE +27,2 %. Roky podle DWS v USD 2022 −20,1 / 2023 −13,5 / 2024 +27,2 / 2025 +26,0 % → kurzem ECB v EUR −15,2 / −16,5 / +35,3 / +11,4 % = web. Od 4. 12. 2024 jde denně s 36BZ.DE (±0,4 p. b.); 1 rok sedí (+2,2 % vs. +2,1 %).' },
+  LU0292108619: { r1Do: '2027-06-30', r3Do: '2029-06-30', duvod: 'Xtrackers MSCI EM Latin America Swap (DBX3): ZMĚNA INDEXU 1. 6. 2026 (DWS: factsheet 30. 10. 2026 a oznámení akcionářům, „Stichtag 1. Juni 2026“). Od 25. 3. 2021 do té doby MSCI EM Latin America Low Carbon SRI Leaders (od 26. 11. 2024 pod názvem Low Carbon SRI Selection Capped), teprve potom běžný MSCI EM Latin America. Web k 30. 11. 2026 v EUR 1R +11,0 % / 3R +25,9 % vs. Amundi AMEL +14,8 / +31,5 %; burza DBX3.DE 44,16 → 49,00 = +11,0 % / 38,89 → 49,00 = +26,0 %. Roky podle DWS v USD 2022 +3,4 / 2023 +26,1 / 2024 −29,1 / 2025 +57,0 % → kurzem ECB v EUR +9,8 / +21,7 / −24,6 / +38,8 % = web. Ověřeno 2. 12. 2026.' },
+  IE00BGDQ0L74: 'iShares European Property Yield EUR (Acc) (IPRE): výnos je v pořádku, ŠPATNĚ je název indexu u zdroje – vede třídu na „FTSE EPRA/NAREIT Developed Europe“, fond ale sleduje index BEZ Británie s dividendovým kritériem (iShares, factsheet k 31. 10. 2026: „FTSE EPRA Nareit Developed Europe ex UK Dividend Net Index in EUR“; distribuční třída IQQP má u zdroje správně „… ex UK Dividend+“). Web k 30. 11. 2026 v EUR 1R −5,40 % / 3R +14,3 % = třída IQQP −5,28 / +14,4 % a fondy bez Británie (SPDR ZPRP −5,8 %, Xtrackers XREA −5,4 %); burza IPRE.DE 4,823 → 4,570 = −5,2 %, IQQP.DE −5,2 %. iShares k 31. 10. 2026: fond za rok −8,56 % (index −8,98 %), burza IPRE.DE −8,7 %; 3 roky +23,8 % vs. burza +23,9 %. Trvalé, dokud zdroj název indexu neopraví. Ověřeno 2. 12. 2026. Web kvůli tomu ukazuje u IPRE špatný „Sledovaný index“ – viz ZAMERNA-ROZHODNUTI.md (otevřená oprava).',
   FR0011720911: 'Amundi MSCI China A (CNAA): fond je v pořádku – FYZICKY kopíruje index (Amundi k 24. 11. 2026 v USD: fond 1R −5,83 % vs. index −5,65 %, 3R +20,97 % vs. +22,3 %) a sedí s ostatními fyzickými fondy (web k 30. 11. 2026 v EUR 1R +2,35 % / 3R +28,2 %; iShares 36BZ +2,09 / +28,3 %, HSBC H41K +2,20 / +28,3 %; burza 3R CNAA.PA +27,1 %, 36BZ.DE +27,2 %, H41K.DE +27,4 %). Liší se „medián“: zdroj ho vede na index „MSCI China A“ spolu se SWAPOVÝMI fondy (UBS CNUA, Amundi Core C024), které index trvale překonávají – Amundi Core Swap podle Amundi 1R −0,29 % vs. index −5,65 %, 3R +36,19 % vs. +22,3 %. Trvalý důvod (jiná konstrukce), dokud swapové fondy index překonávají.',
 };
 /** Omlouvá ověřený důvod odchylku za dané období ('r1' | 'r3') ke dni `den` (YYYY-MM-DD, den výnosů fondu)? */
@@ -254,6 +259,55 @@ export function odchylkyStejnyIndex(fondy, skryte = new Set(), { prah1 = 8, prah
         ven.push((OVERENY_ROZDIL_DB[f.isin] ? 'OVĚŘENÝ DŮVOD UŽ TOHLE NEOMLOUVÁ (jiné období, nebo po lhůtě) – ' : '') + `${f.isin} ${f.primary_ticker ?? ''} ${String(f.name).slice(0, 48)} – index „${k.split('|')[0].slice(0, 40)}“ (${fs.length} fondů): 1 rok ${cz(Number(f.return_1y_czk))} % vs. medián ${cz(m1)} %`
           + (d3 != null ? `, 3 roky ${cz(Number(f.return_3y_czk))} % vs. ${cz(m3)} %` : ''));
     }
+  }
+  return ven;
+}
+
+/* ── VRSTVA 5: PŘESNÉ JÁDRO (fyzické zlato a další kovy) ───────────────────────────────────────────────────────────────────────
+ * Vrstva 1 varuje u komodit až od 2 p. b. – produkty oceňované v jinou denní dobu (Xetra-Gold, EUWAX Gold) se od
+ * ostatních liší legitimně (ZAMERNA-ROZHODNUTI.md, kolo 7). Většina produktů na fyzické zlato se ale oceňuje stejnou
+ * cenou (odpolední fixing LBMA) a po odečtení poplatku se shoduje na SETINY procenta: 2. 12. 2026 mělo 12 produktů
+ * za rok −7,43 až −7,46 % (EUR, po přičtení poplatku). Invesco Physical Gold (SGLD, 23,4 mld. €) měl −7,90 %: bod
+ * 30. 11. 2026 je u zdroje o 0,49 % níž (poměr SGLD/SGLN u zdroje 4,9348 místo 4,9590–4,9597 ve všech okolních dnech;
+ * na Xetře 8PSG.DE/PPFB.DE ten den 4,9602 a v Londýně SGLD.L/IGLN.L 4,9595 – beze změny). Vadný bod konce řady posune
+ * VŠECHNA období stejným poměrem (1 měsíc −0,50 %, 1 rok −0,47 %, 3 roky −0,48 %) – podle toho se pozná od produktu
+ * s jiným časem ocenění (ten se v každém období liší jinak) a od skutečně jiného podkladu (rozdíl roste s délkou).
+ * Za rok 2026 měl SGLD u zdroje takových dnů 9 (0,25–0,83 %); každý zkreslí výnosy v den, kdy je koncem nebo začátkem
+ * období. Stejný den měly vadný bod i Invesco Physical Silver (−1,55 %) a Platinum (−0,76 %) – chyba je u zdroje
+ * společná produktům jednoho emitenta, kontrola proto běží pro zlato, stříbro, platinu i palladium. Další stažení chybu konce obvykle srovná → jen VAROVÁNÍ; trvá-li, patří fond do NEOVERENE_VYNOSY.
+ *
+ * fondy: [{isin, name, primary_ticker, ter_numeric, returns_as_of, return_1m, return_3m, return_6m, return_1y, return_3y}]
+ * (EUR, jedna skupina se stejným podkladem, bez zajištěných). Vrací popisy fondů, u kterých se aspoň 3 období (a všechna
+ * až na nejvýš jedno) liší od mediánu skupiny ke stejnému dni o ≥ `prah` % a navzájem nejvýš o `rozptyl` %.
+ * Těsný rozptyl 0,05 % je podstatný: produkt s jiným časem ocenění má společnou složku také (konec řady), ale jeho
+ * začátky období se od jádra liší náhodně o desetiny (BNPP Gold ETC 2. 12. 2026: −0,63 / −0,51 / −0,51 / −0,61) –
+ * produkt z jádra s vadným koncem ne (SGLD −0,50 / −0,49 / −0,49 / −0,48; Invesco Physical Silver −1,55 ve všech). */
+const ROKY_OBDOBI = { '1m': 1 / 12, '3m': 0.25, '6m': 0.5, '1y': 1, '3y': 3 };
+export function posunKonceRady(fondy, { prah = 0.25, rozptyl = 0.05, min = 6 } = {}) {
+  const den = (f) => String(f.returns_as_of ?? '').slice(0, 10);
+  const pocty = new Map();
+  for (const f of fondy) if (f.returns_as_of) pocty.set(den(f), (pocty.get(den(f)) ?? 0) + 1);
+  const vetsina = [...pocty].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? 1 : -1))[0]?.[0];
+  const sk = fondy.filter((f) => den(f) === vetsina);
+  if (sk.length < min) return [];
+  // Růst po přičtení poplatku (dražší produkt má zaostávat o TER × roky – to chyba není).
+  const rust = (f, o) => (f[`return_${o}`] == null ? null : (1 + Number(f[`return_${o}`]) / 100) * (1 + (Number(f.ter_numeric) > 0 ? Number(f.ter_numeric) : 0) / 100 * ROKY_OBDOBI[o]));
+  const med = {};
+  for (const o of Object.keys(ROKY_OBDOBI)) { const xs = sk.map((f) => rust(f, o)).filter((x) => x != null); med[o] = xs.length >= min ? median(xs) : null; }
+  const ven = [];
+  for (const f of sk) {
+    const e = Object.keys(ROKY_OBDOBI).filter((o) => med[o] != null && rust(f, o) != null).map((o) => [o, (rust(f, o) / med[o] - 1) * 100]);
+    if (e.length < 3) continue;
+    // Největší skupina období se stejnou odchylkou (do `rozptyl`); mimo smí zůstat nejvýš jedno období – to má vadný
+    // nebo jinak oceněný bod ZAČÁTKU (2. 12. 2026: začátek 3 měsíců padl na 28.–31. 8., britský svátek bez fixingu,
+    // a produkty se u něj rozdělily do tří hladin).
+    const serazene = [...e].sort((a, b) => a[1] - b[1]);
+    let shodne = [];
+    for (let i = 0; i < serazene.length; i++) { const okno = serazene.filter((x) => x[1] >= serazene[i][1] && x[1] - serazene[i][1] <= rozptyl); if (okno.length > shodne.length) shodne = okno; }
+    if (shodne.length < 3 || e.length - shodne.length > 1) continue;
+    const posun = shodne.reduce((a, b) => a + b[1], 0) / shodne.length;
+    if (Math.abs(posun) < prah) continue;
+    ven.push(`${f.isin} ${f.primary_ticker ?? ''} ${String(f.name).slice(0, 40)}: konec řady k ${vetsina} je u zdroje o ${cz(posun, 2)} % jinde než u ostatních ${sk.length - 1} produktů (${e.map(([o, x]) => `${o} ${cz(x, 2)} %`).join(', ')}) – výnos za rok ${cz(Number(f.return_1y), 2)} % místo ≈ ${cz((1 + Number(f.return_1y) / 100) / (1 + posun / 100) * 100 - 100, 2)} %`);
   }
   return ven;
 }

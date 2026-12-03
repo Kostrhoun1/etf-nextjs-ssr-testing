@@ -1160,6 +1160,10 @@ export interface ScreenerETF {
   exchange_10_ticker: string | null;
   ter_numeric: number | null;
   fund_size_numeric: number | null;
+  /** Výnosy za 1/3/6 měsíců (EUR) – jen pro pravidlo chybějící dividendy distribuční třídy (src/lib/tridyFondu.ts); do řádků srovnávače nejdou. */
+  return_1m?: number | null;
+  return_3m?: number | null;
+  return_6m?: number | null;
   return_ytd: number | null;
   return_1y: number | null;
   return_3y: number | null;
@@ -1198,6 +1202,7 @@ const SCREENER_COLUMNS = `
   exchange_1_name, exchange_2_name, exchange_3_name, exchange_4_name, exchange_5_name,
   exchange_6_name, exchange_7_name, exchange_8_name, exchange_9_name, exchange_10_name,
   ter_numeric, fund_size_numeric,
+  return_1m, return_3m, return_6m,
   return_ytd, return_1y, return_3y, return_5y,
   return_1y_czk, return_3y_czk, return_5y_czk, return_ytd_czk,
   return_1y_usd, return_3y_usd, return_5y_usd, return_ytd_usd,
