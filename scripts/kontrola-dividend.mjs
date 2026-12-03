@@ -18,9 +18,11 @@
  *     NEZÁVISLÁ implementace nad databází (vlastní klíč dvojčat – záměrně přísnější, vlastní výpočet schodu) a srovnání
  *     s tím, co ukazuje web. Rozdíl mezi třídami BEZ vzoru schodu (jiná chyba zdroje) se hlásí zvlášť k prověření.
  *  2. KALENDÁŘ: `dividendaPoTerminu` – ze seznamu výplat, který zdroj u fondu vede, plyne obvyklý rozestup; když od
- *     poslední výplaty uplynulo víc než rozestup + rezerva, výplata u zdroje nejspíš chybí. Pro třídy BEZ akumulačního
- *     dvojčete (dividendové fondy – nejvyšší výplaty, nejvyšší chyba). Volá ji denní kontrola (blok kolo7 C) vedle
- *     burzy (Yahoo); samotný kalendář je odhad → jen varování.
+ *     poslední výplaty uplynulo víc než rozestup + rezerva 7 dní, výplata u zdroje nejspíš chybí. Pro třídy BEZ akumulačního
+ *     dvojčete (dividendové fondy – nejvyšší výplaty, nejvyšší chyba). Od 3. 12. 2026 podle kalendáře SKRÝVÁ i web
+ *     (src/lib/kalendarVyplat.ts nad sloupcem etf_funds.dividend_history; naměřená spolehlivost tamtéž) – tady je
+ *     nezávislá, přísnější implementace: denní kontrola (blok „kolo10 dividendy“) jí ověřuje, že web takovou třídu
+ *     opravdu skrývá, a blok kolo7 C ji používá tam, kde burzu (Yahoo) nejde ověřit.
  *  3. Distribuční třídy bez dvojčete se sem vracejí jako seznam (`bezDvojcete`) – denní kontrola podle něj vybírá, které
  *     fondy ověřit burzou.
  *
@@ -111,29 +113,43 @@ export function chybejiciDividendy(fondy) {
 const OBVYKLE_DNI = [[/month/i, 31], [/quarter/i, 92], [/semi|half/i, 183], [/annual|year/i, 365]];
 const dnu = (a, b) => Math.round((new Date(`${b}T00:00:00Z`) - new Date(`${a}T00:00:00Z`)) / 864e5);
 const plus = (d, n) => new Date(new Date(`${d}T00:00:00Z`).getTime() + n * 864e5).toISOString().slice(0, 10);
+/** Rezerva a strop kalendáře – stejné hodnoty jako web (src/lib/kalendarVyplat.ts REZERVA_DNI / STROP_DNI); shodu hlídá
+ *  test. Měření 3. 12. 2026 (ZAMERNA-ROZHODNUTI.md „Kalendář výplat“): ex-den se proti kalendáři posouvá o 0 nebo 7 dní. */
+export const REZERVA = 7;
+export const STROP = 45;
 
 /**
  * Má už fond podle svého kalendáře výplat mít další výplatu, kterou zdroj nevede?
- *   datumy    – dny výplat, které zdroj u fondu vede (YYYY-MM-DD, libovolné pořadí; stačí posledních ~14 měsíců)
+ *   datumy    – dny výplat, které zdroj u fondu vede (YYYY-MM-DD, nebo položky { date } ze sloupce dividend_history;
+ *               libovolné pořadí; stačí posledních ~14 měsíců)
  *   frekvence – distribution_frequency z DB („Monthly“, „Quarterly“, „Semi annually“, „Annually“)
  *   kDni      – den, ke kterému se ptáme (returns_as_of fondu)
- * Rozestup = medián rozestupů v seznamu (aspoň 2 rozestupy), jinak obvyklý podle frekvence. Rezerva (emitent posune
- * ex-den o pár dní; zdroj u části fondů vede den výplaty, ne ex-den): 10 dní, u roční výplaty 30.
- * Vrací { ocekavana, posledni, rozestup, poTerminu } nebo null (seznam prázdný, frekvence neznámá, není po termínu).
- * Je to ODHAD – fond může výplatu vynechat nebo posunout. Proto jen varování, ne důvod skrýt výnos.
+ * NEZÁVISLÁ a záměrně PŘÍSNĚJŠÍ implementace než web (src/lib/kalendarVyplat.ts bere medián posledních 3 rozestupů a umí
+ * fond po změně četnosti): tady rozestup = medián VŠECH rozestupů v seznamu a kalendář platí, jen když je seznam celý
+ * pravidelný (každý rozestup do ± max(10 dní, 25 %) od mediánu) a odpovídá uváděné četnosti. Jeden nebo žádný rozestup =
+ * obvyklý rozestup četnosti. Co tahle funkce hlásí, musí hlásit i web; opačně to platit nemusí.
+ * Vrací { ocekavana, posledni, rozestup, poTerminu } – poTerminu = dní po rezervě – nebo null (seznam prázdný, kalendář
+ * nejde sestavit, není po termínu, nebo je po termínu víc než STROP dní = fond výplatu nejspíš vynechal).
+ * `{ poStropu: true }` vrací naopak JEN případy po stropu (web už neskrývá – denní kontrola je hlásí k ručnímu ověření).
  */
-export function dividendaPoTerminu(datumy, frekvence, kDni) {
-  const d = [...new Set((datumy ?? []).map((x) => String(x).slice(0, 10)).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x) && x <= kDni))].sort();
+export function dividendaPoTerminu(datumy, frekvence, kDni, { poStropu = false } = {}) {
+  const d = [...new Set((datumy ?? []).map((x) => String(x?.date ?? x).slice(0, 10)).filter((x) => /^\d{4}-\d{2}-\d{2}$/.test(x) && x <= kDni))].sort();
   if (!d.length) return null;
-  const rozestupy = d.slice(1).map((x, i) => dnu(d[i], x)).sort((a, b) => a - b);
+  const rozestupy = d.slice(1).map((x, i) => dnu(d[i], x));
   const obvykle = OBVYKLE_DNI.find(([re]) => re.test(String(frekvence ?? '')))?.[1] ?? null;
-  const rozestup = rozestupy.length >= 2 ? rozestupy[rozestupy.length >> 1] : obvykle;
+  let rozestup = obvykle;
+  if (rozestupy.length >= 2) {
+    const serazene = [...rozestupy].sort((a, b) => a - b);
+    rozestup = serazene[serazene.length >> 1];
+    if (rozestupy.some((r) => Math.abs(r - rozestup) > Math.max(10, 0.25 * rozestup))) return null; // nepravidelný seznam
+  } else if (rozestupy.length === 1 && obvykle && (rozestupy[0] > obvykle * 1.6 || rozestupy[0] < obvykle * 0.6)) return null;
   if (!rozestup) return null;
   // Seznam, jehož rozestupy neodpovídají uváděné frekvenci (zdroj část výplat nemá vůbec), kalendář nedává.
   if (obvykle && (rozestup > obvykle * 1.6 || rozestup < obvykle * 0.6)) return null;
   const posledni = d.at(-1), ocekavana = plus(posledni, rozestup);
-  const poTerminu = dnu(ocekavana, kDni) - (rozestup >= 300 ? 30 : 10);
-  return poTerminu > 0 ? { ocekavana, posledni, rozestup, poTerminu } : null;
+  const po = dnu(ocekavana, kDni);
+  if (poStropu) return po > STROP ? { ocekavana, posledni, rozestup, poTerminu: po - REZERVA } : null;
+  return po > REZERVA && po <= STROP ? { ocekavana, posledni, rozestup, poTerminu: po - REZERVA } : null;
 }
 
 // Samostatné spuštění: výpis nad databází.

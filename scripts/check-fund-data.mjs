@@ -3975,6 +3975,7 @@ const main = async () => {
   //   a) třída se vzorem, kterou web UKAZUJE s výnosem → chyba pravidla webu (API srovnávače je v cache až 24 h, proto
   //      poplach jen když je pravidlo nasazené a třída má ≥ 500 mil. €; jinak varování),
   //   b) dvojice tříd, které se liší o ≥ 0,5 % BEZ vzoru výplaty (jiná chyba zdroje) → varování k ověření burzou.
+  //   c) třídy BEZ dvojčete: kalendář výplat nad seznamem výplat zdroje (etf_funds.dividend_history) – popis níže.
   try {
     const f10 = [];
     for (let od = 0; ; od += 1000) {
@@ -4011,6 +4012,68 @@ const main = async () => {
     const bez10 = v10.bezVzoru.filter((x) => (x.velikost ?? 0) >= 100 && maVynos(x.isin) && !overene10.has(x.isin) && !skutecne10.has(x.isin)).sort((a, b) => (b.velikost ?? 0) - (a.velikost ?? 0));
     if (bez10.length) varovani.push({ co: `Distribuční a akumulační třída téhož fondu se ke stejnému dni liší o ≥ 0,5 % bez vzoru chybějící dividendy a web obě ukazuje (kolo10) – jedna je špatně; ověřit burzou → OVERENY_VYNOS_TRIDY / NEOVERENE_VYNOSY: ${bez10.length}`, ukazka: bez10.slice(0, 10).map((x) => `${x.isin} ${x.ticker ?? ''} ${x.nazev.slice(0, 40)} (${Math.round(x.velikost ?? 0)} mil. €): 1m/3m/6m/1R ${x.rada.map((r) => (r == null ? '—' : cz10(r))).join(' / ')} proti ${x.proti.join(', ')}`) });
     console.log(`   (kolo10: ${v10.vzor.length} distribučních tříd se vzorem chybějící dividendy, web jich ${kandidati.length - ukazuje.length} skrývá; ${v10.bezDvojcete.size} distribučních tříd nemá akumulační dvojče)`);
+
+    //   c) KALENDÁŘ VÝPLAT (3. 12. 2026) – třídy BEZ akumulačního dvojčete. Scraper ukládá seznam výplat zdroje do
+    //      etf_funds.dividend_history (z téže odpovědi jako výnosy); web podle něj skrývá třídu, které je další výplata
+    //      víc než 7 dní po termínu a v seznamu není (src/lib/kalendarVyplat.ts; měření spolehlivosti tamtéž a
+    //      v ZAMERNA-ROZHODNUTI.md „Kalendář výplat“). Tady nezávislá, přísnější implementace `dividendaPoTerminu`:
+    //       c1) sloupec chybí (migrace neproběhla) nebo ho scraper neplní → kalendář webu je slepý;
+    //       c2) třída, které podle kalendáře výplata chybí, a web její výnos ukazuje;
+    //       c3) po stropu 45 dní web přestává skrývat (fond výplatu nejspíš vynechal) → ručně ověřit burzou;
+    //       c4) zdroj nevede žádnou výplatu, ale profil uvádí dividendový výnos (XISP, EBUD – řada „s dividendami“ je bez nich).
+    //      Dotaz zvlášť: select sloupce, který v tabulce není, vrací chybu (a shodil by celé kolo10).
+    let h10 = null, h10chyba = '';
+    try {
+      h10 = [];
+      for (let od = 0; ; od += 1000) {
+        const r = await fetch(`${URL_DB}?select=isin,distribution_frequency,dividend_history,current_dividend_yield_numeric&distribution_policy=eq.Distributing&scraping_date=gte.${new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10)}&order=isin`,
+          { headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, Range: `${od}-${od + 999}` } }).then((x) => x.json());
+        if (!Array.isArray(r)) throw new Error(`${r?.code ?? ''} ${r?.message ?? 'čtení selhalo'}`);
+        h10.push(...r);
+        if (r.length < 1000) break;
+      }
+    } catch (e) { h10 = null; h10chyba = String(e.message); }
+    if (!h10) {
+      varovani.push({ co: /42703|does not exist/.test(h10chyba)
+        ? 'Sloupec etf_funds.dividend_history v databázi není (kolo10 c) – kalendář výplat web nepoužívá, třídy bez akumulačního dvojčete hlídá jen ruční seznam; pustit migraci etf-astro scraper/migrace/2026-12-02_dividend_history.sql (se souhlasem majitele)'
+        : `Seznamy výplat (etf_funds.dividend_history) se nepodařilo načíst (kolo10 c): ${h10chyba}`, ukazka: [] });
+    } else if (h10.length > 500) {
+      const dnes10 = new Date().toISOString().slice(0, 10);
+      const sSeznamem = h10.filter((x) => Array.isArray(x.dividend_history));
+      // c1) plnění sloupce
+      if (!sSeznamem.length) varovani.push({ co: 'Sloupec etf_funds.dividend_history je prázdný u všech distribučních tříd (kolo10 c) – scraper seznam výplat ještě neukládá (etf-astro, větev scraper/seznam-vyplat); kalendář výplat je do té doby slepý', ukazka: [] });
+      else if (sSeznamem.length < 0.8 * h10.length) poplach.push({ co: `Scraper neuložil seznam výplat u ${h10.length - sSeznamem.length} z ${h10.length} čerstvých distribučních tříd (kolo10 c) – kalendář výplat je u nich slepý (chart API zdroje selhává, nebo se změnil tvar odpovědi features.DIVIDENDS)`, ukazka: h10.filter((x) => !Array.isArray(x.dividend_history)).slice(0, 8).map((x) => x.isin) });
+      const vadne = sSeznamem.filter((x) => x.dividend_history.length > 60 || x.dividend_history.some((p, i, a) => !/^\d{4}-\d{2}-\d{2}$/.test(String(p?.date ?? '')) || p.date > dnes10 || (i && p.date <= a[i - 1].date)));
+      if (vadne.length) varovani.push({ co: `Seznam výplat v etf_funds.dividend_history má nečekaný tvar (kolo10 c; čeká se vzestupné pole { date, amount } bez budoucích dnů): ${vadne.length}`, ukazka: vadne.slice(0, 6).map((x) => `${x.isin}: ${JSON.stringify(x.dividend_history).slice(0, 120)}`) });
+      // c2–c4) kalendář u tříd bez dvojčete (klíč dvojčat kontroly je přísnější než webu – web smí mít dvojče navíc)
+      const podleIsin10 = new Map(f10.map((x) => [x.isin, x]));
+      const rucne10 = new Set([...readFileSync('src/lib/vynosNeovereny.ts', 'utf8').matchAll(/^\s*'([A-Z]{2}[A-Z0-9]{10})': \{ ticker:/gm)].map((m) => m[1]));
+      const popisK = (x, k) => `${x.isin} ${x.primary_ticker ?? ''} ${String(x.name ?? '').slice(0, 40)} (${Math.round(Number(x.fund_size_numeric ?? 0))} mil. €): poslední výplata u zdroje ${k.posledni}, další čekána ${k.ocekavana} (rozestup ${k.rozestup} dní), výnosy k ${String(x.returns_as_of).slice(0, 10)}`;
+      const poTerminu = [], poStropu = [], bezVyplat = [];
+      for (const h of sSeznamem) {
+        const x = podleIsin10.get(h.isin);
+        if (!x?.returns_as_of || !v10.bezDvojcete.has(h.isin) || rucne10.has(h.isin)) continue;
+        const den = String(x.returns_as_of).slice(0, 10);
+        const k = dividendaPoTerminu(h.dividend_history, h.distribution_frequency, den);
+        if (k) poTerminu.push({ x, k });
+        const s = k ? null : dividendaPoTerminu(h.dividend_history, h.distribution_frequency, den, { poStropu: true });
+        if (s && s.poTerminu <= 120 && maVynos(h.isin)) poStropu.push({ x, k: s });
+        if (!h.dividend_history.length && Number(h.current_dividend_yield_numeric) > 0 && Number(x.fund_size_numeric ?? 0) >= 100 && maVynos(h.isin)) bezVyplat.push(x);
+      }
+      const vidi = poTerminu.filter(({ x }) => maVynos(x.isin)).sort((a, b) => Number(b.x.fund_size_numeric ?? 0) - Number(a.x.fund_size_numeric ?? 0));
+      const nasazenoK = poTerminu.length > 0 && (poTerminu.length - vidi.length) * 2 >= poTerminu.length;
+      if (vidi.length && !nasazenoK)
+        varovani.push({ co: `Podle kalendáře výplat chybí u zdroje výplata distribuční třídy bez dvojčete a web její výnos ukazuje – produkce ještě nemá pravidlo kalendáře z 3. 12. 2026 (kolo10 c; po nasazení je web skryje sám): ${vidi.length} z ${poTerminu.length}`, ukazka: vidi.slice(0, 12).map(({ x, k }) => popisK(x, k)) });
+      else if (vidi.length) {
+        // Web smí třídu NEskrýt, když k ní má porovnatelné dvojče bez schodu (jeho klíč tříd je širší než klíč kontroly) →
+        // jednotlivé případy jsou varování k ověření burzou; hodně velkých najednou = pravidlo webu nefunguje.
+        const velke = vidi.filter(({ x }) => Number(x.fund_size_numeric ?? 0) >= 500);
+        (velke.length >= 10 ? poplach : varovani).push({ co: `Podle kalendáře výplat chybí u zdroje výplata distribuční třídy bez dvojčete, ale web její výnos ukazuje (kolo10 c; web k ní má dvojče bez schodu, API srovnávače je starší než dnešní data, nebo pravidlo src/lib/kalendarVyplat.ts nechytilo – ověřit burzou): ${vidi.length} z ${poTerminu.length}`, ukazka: vidi.slice(0, 12).map(({ x, k }) => popisK(x, k)) });
+      }
+      if (poStropu.length) varovani.push({ co: `Kalendář výplat: další výplata je přes 45 dní po termínu a zdroj ji nevede – web už výnos neskrývá (kolo10 c; fond výplatu vynechal, nebo ji zdroj nemá trvale → ověřit burzou a případně přidat do NEOVERENE_VYNOSY, druh 'dividenda'): ${poStropu.length}`, ukazka: poStropu.slice(0, 10).map(({ x, k }) => popisK(x, k)) });
+      if (bezVyplat.length) varovani.push({ co: `Zdroj u distribuční třídy nevede za 26 měsíců žádnou výplatu, ale profil uvádí dividendový výnos (kolo10 c) – řada „s dividendami“ je nejspíš bez výplat (jako EBUD, XISP); ověřit burzou a přidat do NEOVERENE_VYNOSY: ${bezVyplat.length}`, ukazka: bezVyplat.slice(0, 10).map((x) => `${x.isin} ${x.primary_ticker ?? ''} ${String(x.name ?? '').slice(0, 44)} (${Math.round(Number(x.fund_size_numeric ?? 0))} mil. €)`) });
+      console.log(`   (kolo10 c: seznam výplat má ${sSeznamem.length} z ${h10.length} distribučních tříd; podle kalendáře chybí výplata u ${poTerminu.length} tříd bez dvojčete, web jich ${poTerminu.length - vidi.length} skrývá; po stropu ${poStropu.length}; bez výplat s výnosem ${bezVyplat.length})`);
+    }
   } catch (e) {
     varovani.push({ co: `Kontrolu chybějících dividend distribučních tříd (kolo10) se nepodařilo provést: ${e.message}`, ukazka: [] });
   }

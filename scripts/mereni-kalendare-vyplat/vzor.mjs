@@ -1,0 +1,13 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { chybejiciDividendy } from '../kontrola-dividend.mjs';
+const fondy = JSON.parse(readFileSync(new URL('./data/fondy.json', import.meta.url)));
+const v = chybejiciDividendy(fondy);
+writeFileSync(new URL('./data/vzor.json', import.meta.url), JSON.stringify({ vzor: v.vzor, bezDvojcete: [...v.bezDvojcete] }));
+const dist = fondy.filter((f) => /distrib/i.test(f.distribution_policy ?? ''));
+const bez = dist.filter((f) => v.bezDvojcete.has(f.isin));
+const poc = (xs, k) => Object.entries(xs.reduce((a, f) => (a[k(f)] = (a[k(f)] ?? 0) + 1, a), {})).sort((a, b) => b[1] - a[1]);
+console.log('distribučních', dist.length, 'bez dvojčete', bez.length, 'vzor', v.vzor.length);
+console.log('frekvence bez dvojčete:', poc(bez, (f) => f.distribution_frequency ?? '∅'));
+console.log('emitent bez dvojčete:', poc(bez, (f) => f.fund_provider ?? '∅').slice(0, 12));
+console.log('returns_as_of bez dvojčete:', poc(bez, (f) => String(f.returns_as_of ?? '∅').slice(0, 10)).slice(0, 6));
+console.log('výnos známý (current_dividend_yield_numeric > 0):', bez.filter((f) => Number(f.current_dividend_yield_numeric) > 0).length);
