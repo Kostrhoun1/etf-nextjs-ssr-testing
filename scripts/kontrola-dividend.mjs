@@ -19,10 +19,11 @@
  *     s tím, co ukazuje web. Rozdíl mezi třídami BEZ vzoru schodu (jiná chyba zdroje) se hlásí zvlášť k prověření.
  *  2. KALENDÁŘ: `dividendaPoTerminu` – ze seznamu výplat, který zdroj u fondu vede, plyne obvyklý rozestup; když od
  *     poslední výplaty uplynulo víc než rozestup + rezerva 7 dní, výplata u zdroje nejspíš chybí. Pro třídy BEZ akumulačního
- *     dvojčete (dividendové fondy – nejvyšší výplaty, nejvyšší chyba). Od 3. 12. 2026 podle kalendáře SKRÝVÁ i web
- *     (src/lib/kalendarVyplat.ts nad sloupcem etf_funds.dividend_history; naměřená spolehlivost tamtéž) – tady je
- *     nezávislá, přísnější implementace: denní kontrola (blok „kolo10 dividendy“) jí ověřuje, že web takovou třídu
- *     opravdu skrývá, a blok kolo7 C ji používá tam, kde burzu (Yahoo) nejde ověřit.
+ *     dvojčete (dividendové fondy – nejvyšší výplaty, nejvyšší chyba). Od 3. 12. 2026 ji denní kontrola pouští nad
+ *     sloupcem etf_funds.dividend_history (blok „kolo10 dividendy“ část c) a hlásí třídy, kterým zdroj výplatu nejspíš
+ *     nezapočítal; blok kolo7 C ji používá tam, kde burzu (Yahoo) nejde ověřit. WEB se podle kalendáře NEMĚNÍ
+ *     (rozhodnutí majitele 3. 12. 2026) – pravidlo v src/lib/kalendarVyplat.ts je za vypnutým přepínačem; naměřená
+ *     spolehlivost tamtéž a v ZAMERNA-ROZHODNUTI.md „Kalendář výplat“.
  *  3. Distribuční třídy bez dvojčete se sem vracejí jako seznam (`bezDvojcete`) – denní kontrola podle něj vybírá, které
  *     fondy ověřit burzou.
  *

@@ -4,7 +4,7 @@ import { zobrazovanyTicker, platnyTicker, SLOUPCE_TICKERU } from '@/lib/ticker';
 import { CERSTVOST_DNI, nabidkaOd } from '@/lib/etf-data';
 import { nejcastejsiDatumVynosu, datumVynosuIso } from '@/lib/datumVynosu';
 import { TRHY, ODLEHLA_PB, ODLEHLA_PB_JINY_INDEX, JINY_INDEX, MIN_VELIKOST_VITEZE, MIN_FONDU, type Trh } from '@/data/trhyDvojcata';
-import { RIZIKO_POLE, klicTridy, vynosTridNesedi, type RizikoPole, type VynosTridNesedi } from '@/lib/tridyFondu';
+import { RIZIKO_POLE, klicTridy, vynosTridNesedi, KALENDAR_VYPLAT_SKRYVA, type RizikoPole, type VynosTridNesedi } from '@/lib/tridyFondu';
 import { sNeoverenymi } from '@/lib/vynosNeovereny';
 import { jednouZaBuild, vPametiNaCas } from '@/lib/buildMemo';
 
@@ -214,9 +214,11 @@ async function dotazHistorieVyplat(): Promise<HistorieVyplat> {
   }
   return m;
 }
-/** Při buildu jednou za proces, za běhu nejvýš TRIDY_TTL_MS v paměti instance (stejně jako třídy fondů). */
+/** Při buildu jednou za proces, za běhu nejvýš TRIDY_TTL_MS v paměti instance (stejně jako třídy fondů).
+ *  Dokud web podle kalendáře neskrývá (KALENDAR_VYPLAT_SKRYVA = false, rozhodnutí majitele 3. 12. 2026), NENAČÍTÁ SE NIC –
+ *  žádný dotaz ani přenos dat navíc. */
 export const historieVyplat = cache(async (): Promise<HistorieVyplat> =>
-  jednouZaBuild('historieVyplat', dotazHistorieVyplat) ?? vPametiNaCas('historieVyplat', TRIDY_TTL_MS, dotazHistorieVyplat).catch(() => new Map()));
+  !KALENDAR_VYPLAT_SKRYVA ? new Map() : jednouZaBuild('historieVyplat', dotazHistorieVyplat) ?? vPametiNaCas('historieVyplat', TRIDY_TTL_MS, dotazHistorieVyplat).catch(() => new Map()));
 /** Řádky fondů doplněné o seznam výplat a četnost (jen distribuční třídy se seznamem). */
 export function sHistoriiVyplat<T extends Record<string, unknown>>(radky: T[], historie: HistorieVyplat): T[] {
   if (!historie.size) return radky;

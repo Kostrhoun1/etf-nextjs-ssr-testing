@@ -7,7 +7,13 @@
  * dvojčeti (src/lib/tridyFondu.ts). ~1 030 z ~1 700 distribučních tříd ale dvojče nemá (dividendové a dluhopisové fondy –
  * nejvyšší výplaty). Pro ně: scraper od 12/2026 ukládá seznam výplat, který zdroj u fondu vede (etf_funds.dividend_history,
  * z TÉŽE odpovědi jako výnosy – „seznam výplatu nemá“ = „výnosy ji nemají“). Ze seznamu plyne obvyklý rozestup; když je
- * další výplata po termínu a v seznamu není, zdroj ji ještě nezapočítal → výnosy za období „—“ s vysvětlením.
+ * další výplata po termínu a v seznamu není, zdroj ji ještě nezapočítal.
+ *
+ * STAV (rozhodnutí majitele 3. 12. 2026): WEB TOHLE PRAVIDLO NEPOUŽÍVÁ – podle kalendáře nic neskrývá ani neoznačuje
+ * („moc velký detail pro většinu lidí“). Přepínač KALENDAR_VYPLAT_SKRYVA v src/lib/tridyFondu.ts je vypnutý a seznamy
+ * výplat se pak ani nenačítají. Případy hlásí denní kontrola (vlastní implementace ve scripts/kontrola-dividend.mjs);
+ * ověřené chyby jdou do ručního seznamu NEOVERENE_VYNOSY. Funkce tu zůstává změřená a otestovaná pro případ, že se
+ * rozhodnutí změní (zapnutí = „—“ s vysvětlením na detailu, ve srovnávači a žebříčcích).
  *
  * MĚŘENÍ (3. 12. 2026; 272 největších distribučních tříd, z toho 200 bez dvojčete; seznamy výplat zdroje 6/2023–12/2026
  * proti burze – Yahoo, události výplat; skripty a čísla v ZAMERNA-ROZHODNUTI.md):

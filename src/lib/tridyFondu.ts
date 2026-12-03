@@ -185,11 +185,14 @@ export const ROZDIL_TRID_SKUTECNY: readonly (readonly string[])[] = [
  * Nezávislá kontrola: scripts/kontrola-dividend.mjs (volá ji denní kontrola), test scripts/dividendaTridy.test.mjs.
  *
  * TŘÍDA BEZ DVOJČETE (3. 12. 2026): ~1 030 z ~1 700 distribučních tříd akumulační dvojče ke stejnému dni nemá (dividendové
- * a dluhopisové fondy – nejvyšší výplaty). U nich rozhoduje KALENDÁŘ VÝPLAT ze seznamu, který zdroj u fondu vede
- * (etf_funds.dividend_history, scraper ho ukládá z téže odpovědi jako výnosy): další výplata je víc než 7 dní po termínu
- * a v seznamu není → „—“ (src/lib/kalendarVyplat.ts – tam i naměřená spolehlivost; rozhodnutí v ZAMERNA-ROZHODNUTI.md).
- * Třída, kterou jde porovnat s dvojčetem, se kalendářem NEřídí – přímé srovnání je silnější důkaz (dvojče bez schodu =
- * výplata v řadě je). Výjimka: spor, který kotva indexu nerozhodla (viz výše) – tam rozhodne kalendář.
+ * a dluhopisové fondy – nejvyšší výplaty). Chybějící výplatu u nich jde poznat z KALENDÁŘE VÝPLAT – ze seznamu, který
+ * zdroj u fondu vede (etf_funds.dividend_history, scraper ho ukládá z téže odpovědi jako výnosy): další výplata je víc než
+ * 7 dní po termínu a v seznamu není (src/lib/kalendarVyplat.ts – tam i naměřená spolehlivost).
+ * ROZHODNUTÍ MAJITELE 3. 12. 2026: WEB PODLE KALENDÁŘE NIC NESKRÝVÁ ANI NEOZNAČUJE („moc velký detail pro většinu
+ * lidí“) – přepínač KALENDAR_VYPLAT_SKRYVA je vypnutý a seznamy výplat se pak ani nenačítají. Případy hlásí jen denní
+ * kontrola (blok „kolo10 dividendy“ část c); ověřené jdou do ručního seznamu NEOVERENE_VYNOSY jako dosud.
+ * Kdyby se přepínač zapnul: třída, kterou jde porovnat s dvojčetem, se kalendářem NEřídí – přímé srovnání je silnější
+ * důkaz (dvojče bez schodu = výplata v řadě je). Výjimka: spor, který kotva indexu nerozhodla (viz výše).
  * ------------------------------------------------------------------------------------------------------ */
 export const DIVIDENDA_POLE = ['return_1m', 'return_3m', 'return_6m', 'return_1y'] as const;
 export type DividendaPole = (typeof DIVIDENDA_POLE)[number];
@@ -198,9 +201,10 @@ export type DividendaPole = (typeof DIVIDENDA_POLE)[number];
 export const PRAH_DIVIDENDY = 0.25;
 /** Delší období smí mít zaostání jiné nejvýš o tolik (v % poměru): max(pevná část, podíl ze zaostání). */
 const TOLERANCE_SCHODU = { pevna: 0.2, podil: 0.4 };
-/** Kalendář výplat SKRÝVÁ výnosy třídy bez dvojčete (rozhodnutí v ZAMERNA-ROZHODNUTI.md, „Kalendář výplat“). `false` =
- *  web podle kalendáře nic neskrývá a případy jen hlásí denní kontrola (blok „kolo10 dividendy“). */
-export const KALENDAR_VYPLAT_SKRYVA = true;
+/** Má kalendář výplat SKRÝVAT výnosy třídy bez dvojčete? Majitel 3. 12. 2026: NE – web se podle kalendáře nemění,
+ *  případy hlásí jen denní kontrola (ZAMERNA-ROZHODNUTI.md „Kalendář výplat“). `true` = „—“ s vysvětlením na detailu,
+ *  ve srovnávači a žebříčcích (pravidlo je napsané, změřené a otestované; zapnutí je rozhodnutí majitele). */
+export const KALENDAR_VYPLAT_SKRYVA: boolean = false;
 
 type FondVynosTridy = {
   isin: string; name: string | null; fund_provider: string | null; returns_as_of?: string | null;
@@ -219,8 +223,8 @@ const rust = (v: unknown) => (v == null || v === '' || !Number.isFinite(Number(v
 const lisiSe = (a: number, b: number, o: VynosTridPole) => Math.abs(a / b - 1) * 100 > PRAH_VYNOSU_TRID[o];
 
 /** ISIN → období, ve kterých výnos třídy nesedí s jinou třídou téhož fondu (a s kterými třídami). Jen fondy s problémem.
- *  `fondy` = celá nabídka (z ní i kotva indexu). */
-export function vynosTridNesedi(fondy: FondVynosTridy[]): Map<string, VynosTridNesedi> {
+ *  `fondy` = celá nabídka (z ní i kotva indexu). `kalendar` = použít i kalendář výplat (výchozí: přepínač webu). */
+export function vynosTridNesedi(fondy: FondVynosTridy[], { kalendar = KALENDAR_VYPLAT_SKRYVA }: { kalendar?: boolean } = {}): Map<string, VynosTridNesedi> {
   const out = new Map<string, VynosTridNesedi>();
   const den = (f: FondVynosTridy) => String(f.returns_as_of ?? '').slice(0, 10);
   const kandidati = fondy.filter((f) => f.returns_as_of && !f.is_leveraged && !detectHedging(f.name).isHedged);
@@ -296,7 +300,7 @@ export function vynosTridNesedi(fondy: FondVynosTridy[]): Map<string, VynosTridN
   // ── Kalendář výplat: distribuční třída BEZ porovnatelného dvojčete (popis nahoře a v src/lib/kalendarVyplat.ts) ──
   // Další výplata je po termínu a seznam výplat zdroje (ze stejné odpovědi jako výnosy) ji nemá → výnosy jsou nižší
   // o celou výplatu. Seznam `null` (scraper ho nedostal, sloupec v DB ještě není) = nevíme → nic se neskrývá.
-  if (KALENDAR_VYPLAT_SKRYVA) for (const f of fondy) {
+  if (kalendar) for (const f of fondy) {
     if (out.has(f.isin) || sDvojcetem.has(f.isin) || !f.returns_as_of || f.dividend_history == null) continue;
     if (!/distrib/i.test(String(f.distribution_policy ?? ''))) continue;
     const k = vyplataPoTerminu(f.dividend_history, f.distribution_frequency, den(f));

@@ -2,9 +2,11 @@
 /**
  * TEST PRAVIDLA „KALENDÁŘ VÝPLAT“ – distribuční třída BEZ akumulačního dvojčete (3. 12. 2026; pravidlo č. 1, bod 4).
  *
- * Testuje web (src/lib/kalendarVyplat.ts `vyplataPoTerminu`, zapojení v src/lib/tridyFondu.ts `vynosTridNesedi`,
+ * Testuje pravidlo webu (src/lib/kalendarVyplat.ts `vyplataPoTerminu`, zapojení v src/lib/tridyFondu.ts `vynosTridNesedi`,
  * vysvětlivku `vynosTridText`) a shodu s nezávislou implementací kontroly (scripts/kontrola-dividend.mjs
  * `dividendaPoTerminu`).
+ * ROZHODNUTÍ MAJITELE 3. 12. 2026: web podle kalendáře NIC neskrývá (přepínač KALENDAR_VYPLAT_SKRYVA = false) – test
+ * hlídá, že je vypnutý a že se web bez výslovného zapnutí nezmění; zapojení se zkouší s parametrem `{ kalendar: true }`.
  *
  * DATA NEJSOU Z KÓDU WEBU: seznamy výplat jsou opsané z odpovědí zdroje (justETF chart API, features.DIVIDENDS,
  * staženo 2.–3. 12. 2026) a pravda „výplata proběhla / neproběhla“ je z burzy (Yahoo, události výplat):
@@ -163,10 +165,18 @@ const fIUSM = fond('IE00B1FZS798', 'IUSM', 'iShares USD Treasury Bond 7-10yr UCI
 const fIQQY = fond('IE00B1YZSC51', 'IQQY', 'iShares Core MSCI Europe UCITS ETF EUR (Dist)', 'iShares', D, [-0.5955, -1.5237, 3.5940, 14.5781], { distribution_frequency: 'Quarterly', dividend_history: jsonb(IQQY) });
 const fEUNK = fond('IE00B4K48X80', 'EUNK', 'iShares Core MSCI Europe UCITS ETF EUR (Acc)', 'iShares', A, [-0.2175, -1.1571, 3.9820, 15.0213]);
 
-test('web: rozhodnutí je „skrývat“ (přepínač KALENDAR_VYPLAT_SKRYVA)', () => assert.equal(KALENDAR_VYPLAT_SKRYVA, true));
+const ZAP = { kalendar: true };
 
-test('web: třída bez dvojčete s výplatou po termínu → „—“ s důvodem kalendář', () => {
-  const m = vynosTridNesedi([fIUSM, fEUNK]);
+test('web: rozhodnutí majitele 3. 12. 2026 – podle kalendáře se NIC neskrývá (přepínač vypnutý)', () => {
+  assert.equal(KALENDAR_VYPLAT_SKRYVA, false, 'zapnutí je rozhodnutí majitele – ZAMERNA-ROZHODNUTI.md „Kalendář výplat“');
+  // S vypnutým přepínačem web třídu bez dvojčete neskrývá, i když má seznam výplat a výplata je po termínu.
+  assert.equal(vynosTridNesedi([fIUSM, fEUNK]).size, 0);
+  // Pravidlo dvojčat (schod proti akumulační třídě) běží dál beze změny.
+  assert.ok(vynosTridNesedi([fIQQY, fEUNK]).get(fIQQY.isin)?.dividenda);
+});
+
+test('zapnutý kalendář: třída bez dvojčete s výplatou po termínu → „—“ s důvodem kalendář', () => {
+  const m = vynosTridNesedi([fIUSM, fEUNK], ZAP);
   const z = m.get(fIUSM.isin);
   assert.ok(z?.kalendar, 'IUSM má být skrytý kalendářem');
   assert.equal(z.kalendar.ocekavana, '2026-11-19');
@@ -179,24 +189,24 @@ test('web: třída bez dvojčete s výplatou po termínu → „—“ s důvode
   assert.match(text, /vrátí samy/);
 });
 
-test('web: seznam neznámý (null / chybí) nebo zdroj výplatu už má → výnosy zůstávají', () => {
-  assert.equal(vynosTridNesedi([{ ...fIUSM, dividend_history: null }]).size, 0);
+test('zapnutý kalendář: seznam neznámý (null / chybí) nebo zdroj výplatu už má → výnosy zůstávají', () => {
+  assert.equal(vynosTridNesedi([{ ...fIUSM, dividend_history: null }], ZAP).size, 0);
   const bezSloupce = { ...fIUSM };
   delete bezSloupce.dividend_history;
-  assert.equal(vynosTridNesedi([bezSloupce]).size, 0, 'sloupec v DB ještě není');
-  assert.equal(vynosTridNesedi([{ ...fIUSM, dividend_history: jsonb([...IUSM, '2026-11-19']) }]).size, 0);
-  assert.equal(vynosTridNesedi([{ ...fIUSM, returns_as_of: null }]).size, 0);
-  assert.equal(vynosTridNesedi([{ ...fIUSM, distribution_policy: A }]).size, 0, 'akumulační třídy se kalendář netýká');
+  assert.equal(vynosTridNesedi([bezSloupce], ZAP).size, 0, 'sloupec v DB ještě není');
+  assert.equal(vynosTridNesedi([{ ...fIUSM, dividend_history: jsonb([...IUSM, '2026-11-19']) }], ZAP).size, 0);
+  assert.equal(vynosTridNesedi([{ ...fIUSM, returns_as_of: null }], ZAP).size, 0);
+  assert.equal(vynosTridNesedi([{ ...fIUSM, distribution_policy: A }], ZAP).size, 0, 'akumulační třídy se kalendář netýká');
 });
 
-test('web: třída s porovnatelným dvojčetem se řídí srovnáním, ne kalendářem', () => {
+test('zapnutý kalendář: třída s porovnatelným dvojčetem se řídí srovnáním, ne kalendářem', () => {
   // Schod proti akumulační třídě → důvod „dividenda“ (silnější důkaz), ne kalendář.
-  const z = vynosTridNesedi([fIQQY, fEUNK]).get(fIQQY.isin);
+  const z = vynosTridNesedi([fIQQY, fEUNK], ZAP).get(fIQQY.isin);
   assert.ok(z?.dividenda && !z.kalendar);
   // Dvojče bez schodu (výplata v řadě JE nebo je pod prahem) → kalendář mlčí, i když by podle seznamu hlásil.
   const beze = { ...fIQQY, return_1m: -0.23, return_3m: -1.17, return_6m: 3.97, return_1y: 15.0 };
-  assert.equal(vynosTridNesedi([beze, fEUNK]).size, 0);
+  assert.equal(vynosTridNesedi([beze, fEUNK], ZAP).size, 0);
   // Dvojče k JINÉMU dni výnosů není dvojče → rozhoduje kalendář.
-  const jinyDen = vynosTridNesedi([fIQQY, { ...fEUNK, returns_as_of: '2026-11-27' }]).get(fIQQY.isin);
+  const jinyDen = vynosTridNesedi([fIQQY, { ...fEUNK, returns_as_of: '2026-11-27' }], ZAP).get(fIQQY.isin);
   assert.ok(jinyDen?.kalendar);
 });

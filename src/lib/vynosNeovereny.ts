@@ -17,13 +17,11 @@
  *                   XISP ex 19. 8. 2026 0,19 €: Yahoo ji má, cena v řadě zdroje v ex-den spadla, „s dividendami“
  *                   ne) → výnos s reinvesticí o 0,4–1,4 p. b. nižší, než byl (I50D 19,55 % vs. akumulační I500 20,23 %).
  *                   Od 2. 12. 2026 distribuční třídu, která má akumulační DVOJČE, skrývá web sám (src/lib/tridyFondu.ts,
- *                   vzor chybějící výplaty – ~55–70 tříd po každém ex-dni iShares/Vanguard). Třídu BEZ dvojčete skrývá
- *                   od nasazení pravidla z 3. 12. 2026 kalendář výplat (src/lib/kalendarVyplat.ts nad sloupcem
- *                   etf_funds.dividend_history) – 8. až 45. den po očekávané výplatě. Ruční položka je pak potřeba jen
- *                   pro výplatu, kterou zdroj nevede TRVALE (přes 45 dní – SYB3, CSSMIM; hlásí denní kontrola kolo10 c),
- *                   pro fond s nepravidelným kalendářem a pro výplatu pod prahem 0,25 % u třídy s dvojčetem.
- *                   Položky s ex-dnem 19. 11. 2026 níže jdou smazat, až bude kalendář nasazený a sloupec naplněný
- *                   (denní kontrola je pak nahlásí jako neplatné, jakmile zdroj výplatu doplní).
+ *                   vzor chybějící výplaty – ~55–70 tříd po každém ex-dni iShares/Vanguard). Ruční položka je potřeba
+ *                   pro třídu BEZ dvojčete (dividendové a dluhopisové fondy) nebo pro výplatu pod prahem 0,25 %.
+ *                   Kandidáty hledá denní kontrola: proti burze (kolo7 C) a od 3. 12. 2026 i podle kalendáře výplat
+ *                   nad seznamem výplat zdroje (kolo10 c, sloupec etf_funds.dividend_history). Web sám podle kalendáře
+ *                   NEskrývá (rozhodnutí majitele 3. 12. 2026, ZAMERNA-ROZHODNUTI.md „Kalendář výplat“).
  *   - 'burza'     – (kolo 8) výnos nesedí s cenou na burze a s jinou třídou téhož fondu / se stejným zbožím, a pravidlo
  *                   tříd (src/lib/tridyFondu.ts `vynosTridNesedi`) ho nechytí, protože třídy mají výnosy k různým dnům
  *                   (USAC 1R +5,4 % vs. burza +18,7 % a Dist LYYB +17,8 %).

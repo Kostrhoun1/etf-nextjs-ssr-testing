@@ -1466,8 +1466,9 @@ po nasazení; rozdíl ≥ 0,5 % bez vzoru = varování) a blok kolo7 C (burza Ya
 bez dvojčete; výplata ≥ 1 % ceny chybějící 5+ dní, kterou web neskrývá = poplach od 6. 12. 2026; kde burza data nemá,
 varování podle kalendáře výplat). Test `scripts/dividendaTridy.test.mjs`.
 
-**Třídy bez dvojčete:** od 3. 12. 2026 scraper ukládá seznam výplat, který zdroj posílá, a web podle něj hlídá kalendář
-výplat – viz „Kalendář výplat – distribuční třída bez akumulačního dvojčete“ na konci souboru.
+**Třídy bez dvojčete:** od 3. 12. 2026 scraper ukládá seznam výplat, který zdroj posílá, a denní kontrola podle něj
+hlídá kalendář výplat. Web se podle něj nemění (rozhodnutí majitele) – viz „Kalendář výplat – distribuční třída bez
+akumulačního dvojčete“ na konci souboru.
 
 **Neviditelné znaky a znak měny v názvech u zdroje** rozbíjely klíč třídy: mezera nulové šířky za „SRI“ u 7 fondů
 iShares (dvojice iShares USD Corporate Bond ESG SRI EUR Hedged Dist × Acc se neporovnala) a „$“ místo „USD“ (iShares
@@ -1507,23 +1508,25 @@ $ Treasury Bond 7-10yr EUR Hedged Dist × iShares USD Treasury Bond 7-10yr EUR H
 
 ## Kalendář výplat – distribuční třída bez akumulačního dvojčete (3. 12. 2026)
 
-**Stav: pravidlo je napsané a změřené; že má SKRÝVAT (a ne jen hlásit), je doporučení – potvrzuje majitel sloučením PR.**
-Přepínač `KALENDAR_VYPLAT_SKRYVA` v `src/lib/tridyFondu.ts` (`false` = web nic neskrývá, případy jen hlásí denní kontrola).
+**ROZHODNUTÍ MAJITELE 3. 12. 2026: WEB SE PODLE KALENDÁŘE VÝPLAT NEMĚNÍ.** Výnosy neskrývá („—“) ani k nim nepřidává
+varování – „to už je zbytečně moc velký detail pro většinu lidí“. Zvažovány byly tři možnosti: skrývat (doporučení
+z měření), číslo nechat a přidat varování, nebo web neměnit; platí třetí. Kalendář proto **jen hlásí denní kontrola**;
+ověřené chyby jdou do ručního seznamu `NEOVERENE_VYNOSY` jako dosud. **Nezapínat „kvůli pravidlu č. 1“ bez majitele.**
+Přepínač `KALENDAR_VYPLAT_SKRYVA` v `src/lib/tridyFondu.ts` je `false`; pravidlo webu (`src/lib/kalendarVyplat.ts`) zůstává
+napsané, změřené a otestované pro případ, že se rozhodnutí změní. S vypnutým přepínačem web seznamy výplat ani nenačítá.
 
-**Proč:** ~1 030 z ~1 700 distribučních tříd nemá akumulační dvojče ke stejnému dni (dividendové a dluhopisové fondy –
-nejvyšší výplaty), takže pravidlo „schod proti dvojčeti“ (výše) u nich chybějící výplatu nepozná. Řešil to ruční seznam
-`NEOVERENE_VYNOSY` plněný podle denní kontroly proti burze – ruční práce každý měsíc a web se nasazuje jednou týdně.
+**Proč to vzniklo:** ~1 030 z ~1 700 distribučních tříd nemá akumulační dvojče ke stejnému dni (dividendové a dluhopisové
+fondy – nejvyšší výplaty), takže pravidlo „schod proti dvojčeti“ (výše) u nich chybějící výplatu nepozná. Hlídá je ruční
+seznam plněný podle denní kontroly proti burze, která stihne jen ~160 největších fondů.
 
 **Odkud data:** scraper (etf-astro `vynosy_z_rady.py`) dostává seznam výplat od zdroje v TÉŽE odpovědi jako denní řadu
 (`features.DIVIDENDS`) a od 12/2026 ho ukládá do `etf_funds.dividend_history` (jsonb `[{date, amount}]`, částka v EUR na
 podíl, posledních 26 měsíců; `null` = scraper odpověď nedostal, `[]` = zdroj žádnou výplatu nevede). Protože seznam i výnosy
 jsou z jedné odpovědi, platí „seznam výplatu nemá“ = „výnosy ji nemají“. Žádné volání zdroje navíc.
 
-**Pravidlo (`src/lib/kalendarVyplat.ts` `vyplataPoTerminu`, zapojeno ve `vynosTridNesedi`):** rozestup = medián posledních
-tří rozestupů v seznamu (musí být pravidelné a odpovídat uváděné četnosti); očekávaná výplata = poslední + rozestup. Když je
-den výnosů fondu (`returns_as_of`) **víc než 7 a nejvýš 45 dní** po očekávané výplatě a seznam ji nemá → všechny výnosy za
-období „—“ s vysvětlením na detailu („další výplata měla přijít kolem …, zdroj dat ji zatím nevede“). Zmizí samo, jakmile
-zdroj výplatu doplní. Třída, kterou jde porovnat s dvojčetem, se kalendářem neřídí (přímé srovnání je silnější důkaz).
+**Pravidlo kalendáře:** rozestup = medián posledních tří rozestupů v seznamu (musí být pravidelné a odpovídat uváděné
+četnosti); očekávaná výplata = poslední + rozestup. Když je den výnosů fondu (`returns_as_of`) **víc než 7 a nejvýš 45 dní**
+po očekávané výplatě a seznam ji nemá, zdroj ji nejspíš nezapočítal a výnosy za období jsou nižší o celou výplatu.
 
 **Měření (3. 12. 2026, mimo kód webu; skripty `scripts/mereni-kalendare-vyplat/`):** 272 největších distribučních tříd
 (z toho 200 bez dvojčete, každá ≥ 506 mil. €), seznamy výplat zdroje 6/2023–12/2026 proti burze (Yahoo, události výplat):
@@ -1533,43 +1536,40 @@ zdroj výplatu doplní. Třída, kterou jde porovnat s dvojčetem, se kalendář
   po 13 dnech nepřipsána žádná; Xtrackers z 18. 11. připsáno 12 z 12). Výplata starší 15 dní nechyběla žádná ze 182.
   Je to JEDEN snímek; z dřívějška víme jen o dávce iShares z 15. 10. (22. 10. nepřipsaná, později doplněná).
 - **Kalendář se posouvá o 0 nebo přesně 7 dní** (ex-den o týden později): do 7 dní od předpovědi 94–98 % měsíčních a
-  čtvrtletních a 89 % pololetních výplat. Rezerva kratší než 7 dní by zbytečně skrývala 10–35 % výplat; 8–13 dní nic
+  čtvrtletních a 89 % pololetních výplat. Rezerva kratší než 7 dní by zbytečně označila 10–35 % výplat; 8–13 dní nic
   nepřidá, jen zpozdí; 14 dní by 2. 12. zachytilo 3 z 24 chybějících (iShares byly 11. den).
-- **Rezerva 7 dní na snímku 2. 12.:** 24 z 24 tříd bez dvojčete s výplatou chybějící podle burzy skryto, 0 zbytečně.
+- **Rezerva 7 dní na snímku 2. 12.:** 24 z 24 tříd bez dvojčete s výplatou chybějící podle burzy pravidlo označilo, 0 zbytečně.
   Třídy S dvojčetem (nezávislá pravda = schod): 8 z 8 se schodem kalendář hlásí, 64 z 64 bez schodu mlčí.
-- **Zbytečné skrytí** (kdyby zdroj připisoval hned, 1/2025–10/2026): 0,25 % fond-dní ≈ **3 třídy z 1 030 v běžný den** –
+- **Zbytečné označení** (kdyby zdroj připisoval hned, 1/2025–10/2026): 0,25 % fond-dní ≈ **3 třídy z 1 030 v běžný den** –
   12 krátkých epizod (do 10 dní; ex-den posunutý o dva týdny) a 8 dlouhých (fond výplatu vynechal – IQQT, EL4F, GGRI…;
   končí stropem 45 dní) na 200 tříd za 22 měsíců.
-- **Kolik by skrýval oprávněně:** 2. 12. 2026 ve vzorku 24 z 200 (12 %; 22× iShares). Odhad pro celou nabídku: iShares
+- **Kolik by označil oprávněně:** 2. 12. 2026 ve vzorku 24 z 200 (12 %; 22× iShares). Odhad pro celou nabídku: iShares
   má 296 z 1 030 tříd bez dvojčete → řádově 60–70 tříd dva týdny po čtvrtletním ex-dni iShares, jinak jednotky.
   (Odhad z největších fondů – přesné číslo ukáže denní kontrola, až bude sloupec naplněný.)
 - **Co kalendář neumí:** 14 % výplat (švýcarské fondy s několika výplatami každé jaro, Deka „aspoň ročně“, fond těsně
-  po změně četnosti) → pravidlo nehádá a nic neskrývá. A prvních 7 dní po očekávané výplatě (+ dny, o které jsou výnosy
-  starší) web ukazuje číslo nižší o výplatu – medián výplaty u tříd bez dvojčete je 0,96 % ceny.
+  po změně četnosti) → pravidlo nehádá a mlčí. A prvních 7 dní po očekávané výplatě (+ dny, o které jsou výnosy
+  starší) je číslo nižší o výplatu a pravidlo ještě mlčí – medián výplaty u tříd bez dvojčete je 0,96 % ceny.
 
 **Co vypadá jako chyba, ale je záměr:**
-- **„—“ u desítek dividendových a dluhopisových fondů najednou** 8. až ~25. den po ex-dnech iShares (polovina února,
-  května, srpna, listopadu). Nevracet čísla – jsou nižší o celou výplatu.
+- **Web ukazuje výnos fondu, o kterém denní kontrola hlásí „zdroj nejspíš nezapočítal poslední výplatu“.** Rozhodnutí
+  majitele výše. Velký fond s výplatou ≥ 1 % ceny dál ověřuje burzou blok kolo7 C (poplach → ruční seznam).
+- **V `src/` je pravidlo, které web nepoužívá** (`kalendarVyplat.ts`, průchod ve `vynosTridNesedi` za přepínačem,
+  `historieVyplat` v `trhy.ts`). Nemazat jako mrtvý kód – je změřené a otestované; test hlídá, že je vypnuté.
 - **Rezerva je 7 dní, ne méně ani víc** (měření výše). Roční výplaty mají stejnou rezervu (dřív 30 dní v kontrole).
-- **Po 45 dnech se výnos zase ukáže, i když výplata v seznamu není.** Po šesti týdnech je pravděpodobnější, že fond
-  výplatu vynechal, než že ji zdroj ještě připíše. Denní kontrola (kolo10 c, „po stropu“) takový fond hlásí k ručnímu
-  ověření burzou; když výplata proběhla a zdroj ji nevede trvale → ruční seznam `NEOVERENE_VYNOSY`. Takhle se 3. 12.
-  našel **SYB3** (SPDR Bloomberg 1-3 Year Euro Government Bond, 786 mil. €): zdroj vede od 6/2023 jedinou výplatu, burza
-  čtyři; 1R k 30. 11. zdroj −0,48 %, burza s výplatami +0,65 %.
-- **Fond s nepravidelným kalendářem se neskrývá nikdy** (CSSMI a spol.) – raději mlčet než hádat; hlídá je denní
-  kontrola proti burze (kolo7 C) a ruční seznam.
-- **Seznam `null` nebo chybějící sloupec = nic se neskrývá** a ostatní pravidla tříd běží dál: seznamy se čtou ZVLÁŠTNÍM
-  dotazem (`historieVyplat` v `src/lib/trhy.ts`), který při chybějícím sloupci vrátí prázdno. Nepřidávat sloupec do
-  společných seznamů sloupců (`SCREENER_COLUMNS`, dotaz tříd) – select sloupce, který v tabulce není, shodí dotaz.
+- **Po 45 dnech kontrola přestane fond hlásit jako „po termínu“ a nahlásí ho jako „po stropu“** – po šesti týdnech je
+  pravděpodobnější, že fond výplatu vynechal, než že ji zdroj ještě připíše; ověřit burzou. Takhle se 3. 12. našel
+  **SYB3** (SPDR Bloomberg 1-3 Year Euro Government Bond, 786 mil. €): zdroj vede od 6/2023 jedinou výplatu, burza čtyři;
+  1R k 30. 11. zdroj −0,48 %, burza s výplatami +0,65 % → `NEOVERENE_VYNOSY`.
+- **Fond s nepravidelným kalendářem kontrola nehlásí nikdy** (CSSMI a spol.) – raději mlčet než hádat.
+- **Sloupec `dividend_history` nepřidávat do společných seznamů sloupců webu** (`SCREENER_COLUMNS`, dotaz tříd): select
+  sloupce, který v tabulce není, shodí celý dotaz (Postgres 42703). Proto má vlastní dotaz, který smí selhat.
 - **Kontrola má vlastní, přísnější kalendář** (`dividendaPoTerminu`: medián všech rozestupů, seznam musí být celý
-  pravidelný). Co hlásí ona, musí hlásit i web; web navíc umí fond po změně četnosti (WINC, IS0R). Nesjednocovat.
+  pravidelný) než pravidlo v `src/`, které navíc umí fond po změně četnosti (WINC, IS0R). Nesjednocovat.
 
-**Pořadí nasazení:** 1) migrace `scraper/migrace/2026-12-02_dividend_history.sql` v databázi (jeden nullable sloupec),
-2) scraper (smí i dřív – sloupec, který v DB není, neposílá), 3) web se sobotní přestavbou. Web před migrací nespadne,
-jen kalendář nepoužívá (denní kontrola to hlásí jako varování).
+**Pořadí nasazení:** 1) migrace `scraper/migrace/2026-12-02_dividend_history.sql` v databázi (jeden nullable sloupec, se
+souhlasem majitele), 2) scraper (smí i dřív – sloupec, který v DB není, neposílá). Web na ničem z toho nezávisí.
 
-**Kontroly:** test `scripts/kalendarVyplat.test.mjs` (seznamy opsané ze zdroje, pravda z burzy, očekávané dny ručně);
-denní kontrola blok „kolo10 dividendy“ část c: sloupec chybí / scraper ho neplní (pod 80 % = poplach), třída po termínu,
-kterou web ukazuje, třídy po stropu a třídy s dividendovým výnosem bez jediné výplaty v seznamu (EBUD, XISP).
-**Po nasazení a naplnění sloupce** smazat z `NEOVERENE_VYNOSY` položky druhu 'dividenda' s ex-dnem 19. 11. 2026
-(kalendář je hlídá sám); zůstávají trvale chybějící (SYB3, CSSMIM, XISP).
+**Kontroly:** denní kontrola blok „kolo10 dividendy“ část c – sloupec chybí / scraper ho neplní (poplach, když seznam chybí
+u víc než 20 % tříd stažených týž den), třídy po termínu (varování se seznamem), třídy po stropu a třídy s dividendovým
+výnosem bez jediné výplaty v seznamu (EBUD, XISP). Test `scripts/kalendarVyplat.test.mjs` (seznamy opsané ze zdroje, pravda
+z burzy, očekávané dny ručně; hlídá i vypnutý přepínač). Ruční položky druhu 'dividenda' v `NEOVERENE_VYNOSY` zůstávají.
