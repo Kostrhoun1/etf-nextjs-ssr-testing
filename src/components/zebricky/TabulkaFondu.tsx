@@ -59,6 +59,8 @@ const RAZENI: { id: Klic; label: string; mobil: string; uzky?: string; kratce: s
   { id: 'r3', label: 'Výnos 3 roky', mobil: 'Výnos 3 r.', uzky: '3 roky', kratce: 'výnos za 3 roky' },
   { id: 'div', label: 'Dividenda', mobil: 'Dividenda', uzky: 'Dividenda', kratce: 'dividendový výnos za 12 měsíců' },
 ];
+// Kolo 7 (Markéta: „dividenda —“ u LDGL bez vysvětlení; fond vznikl 1/2026, celých 12 měsíců výplat ještě nemá).
+const TEXT_BEZ_DIVIDENDY = 'Dividendu za celých 12 měsíců u tohoto fondu zdroj neuvádí – typicky u fondů mladších než rok.';
 const TIP_DIVIDENDA = 'Dividendový výnos: kolik fond vyplatil za posledních 12 měsíců, v procentech dnešní ceny podílu. Minulé výplaty nezaručují budoucí – fond je může snížit.';
 // Počet řádků ve výchozím pohledu – sdílený se žebříčkem (vypisuje velké fondy, které tabulka hned neukáže).
 const KROK = RADKU_TABULKY_VYCHOZI;
@@ -108,15 +110,20 @@ function Prepinac<T extends string>({ label, moznosti, hodnota, onChange, mrizka
   }, [hodnota, mrizka, moznosti.length]);
   return (
     <div role="group" aria-label={label} ref={pas}
-      className={`${mrizka ? (moznosti.length > 4 ? 'flex w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:inline-flex sm:w-auto' : 'grid w-full sm:inline-flex sm:w-auto') : 'inline-flex'} h-11 sm:h-10 gap-0.5 rounded-lg border border-slate-200 bg-white p-0.5`}
+      className={`${mrizka ? (moznosti.length > 4 ? 'flex w-full snap-x overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:inline-flex sm:w-auto' : 'grid w-full sm:inline-flex sm:w-auto') : 'inline-flex'} h-11 sm:h-10 gap-0.5 rounded-lg border border-slate-200 bg-white p-0.5`}
       // Kolo 2: šířka segmentů podle obsahu (dřív 4 stejné – „Nejlevnější“ se na 320 px nevešel), text se nezalamuje.
       // Kolo 3: pět voleb (dividendový žebříček) se na telefon nevejde → posuvný pás místo mřížky.
       style={mrizka && moznosti.length <= 4 ? { gridTemplateColumns: `repeat(${moznosti.length}, auto)` } : undefined}>
       {moznosti.map(([id, l, m, u]) => (
         <button key={id} type="button" aria-pressed={hodnota === id} onClick={() => onChange(id)}
-          className={`h-full shrink-0 whitespace-nowrap rounded-md px-2 sm:px-3 text-[13px] sm:text-sm font-medium leading-tight tabular-nums transition-colors ${hodnota === id ? 'bg-teal-700 text-white' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}>
+          // Kolo 7 (art director): pět voleb na 320–430 px přetékalo (344 px obsahu v 341 px) → krátké popisky až do 639 px,
+          // užší okraje tlačítek a pás se posouvá po celých volbách.
+          className={`h-full shrink-0 whitespace-nowrap rounded-md ${moznosti.length > 4 ? 'snap-start px-[7px] max-[379px]:px-1.5 min-[400px]:flex-1' : 'px-2'} sm:px-3 text-[13px] sm:text-sm font-medium leading-tight tabular-nums transition-colors ${hodnota === id ? 'bg-teal-700 text-white' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'}`}>
           {m
-            ? <>{u ? <><span className="min-[400px]:hidden">{u}</span><span className="hidden min-[400px]:inline sm:hidden">{m}</span></> : <span className="sm:hidden">{m}</span>}<span className="hidden sm:inline">{l}</span></>
+            ? <>{u ? (moznosti.length > 4
+                ? <span className="sm:hidden">{u}</span>
+                : <><span className="min-[400px]:hidden">{u}</span><span className="hidden min-[400px]:inline sm:hidden">{m}</span></>)
+              : <span className="sm:hidden">{m}</span>}<span className="hidden sm:inline">{l}</span></>
             : l}
         </button>
       ))}
@@ -372,7 +379,8 @@ export default function TabulkaFondu({
               : <span>Fond</span>}
             {/* Kolo 3 (Markéta): pojmy v řádcích vysvětlené na jednom místě – vysvětlivka v záhlaví sloupců. */}
             <span className="inline-flex items-center gap-0.5 text-right"><span><span className="text-slate-700">{popisSloupce(klic)}</span> · {popisSloupce(mobilVedlejsi)}</span>
-              <InfoTip label={`Poplatek ročně (TER) se strhává z hodnoty fondu. Akumulační fond dividendy reinvestuje, distribuční je vyplácí. Velikost = spravovaný majetek fondu. Výnos je celkový (cena i vyplacené dividendy) ${curText[cur]} k ${datum}.${sDividendou ? ` ${TIP_DIVIDENDA}` : ''} Verze fondů chráněné proti výkyvům dolaru (tzv. zajištěné) ve výchozím pohledu skrýváme.`}>{null}</InfoTip></span>
+              {/* Kolo 7 (art director): bublina měla ~75 slov a zakryla třetinu obrazovky → jen pojmy z řádků, krátce. */}
+              <InfoTip label={`Výnos je celkový (cena i dividendy) ${curText[cur]} k ${datum}.${sDividendou ? ' Dividenda = kolik fond vyplatil za 12 měsíců, v % ceny.' : ''} Poplatek ročně se strhává z hodnoty fondu. Akumulační fond dividendy reinvestuje, distribuční je vyplácí.`}>{null}</InfoTip></span>
           </div>
         </div>
 
@@ -399,8 +407,9 @@ export default function TabulkaFondu({
                   <strong className="font-semibold text-slate-800">Výnosy k jinému dni – nesrovnatelné pořadí.</strong> Fondy níže mají výnosy k jinému dni než ostatní (zdroj má jejich ceny posunuté, den je u fondu), proto je řadíme až sem.
                 </li>
               )}
-              <li data-radek={i} className={`relative scroll-mt-28 grid grid-cols-[1.25rem_minmax(0,1fr)_auto] ${sDividendou ? 'md:grid-cols-[2rem_minmax(0,1fr)_5rem_6.5rem_5.5rem_6rem_6rem_6.5rem]' : 'md:grid-cols-[2rem_minmax(0,1fr)_5.5rem_7rem_6.5rem_6.5rem_6.5rem]'} gap-x-2 md:gap-x-4 items-center px-3 md:px-5 py-2.5 hover:bg-slate-50/70`}>
-                <span className="text-xs tabular-nums text-slate-500">{i + 1}</span>
+              <li data-radek={i} className={`relative scroll-mt-28 grid grid-cols-[minmax(0,1fr)_auto] ${sDividendou ? 'md:grid-cols-[2rem_minmax(0,1fr)_5rem_6.5rem_5.5rem_6rem_6rem_6.5rem]' : 'md:grid-cols-[2rem_minmax(0,1fr)_5.5rem_7rem_6.5rem_6.5rem_6.5rem]'} gap-x-2 md:gap-x-4 items-center px-3 md:px-5 py-2.5 hover:bg-slate-50/70`}>
+                {/* Kolo 7 (art director): pořadové číslo vedle titulku „Nejlepší…“ se na mobilu četlo jako hodnocení (1. místo = Korea +84,6 %). */}
+                <span className="hidden md:block text-xs tabular-nums text-slate-500">{i + 1}</span>
                 {/* Mobil: klikací je celý řádek (dřív jen levých ~240 z 340 px) – neviditelná vrstva přes řádek. */}
                 <Link href={`/etf/${r.isin}`} className="group min-w-0 flex items-center gap-2.5 min-h-11 after:absolute after:inset-0 after:content-[''] md:after:hidden">
                   <span className="shrink-0 max-[359px]:hidden"><EmitentLogo nazev={r.nazev} size={28} monogram={r.emitent} /></span>
@@ -412,7 +421,7 @@ export default function TabulkaFondu({
                       const hlavni = i0 < 0 ? r.nazev : r.nazev.slice(0, i0);
                       const trida = i0 < 0 ? null : r.nazev.slice(i0 + 3);
                       return <>
-                        <span className="text-[15px] md:text-sm font-medium leading-snug text-slate-900 group-hover:text-teal-800 group-hover:underline underline-offset-2 line-clamp-3 md:line-clamp-2 [overflow-wrap:anywhere] hyphens-auto" lang="en">{hlavni}</span>
+                        <span className="text-sm font-medium leading-snug text-slate-900 group-hover:text-teal-800 group-hover:underline underline-offset-2 line-clamp-3 max-[374px]:line-clamp-4 md:line-clamp-2 [overflow-wrap:anywhere] hyphens-auto" lang="en">{hlavni}</span>
                         {trida && <span data-trida className="hidden md:block text-xs font-medium text-slate-700">{trida}</span>}
                       </>;
                     })()}
@@ -428,9 +437,9 @@ export default function TabulkaFondu({
                       {/* Kolo 7: o 1–3 pracovní dny jinak = neutrální šedé „k 16. 10.“, jantarová jen výrazně pozadu (> 3 prac. dny). */}
                       {r.vynosyK && (r.vynosyPozadu
                         ? <span data-vynosy-k={r.vynosyK} data-vynosy-pozadu title="Zdroj má ceny tohoto fondu o víc než 3 pracovní dny pozadu – jeho výnosy platí k jinému dni než ostatní." className="cursor-help rounded bg-amber-50 px-1 text-[11px] font-medium text-amber-800 ring-1 ring-amber-200">výnosy k {bezRoku(r.vynosyK)}</span>
-                        : <span data-vynosy-k={r.vynosyK} title={`Výnosy tohoto fondu platí k ${r.vynosyK} – zdroj má jeho ceny o pár dní jinak než u ostatních.`} className="cursor-help rounded bg-slate-100 px-1 text-[11px] font-medium text-slate-500">k {bezRoku(r.vynosyK)}</span>)}
+                        : <span data-vynosy-k={r.vynosyK} title={`Výnosy tohoto fondu platí k ${r.vynosyK} – zdroj má jeho ceny o pár dní jinak než u ostatních.`} className="cursor-help rounded bg-slate-100 px-1 text-[11px] font-medium text-slate-500"><span className="md:hidden">výnos </span>k {bezRoku(r.vynosyK)}</span>)}
                       {r.druh && <span className="rounded bg-slate-100 px-1 text-[11px] font-medium text-slate-700 ring-1 ring-slate-200">{r.druh}</span>}
-                      {r.svycarsky && <span className="rounded bg-slate-100 px-1 text-[11px] font-medium text-slate-700 ring-1 ring-slate-200" title="Fond se sídlem ve Švýcarsku (není UCITS) – část brokerů ho českým investorům nenabízí."><span className="md:hidden">sídlo CH</span><span className="hidden md:inline">sídlo CH – ověřte dostupnost u brokera</span></span>}
+                      {r.svycarsky && <span className="rounded bg-slate-100 px-1 text-[11px] font-medium text-slate-700 ring-1 ring-slate-200" title="Fond se sídlem ve Švýcarsku (není UCITS) – část brokerů ho českým investorům nenabízí."><span className="md:hidden">švýcarský fond</span><span className="hidden md:inline">sídlo CH – ověřte dostupnost u brokera</span></span>}
                     </span>
                   </span>
                 </Link>
@@ -441,25 +450,30 @@ export default function TabulkaFondu({
                       ? <span className="relative z-10 inline-flex items-center gap-0.5 text-[13px] font-medium">jiné náklady<InfoTip label={TER_NULA_TEXT}>{null}</InfoTip></span>
                       : jeVynos(klic) && hlavni == null && r.vynosSkryty
                         ? <span className="relative z-10 inline-flex items-center gap-0.5">—<InfoTip label={TEXT_SKRYTEHO}>{null}</InfoTip></span>
-                        : textHodnoty(klic, hlavni, r)}
+                        : klic === 'div' && hlavni == null
+                          ? <span className="relative z-10 inline-flex items-center gap-0.5">—<InfoTip label={TEXT_BEZ_DIVIDENDY}>{null}</InfoTip></span>
+                          : textHodnoty(klic, hlavni, r)}
                   </span>
                   <span className={`block text-[13px] tabular-nums whitespace-nowrap ${mobilVedlejsi === 'r1' ? barva(vedl) : 'text-slate-600'}`}>
                     {/* Kolo 3 (art director): druhé číslo má v řádku vlastní popisek – na různých žebříčcích je to různý údaj. */}
                     {/* Kolo 4: pod 400 px popisek nad číslem (pravý sloupec užší, víc místa pro název); popisek i u velikosti. */}
-                    <span className="mr-1 text-[11px] font-normal text-slate-500 max-[399px]:hidden">{({ ter: 'poplatek', r1: '1 r.', r3: '3 r.', div: 'dividenda', size: 'velikost' } as Record<Klic, string>)[mobilVedlejsi]}</span>
+                    {/* Kolo 7 (art director): popisek i pod 400 px, vedle čísla; u velikosti ho není třeba („mld. €“ mluví samo). */}
+                    {mobilVedlejsi !== 'size' && !(mobilVedlejsi === 'ter' && r.ter === 0) && <span className="mr-1 text-[11px] font-normal text-slate-500">{({ ter: 'poplatek', r1: 'za rok', r3: 'za 3 roky', div: 'dividenda', size: '' } as Record<Klic, string>)[mobilVedlejsi]}</span>}
                     {/* Kolo 2: TER 0 % a skrytý výnos mají vysvětlivku přímo v řádku (nad vrstvou odkazu řádku). */}
                     {mobilVedlejsi === 'ter' && r.ter === 0
                       ? <span className="relative z-10 inline-flex items-center gap-0.5">jiné náklady<InfoTip label={TER_NULA_TEXT}>{null}</InfoTip></span>
                       : jeVynos(mobilVedlejsi) && vedl == null && r.vynosSkryty
                         ? <span className="relative z-10 inline-flex items-center gap-0.5">—<InfoTip label={TEXT_SKRYTEHO}>{null}</InfoTip></span>
-                        : textHodnoty(mobilVedlejsi, vedl, r)}
+                        : mobilVedlejsi === 'div' && vedl == null
+                          ? <span className="relative z-10 inline-flex items-center gap-0.5">—<InfoTip label={TEXT_BEZ_DIVIDENDY}>{null}</InfoTip></span>
+                          : textHodnoty(mobilVedlejsi, vedl, r)}
                   </span>
                 </span>
                 <span className={`hidden md:block text-right text-sm tabular-nums whitespace-nowrap ${klic === 'ter' ? 'font-semibold text-slate-900' : 'text-slate-700'}`}>{terUzel(r.ter)}</span>
                 <span className={`hidden md:block text-right text-sm tabular-nums whitespace-nowrap ${klic === 'size' ? 'font-semibold text-slate-900' : 'text-slate-700'}`}>{vel(r.velikost)}</span>
                 <span title={r1(r) == null && r.vynosSkryty ? TEXT_SKRYTEHO : undefined} className={`hidden md:block text-right text-sm tabular-nums whitespace-nowrap ${barva(r1(r))} ${klic === 'r1' ? 'font-semibold' : ''}`}>{pct(r1(r))}</span>
                 <span title={r3(r) == null && r.vynosSkryty ? TEXT_SKRYTEHO : undefined} className={`hidden md:block text-right text-sm tabular-nums whitespace-nowrap ${barva(r3(r))} ${klic === 'r3' ? 'font-semibold' : ''}`}>{pct(r3(r))}</span>
-                {sDividendou && <span className={`hidden md:block text-right text-sm tabular-nums whitespace-nowrap text-slate-700 ${klic === 'div' ? 'font-semibold text-slate-900' : ''}`}>{terF(r.div ?? null)}</span>}
+                {sDividendou && <span title={r.div == null ? TEXT_BEZ_DIVIDENDY : undefined} className={`hidden md:block text-right text-sm tabular-nums whitespace-nowrap text-slate-700 ${klic === 'div' ? 'font-semibold text-slate-900' : ''}`}>{terF(r.div ?? null)}</span>}
                 <span className="hidden md:flex justify-end"><CompareButton isin={r.isin} label={r.ticker ?? r.isin} variant="row" /></span>
               </li>
               </Fragment>

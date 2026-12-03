@@ -3898,6 +3898,34 @@ const main = async () => {
   }
   // --- konec kolo9 dividenda ---
 
+  // --- kolo11 stejný TER --- (mobilní revize žebříčků 3. 12. 2026; pravidlo č. 1, bod 4)
+  //  Úvod žebříčku: „FUSD: TER 0,25 % (stejný poplatek mají ještě 3 fondy v celé kategorii)“ – tabulka přitom ukázala
+  //  5 dalších fondů s 0,25 %. Počet vynechával švýcarské fondy a varianty „ex-…“. Hlídá: u žebříčků s celou kategorií
+  //  v tabulce = počet řádků s tím TER, velikostí nad prahem z věty a bez měnového zajištění (vč. jmenovaného fondu) − 1.
+  try {
+    const stranky11 = ['nejlepsi-dividendove-etf', 'nejlepsi-msci-world-etf', 'nejlepsi-sp500-etf', 'nejlepsi-zlato-etf', 'nejlepsi-celosvetove-etf'];
+    const chyby = [], stare = [];
+    for (const s of stranky11) {
+      const h = await fetch(`${WEB_URL}/nejlepsi-etf/${s}`).then((r) => (r.ok ? r.text() : ''));
+      const p = (h.match(/<p data-odpoved="zebricek"[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '').replace(/<[^>]+>/g, '').replace(/<!-- -->|&nbsp;| /g, ' ').replace(/\s+/g, ' ');
+      if (/v celé kategorii\)/.test(p)) { stare.push(s); continue; }
+      const m = p.match(/TER (\d+(?:,\d+)?) ?% \(stejný poplatek (?:mají|má) ještě (\d+) \S+ nad (\d+) mil/);
+      if (!m) continue;
+      const ter = Number(m[1].replace(',', '.')), n = Number(m[2]), prah = Number(m[3]);
+      const celkem = Number((p.match(/v žebříčku ([\d ]+) fond/)?.[1] ?? '').replace(/\s/g, ''));
+      const radky = radkyZPayloadu(h);
+      if (!radky.length || radky.length < celkem) continue; // tabulka nenese celou kategorii – z ní se počet ověřit nedá
+      const shoda = radky.filter((r) => r.ter != null && Math.abs(r.ter - ter) < 1e-9 && (r.velikost ?? 0) >= prah && (/zajist|hedg/.test(s) || !r.zajisteni)).length;
+      if (shoda - 1 !== n) chyby.push(`${s}: věta „ještě ${n}“ s TER ${m[1]} %, tabulka má ${shoda - 1} dalších (nad ${prah} mil. €, bez zajištění)`);
+    }
+    if (chyby.length) poplach.push({ co: `Žebříčky: počet fondů se stejným poplatkem v úvodu nesedí s tabulkou (${chyby.length})`, ukazka: chyby });
+    if (stare.length && new Date() >= new Date('2026-12-13')) poplach.push({ co: `Žebříčky: úvod stále píše „v celé kategorii“ (oprava z 3. 12. nenasazena?)`, ukazka: stare });
+    else if (stare.length) varovani.push({ co: `Žebříčky: oprava počtu fondů se stejným poplatkem čeká na nasazení (${stare.length} stránek)`, ukazka: stare });
+  } catch (e) {
+    varovani.push({ co: `Kontrolu počtu fondů se stejným poplatkem (kolo11) se nepodařilo provést: ${e.message}`, ukazka: [] });
+  }
+  // --- konec kolo11 stejný TER ---
+
   // --- audit texty --- (audit nástrojů 22. 10. 2026; pravidlo č. 1, bod 4 – každá oprava má kontrolu)
   //  Statické texty a výpočty na stránkách (src/app/**/page.tsx): V4 /pruvodce (vzorec v kódu; čísla hlídá kolo6 bod 7),
   //  V5 /investovani-pro-deti „ani ne třetina“ (35,2 %), N5 OG obrázek natvrdo, N4 kumulativní „5 let“, V6 odpočet úroků

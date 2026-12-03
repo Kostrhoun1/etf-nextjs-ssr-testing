@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { RefreshCw } from 'lucide-react';
+import { CalendarDays } from 'lucide-react';
 import { datumVynosu, type SDatemVynosu } from '@/lib/datumVynosu';
 
 /**
@@ -32,11 +32,11 @@ export default function AktualnostDat({
     ? 'border-white/15 bg-white/5 text-slate-200'
     : 'border-teal-200 bg-teal-50/60 text-teal-900';
   return (
-    <p className={`inline-flex items-start gap-1.5 rounded-xl border px-2.5 py-0.5 text-xs leading-5 ${barvy} ${className}`}>
-      <RefreshCw className="w-3.5 h-3.5 mt-[3px] shrink-0" aria-hidden="true" />
+    <p className={`relative inline-flex items-start gap-1.5 rounded-xl border px-2.5 py-0.5 text-xs leading-5 ${barvy} ${className}`}>
+      <CalendarDays className="w-3.5 h-3.5 mt-[3px] shrink-0" aria-hidden="true" />
       <span>
         {/* Odkaz na metodiku (SEO audit 20. 10. 2026): co „Data k …“ znamená a jak často se obnovují. Vzhled beze změny. */}
-        <Link href="/metodika#datum" prefetch={false} title="Co znamená „Data k …“ – metodika" className="whitespace-nowrap hover:underline underline-offset-2">Data k <strong className="font-semibold">{fmt(datum)}</strong></Link>
+        <Link href="/metodika#datum" prefetch={false} title="Co znamená „Data k …“ – metodika" className="whitespace-nowrap hover:underline underline-offset-2 after:absolute after:-inset-y-1.5 after:inset-x-0 after:content-['']">Data k <strong className="font-semibold">{fmt(datum)}</strong></Link>
         {/* Mobil (revize 2. 12. 2026, kolo 2): jen hlavní datum – fondy s jiným dnem mají štítek „k 27. 11.“ přímo v řádku
             tabulky, takže každé číslo datum má; dlouhá věta se na telefonu lámala a odsouvala seznam fondů. */}
         {/* Kolo 3 (art director, pravidlo č. 1): výhrada k datům musí být vidět i na mobilu – krátce. */}

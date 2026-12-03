@@ -239,15 +239,15 @@ function rozdelRiziko(t: string): [string, string] {
 /** Kolo 5 (nezávislá začátečnice: „jedna věta obyčejnou češtinou nad tabulkou, čím se fondy liší“). Jen fakta o tom, co
  *  v seznamu je – žádné doporučení konkrétního fondu (jsme srovnávač). */
 function uvodSeznamu(slug: string, indexova: 'akcie' | 'komodita' | 'krypto' | undefined): string {
-  if (slug === 'nejlepsi-zlato-etf') return 'Na zlato se investuje hlavně přes ETC – kupují se na burze jako ETF a liší se hlavně poplatkem.';
-  if (slug === 'nejlepsi-stribro-etf') return 'Na stříbro se investuje hlavně přes ETC – kupují se na burze jako ETF a liší se hlavně poplatkem.';
-  if (slug === 'nejlepsi-bitcoin-etf') return 'Na bitcoin se investuje přes ETP – kupují se na burze jako ETF a liší se poplatkem a úschovou.';
-  if (indexova === 'akcie') return 'Fondy sledují stejný index – liší se hlavně poplatkem, velikostí a výplatou dividend.';
-  if (slug === 'nejlepsi-dividendove-etf') return 'Fondy vyplácejí dividendy – liší se výší dividendy, celkovým výnosem a poplatkem.';
+  if (slug === 'nejlepsi-zlato-etf') return 'Na zlato jsou hlavně ETC – kupují se jako ETF a liší se hlavně poplatkem.';
+  if (slug === 'nejlepsi-stribro-etf') return 'Na stříbro jsou hlavně ETC – kupují se jako ETF a liší se hlavně poplatkem.';
+  if (slug === 'nejlepsi-bitcoin-etf') return 'Na bitcoin jsou ETP – kupují se jako ETF a liší se poplatkem a úschovou.';
+  if (indexova === 'akcie') return 'Fondy sledují stejný index – liší se poplatkem, velikostí a dividendami.';
+  if (slug === 'nejlepsi-dividendove-etf') return 'Fondy vyplácejí dividendy – liší se jejich výší, celkovým výnosem a poplatkem.';
   if (slug === 'nejlepsi-etf-2026' || slug === 'nejlevnejsi-etf' || slug === 'nejlepsi-akumulacni-etf' || slug === 'nejlepsi-distribucni-etf')
     return 'Jsou tu akcie, dluhopisy i komodity – nejdřív rozhoduje, do čeho fond investuje.';
-  if (/dluhopis|high-yield/.test(slug)) return 'Fondy se liší tím, čí dluhopisy drží, na jak dlouho a v jaké měně – pak poplatkem.';
-  return 'Fondy investují do různých trhů – o výnosu rozhoduje hlavně trh, pak poplatek a velikost.';
+  if (/dluhopis|high-yield/.test(slug)) return 'Fondy se liší tím, čí dluhopisy drží, na jak dlouho a v jaké měně.';
+  return 'Fondy investují do různých trhů – o výnosu rozhoduje hlavně trh, pak poplatek.';
 }
 
 function JakVybrat({ druh, jenSeznam = false }: { druh: 'akcie' | 'komodita' | 'krypto' | 'siroke' | 'dividendy'; jenSeznam?: boolean }) {
@@ -281,12 +281,23 @@ function JakVybrat({ druh, jenSeznam = false }: { druh: 'akcie' | 'komodita' | '
   const cislo = (i: number) => (
     <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-semibold text-teal-800 ring-1 ring-slate-200">{i + 1}</span>
   );
+  // Kolo 7 mobilní revize (Markéta): Swap, PEA, IMI, ESG v názvech fondů nebyly nikde vysvětlené.
+  const slovnicek = druh === 'akcie' || druh === 'siroke' || druh === 'dividendy';
   const seznam = (
-    <ol className="space-y-1.5 text-sm text-slate-700">
-      {body.map(([, co, proc], i) => (
-        <li key={co} className="flex gap-2">{cislo(i)}<span><span className="font-medium text-slate-900">{co}</span> – {proc}</span></li>
-      ))}
-    </ol>
+    <>
+      <ol className="space-y-1.5 text-sm text-slate-700">
+        {body.map(([, co, proc], i) => (
+          <li key={co} className="flex gap-2">{cislo(i)}<span><span className="font-medium text-slate-900">{co}</span> – {proc}</span></li>
+        ))}
+      </ol>
+      {slovnicek && (
+        <p data-slovnicek className="mt-2.5 border-t border-slate-200 pt-2 text-[13px] leading-relaxed text-slate-600">
+          <span className="font-medium text-slate-800">Zkratky v názvech:</span> Acc = akumulační, Dist = distribuční ·
+          Swap = fond kopíruje index smlouvou s bankou místo nákupu akcií · ESG = bez části firem (např. zbraně, uhlí) ·
+          IMI = i malé firmy · PEA = verze pro francouzský daňový účet, českému investorovi výhodu nedává.
+        </p>
+      )}
+    </>
   );
   // Kolo 5: na mobilu se návod rozbaluje z věty nad seznamem – jen seznam bodů, bez vlastního rozbalovače.
   if (jenSeznam) return <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 p-3" data-sekce="jak-vybrat">{seznam}</div>;
@@ -361,6 +372,7 @@ const nactiZebricek = reactCache(async (slug: string) => {
     velke: bezOdlehlychVynosu(vyberDb0.velke, odlehle),
     vsechny: vyberDb0.vsechny && bezOdlehlychVynosu(vyberDb0.vsechny, odlehle),
     nejvetsiJeCH: vyberDb0.nejvetsiJeCH,
+    levneVse: vyberDb0.levneVse,
   };
   // Švýcarské fondy (sídlo CH, jeSvycarskyFond) se na karty nevybírají – v tabulce zůstávají se štítkem (SEO audit 6b).
   const mimoCH = (xs: ETFBasicInfo[]) => xs.filter((e) => !jeSvycarskyFond(e.isin, e.name));
@@ -386,7 +398,12 @@ const nactiZebricek = reactCache(async (slug: string) => {
   const byTer = zdrojLevne
     .filter((e) => e.ter_numeric != null && e.ter_numeric > 0 && (e.fund_size_numeric ?? 0) >= PRAH_KARET && (jeZajistKategorie || !zajisteni(e.name)))
     .sort((a, b) => porovnejNejlevnejsi(proPravidlo(a), proPravidlo(b)));
-  const stejnyTer = byTer[0] ? byTer.filter((e) => e !== byTer[0] && e.ter_numeric === byTer[0].ter_numeric).length : 0;
+  // Kolo 7 mobilní revize (Markéta, 3. 12. 2026): „FUSD 0,25 %, stejný poplatek mají ještě 3 fondy v celé kategorii“, tabulka
+  // ukázala 5. Počet vynechával švýcarské fondy a varianty „ex-…“ (LGGE), které se jen nevybírají na kartu. Teď počítá přesně
+  // to, co věta říká: všechny fondy nad PRAH_KARET bez měnového zajištění se stejným TER (hlídá kontrola „kolo11 stejný TER“).
+  const zdrojStejny = castecneNacteno ? (vyberDb?.levneVse ?? []) : etfs;
+  const stejnyTer = byTer[0] ? zdrojStejny.filter((e) => e.isin !== byTer[0].isin && e.ter_numeric === byTer[0].ter_numeric
+    && (e.fund_size_numeric ?? 0) >= PRAH_KARET && (jeZajistKategorie || !zajisteni(e.name))).length : 0;
   // Revize 2. 12. 2026 (dividendové: titulek „TER od 0,12 %“, karta 0,25 %, tabulka 0,12 %; test na mobilu: „dlaždice
   // odporuje tabulce“): když je v tabulce fond s nižším poplatkem nebo vyšším výnosem než na kartě, karta ho jmenuje
   // a řekne, PROČ ho nevybírá (konkrétní důvod toho fondu, ne obecný seznam). Jen u žebříčků s celou kategorií v tabulce.
@@ -489,7 +506,7 @@ function odpovedNahore(d: DataZebricku): { vety: string[]; poznamka: string | nu
   const zamer = zamerZebricku(d.slug);
   const zaklad = `K${NB}${den} ${sloveso} v${NB}žebříčku ${d.celkem.toLocaleString('cs-CZ')} ${fondu(d.celkem)} nad ${d.prah}${NB}mil.${NB}€`;
   // Kolo 4 (Markéta: „ještě 12“, v tabulce 8): počet je z celé kategorie, tabulka velkých žebříčků nese jen 300 fondů.
-  const dalsiTer = (n: number) => (n > 0 ? ` (stejný poplatek ${n >= 2 && n <= 4 ? 'mají' : 'má'} ještě ${n} ${n === 1 ? 'fond' : n <= 4 ? 'fondy' : 'fondů'} v celé kategorii)` : '');
+  const dalsiTer = (n: number) => (n > 0 ? ` (stejný poplatek ${n >= 2 && n <= 4 ? 'mají' : 'má'} ještě ${n} ${n === 1 ? 'fond' : n <= 4 ? 'fondy' : 'fondů'} nad ${d.prahKaret}${NB}mil.${NB}€)` : '');
   const velky = V && V.velikost != null ? `${jmeno(V)} s${NB}majetkem ${velikostText(V.velikost)}` : null;
   // Kolo 3 (Markéta, dividendové: titulek „TER od 0,12 %“ × věta „nejnižší má FUSD 0,25 %“): když je v žebříčku nižší TER,
   // věta řekne, mezi kterými fondy je to nejnižší (číslo prahu ne – ve větě smí být jen jeden práh; ⓘ za větou ho uvádí).
@@ -770,7 +787,7 @@ export default async function CategoryDetailPreview(
                   Na mobilu je <p> řádkový prvek, aby „… více“ navázalo na konec první části věty. */}
               <p data-odpoved="zebricek" className="max-md:inline text-sm md:text-base text-slate-800 leading-relaxed peer-checked:[&_.dalsi]:inline">{uvodA}
                 {uvodB && <span className="dalsi hidden md:inline">{uvodB}</span>}
-                {odpovedPoznamka && <span className={uvodB ? 'dalsi hidden md:inline' : ''}>{' '}<InfoTip label={odpovedPoznamka}>{null}</InfoTip></span>}</p>
+                {odpovedPoznamka && <span className={uvodB ? 'dalsi hidden md:inline' : ''}>{' '}<InfoTip label={odpovedPoznamka}>{null}</InfoTip></span>}</p>
               {uvodB && <label htmlFor="odpoved-cela" data-odpoved-vice className="md:hidden peer-checked:hidden cursor-pointer whitespace-nowrap text-sm font-medium text-teal-700">… více</label>}
               {uvodB && <label htmlFor="odpoved-cela" className="hidden peer-checked:inline md:!hidden cursor-pointer whitespace-nowrap text-sm font-medium text-teal-700"> méně</label>}
             </div>
@@ -796,7 +813,8 @@ export default async function CategoryDetailPreview(
             {/* Mobil (kolo 2): „podle faktů, ne doporučení“ a datum dat v jednom řádku. */}
             <span className="md:hidden text-[13px] text-slate-500 inline-flex items-center gap-1">
               {slug === 'nejlevnejsi-etf' ? 'Podle poplatku, ne doporučení' : 'Podle faktů, ne doporučení'}
-              <InfoTip label={`${slovoVyberu} = vybíráme podle faktů. Karty nahoře: ${kriteriaText} (jen fondy nad ${prahText}). Tabulka: ${castecneNacteno ? `${cfg.sortBy === 'ter_numeric' ? '300 nejlevnějších' : '300 největších'} fondů nad ${prah} mil. € (ostatní ve srovnávači)` : `všechny fondy nad ${prah} mil. €`}, seřadíte si ji sami. Pořadí není placené ani doporučení.`}>{null}</InfoTip>
+              {/* Kolo 7 (Markéta): bublina mluvila o „kartách nahoře“, které na mobilu nejsou. */}
+              <InfoTip label={`Nic nedoporučujeme – fondy jen porovnáváme podle faktů. V seznamu ${castecneNacteno ? `je ${cfg.sortBy === 'ter_numeric' ? '300 nejlevnějších' : '300 největších'} z ${celkem.toLocaleString('cs-CZ')} fondů nad ${prah} mil. € (ostatní najdete ve srovnávači)` : `jsou všechny fondy nad ${prah} mil. €`}; seřadíte si ho sami podle velikosti, poplatku nebo výnosu. Pořadí není placené.`}>{null}</InfoTip>
             </span>
             {/* Kolo 7: počet fondů nejvýš 2× (odpověď nahoře + věta nad tabulkou) – s odpovědí tu zůstává jen práh. */}
             <span data-pocet-fondu={pocetDb ?? undefined} className={`${odpoved.length > 0 ? 'hidden md:inline-flex' : 'inline-flex'} items-center gap-1`}>
@@ -880,7 +898,7 @@ export default async function CategoryDetailPreview(
                 <>
                   {/* Kolo 5: jedna věta, čím se fondy liší, a z ní rozbalitelný návod (jeden řádek místo dvou bloků). */}
                   <details data-uvod-seznamu className="group">
-                    <summary className="cursor-pointer list-none text-[13px] leading-snug text-slate-700 [&::-webkit-details-marker]:hidden">
+                    <summary className="cursor-pointer list-none text-sm leading-relaxed text-slate-700 [&::-webkit-details-marker]:hidden">
                       {uvodSeznamu(slug, indexova)}{' '}
                       <span className="inline-flex items-center gap-0.5 whitespace-nowrap font-semibold text-teal-700">Jak vybrat<ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" /></span>
                     </summary>

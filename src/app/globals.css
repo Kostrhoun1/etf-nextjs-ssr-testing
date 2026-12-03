@@ -190,6 +190,9 @@
   .tip-btn-m {
     @apply p-1.5 -m-1;
   }
+  /* Kolo 7 mobilní revize žebříčků (art director, Markéta): plocha pro klepnutí 30×30 px → ~42×42 px, vzhled beze změny. */
+  .tip-btn { position: relative; }
+  .tip-btn::after { content: ''; position: absolute; inset: -6px; }
   .tip-ik {
     @apply w-3.5 h-3.5;
     fill: none;

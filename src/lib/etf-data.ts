@@ -339,6 +339,8 @@ export async function getTopETFsForCategory(config: CategoryConfig): Promise<ETF
  *  null = chyba dotazu → stránka karty raději vynechá, než by je spočítala z části dat. */
 export async function getVyberKarty(config: CategoryConfig, prah: number, sVykonem: boolean): Promise<{
   levne: ETFBasicInfo[]; nejvetsi: ETFBasicInfo | null; nejvetsiJeCH: boolean; vsechny: ETFBasicInfo[] | null;
+  /** 300 nejlevnějších vč. švýcarských – jen pro počet fondů se stejným TER (kolo 7 mobilní revize, 3. 12. 2026). */
+  levneVse: ETFBasicInfo[];
   /** 10 největších mimo švýcarské (kolo 7: karta „Největší“ přeskakuje i varianty „ex-…“ – EM ex-China). */
   velke: ETFBasicInfo[];
 } | null> {
@@ -366,6 +368,7 @@ export async function getVyberKarty(config: CategoryConfig, prah: number, sVykon
     const velke = (vel.data ?? []) as ETFBasicInfo[];
     return {
       levne: mimoCH((lev.data ?? []) as ETFBasicInfo[]),
+      levneVse: (lev.data ?? []) as ETFBasicInfo[],
       nejvetsi: mimoCH(velke)[0] ?? null,
       velke: mimoCH(velke),
       nejvetsiJeCH: !!velke[0] && jeSvycarskyFond(velke[0].isin, velke[0].name),
