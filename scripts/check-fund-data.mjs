@@ -1276,10 +1276,16 @@ const main = async () => {
   // ── CHYBY Z PROHLÍŽEČŮ za 24 h (tabulka client_errors, plní /api/client-error) ──
   // Zatím jen VAROVÁNÍ: běžnou úroveň ještě neznáme. Poplach doplnit, až bude pár týdnů dat.
   const od = new Date(Date.now() - 864e5).toISOString();
-  const ce = await fetch(`${URL_DB.replace('etf_funds', 'client_errors')}?select=kind,message,page,ua&created_at=gte.${od}&limit=1000`,
+  const ce = await fetch(`${URL_DB.replace('etf_funds', 'client_errors')}?select=kind,message,page,ua,stack&created_at=gte.${od}&limit=1000`,
     { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } });
   if (ce.ok) {
-    const chyby = (await ce.json()).filter((x) => !/^TEST-claude/.test(String(x.message).replace(/^Uncaught (Error: )?/, '')));
+    const vse = (await ce.json()).filter((x) => !/^TEST-claude/.test(String(x.message).replace(/^Uncaught (Error: )?/, '')));
+    // Chyby z místního vývojového serveru (next dev) se zapisují do téže tabulky – poznají se podle zásobníku
+    // „webpack-internal://“ / „resolveErrorDev“, které produkční build nemá (4. 12. 2026: 5 chyb „Cannot access … before
+    // initialization“ z rozpracovaného kódu v prohlížeči aplikace Claude, produkce stránky vykreslovala bez chyby).
+    const zVyvoje = (x) => /webpack-internal:\/\/|resolveErrorDev/.test(String(x.stack || ''));
+    const chyby = vse.filter((x) => !zVyvoje(x));
+    if (vse.length > chyby.length) console.log(`(client_errors: ${vse.length - chyby.length} chyb z místního vývoje – vynechány)`);
     if (chyby.length) {
       const sk = {};
       for (const x of chyby) { const k = `[${x.kind}] ${String(x.message).slice(0, 90)} @ ${x.page}`; sk[k] = (sk[k] || 0) + 1; }

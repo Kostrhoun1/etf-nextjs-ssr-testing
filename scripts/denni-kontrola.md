@@ -318,6 +318,13 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
   varování „srovnávač z cache“; (2) zrušena zastaralá značka nasazení (PRAR `_vynX`) – pravidlo tříd je v produkci od kola 8
   (9ec4303 je předkem 462d498), takže skutečný rozdíl na webu je zase poplach, ne varování. Jednorázově (1. místní běh) „kolo7 –
   neplatná odpověď DB“, v opakovaném běhu ne (dotaz přes curl hned odpověděl) – výpadek spojení.
+- 4. 12. 2026 ~10:30 UTC (denní kontrola, pátek): web běží (200, build 3. 12. 10:40 – viz řádek 4. 12. v tabulce). Scraper dnes
+  v pořádku (~5 209 fondů se `scraping_date` 4. 12., 4 256 s výnosy k 2. 12.), sync indexů zelený, Supabase dotaz tříd fondů (GET)
+  399 / 24 h ✓. Kontrola dat 3. 12. 17:24 UTC (už na kódu e76b612) **bez poplachu**, 15 varování. Nové varování „9 chyb z prohlížečů“
+  („Cannot access 'radky' / 'mobilVedlejsi' before initialization“ na žebříčcích) = **chyby z místního `next dev`** (zásobník
+  `webpack-internal://`, prohlížeč aplikace Claude, 3. 12. 06:46–07:53 UTC – rozpracovaný kód souběžné relace); produkce obě stránky
+  vykresluje bez chyby (curl 200). Kontrola upravena: chyby se zásobníkem `webpack-internal://` / `resolveErrorDev` vynechá
+  (za 30 dní 7 vývojových, 4 skutečné – removeChild, typicky překladač prohlížeče).
 - 7. 11. 2026: Fluid CPU 4 h 4 min / 4 h → Vercel ohlásil pozastavení účtu (majitel zvolil čekat, ne platit). Middleware
   zrušen (37 % CPU). **Vypnuté workflow** `zlate-pripady.yml` a `prod-smoke.yml` (šetří CPU) – znovu zapnout
   (`gh workflow enable … --repo Kostrhoun1/etf-nextjs-ssr-testing`), až bude rezerva CPU ≥ 30 min. Je-li web
