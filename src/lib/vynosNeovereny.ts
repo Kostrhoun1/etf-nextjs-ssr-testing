@@ -16,6 +16,9 @@
  *   - 'dividenda' – zdroj nemá poslední vyplacenou dividendu distribuční třídy (I50D ex 15. 10. 2026 0,0398 USD,
  *                   XISP ex 19. 8. 2026 0,19 €: Yahoo ji má, cena v řadě zdroje v ex-den spadla, „s dividendami“
  *                   ne) → výnos s reinvesticí o 0,4–1,4 p. b. nižší, než byl (I50D 19,55 % vs. akumulační I500 20,23 %).
+ *                   Od 2. 12. 2026 distribuční třídu, která má akumulační DVOJČE, skrývá web sám (src/lib/tridyFondu.ts,
+ *                   vzor chybějící výplaty – ~55–70 tříd po každém ex-dni iShares/Vanguard). Ruční položka je potřeba
+ *                   jen pro třídu BEZ dvojčete (dividendové fondy) nebo pro výplatu pod prahem 0,25 %.
  *   - 'burza'     – (kolo 8) výnos nesedí s cenou na burze a s jinou třídou téhož fondu / se stejným zbožím, a pravidlo
  *                   tříd (src/lib/tridyFondu.ts `vynosTridNesedi`) ho nechytí, protože třídy mají výnosy k různým dnům
  *                   (USAC 1R +5,4 % vs. burza +18,7 % a Dist LYYB +17,8 %).
@@ -57,31 +60,30 @@ export interface NeoverenyVynos {
  * Přidat jen po nezávislém ověření; smazat, když ho kontrola nahlásí jako neplatný.
  */
 export const NEOVERENE_VYNOSY: Readonly<Record<string, NeoverenyVynos>> = {
-  'CH1184151731': { ticker: 'HASH', druh: 'skok', den: '2026-09-22', overeno: '2026-10-22', dukaz: 'zdroj 21.→22. 9. 49,55 → 1,70 $ (−96,6 %); Xetra HDX1 bez obchodu od 11. 9. (49,61 €), Paris HASH od 10. 9.; BTC-EUR 1R −22 %' },
-  'CH1218734544': { ticker: 'HAMO', druh: 'skok', den: '2026-09-22', overeno: '2026-10-22', dukaz: 'zdroj 21.→22. 9. 56,91 → 1,33 (−97,7 %); Amsterdam HAMO bez obchodu od 1. 9.' },
-  'XS2819843736': { ticker: 'VIXL', druh: 'skok', den: '2024-01-05', overeno: '2026-10-22', dukaz: 'zdroj 5. 1. 2024 0,02 → 113,02 (×5 651), 8. 1. zpět, 22. 7. 2024 0,01 → 42,70; 3R +700 % při 1R −88 %' },
-  'XS2819843900': { ticker: '3NGL', druh: 'skok', den: '2024-01-05', overeno: '2026-10-22', dukaz: 'zdroj 5. 1. 2024 0,31 → 142,10 (×458), 8. 1. zpět; Milán 3NGL.MI tytéž dny ×1,00' },
-  'XS2842095320': { ticker: '3LAA', druh: 'skok', den: '2024-06-28', overeno: '2026-10-22', dukaz: 'zdroj 28. 6. 2024 3,4e8 → 8,4e10 €, 2. 7. → 22,79; Milán 3LAA.MI ×0,98 / ×1,04; 3R −100 %' },
-  'XS2842095676': { ticker: '3SNV', druh: 'skok', den: '2024-06-28', overeno: '2026-10-22', dukaz: 'zdroj 28. 6. 2024 4,5e9 → 2,7e12 €, 2. 7. → 23,35; Milán 3SNV.MI ×0,94 / ×1,06; 3R −100 %' },
-  'XS2842095759': { ticker: '3SAA', druh: 'skok', den: '2024-06-28', overeno: '2026-10-22', dukaz: 'zdroj 28. 6. 2024 2,9e7 → 3,0e9 €, 2. 7. → 27,75 (ceny v miliardách €); 3R −100 %' },
-  'SE0026821282': { ticker: 'VRTN', druh: 'skok', den: '2025-11-18', overeno: '2026-10-31', dukaz: 'zdroj do 17. 11. 2025 7,2–8,2 €, 18. 11. → 1,91 (×0,25); Xetra VRTN.DE od začátku obchodování 7. 11. 2025 2,06–2,22 €, 17.→18. 11. 1,90 → 1,95; web 1R −82,6 %, burza od 11. 11. ≈ −38 %' },
-  'XS2427363895': { ticker: '2CAR', druh: 'skok', den: '2025-12-31', overeno: '2026-11-08', dukaz: 'zdroj 30.→31. 12. 2025 16,69 → 22,33 € (+34 %), 2. 1. 2026 zpět 17,40; letos zdroj −47,43 % vs 2CAR.DE −29,9 %, 2CAR.MI −28,1 % (k 4. 11. 2026); 2025 zdroj +17,28 % vs burza −12,0 / −13,5 %' },
-  'IE00B8K7KM88': { ticker: '3USS', druh: 'skok', den: '2022-12-19', overeno: '2026-10-22', dukaz: 'zdroj 19. 12. 2022 7 127,38 → 56,48 (×0,008); Milán 3USS.MI 16.→19. 12. ×1,02; zasaženo 5R −99,9 %' },
-  'XS2337090851': { ticker: '3BBE', druh: 'skok', den: '2022-01-03', overeno: '2026-10-22', dukaz: 'zdroj 3. 1. 2022 96,41 → 0,52 (×0,005); Xetra 3BBE.DE tehdy bez obchodu; zasaženo 5R −99,7 %' },
-  'XS2656472193': { ticker: '3LTS', druh: 'skok', den: '2022-01-03', overeno: '2026-10-22', dukaz: 'zdroj 3. 1. 2022 435,93 → 76 384,85 (×175); Milán 3LTS.MI 30. 12.→4. 1. ×1,09; zasaženo 5R −99,6 %' },
-  'XS2671672819': { ticker: '3SFB', druh: 'skok', den: '2022-01-03', overeno: '2026-10-22', dukaz: 'zdroj 3. 1. 2022 436,76 → 0,43 (×0,001); Londýn 3SFE.L 23. 12.→4. 1. ×0,99; zasaženo 5R −100 %' },
   'DE000EWG2LD7': { ticker: 'EWG2', druh: 'sum', overeno: '2026-10-22', dukaz: 'zdroj vs. Stuttgart EWG2: sd denní odchylky 1,3–1,6 % (Xetra-Gold 0–0,4 %); 1R zdroj +1,01 %, burza 20. 10. 2025→2026 122,51 → 120,50 € −1,64 %, 4GLD −1,33 %; 1M zdroj −0,96 %, burza −3,12 %' },
   'DE000TMG0LD6': { ticker: 'TMGD', druh: 'sum', overeno: '2026-10-22', dukaz: 'vlastní šum řady proti skupině fyzického zlata 1,14 % (60 dní; medián skupiny 0,44 %); 1R +1,07 % a 1M −0,89 % vs. medián zlata −0,44 % / −3,08 % ke stejnému dni' },
   'DE000A28M8D0': { ticker: 'VBTC', druh: 'sum', overeno: '2026-11-08', dukaz: 'vlastní šum řady proti skupině bitcoinu 1,26 % (×3,7 mediánu); k 4. 11. 2026 zdroj 1M −9,87 % / 1R −23,50 %, Xetra VBTC.DE 39,88 → 37,68 € −5,53 % / 47,37 → 37,68 € −20,46 %, Paris −5,55 / −20,50 %, BTC-EUR −6,85 / −19,08 %' },
-  'IE000D3BWBR2': { ticker: 'I50D', druh: 'dividenda', den: '2026-10-15', overeno: '2026-10-22', dukaz: 'Yahoo I50D.AS i I50D.L dividenda ex 15. 10. 2026 (0,0398 USD ≈ 0,46 %), zdroj ji nemá; 1R 19,55 % vs. akumulační I500 20,23 % při stejném TER' },
   'IE000FO05UG4': { ticker: 'XISP', druh: 'dividenda', den: '2026-08-19', overeno: '2026-10-22', dukaz: 'Yahoo XISP.DE ex 19. 8. 2026 0,1905 € (≈ 0,51 %), zdroj ji nemá – v ex-den cena −0,52 %, řada s dividendami také −0,52 %; 1R 19,52 % vs. X500 20,19 %' },
-  'IE00B5M4WH52': { ticker: 'IUSP', druh: 'dividenda', den: '2026-10-15', overeno: '2026-10-22', dukaz: 'Yahoo SEML.MI ex 15. 10. 2026 0,5628 € (≈ 1,41 %), zdroj ji nemá – v ex-den cena i řada s dividendami −1,06 %' },
-  'IE00BG0J4957': { ticker: 'UDHY', druh: 'dividenda', den: '2026-10-15', overeno: '2026-10-22', dukaz: 'Yahoo HYUS.L ex 15. 10. 2026 0,0835 USD (≈ 1,87 %), zdroj ji nemá – cena i řada s dividendami −1,48 / −1,45 %' },
-  'IE00B2NPKV68': { ticker: 'IUS7', druh: 'dividenda', den: '2026-10-15', overeno: '2026-10-22', dukaz: 'Yahoo IEMB.MI ex 15. 10. 2026 0,3926 € (≈ 0,50 %), zdroj od 7. 10. žádnou dividendu nemá' },
-  'IE00B9M6RS56': { ticker: 'IS3C', druh: 'dividenda', den: '2026-10-15', overeno: '2026-10-22', dukaz: 'Yahoo EMBE.MI ex 15. 10. 2026 0,333 € (≈ 0,52 %), zdroj od 7. 10. žádnou dividendu nemá' },
+  'IE00B9M6RS56': { ticker: 'IS3C', druh: 'dividenda', den: '2026-11-19', overeno: '2026-12-02', dukaz: 'Yahoo EMBE.MI ex 19. 11. 2026 0,3371 € (≈ 0,53 %), seznam výplat zdroje končí 15. 10. 2026 (výplatu z 15. 10. doplnil až po 22. 10.)' },
+  // Revize žebříčků 2. 12. 2026: výplaty iShares s ex-dnem 19. 11. 2026, které zdroj 13 dní poté nemá. Jen třídy BEZ
+  // akumulačního dvojčete ke stejnému dni (ty s dvojčetem skrývá pravidlo tříd samo, src/lib/tridyFondu.ts). Ověřeno
+  // burzou (Yahoo, události výplat) proti seznamu výplat zdroje (features=DIVIDENDS); podíl = výplata / poslední cena.
+  'IE00B1FZSB30': { ticker: '2B7M', druh: 'dividenda', den: '2026-11-19', overeno: '2026-12-02', dukaz: 'iShares Core UK Gilts (4,0 mld. €): Yahoo IGLT.MI ex 19. 11. 2026 0,2639 € (≈ 2,32 %), seznam zdroje končí 21. 5. 2026' },
+  'IE00B1FZS798': { ticker: 'IUSM', druh: 'dividenda', den: '2026-11-19', overeno: '2026-12-02', dukaz: 'iShares USD Treasury Bond 7-10yr Dist (3,6 mld. €): Yahoo IBTM.MI ex 19. 11. 2026 3,3662 € (≈ 2,23 %), seznam zdroje končí 21. 5. 2026; akumulační třídy (CBU0, IB7A) mají výnosy k jinému dni' },
+  'IE00B1FZS681': { ticker: 'IBCN', druh: 'dividenda', den: '2026-11-19', overeno: '2026-12-02', dukaz: 'iShares Euro Government Bond 3-5yr (2,0 mld. €): Yahoo IBGX.MI ex 19. 11. 2026 1,994 € (≈ 1,28 %), seznam zdroje končí 21. 5. 2026' },
+  'IE00B27YCK28': { ticker: 'IUSC', druh: 'dividenda', den: '2026-11-19', overeno: '2026-12-02', dukaz: 'iShares MSCI EM Latin America Dist (1,7 mld. €): Yahoo LTAM.MI ex 19. 11. 2026 0,2710 € (≈ 1,55 %), seznam zdroje končí 21. 5. 2026; akumulační třída LAMT má výnosy k jinému dni' },
+  'IE00BDZVHB89': { ticker: 'TI5G', druh: 'dividenda', den: '2026-11-19', overeno: '2026-12-02', dukaz: 'iShares USD TIPS 0-5 GBP Hedged Dist (1,2 mld. €): Yahoo TI5G.L ex 19. 11. 2026 0,1394 GBP (≈ 3,07 %), seznam zdroje končí 21. 5. 2026' },
+  'IE00B1TXK627': { ticker: 'IQQQ', druh: 'dividenda', den: '2026-11-19', overeno: '2026-12-02', dukaz: 'iShares Global Water Dist (2,0 mld. €): Yahoo IH2O.MI ex 19. 11. 2026 0,4063 € (≈ 0,57 %), seznam zdroje končí 21. 5. 2026; akumulační třída H2OA má výnosy k jinému dni' },
+  'IE00BYYHSQ67': { ticker: 'QDVW', druh: 'dividenda', den: '2026-11-19', overeno: '2026-12-02', dukaz: 'iShares MSCI World Quality Dividend Advanced (1,6 mld. €): Yahoo QDVW.DE ex 19. 11. 2026 0,0369 € (≈ 0,42 %), seznam zdroje končí 20. 8. 2026; 1R zdroj +24,70 %' },
+  'IE00B27YCN58': { ticker: 'IUSD', druh: 'dividenda', den: '2026-11-19', overeno: '2026-12-02', dukaz: 'iShares MSCI World Islamic (1,5 mld. €): Yahoo ISWD.L ex 19. 11. 2026 24,0957 GBp (≈ 0,49 %), seznam zdroje končí 21. 5. 2026' },
+  'CH0019852802': { ticker: 'CSSMIM', druh: 'dividenda', den: '2026-04-02', overeno: '2026-12-02', dukaz: 'iShares SMIM (CH) (1,4 mld. €): Yahoo CSSMIM.SW výplaty 2. 4. 2026 0,92 CHF a 13. 4. 2026 1,22 CHF (≈ 0,27 + 0,36 %) zdroj nevede – jeho seznam za rok 2026 má jen 21. 4., 27. 5. a 21. 7.' },
   // Kolo 8 (22. 10. 2026): výnos nesedí s cenou na burze a s jinou třídou téhož fondu, třídy mají výnosy k RŮZNÝM dnům
   // (pravidlo tříd v src/lib/tridyFondu.ts je proto nechytí) nebo fond nemá sourozence se stejným dnem.
   'IE0006IP4XZ8': { ticker: 'USAC', druh: 'burza', overeno: '2026-10-22', dukaz: 'Amundi MSCI USA ESG Broad Transition Acc 3,2 mld. €: zdroj 1R +5,35 % k 16. 10.; burza USAC.PA 16. 10. 2025→2026 +18,71 %; třída Dist LYYB +17,80 % (LUSA.MI +17,95 %); justETF totéž co zdroj' },
+  // Revize 3. 12. 2026 (kontrola kolo10 před nasazením balíku žebříčků): ověřeno burzou přes Yahoo, výnosy k 30. 11. 2026.
+  'LU1109941689': { ticker: 'XRTM', druh: 'burza', overeno: '2026-12-03', dukaz: 'Xtrackers Rolling Target Maturity Sept 2027 EUR HY 1C: zdroj 1M = 3M = 6M = +1,5547 % (zamrzlá řada); burza XRTM.DE 1M +0,56 %, 3M +0,49 %, 6M +1,45 %; třída 1D XHY1 zdroj +0,48 / +0,35 / +1,67 %' },
+  'IE000U7LIXH5': { ticker: 'CLOD', druh: 'burza', overeno: '2026-12-03', dukaz: 'Invesco EUR AAA CLO Dist: zdroj 1R +4,39 % vs třída Acc CLOA +3,57 %; burza CLOD.DE (s dividendami) 1R +3,63 % k 30. 11.' },
+  'IE000PKN5N58': { ticker: 'UCLU', druh: 'burza', overeno: '2026-12-03', dukaz: 'Invesco USD AAA CLO Dist: zdroj 1R +12,85 % EUR vs třída Acc UCLA +11,48 %; burza ICLO.L (s dividendami) 1R +4,86 % USD ≈ +11,5 % EUR při kurzu, který dává UCLA' },
   'LU2090063327': { ticker: 'LYSM', druh: 'burza', overeno: '2026-10-22', dukaz: 'Amundi MSCI Semiconductors Dist: zdroj 3R +274,3 % k 16. 10. vs Acc LSMC +302,2 % (CHIP.MI +301,9 %) při 1R 56,6 vs 57,1 % – poměr 3R 7,5 %, 1R 0,3 %; burza Dist v EUR na Yahoo není' },
   'DE000A1E0HS6': { ticker: 'XAD6', druh: 'burza', overeno: '2026-10-22', dukaz: 'Xtrackers Physical Silver ETC (EUR): zdroj 5R +108,3 %, burza XAD6.MI 20. 10. 2021→2026 +142,0 %; medián stříbra (4 fondy) +144,6 %' },
   'FR0011122233': { ticker: '', druh: 'burza', overeno: '2026-11-12', dukaz: 'Amundi CAC 40 UCITS ETF J (třída bez tickeru, velikost 0): zdroj k 6. 11. 2026 1R +2,30 % / 3R +42,44 %; burza CAC.PA (třída Dist, Yahoo adjclose) k 6. 11. +5,48 % / +26,75 %; třídy LYY 3R +28,5 %, VOOP +26,6 %' },

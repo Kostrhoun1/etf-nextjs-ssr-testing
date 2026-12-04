@@ -37,11 +37,11 @@ export default async function KurzovyDopadPreview() {
     },
     {
       q: 'Existuje ETF zajištěné proti koruně?',
-      a: 'Ne. Fondy zajištěné proti koruně (CZK) prakticky neexistují. Dostupné jsou pouze fondy zajištěné proti euru nebo dolaru, které ale řeší jen vztah EUR/USD, nikoli korunu. Pro českého investora proto kurzové riziko vůči koruně zůstává u prakticky všech zahraničních ETF. Měnově zajištěné fondy navíc bývají dražší kvůli vyšším nákladům na zajištění.',
+      a: 'Jen výjimečně. Od roku 2026 mají několik malých ETF (BlueSphere od KBC Asset Management, vydává HANetf) třídu zajištěnou do korun – na americké, evropské, světové a technologické akcie, s poplatkem 0,40–0,50 % ročně (k 3. 12. 2026). Drtivá většina zajištěných tříd se ale zajišťuje do eura nebo dolaru, což vztah ke koruně neřeší. Pro českého investora proto kurzové riziko vůči koruně zůstává u téměř všech zahraničních ETF. Zajištění navíc něco stojí – hlavně rozdíl úrokových sazeb mezi měnami.',
     },
     {
       q: 'Jak kurzové riziko snížit?',
-      a: 'Pravidelné investování stejné částky rozloží nákupní kurz – nekoupíte vše za jeden (možná nevýhodný) kurz. Kurzové riziko už nakoupené části ale neruší: když koruna posílí, klesne korunová hodnota všeho, co držíte v cizí měně. U krátkého horizontu (do 3 let) je kurzové riziko významnější – tam dává smysl vyšší podíl korunových aktiv. Měnové zajištění proti koruně reálně k dispozici není.',
+      a: 'Pravidelné investování stejné částky rozloží nákupní kurz – nekoupíte vše za jeden (možná nevýhodný) kurz. Kurzové riziko už nakoupené části ale neruší: když koruna posílí, klesne korunová hodnota všeho, co držíte v cizí měně. U krátkého horizontu (do 3 let) je kurzové riziko významnější – tam dává smysl vyšší podíl korunových aktiv. Měnové zajištění do koruny nabízí jen několik malých fondů (od roku 2026).',
     },
     {
       q: 'Co přesně kalkulačka počítá a co ne?',
@@ -199,7 +199,7 @@ export default async function KurzovyDopadPreview() {
                 )],
                 [Banknote, 'Měnové zajištění', (
                   <>
-                    <InfoTip label="Anglicky „hedging“. Fond, který smluvně zafixuje kurz mezi dvěma měnami. Proti koruně ale takové fondy prakticky nejsou – zajišťují jen EUR vůči USD.">Měnově zajištěné</InfoTip>
+                    <InfoTip label="Anglicky „hedging“. Fond, který smluvně zafixuje kurz mezi dvěma měnami. Do koruny se ale zajišťuje jen několik malých fondů – většina zajištěných tříd chrání proti pohybu eura nebo dolaru.">Měnově zajištěné</InfoTip>
                     {' '}fondy proti koruně reálně neexistují – řeší jen vztah eura a dolaru.
                   </>
                 )],

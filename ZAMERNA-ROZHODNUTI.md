@@ -1314,3 +1314,193 @@ Majitel 21. 11. 2026: žádné placené služby (Vercel ani Supabase), bez ztrá
   Hlídá check-fund-data (audit naklady B2 – nezávislý vzorec z ceníků) a zlatý případ naklady-47.
 - **/kde-koupit na mobilu: hero bez úvodní věty, autora a „bez provizí“** (jsou od 640 px). Datum ceníků a odpověď
   s kurzem ČNB zůstávají. Záměr: kalkulačka nákladů má být na první obrazovce.
+
+## Žebříčky na jeden index = jen čistý index (revize žebříčků 2. 12. 2026)
+
+**Co se našlo:** ve STOXX 600 bylo 8 ze 17 fondů cizích (sektory Energy +39,7 % za rok, Healthcare, Industrials; ESG, SRI,
+Equal Weight, Top 20), v DAX tři ESG varianty (+12,3 až +12,9 % vedle +7,0 %), v Nasdaq-100 fond s opční strategií
+(„Moderate Buffer“ +7,9 % vedle +14,4 %), v AI Ossiam „Europe ESG Machine Learning“ (strojové učení jen používá).
+Příčina: každý žebříček si vedl vlastní seznam vyřazených slov a tři na něj zapomněly nebo psaly sektory jinak než emitent.
+
+**Pravidlo:** žebříček na jeden index má v `src/lib/etf-data.ts` příznak `cistyIndex: true` (S&P 500, MSCI World,
+Nasdaq-100, DAX, STOXX 600, FTSE 100, celý svět). `filtrKategorie` pak sám vyřadí sektory a faktory, varianty s jinou
+metodikou (ESG, SRI, Equal Weight, Leaders…) i opční, pákové a short strategie (`MIMO_CISTY_INDEX`). ESG varianty mají
+vlastní žebříček (`nejlepsi-esg-etf`), sektory své. **Nepřidávat do indexového žebříčku fond „aby tam nechyběl“.**
+
+**Co vypadá jako chyba, ale je záměr:**
+- **Emerging markets** je v `INDEXOVE` (nemá kartu „Nejvýkonnější“), ale čistý index to NENÍ – je to region. V tabulce
+  zůstávají ex-China, ESG i aktivní fondy (kolo 7). Proto nemá `cistyIndex` a hlídač výnosů ho nekontroluje.
+- **WisdomTree Gold (BULL) a WisdomTree Silver (SLVR)** v žebříčcích zlata a stříbra mají za 3 roky o ~10 p. b. nižší
+  výnos než ostatní. Sledují futures (index „Gold Future“ / „Silver Future“ u zdroje), ne fyzický kov – náklady rolování.
+  Ověřená skutečnost, v `OVERENY_ROZDIL` (scripts/kontrola-cisty-index.mjs).
+- **PEA fondy** (Amundi PEA S&P 500, PEA Monde…) v indexových žebříčcích zůstávají: index kopírují (swapem), jen jsou
+  určené pro francouzský daňový účet. Koupit je může kdokoli.
+- **„TER od X %“ v titulku × karta „Nejnižší poplatek“** se u 4 žebříčků liší (dividendové 0,12 % × 0,25 %, high yield,
+  ropa, Asie a Pacifik). Titulek = nejnižší TER v celé tabulce; karta bere jen fondy nad 100 mil. € bez měnového
+  zajištění a bez fondů se sídlem ve Švýcarsku. Karta to od 2. 12. 2026 říká výslovně („v tabulce je levnější …“).
+  Sjednocení titulku s kartou = změna titulků → až po náběhu v Googlu (ne dřív než po polovině prosince 2026).
+
+**Hlídač:** `scripts/kontrola-cisty-index.mjs` (volá ho denní kontrola, blok „kolo9 cisty index“; jde pustit samostatně
+i proti místní kopii: `node scripts/kontrola-cisty-index.mjs http://localhost:3000`). Tři nezávislé vrstvy:
+1. **výnosy** – stejný podklad = stejný výnos po odečtení poplatku; odchylka ≥ 4 p. b. za rok nebo ≥ 8 p. b. za 3 roky
+   = poplach (cizí fond, nebo chybná data), ≥ 2 / 4,5 p. b. = varování. Nepotřebuje znát žádné slovo z názvu.
+2. **jména** – vlastní výraz pro sektory, varianty a strategie, nezávislý na seznamech v etf-data.ts.
+3. **kód** – `INDEXOVE` (page.tsx) × `cistyIndex` (etf-data.ts) × seznam v hlídači si odpovídají; strukturovaná data
+   začínají stejným fondem jako tabulka; poznámka pod tabulkou nemá datum natvrdo.
+Poplach z vrstvy výnosů se řeší jedním ze tří způsobů: vyřadit fond filtrem, skrýt jeho výnos (`vynosNeovereny.ts`), nebo
+rozdíl nezávisle ověřit a zapsat do `OVERENY_ROZDIL` + sem.
+
+**Celá databáze (vrstva 4 hlídače):** stejný princip pro všechny fondy se stejným `index_name` u zdroje – noční kontrola
+hlásí jen hrubé odchylky (≥ 8 p. b. za rok / ≥ 20 p. b. za 3 roky) jako varování; jemnější seznam na vyžádání:
+`node scripts/kontrola-cisty-index.mjs --cela-db`. Ověřené případy jsou v `OVERENY_ROZDIL_DB`.
+
+**Prověrka 2. 12. 2026 – osm fondů, všechny VÝNOSY na webu jsou SPRÁVNĚ (neopravovat, neskrývat).** Ověřeno třemi kroky:
+přepočet z burzovních cen (Yahoo, ceny včetně dividend), dokumenty emitenta (DWS: factsheet a „Information on past
+performance“; Amundi: stránka fondu), smysl (roční výnosy podle emitenta = web na desetinu procenta).
+
+*Fond změnil index – starší výnosy patří jinému indexu než dnešní název:*
+
+| Fond | Změna indexu (podle DWS) | Na webu k 30. 11. 2026 (EUR) | Burza (Yahoo) | Ostatní fondy na dnešní index |
+|---|---|---|---|---|
+| Xtrackers MSCI Europe Information Technology (XS8R, LU0292104469) | 1. 6. 2026: Screened 20-35 Select → 20-35 Capped | 1 rok −22,3 %, 3 roky −28,2 % | −21,9 % / −27,8 % | +23,9 % / +51,1 % (iShares ESIT) |
+| Xtrackers MSCI Europe Consumer Staples (DXSK, LU0292105359) | 1. 6. 2026: Screened → Capped | 3 roky +6,2 % | +6,3 % | +21,8 % (iShares ESIS) |
+| Xtrackers MSCI Europe Industrials (DXSL, LU0292106084) | 1. 6. 2026: Screened → Capped | 3 roky +44,0 % | +44,3 % | +62,0 % (iShares ESIN) |
+| Xtrackers MSCI Europe Financials (XS7R, LU0292103651) | 1. 6. 2026: Screened → Capped | 3 roky +106,3 % | +106,4 % | +116,9 % (iShares ESIF) |
+| Xtrackers MSCI China A (DBX9, LU0292109856) | 4. 12. 2024: FTSE China 50 → MSCI China A Inclusion | 3 roky +45,0 % | +43,8 % | +28,3 % (iShares 36BZ) |
+| Xtrackers MSCI EM Latin America Swap (DBX3, LU0292108619) | 1. 6. 2026: Low Carbon SRI Selection Capped → MSCI EM Latin America | 1 rok +11,0 %, 3 roky +25,9 % | +11,0 % / +26,0 % | +14,8 % / +31,5 % (Amundi AMEL) |
+
+- **Proč je rozdíl u XS8R tak velký:** index „Screened“ měl k 29. 5. 2026 jen **7 titulů a žádné ASML** (SAP 24,3 %, BESI
+  20,2 %, Capgemini 15,2 %, Hexagon 13,5 %, Dassault 13,2 %, Sage 9,7 %, Nemetschek 3,7 % – factsheet DWS). Běžný index má
+  18 titulů a v čele ASML 31,3 %, dále mj. Infineon, Nokia, ASM International, STMicroelectronics (factsheet k 30. 10.
+  2026). Na burze rozdíl proti iShares ESIT narůstal hlavně od 8/2025 do 5/2026; od 4. 6. 2026 se fond denně hýbe stejně
+  jako ESIT (±0,3 p. b.). Proč index „Screened“ ASML neobsahoval, DWS v těchto dokumentech neuvádí.
+- Consumer Staples, Industrials a Financials sledovaly stejnou rodinu indexů „Screened“ (vyřazuje mj. tabák a zbraně –
+  metodika ve factsheetu); výnos za 1 rok už sedí s ostatními fondy do 0,4 p. b.
+- Roční výnosy podle DWS = web: XS8R 2022–2025 −28,8 / +37,3 / +0,7 / −11,7 %; DXSK −10,9 / +2,0 / −8,6 / −2,0 %; DXSL
+  −20,0 / +24,9 / +10,5 / +14,8 %; XS7R −2,8 / +23,6 / +24,8 / +39,3 %; DBX9 (DWS v USD −20,1 / −13,5 / +27,2 / +26,0 %,
+  kurzem ECB v EUR −15,2 / −16,5 / +35,3 / +11,4 %); DBX3 (DWS v USD +3,4 / +26,1 / −29,1 / +57,0 %, v EUR +9,8 / +21,7 /
+  −24,6 / +38,8 %). DBX3 sledoval „Low Carbon SRI“ index už od 25. 3. 2021 (do 26. 11. 2024 pod názvem SRI Leaders).
+- **Výjimka v hlídači má lhůtu** (`r1Do`, `r3Do`): jakmile starý index vypadne z okna 1 rok (XS8R: 30. 6. 2027) a 3 roky
+  (evropské sektory a DBX3 30. 6. 2029, DBX9 31. 12. 2027; u DBX3 i 1 rok do 30. 6. 2027), fond se hlásí znovu. Rozdíl v období, které výjimka nekryje (např.
+  1 rok u DXSK), se hlásí hned – výjimka nezakryje novou chybu dat.
+
+*Fond je v pořádku, liší se skupina, se kterou ho zdroj srovnává:*
+
+- **Amundi MSCI China A (CNAA, FR0011720911): 1 rok +2,35 %, 3 roky +28,2 % v EUR** (v Kč +3,4 / +28,8 %). Fond index
+  kopíruje fyzicky a sedí s ostatními fyzickými fondy (iShares 36BZ +2,09 / +28,3 %, HSBC H41K +2,20 / +28,3 %; burza za
+  3 roky CNAA.PA +27,1 %, 36BZ.DE +27,2 %). Amundi k 24. 11. 2026 v USD: fond za rok −5,83 %, index −5,65 %; za 3 roky
+  +20,97 % vs. +22,3 %. „Medián“ +9,1 / +45,2 % tvoří **swapové fondy** (UBS CNUA, Amundi Core C024), které index čínských
+  akcií A trvale překonávají: Amundi Core Swap podle Amundi za rok −0,29 % při indexu −5,65 %, za 3 roky +36,19 % vs.
+  +22,3 %. Vyšší výnos swapových fondů je tedy také skutečnost (potvrzuje ho emitent i burza), důvod emitent neuvádí.
+  **Neopravovat ani jedno.** Výjimka je trvalá.
+
+- **iShares European Property Yield EUR (Acc) (IPRE, IE00BGDQ0L74): 1 rok −5,40 %, 3 roky +14,3 % v EUR.** Výnos sedí
+  s distribuční třídou téhož fondu (IQQP −5,28 / +14,4 %), s burzou (IPRE.DE −5,2 %) i s iShares (k 31. 10. 2026 fond za
+  rok −8,56 %, burza −8,7 %). Fond sleduje evropské nemovitosti **bez Británie** s dividendovým kritériem (iShares: „FTSE
+  EPRA Nareit Developed Europe ex UK Dividend Net Index“); hlídač ho srovnával s fondy **včetně** Británie (ty mají za rok
+  kolem 0 %), protože zdroj u této třídy uvádí zkrácený název indexu „FTSE EPRA/NAREIT Developed Europe“. Výjimka je trvalá.
+
+**OTEVŘENÁ CHYBA (není záměr, čeká na opravu webu):** detail IPRE kvůli tomu ukazuje špatný „Sledovaný index“ („FTSE
+EPRA/NAREIT Developed Europe“ místo „… ex UK Dividend+“) a v bloku „Další fondy na index“ nabízí fondy na jiný index.
+Stejný druh chyby (třídy téhož fondu s různým názvem indexu u zdroje) mají 2. 12. 2026 nejméně 3 další fondy z 1 120 skupin tříd
+(UBS Gender Equality GENDED bez „100 Leaders“, iShares Global Corporate CORC „Aggregate Bond“ místo „Corporate“, UBS CMCI
+UD07); zbylých ~10 nalezených skupin jsou jen jinak zapsané měnové zajištění. Oprava = změna webu + kontrola, která to
+hlídá; jde ven až s týdenní přestavbou.
+
+*Nový nález stejného druhu:* nejdřív otevřít dokument emitenta „Information on past performance“ (DWS:
+`https://etf.dws.com/Download/Past%20Performance/<ISIN>/LU/EN`) – píše, kdy fond změnil index, a má roční výnosy fondu
+i indexu; **pozor, bývá starší než factsheet** (u DBX3 v něm změna z 1. 6. 2026 ještě nebyla – rozhoduje poznámka pod
+čarou u „Index name“ v posledním factsheetu). Změna indexu → položka s lhůtou v `OVERENY_ROZDIL_DB` + řádek sem.
+Jemnější seznam po prověrce hlásí už jen 6AQQ (vadný split u zdroje, web výnos skrývá – denní kontrola 2. 12.).
+
+## Dividendy distribučních tříd, fondy na příbuzný index a vadný bod u drahých kovů (revize žebříčků 2. 12. 2026)
+
+### Distribuční třída zaostává za akumulační = chybí dividenda → „—“ jen u distribuční (automaticky)
+
+**Co se našlo:** iShares Core MSCI Europe Dist (IQQY, 10,8 mld. €) za rok +14,58 % EUR, akumulační třída téhož fondu
+EUNK +15,02 %. Emitent (ishares.com): +15,41 / +15,43 %. Burza (Yahoo, s dividendami, 28. 11. 2025 → 30. 11. 2026):
+IQQY.DE +14,91 %, EUNK.DE +14,99 %. Výplatu s ex-dnem 19. 11. 2026 (0,1474 EUR = 0,37 %) burza i emitent mají, zdroj
+dat ne – jeho seznam končí 20. 8. 2026 a poměr řad IQQY/EUNK ten den spadl o 0,36 % a zůstal. **Je to plošné:** k 30. 11.
+2026 zaostávalo stejným způsobem 68 z ~660 distribučních tříd, které mají akumulační dvojče (iShares a Vanguard s ex-dnem
+19. 11.; dluhopisové fondy s pololetní výplatou o 1,5–2,9 %: EUNX −2,1 %, SXRH −2,9 %, IS0R −1,7 %).
+
+**Co scraper o dividendách ukládá:** jen `current_dividend_yield_numeric` a `dividends_12m_numeric` (+ měna). Seznam
+výplat s daty od zdroje stahuje v témže volání jako denní řadu (`features=DIVIDENDS`), ale zahazuje ho. Z uložených
+dvou čísel se čerstvě chybějící výplata poznat nedá.
+
+**Pravidlo (src/lib/tridyFondu.ts `vynosTridNesedi`, průchod před hrubým pravidlem kola 8):** distribuční × akumulační
+třída téhož fondu (stejný klíč třídy, tedy i stejné měnové zajištění) ke stejnému `returns_as_of`. Vzor chybějící
+výplaty = jednorázový schod: nejkratší z období 1 m / 3 m / 6 m / 1 rok, kde distribuční zaostává o ≥ 0,25 % (poměr
+růstu), a všechna delší období zaostávají stejně (± max(0,2; 40 % zaostání)); aspoň jedno delší musí existovat.
+Distribuční třída pak má VŠECHNY výnosy za období „—“ s vysvětlením na detailu; akumulační zůstává. Zmizí samo, jakmile
+zdroj výplatu doplní.
+
+**Co vypadá jako chyba, ale je záměr:**
+- **„—“ má desítky distribučních tříd najednou, hlavně týden až tři po ex-dnech iShares a Vanguard** (polovina února,
+  května, srpna, listopadu; měsíční plátci častěji). Nevracet čísla „aspoň do tabulky“ – jsou nižší o celou výplatu.
+- **Akumulační třídy, které hrubé pravidlo dřív skrývalo spolu s distribuční, jsou zase vidět** (2. 12. 2026 devět:
+  IS03, QDV4, IS00, U550, SXRQ, 5UOA, SXRY, CBUW, CBUP). U dvou tříd s rozdílem nad 1,5 % hrubé pravidlo neví, která je
+  špatně, a skrývá obě; vzor schodu to říká → skryje se jen distribuční.
+- **Práh 0,25 % není chyba měření:** mezi třídami téhož fondu je šum (strana bez vlivu dividend) u 95 % dvojic do 0,10 %
+  a u 99 % do 0,20 %. Výplaty pod 0,25 % (S&P 500 čtvrtletně ~0,25–0,3 %, Nasdaq ~0,1 %) pravidlo nevidí – chyba je pak
+  pod 0,25 p. b.
+- **Rozdíl jen v nejkratším období, nebo rostoucí s délkou období, se neskrývá** – není to jedna výplata (šum jednoho
+  bodu u zdroje; u UBS (CH) zdroj naopak nadsazuje akumulační třídu). Hlásí denní kontrola k ověření burzou.
+- **Ověřená distribuční třída (`OVERENY_VYNOS_TRIDY`) se neskrývá**, „—“ dostane akumulační (CHSRI × CHSRIA).
+- **Podle kotvy indexu se akumulační třída NEskrývá** (jen se nic neskryje, když kotva mluví proti distribuční): swapové
+  fondy na S&P 500 jsou trvale o 0,2–0,3 p. b. nad fyzickými; první verze pravidla by skryla Amundi S&P 500 Swap EUR Acc
+  (3,1 mld. €) kvůli třídě Dist s 5 mil. €.
+- **Ruční seznam `NEOVERENE_VYNOSY` (druh 'dividenda') zůstává** pro třídy BEZ akumulačního dvojčete ke stejnému dni
+  (~1 030 z 1 310 distribučních tříd – hlavně dividendové a dluhopisové fondy s nejvyššími výplatami) a pro výplaty pod
+  prahem. 2. 12. 2026 do něj přibylo 9 tříd ověřených burzou (Yahoo má výplatu, seznam zdroje ne): výplata ex 19. 11. 2026
+  u 2B7M (iShares Core UK Gilts, 2,32 %), IUSM (2,23 %), IBCN (1,28 %), IUSC (1,55 %), TI5G (3,07 %), IQQQ (0,57 %),
+  QDVW (0,42 %), IUSD (0,49 %) a dvě dubnové výplaty CSSMIM (iShares SMIM CH, dohromady 0,63 %). IS3C má nově ex-den
+  19. 11. (výplatu z 15. 10. zdroj doplnil). Smazány I50D, IUSP, UDHY, IUS7 – zdroj výplatu z 15. 10. doplnil (I50D a IUS7
+  mají dvojče, hlídá je pravidlo samo). **Položku smazat, až ji denní kontrola nahlásí „zdroj ji už má“.**
+- **Dvojče s výnosy k JINÉMU dni se neporovnává** (IUSM Dist k 30. 11. × CBU0/IB7A Acc k 27. 11.) – mezi dny se hnul trh.
+  Proto je IUSM v ručním seznamu, i když akumulační třídu má.
+
+**Kontroly:** `scripts/kontrola-dividend.mjs` (nezávislá implementace – vlastní, přísnější klíč dvojčat; kalendář výplat
+`dividendaPoTerminu`), denní kontrola blok „kolo10 dividendy“ (třída se vzorem, kterou web ukazuje ≥ 500 mil. € = poplach
+po nasazení; rozdíl ≥ 0,5 % bez vzoru = varování) a blok kolo7 C (burza Yahoo × seznam zdroje: nově i 60 největších tříd
+bez dvojčete; výplata ≥ 1 % ceny chybějící 5+ dní, kterou web neskrývá = poplach od 6. 12. 2026; kde burza data nemá,
+varování podle kalendáře výplat). Test `scripts/dividendaTridy.test.mjs`.
+
+**Co zbývá (návrh, nerozhodnuto):** ukládat ve scraperu seznam výplat, který zdroj posílá – pak web pozná chybějící
+výplatu i u tříd bez dvojčete (kalendář) a nebude k tomu potřeba ruční seznam ani denní dotazy na burzu.
+
+**Neviditelné znaky a znak měny v názvech u zdroje** rozbíjely klíč třídy: mezera nulové šířky za „SRI“ u 7 fondů
+iShares (dvojice iShares USD Corporate Bond ESG SRI EUR Hedged Dist × Acc se neporovnala) a „$“ místo „USD“ (iShares
+$ Treasury Bond 7-10yr EUR Hedged Dist × iShares USD Treasury Bond 7-10yr EUR Hedged Acc). `klicTridy` obojí sjednocuje.
+
+### Fondy trhu na příbuzný index (`JINY_INDEX`, src/data/trhyDvojcata.ts)
+
+- **IS3N (iShares Core MSCI EM IMI, 37,5 mld. €) měl výnos skrytý („—“) neprávem.** Za rok +20,28 % v Kč proti mediánu
+  fondů na MSCI EM +21,96 % (−1,68 p. b.) → test odlehlé hodnoty (1,5 p. b.). Rozdíl je skutečný: index IMI má navíc malé
+  firmy. Emitent: NAV +12,18 % USD = +19,1 % EUR (zdroj +19,09 %). Burza: IS3N.DE +18,38 %, EUNM.DE (MSCI EM) +20,01 %
+  = −1,63 p. b. (28. 11. 2025 → 30. 11. 2026).
+- **Pravidlo:** fond z `JINY_INDEX` zůstává členem trhu (nejlevnější, největší, rozpětí, nejvýkonnější – homepage =
+  žebříček, rozhodnutí 19. 10. 2026), ale NEpočítá se do mediánu, proti kterému se měří odlehlost, a sám je odlehlý až od
+  4 p. b. (`ODLEHLA_PB_JINY_INDEX`). Zapsáno: MSCI EM IMI (IS3N, IBC3), MSCI ACWI IMI (SPYI, SPSA), FTSE Global All Cap
+  (VALL, VGLD). **Nevracet je mezi běžné fondy** a nepřidávat sem fond jen proto, že je dnes odlehlý – nejdřív ověřit
+  rozdíl u emitenta nebo na burze.
+- Kontrola: `scripts/trhy.test.mjs`; denní kontrola používá stejné pravidlo (vlastní výpočet) a nově hlásí odlehlý fond,
+  u kterého má stejný rozdíl proti největšímu fondu trhu i Xetra (do 0,6 p. b.) – „nejspíš jiný index, zapsat do JINY_INDEX“.
+
+### Vadný bod konce řady u fyzických drahých kovů (Invesco, 30. 11. 2026)
+
+- **SGLD (Invesco Physical Gold, 23,4 mld. €) měl k 30. 11. 2026 všechny výnosy o 0,49 % níž** (za rok −8,02 % místo
+  −7,57 %, za 3 roky +78,5 % místo +79,4 %). Poměr SGLD/SGLN je u zdroje ve všech okolních dnech 4,9590–4,9597, 30. 11.
+  4,9348. Burza ten den beze změny: Xetra 8PSG.DE/PPFB.DE 4,9602 (medián 4,9597), Londýn SGLD.L/IGLN.L 4,9595.
+  **Hodnotu emitenta se ověřit nepodařilo** (stránka Invesco je za výběrem země, historii hodnot neukazuje) – důkazem je
+  burza a 12 dalších produktů, které se po odečtení poplatku shodují na setiny procenta.
+- **Stejný den měly u zdroje vadný bod i Invesco Physical Silver (SSLV, −1,55 %: za rok −15,5 % místo −14,2 %) a Invesco
+  Physical Platinum (SPPP, −0,76 %).** Londýn SSLV.L/ISLN.L ten den −0,05 %. U SGLD je takových dnů za rok 2026 devět
+  (0,25–0,83 %); bod 1. 12. je už v pořádku, takže **další stažení čísla srovná samo – neopravovat ručně**
+  a do `NEOVERENE_VYNOSY` dát jen kdyby chyba trvala (3 dny).
+- **Práh 2 p. b. v žebříčku zlata zůstává** (Xetra-Gold a EUWAX Gold se oceňují v jinou denní dobu a liší se legitimně).
+  Jemnou kontrolu dělá nová vrstva `posunKonceRady` (scripts/kontrola-cisty-index.mjs): produkt, jehož aspoň 3 období
+  (všechna až na jedno) se od mediánu skupiny liší o ≥ 0,25 % stejně (do 0,05 %), má vadný konec řady. Těsný rozptyl je
+  záměr – produkt s jiným časem ocenění se mezi obdobími liší o desetiny (BNPP Gold ETC −0,63 / −0,51 / −0,51 / −0,61)
+  a hlásit se nemá. Běží denně pro zlato, stříbro, platinu a palladium (blok kolo7 B2), jen varování.
+  Test `scripts/posunKonceRady.test.mjs`.

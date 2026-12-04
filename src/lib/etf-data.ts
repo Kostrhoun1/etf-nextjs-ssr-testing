@@ -58,6 +58,9 @@ export interface ETFBasicInfo {
   index_name: string | null;
   /** Datum vzniku jako anglický text („8 April 2011“) – rok přes inceptionYear(). */
   inception_date?: string | null;
+  /** Dividendový výnos za posledních 12 měsíců v % (součet výplat ÷ cena, od zdroje k scraping_date). Revize 3. 12. 2026:
+   *  nezávisle ověřeno proti výplatám na burze (Yahoo) u 12 ze 14 fondů dividendového žebříčku – shoda do 0,05 p. b. */
+  current_dividend_yield_numeric?: number | null;
 }
 
 export interface CategoryConfig {
@@ -89,6 +92,13 @@ export interface CategoryConfig {
     distribution_policy?: string;
     regions?: string[];
     minTer?: number;
+    /** ČISTÝ INDEX (revize žebříčků 2. 12. 2026): žebříček fondů na JEDEN index (S&P 500, MSCI World, Nasdaq-100, DAX,
+     *  STOXX 600, FTSE 100, celý svět). `filtrKategorie` pak sám vyřadí všechno, co čistý index nesleduje – sektory a
+     *  faktory (BROAD_MARKET_EXCLUDES), varianty s jinou metodikou (INDEX_VARIANTY) a opční/pákové strategie
+     *  (JINA_STRATEGIE). Dřív si každý žebříček vedl vlastní seznam a tři na něj zapomněly: ve STOXX 600 bylo 8 ze 17
+     *  fondů cizích (Energy +39,7 % za rok vedle +15,8 %), v DAX tři ESG varianty, v Nasdaq-100 fond s opční strategií.
+     *  Hlídá scripts/kontrola-cisty-index.mjs (jména i výnosy – stejný podklad musí mít stejný výnos). */
+    cistyIndex?: boolean;
   };
   sortBy?: keyof ETFBasicInfo;
   sortOrder?: 'asc' | 'desc';
@@ -128,7 +138,8 @@ const ETF_SELECT_FIELDS = `
   index_name,
   inception_date,
   scraping_date,
-  returns_as_of
+  returns_as_of,
+  current_dividend_yield_numeric
 `;
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- builder Supabase dotazu má generický typ podle selectu */
@@ -163,6 +174,11 @@ export function filtrKategorie(q: any, config: CategoryConfig): any {
       }
     }
     for (const re of config.filters.nameExcludeMatches ?? []) query = query.not('name', 'imatch', re);
+    // Čistý index: společné pojistky pro všechny žebříčky na jeden index (viz CategoryConfig.filters.cistyIndex).
+    if (config.filters.cistyIndex) {
+      const uz = new Set((config.filters.nameExcludes ?? []).map((t) => t.toLowerCase()));
+      for (const term of MIMO_CISTY_INDEX) if (!uz.has(term.toLowerCase())) query = query.not('name', 'ilike', `%${term}%`);
+    }
 
     // Zaměření podle zdroje (investment_focus). NULL u akcií/komodit není, ale „not ilike“ by NULL tiše vyřadil –
     // proto u vyřazení výslovně „je NULL, nebo neodpovídá“.
@@ -323,6 +339,8 @@ export async function getTopETFsForCategory(config: CategoryConfig): Promise<ETF
  *  null = chyba dotazu → stránka karty raději vynechá, než by je spočítala z části dat. */
 export async function getVyberKarty(config: CategoryConfig, prah: number, sVykonem: boolean): Promise<{
   levne: ETFBasicInfo[]; nejvetsi: ETFBasicInfo | null; nejvetsiJeCH: boolean; vsechny: ETFBasicInfo[] | null;
+  /** 300 nejlevnějších vč. švýcarských – jen pro počet fondů se stejným TER (kolo 7 mobilní revize, 3. 12. 2026). */
+  levneVse: ETFBasicInfo[];
   /** 10 největších mimo švýcarské (kolo 7: karta „Největší“ přeskakuje i varianty „ex-…“ – EM ex-China). */
   velke: ETFBasicInfo[];
 } | null> {
@@ -350,6 +368,7 @@ export async function getVyberKarty(config: CategoryConfig, prah: number, sVykon
     const velke = (vel.data ?? []) as ETFBasicInfo[];
     return {
       levne: mimoCH((lev.data ?? []) as ETFBasicInfo[]),
+      levneVse: (lev.data ?? []) as ETFBasicInfo[],
       nejvetsi: mimoCH(velke)[0] ?? null,
       velke: mimoCH(velke),
       nejvetsiJeCH: !!velke[0] && jeSvycarskyFond(velke[0].isin, velke[0].name),
@@ -1141,6 +1160,10 @@ export interface ScreenerETF {
   exchange_10_ticker: string | null;
   ter_numeric: number | null;
   fund_size_numeric: number | null;
+  /** Výnosy za 1/3/6 měsíců (EUR) – jen pro pravidlo chybějící dividendy distribuční třídy (src/lib/tridyFondu.ts); do řádků srovnávače nejdou. */
+  return_1m?: number | null;
+  return_3m?: number | null;
+  return_6m?: number | null;
   return_ytd: number | null;
   return_1y: number | null;
   return_3y: number | null;
@@ -1179,6 +1202,7 @@ const SCREENER_COLUMNS = `
   exchange_1_name, exchange_2_name, exchange_3_name, exchange_4_name, exchange_5_name,
   exchange_6_name, exchange_7_name, exchange_8_name, exchange_9_name, exchange_10_name,
   ter_numeric, fund_size_numeric,
+  return_1m, return_3m, return_6m,
   return_ytd, return_1y, return_3y, return_5y,
   return_1y_czk, return_3y_czk, return_5y_czk, return_ytd_czk,
   return_1y_usd, return_3y_usd, return_5y_usd, return_ytd_usd,
@@ -1544,7 +1568,21 @@ const BROAD_MARKET_EXCLUDES = [
 const INDEX_VARIANTY = [
   'Equal Weight', 'ESG', ' SRI', 'Screened', 'Scored', 'Leaders', 'Paris', 'Climate', ' PAB', ' CTB',
   'Socially', 'Sustainable', 'Enhanced', ' Active', 'Universal', 'Islamic', 'Shariah', 'Selection', 'Catholic',
+  // Revize 2. 12. 2026 (ověření u emitenta): BNP Paribas Easy „MSCI World Min TE“ sleduje MSCI World Select Filtered
+  // Min TE (index s vyřazenými firmami), ne MSCI World – v názvu fondu to prozradí jen „Min TE“.
+  'Min TE',
 ];
+
+/** Strategie, které index jen používají jako podklad a NEKOPÍRUJÍ ho: opce (Buffer, Covered Call…), výběr části indexu
+ *  (Top 20, Capped), páka a short. Revize 2. 12. 2026: „First Trust Vest Nasdaq-100 Moderate Buffer“ v žebříčku
+ *  Nasdaq-100 (+7,9 % za rok vedle +14,4 %), „STOXX Europe 600 Top 20“ ve STOXX 600. */
+const JINA_STRATEGIE = [
+  'Buffer', 'Covered Call', 'Put Write', 'Overwrite', 'Collar', 'Top 10', 'Top 20', 'Top 50', 'Capped', 'Low Vol',
+  'Leverage', 'LevDAX', 'Short', 'Inverse', ' 2x', ' 3x', ' x2', ' x3', 'VIX',
+];
+/** Všechno, co do žebříčku na jeden index nepatří (filters.cistyIndex). STOXX supersektory („Oil & Gas“, „Basic
+ *  Resources“…) má navíc žebříček STOXX 600 ve vlastním nameExcludes. */
+export const MIMO_CISTY_INDEX = [...BROAD_MARKET_EXCLUDES, ...INDEX_VARIANTY, ...JINA_STRATEGIE];
 
 export const categoryConfigs: Record<string, CategoryConfig> = {
   'nejlepsi-etf-2026': {
@@ -1636,7 +1674,7 @@ export const categoryConfigs: Record<string, CategoryConfig> = {
       category: 'Akcie',
       nameContains: ['S&P 500', 'S&P500', 'SP500'],
       // Jiné indexy postavené na S&P 500 (Top 20, 3% Capped, nízká volatilita) a opční strategie nejsou „S&P 500 ETF“.
-      nameExcludes: [...BROAD_MARKET_EXCLUDES, ...INDEX_VARIANTY, 'Top 20', 'Top 10', 'Capped', 'Covered Call', 'Low Vol'],
+      cistyIndex: true,
       minFundSize: 100,
     },
     sortBy: 'fund_size_numeric',
@@ -1651,7 +1689,8 @@ export const categoryConfigs: Record<string, CategoryConfig> = {
     filters: {
       category: 'Akcie',
       nameContains: ['MSCI World'],
-      nameExcludes: [...BROAD_MARKET_EXCLUDES, ...INDEX_VARIANTY, 'ex USA', 'ex-USA', 'ex EMU', 'ex Europe', 'ACWI', 'All-World', 'All World'],
+      cistyIndex: true,
+      nameExcludes: ['ex USA', 'ex-USA', 'ex EMU', 'ex Europe', 'ACWI', 'All-World', 'All World'],
       minFundSize: 100,
     },
     sortBy: 'fund_size_numeric',
@@ -2095,7 +2134,9 @@ export const categoryConfigs: Record<string, CategoryConfig> = {
       nameContains: ['Artificial Intelligence', ' AI ', 'Machine Learning', 'Big Data'],
       // Kolo 8: „AI Enhanced“ / „AI Optimized“ = kvantové fondy na celý trh, které AI jen používají k výběru akcií
       // (Pictet PQWD/PQEU/PQWX, LAIQON) – vyhrávaly kartu „Nejnižší poplatek“.
-      nameExcludes: ['AI Enhanced', 'AI Optimized'],
+      // Revize 2. 12. 2026: stejný případ je Ossiam „Europe ESG Machine Learning“ (strojové učení jen POUŽÍVÁ k výběru
+      // evropských akcií, do AI firem neinvestuje).
+      nameExcludes: ['AI Enhanced', 'AI Optimized', 'ESG Machine Learning'],
       minFundSize: 50,
     },
     sortBy: 'fund_size_numeric',
@@ -2143,7 +2184,8 @@ export const categoryConfigs: Record<string, CategoryConfig> = {
     filters: {
       category: 'Akcie',
       nameContains: ['All-World', 'All World', 'ACWI', 'All Country', 'AC World', 'Global All-Cap', 'Global All Cap'],
-      nameExcludes: [...BROAD_MARKET_EXCLUDES, ...INDEX_VARIANTY, 'Developed', 'ex USA', 'ex-USA', 'ex-U.S', 'ex U.S', 'Fundamental'],
+      cistyIndex: true,
+      nameExcludes: ['Developed', 'ex USA', 'ex-USA', 'ex-U.S', 'ex U.S', 'Fundamental'],
       minFundSize: 100,
     },
     sortBy: 'fund_size_numeric',
@@ -2173,6 +2215,7 @@ export const categoryConfigs: Record<string, CategoryConfig> = {
     filters: {
       category: 'Akcie',
       nameContains: ['DAX'],
+      cistyIndex: true, // revize 2. 12. 2026: tři „DAX ESG“ (+12,3 až +12,9 % za rok vedle +7,0 %)
       nameExcludes: ['MDAX', 'TecDAX', 'SDAX', 'DivDAX', 'DAXplus'],
       minFundSize: 100,
     },
@@ -2202,6 +2245,7 @@ export const categoryConfigs: Record<string, CategoryConfig> = {
     filters: {
       category: 'Akcie',
       nameContains: ['FTSE 100', 'FTSE100', 'FTSE-100'],
+      cistyIndex: true,
       minFundSize: 100,
     },
     sortBy: 'fund_size_numeric',
@@ -2232,7 +2276,7 @@ export const categoryConfigs: Record<string, CategoryConfig> = {
       // Jen Nasdaq-100 (dřív „Nasdaq“ i „NDX“ – chytalo Nasdaq Cybersecurity, Smart Grid, Semiconductor
       // a „Indxx“ Aerospace; revize 18. 10. 2026). Covered Call = opční strategie, ne index.
       nameContains: ['Nasdaq-100', 'Nasdaq 100', 'Nasdaq100'],
-      nameExcludes: ['Biotech', 'Covered Call', ...INDEX_VARIANTY],
+      cistyIndex: true, // revize 2. 12. 2026: i sektory a opční strategie („Moderate Buffer“ +7,9 % vedle +14,4 %)
       minFundSize: 100,
     },
     sortBy: 'fund_size_numeric',
@@ -2261,6 +2305,9 @@ export const categoryConfigs: Record<string, CategoryConfig> = {
     filters: {
       category: 'Akcie',
       nameContains: ['STOXX 600', 'STOXX600', 'Europe 600'],
+      // Revize 2. 12. 2026: vlastní seznam sektorů níž psal „Health Care“, „Industrial Goods“, „Oil & Gas“ – Amundi je
+      // jmenuje „Healthcare“, „Industrials“, „Energy“ a proklouzly, stejně jako ESG, SRI, Equal Weight a Top 20.
+      cistyIndex: true,
       nameExcludes: ['Banks', 'Basic Resources', 'Utilities', 'Insurance', 'Health Care', 'Technology', 'Oil & Gas', 'Telecommunications', 'Automobiles', 'Chemicals', 'Construction', 'Financial Services', 'Food & Beverage', 'Industrial Goods', 'Media', 'Personal & Household', 'Real Estate', 'Retail', 'Travel & Leisure', 'Optimised'],
       minFundSize: 100,
     },

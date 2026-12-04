@@ -27,6 +27,8 @@
 
 import { appendFileSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { vytvorRezim } from './lib/cil.mjs';
+import { kontrolaCistyIndex, odchylkyStejnyIndex, posunKonceRady, radkyZPayloadu } from './kontrola-cisty-index.mjs';
+import { chybejiciDividendy, dividendaPoTerminu } from './kontrola-dividend.mjs';
 
 const KEY = process.env.SUPABASE_KEY;
 const WEB_URL = process.env.WEB_URL || 'https://etfpruvodce.cz'; // pro test proti lokálnímu buildu
@@ -81,7 +83,7 @@ const ZLATA_SADA = [
 ];
 
 async function nactiFondy() {
-  const cols = 'isin,name,fund_provider,ter_numeric,return_1y,is_leveraged,distribution_policy,updated_at,scraping_date,category,holding_1_name,holding_9_name,holding_10_name,primary_ticker,total_exchanges,index_name,investment_focus,volatility_1y,volatility_3y,volatility_5y,return_1m,return_3y,max_drawdown_1y,max_drawdown_3y,max_drawdown_5y,returns_as_of,return_ytd'; // kolo6: výnosy zlata, poklesy tříd; kolo6b: den výnosů
+  const cols = 'fund_size_numeric,fund_currency,return_5y,return_inception,isin,name,fund_provider,ter_numeric,return_1y,is_leveraged,distribution_policy,updated_at,scraping_date,category,holding_1_name,holding_9_name,holding_10_name,primary_ticker,total_exchanges,index_name,investment_focus,volatility_1y,volatility_3y,volatility_5y,return_1m,return_3y,max_drawdown_1y,max_drawdown_3y,max_drawdown_5y,returns_as_of,return_ytd'; // kolo6: výnosy zlata, poklesy tříd; kolo6b: den výnosů
   let all = [];
   for (let off = 0; ; off += 1000) {
     const r = await fetch(`${URL_DB}?select=${cols}&order=isin&limit=1000&offset=${off}`,
@@ -106,6 +108,23 @@ const sDnemVetsiny = (f) => {
   return f.filter((x) => den(x) === vetsina);
 };
 
+/** Fondy trhu na PŘÍBUZNÝ index s malými firmami (JINY_INDEX v src/data/trhyDvojcata.ts, 2. 12. 2026): nepočítají se do
+ *  mediánu trhu a odlehlé jsou až od ODLEHLA_PB_JINY_INDEX (IS3N na MSCI EM IMI −1,7 p. b. pod fondy na MSCI EM je
+ *  skutečnost – emitent i burza). Nezávislé čtení ze zdrojového souboru + vlastní výpočet (ne import z webu). */
+const jinyIndexZeZdroje = (zdroj) => {
+  const blok = zdroj.match(/export const JINY_INDEX[^=]*=\s*\{([\s\S]*?)\n\};/)?.[1] ?? '';
+  return { isiny: new Set([...blok.matchAll(/^\s*([A-Z]{2}[A-Z0-9]{10}):/gm)].map((m) => m[1])), prah: Number(zdroj.match(/ODLEHLA_PB_JINY_INDEX = ([\d.]+)/)?.[1] ?? 1.5) };
+};
+/** Odlehlé fondy trhu z řádků ke dni většiny: medián z fondů na hlavní index (aspoň 3, jinak ze všech). */
+const odlehleTrhu = (fv, jiny) => {
+  const hlavni = fv.filter((x) => !jiny.isiny.has(x.isin));
+  const v = (hlavni.length >= 3 ? hlavni : fv).map((x) => Number(x.return_1y_czk)).sort((a, b) => a - b);
+  if (v.length < 3) return { med: null, odlehle: [], ok: [] };
+  const med = v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
+  const mimo = (x) => Math.abs(Number(x.return_1y_czk) - med) > (jiny.isiny.has(x.isin) ? jiny.prah : 1.5);
+  return { med, odlehle: fv.filter(mimo), ok: fv.filter((x) => !mimo(x)) };
+};
+
 /** Odlehlý výnos 12 m ověřený BURZOU (26. 11. 2026): výnos fondu v EUR (return_1y) proti závěrečným cenám jeho vlastního
  *  listingu na Xetře (Yahoo, adjclose = s dividendami) ke dni returns_as_of. Sedí-li do 2,5 p. b., číslo zdroje je skutečné –
  *  fond se jen oceňuje v jiný čas než ostatní fondy trhu (25. 11. 2026: XMCM Xtrackers MSCI EM Swap +20,9 % × medián trhu
@@ -114,6 +133,8 @@ const sDnemVetsiny = (f) => {
  *  Bez tickeru, bez listingu na Xetře nebo když Yahoo neodpoví = NEověřeno (false) → poplach zůstává. */
 const PRAH_BURZA_PB = 2.5;
 const _overenoBurzou = new Map();
+/** Výnos burzy za rok ke dni dat bez ohledu na práh (ISIN → { ticker, den, burza, db }) – plní ho overenoBurzou. */
+const _burzaVynos = new Map();
 const overenoBurzou = async (x) => {
   if (!x?.isin) return null;
   if (_overenoBurzou.has(x.isin)) return _overenoBurzou.get(x.isin);
@@ -148,6 +169,7 @@ const overenoBurzou = async (x) => {
         // konec nejvýš 4 dny před dnem dat (svátek burzy), začátek nejvýš 6 dní před dnem o rok dřív
         if (k && z && dniMezi(k[0], D) <= 4 && dniMezi(z[0], pred) <= 6) {
           const burza = (k[1] / z[1] - 1) * 100;
+          _burzaVynos.set(x.isin, { ticker: `${t}.DE`, den: k[0], burza, db });
           if (Math.abs(burza - db) <= PRAH_BURZA_PB) vysl = { ticker: `${t}.DE`, den: k[0], burza, db };
         }
       }
@@ -156,6 +178,113 @@ const overenoBurzou = async (x) => {
   _overenoBurzou.set(x.isin, vysl);
   return vysl;
 };
+
+// ── DOPLŇKOVÉ FONDY MIMO justETF (4. 12. 2026) ──
+// Korunově zajištěné třídy BlueSphere (KBC AM / HANetf) justETF neuvádí → hlavní scraper je nikdy nestáhne; plní je
+// etf-astro scraper/doplnkove_fondy.py od emitenta (job doplnkove_fondy ve scrape.yml). Tady NEZÁVISLÁ kontrola:
+// řádek existuje, je čerstvý, nemá „0 %“ z DEFAULT 0 sloupců, TER sedí se stránkou emitenta a velikost třídy
+// přepočtená ZDE (stránka emitenta ÷ kurz ČNB, jiná cesta než xlsx v Pythonu) sedí s DB. terMax = strop z dodatku prospektu.
+const DOPLNKOVE_FONDY = {
+  IE000AZ0ORF1: { ticker: 'BSUC', terMax: 0.40, stranka: 'https://hanetf.com/fund/bsuc-bluesphere-us-equity-czk-hedged-etf/' },
+  IE000YC7FPB6: { ticker: 'BSWC', terMax: 0.40, stranka: 'https://hanetf.com/fund/bswc-bluesphere-world-equity-czk-hedged-etf/' },
+  IE000K5XQD29: { ticker: 'BEEC', terMax: 0.40, stranka: 'https://hanetf.com/fund/beec-bluesphere-european-equity-czk-hedged-etf/' },
+  IE000W1W8IY2: { ticker: 'BSTC', terMax: 0.50, stranka: 'https://hanetf.com/fund/bstc-bluesphere-us-technology-czk-hedged-etf/' },
+};
+const DOPLNKOVE_MAX_STARI_DNI = 5; // pátek → pondělní kontrola 15:30 UTC = 3,4 dne; 5 = jeden zmeškaný běh projde
+async function kontrolaDoplnkovychFondu(fondy, poplach, varovani) {
+  const podleIsin = new Map(fondy.map((x) => [x.isin, x]));
+  const chybi = [], stare = [], nuly = [], spatne = [], webNepozna = [];
+  for (const [isin, k] of Object.entries(DOPLNKOVE_FONDY)) {
+    const f = podleIsin.get(isin);
+    if (!f) { chybi.push(`${isin} ${k.ticker}`); continue; }
+    const stari = (Date.now() - new Date(f.scraping_date)) / 864e5;
+    if (!f.scraping_date || !(stari <= DOPLNKOVE_MAX_STARI_DNI)) stare.push(`${isin} ${k.ticker} data z ${String(f.scraping_date).slice(0, 10)}`);
+    // DEFAULT 0 v etf_funds: vynechaný sloupec při vložení = „výnos 0,0 %“. Fond mladší roku nemá 1/3/5 let ani volatilitu.
+    const nulove = ['return_1y', 'return_3y', 'return_5y', 'volatility_1y', 'max_drawdown_1y', 'return_ytd'].filter((c) => f[c] != null && Number(f[c]) === 0);
+    if (nulove.length) nuly.push(`${isin} ${k.ticker}: ${nulove.join(', ')} = 0`);
+    if (f.ter_numeric != null && !(Number(f.ter_numeric) > 0 && Number(f.ter_numeric) <= k.terMax)) spatne.push(`${isin} ${k.ticker}: TER ${f.ter_numeric} mimo (0, ${k.terMax}]`);
+    if (f.fund_size_numeric != null && !(Number(f.fund_size_numeric) > 0 && Number(f.fund_size_numeric) < 5000)) spatne.push(`${isin} ${k.ticker}: velikost ${f.fund_size_numeric} mil. EUR`);
+    // Web pozná zajištění JEN z názvu (src/utils/hedgingDetection.ts) – bez „CZK Hedged“ by fond vypadal jako nezajištěný.
+    if (!/\bCZK Hedged\b/.test(String(f.name)) || f.fund_currency !== 'CZK') webNepozna.push(`${isin} ${k.ticker}: „${f.name}“, měna ${f.fund_currency}`);
+  }
+  // Řádky se zapisují až PO nasazení oprav textů (5. 12. 2026) – do 7. 12. jen varování, pak poplach.
+  if (chybi.length) (new Date() >= new Date('2026-12-07') ? poplach : varovani).push({ co: `${chybi.length} korunově zajištěných fondů (mimo justETF) chybí v etf_funds – web je neukazuje (etf-astro scraper/doplnkove_fondy.py)`, ukazka: chybi });
+  // Žebříčky berou fondy od 10 mil. € (src/lib/etf-data.ts) – pak přestane platit „třídy zajištěné do koruny v přehledu nejsou“
+  // (src/components/design-preview/categoryContent.ts: americké, ESG, akumulační, distribuční, indické, průmyslové, vládní dluhopisy).
+  const velke = Object.entries(DOPLNKOVE_FONDY).filter(([i]) => Number(podleIsin.get(i)?.fund_size_numeric) >= 10).map(([i, k]) => `${i} ${k.ticker}: ${podleIsin.get(i).fund_size_numeric} mil. €`);
+  if (velke.length) varovani.push({ co: `Korunově zajištěný fond má ≥ 10 mil. € – může se objevit v žebříčcích; ověřit věty „třídy zajištěné do koruny v přehledu nejsou“ v categoryContent.ts`, ukazka: velke });
+  if (stare.length) poplach.push({ co: `${stare.length} korunově zajištěných fondů má data starší ${DOPLNKOVE_MAX_STARI_DNI} dní – job doplnkove_fondy ve scrape.yml neběží nebo emitent nezveřejnil NAV`, ukazka: stare });
+  if (nuly.length) poplach.push({ co: `Korunově zajištěné fondy mají výnos/volatilitu přesně 0 – nejspíš DEFAULT 0 při vložení, web ukazuje „0 %“ místo „—“`, ukazka: nuly });
+  if (spatne.length) poplach.push({ co: `Korunově zajištěné fondy: nemožný TER nebo velikost`, ukazka: spatne });
+  if (webNepozna.length) poplach.push({ co: `Korunově zajištěné fondy: název bez „CZK Hedged“ nebo měna ≠ CZK – web zajištění nepozná`, ukazka: webNepozna });
+
+  // Externí kotva: stránka emitenta (TER, velikost třídy v Kč) + kurz ČNB. Prostý User-Agent – firewall HANetf zavírá
+  // spojení UA tvářícím se jako prohlížeč (ověřeno 4. 12. 2026).
+  try {
+    const radek = (h, popisek) => h.match(new RegExp(`<td>${popisek}</td>\\s*<td>([^<]*)</td>`, 'i'))?.[1]?.trim() ?? null;
+    const cnb = await fetch('https://www.cnb.cz/cs/financni-trhy/devizovy-trh/kurzy-devizoveho-trhu/kurzy-devizoveho-trhu/denni_kurz.txt').then((r) => r.text());
+    const eur = cnb.split('\n').map((l) => l.split('|')).find((c) => c[3] === 'EUR');
+    const kurz = eur ? Number(eur[4].replace(',', '.')) / Number(eur[2]) : null;
+    const rozdily = [];
+    for (const [isin, k] of Object.entries(DOPLNKOVE_FONDY)) {
+      const f = podleIsin.get(isin);
+      if (!f) continue;
+      const h = await fetch(k.stranka, { headers: { 'User-Agent': 'etfpruvodce-check-fund-data/1.0' } }).then((r) => (r.ok ? r.text() : ''));
+      if (radek(h, 'ISIN') !== isin) { varovani.push({ co: `Stránka emitenta ${k.ticker} se nenačetla nebo nemá ISIN ${isin} – kontrola TER/velikosti vynechána`, ukazka: [k.stranka] }); continue; }
+      const terBps = radek(h, 'TER')?.match(/^(\d+(?:\.\d+)?)\s*bps$/i);
+      const terWeb = terBps ? Number(terBps[1]) / 100 : null;
+      if (terWeb != null && f.ter_numeric != null && Math.abs(terWeb - Number(f.ter_numeric)) > 0.001)
+        rozdily.push({ tezke: true, t: `${k.ticker}: TER v DB ${f.ter_numeric} %, emitent ${terWeb} %` });
+      const aum = radek(h, 'Net assets of Share Class')?.replace(/[^\d.]/g, '');
+      if (aum && kurz && f.fund_size_numeric != null) {
+        const mojeEur = Number(aum) / kurz / 1e6, db = Number(f.fund_size_numeric);
+        const odchylka = Math.abs(mojeEur / db - 1);
+        // Stránka může být o den novější než DB (přítoky) → do 10 % jen tiše; přes 50 % = chyba jednotky (Kč místo EUR ~24×).
+        if (odchylka > 0.5) rozdily.push({ tezke: true, t: `${k.ticker}: velikost v DB ${db} mil. EUR, emitent ${mojeEur.toFixed(2)} mil. EUR (Kč ÷ ČNB)` });
+        else if (odchylka > 0.1) rozdily.push({ tezke: false, t: `${k.ticker}: velikost v DB ${db} mil. EUR, emitent ${mojeEur.toFixed(2)} mil. EUR` });
+      }
+    }
+    const tezke = rozdily.filter((r) => r.tezke).map((r) => r.t), lehke = rozdily.filter((r) => !r.tezke).map((r) => r.t);
+    if (tezke.length) poplach.push({ co: 'Korunově zajištěné fondy: TER nebo velikost v DB nesedí se stránkou emitenta', ukazka: tezke });
+    if (lehke.length) varovani.push({ co: 'Korunově zajištěné fondy: velikost v DB se od stránky emitenta liší o 10–50 % (jiný den?)', ukazka: lehke });
+  } catch (e) {
+    varovani.push({ co: `Kontrola korunově zajištěných fondů proti emitentovi selhala: ${e.message}`, ukazka: [] });
+  }
+
+  // Texty webu, které tvrdí, že fondy zajištěné do koruny neexistují – jakmile je máme v datech, jsou nepravdivé.
+  if (podleIsin.size && Object.keys(DOPLNKOVE_FONDY).some((i) => podleIsin.has(i))) {
+    const NEPRAVDA = /(zajištěné proti koruně \(CZK\) prakticky neexistují|do koruny ale nezajišťuje žádná|proti koruně reálně k dispozici není|zajištěné přímo do koruny prakticky nejsou dostupné|NIKDY do CZK)/;
+    // „třídy zajištěné do koruny v přehledu nejsou“ (categoryContent.ts) se nehlídá: platí, nebo neplatí podle kategorie.
+    const nalezy = [];
+    const projdi = (d) => {
+      for (const n of readdirSync(d)) {
+        const p = `${d}/${n}`;
+        if (statSync(p).isDirectory()) projdi(p);
+        else if (/\.(tsx?|mdx?)$/.test(n)) {
+          readFileSync(p, 'utf8').split('\n').forEach((l, i) => { const m = l.match(NEPRAVDA); if (m) nalezy.push(`${p.replace(/^.*\/src\//, 'src/')}:${i + 1} „${m[1]}“`); });
+        }
+      }
+    };
+    try { projdi(new URL('../src', import.meta.url).pathname); } catch (e) { varovani.push({ co: `Kontrola textů o zajištění do CZK selhala: ${e.message}`, ukazka: [] }); }
+    if (nalezy.length) poplach.push({ co: `${nalezy.length} textů webu tvrdí, že ETF zajištěné do koruny neexistují – web je přitom ukazuje (BlueSphere CZK Hedged)`, ukazka: nalezy.slice(0, 8) });
+
+    // Detail CZK zajištěného fondu: štítek „Zajištěno do CZK“ a žádné „zajištěná do CZK, ne do korun“ (věty psané pro EUR/USD
+    // třídy) ani „0,0 %“ za výnos, který fond mladší roku nemá. Na produkci jen když je ISIN v pevné sadě (scripts/lib/cil.mjs).
+    for (const isin of R.detaily(['IE000YC7FPB6'], 'detail korunově zajištěného fondu (BSWC)')) {
+      if (!podleIsin.has(isin)) continue;
+      try {
+        const h = await fetch(`${WEB_URL}/etf/${isin}`).then((r) => (r.ok ? r.text() : ''));
+        const text = h.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;| /g, ' ').replace(/\s+/g, ' ');
+        const vady = [];
+        if (!/Zajištěno do CZK/.test(text)) vady.push('chybí štítek „Zajištěno do CZK“');
+        for (const re of [/do CZK\s*,? ne do korun/, /vůči CZK, ne vůči koruně/, /Vůči koruně zajištěná není/, /tlumí jen pohyby vůči CZK, ne vůči koruně/])
+          if (re.test(text)) vady.push(`nepravdivá věta: ${re.source}`);
+        if (!text.includes('BlueSphere World Equity')) vady.push('stránka se nenačetla / chybí název fondu');
+        if (vady.length) poplach.push({ co: `Detail /etf/${isin} (CZK zajištěný fond) ukazuje nepravdu o zajištění`, ukazka: vady });
+      } catch (e) { varovani.push({ co: `Detail /etf/${isin} se nepodařilo zkontrolovat: ${e.message}`, ukazka: [] }); }
+    }
+  }
+}
 
 const main = async () => {
   const fondy = await nactiFondy();
@@ -237,13 +366,14 @@ const main = async () => {
   const bezNazvu = fondy.filter((x) => !x.name || !String(x.name).trim());
   if (bezNazvu.length) varovani.push({ co: `${bezNazvu.length} fondů BEZ NÁZVU – jsou vidět ve srovnávači i jako stránka „ETF fond"`, ukazka: ukazka(bezNazvu) });
   if (isinList.size > 4000) {
-    const mimo = fondy.filter((x) => !isinList.has(x.isin));
+    const mimo = fondy.filter((x) => !isinList.has(x.isin) && !DOPLNKOVE_FONDY[x.isin]); // doplňkové fondy hlídá vlastní blok níže
     if (mimo.length) varovani.push({ co: `${mimo.length} fondů už NENÍ v nabídce (chybí v seznamu scraperu) – data se jim neobnovují; žebříčky je vynechávají po 14 dnech, srovnávač po 30, detail ukazuje varování o stáří dat (ověřeno na produkci 29. 11. 2026)`, ukazka: ukazka(mimo) });
   } else {
     varovani.push({ co: `Seznam ISIN scraperu se nepodařilo načíst (${isinList.size} položek) – kontrola zmizelých fondů vynechána`, ukazka: [] });
   }
   const zaseklé = fondy.filter((x) => dni(x) > 90 && isinList.has(x.isin));
   if (zaseklé.length) varovani.push({ co: `${zaseklé.length} fondů je v nabídce, ale scraper je přes 90 dní neaktualizoval`, ukazka: ukazka(zaseklé, (x) => `${x.isin} ${String(x.name).slice(0, 34)} (data z ${String(x.scraping_date || x.updated_at).slice(0, 10)})`) });
+  await kontrolaDoplnkovychFondu(fondy, poplach, varovani);
   const paka = fondy.filter((x) => x.is_leveraged && CYKLUS.test(x.name || '') && !/(\d(\.\d+)?x\b|leverag|inverse|daily short)/i.test(x.name || '')); // VIX „Short-Term Futures 2.25x“ je páka opravdu
   if (paka.length) varovani.push({ co: `${paka.length} fondů s krátkou durací označených jako pákové (skryté ve srovnávači)`, ukazka: ukazka(paka) });
   // Extrémní roční výnos ověřený burzou (Yahoo × kurz ECB) – 30 dní po ověření se nehlásí, pak se varování vrátí
@@ -628,22 +758,27 @@ const main = async () => {
       .map((m) => ({ id: m[1], isins: [...m[2].matchAll(/'([A-Z]{2}[A-Z0-9]{10})'/g)].map((x) => x[1]) }));
     if (trhy.length < 6) throw new Error(`v seznamu trhů jen ${trhy.length} trhů`);
     const vse = trhy.flatMap((t) => t.isins);
-    const r = await fetch(`${URL_DB}?select=isin,name,return_1y,return_1y_czk,scraping_date,returns_as_of,primary_ticker,exchange_1_ticker&isin=in.(${vse.join(',')})`, {
+    const r = await fetch(`${URL_DB}?select=isin,name,return_1y,return_1y_czk,scraping_date,returns_as_of,primary_ticker,exchange_1_ticker,fund_size_numeric,index_name&isin=in.(${vse.join(',')})`, {
       headers: { apikey: KEY, Authorization: `Bearer ${KEY}` },
     }).then((x) => x.json());
     if (!Array.isArray(r)) throw new Error('neplatná odpověď DB');
     const podle = new Map(r.map((x) => [x.isin, x]));
+    const jiny = jinyIndexZeZdroje(zdroj);
+    const cizi = [...jiny.isiny].filter((i) => !vse.includes(i));
+    if (cizi.length) poplach.push({ co: `JINY_INDEX (src/data/trhyDvojcata.ts) obsahuje fond, který není v žádném trhu – položku smazat, nebo fond doplnit do trhu: ${cizi.length}`, ukazka: cizi });
     const odlehle = [], chybi = [];
     for (const t of trhy) {
       const f = t.isins.map((i) => podle.get(i)).filter(Boolean).filter((x) => x.scraping_date && dni(x) <= 14);
       chybi.push(...t.isins.filter((i) => !f.some((x) => x.isin === i)).map((i) => `${t.id}: ${i}`));
       // Jen fondy s výnosem ke dni většiny (31. 10. 2026, sDnemVetsiny) – fond o den pozadu není „mimo trh“.
       const fv = sDnemVetsiny(f.filter((x) => x.return_1y_czk != null));
-      const v = fv.map((x) => Number(x.return_1y_czk)).sort((a, b) => a - b);
-      if (v.length < 3) { poplach.push({ co: `Trh ${t.id} na homepage má jen ${v.length} fondů s daty (ke dni většiny)`, ukazka: [] }); continue; }
-      const med = v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
-      for (const x of fv) if (Math.abs(Number(x.return_1y_czk) - med) > 1.5)
-        odlehle.push({ x, o: Math.abs(Number(x.return_1y_czk) - med), t: `${t.id}: ${x.isin} ${String(x.name).slice(0, 34)} ${Number(x.return_1y_czk).toFixed(1)} % vs. medián ${med.toFixed(1)} %` });
+      // Medián z fondů na hlavní index trhu, fond na příbuzný index odlehlý až od vyššího prahu (2. 12. 2026, JINY_INDEX).
+      const { med, odlehle: mimo, ok } = odlehleTrhu(fv, jiny);
+      if (med == null) { poplach.push({ co: `Trh ${t.id} na homepage má jen ${fv.length} fondů s daty (ke dni většiny)`, ukazka: [] }); continue; }
+      // Srovnávací fond pro kontrolu „stejný rozdíl má i burza“: největší fond trhu, který odlehlý není.
+      const ref = [...ok].filter((x) => !jiny.isiny.has(x.isin)).sort((a, b) => Number(b.fund_size_numeric ?? 0) - Number(a.fund_size_numeric ?? 0))[0] ?? null;
+      for (const x of mimo)
+        odlehle.push({ x, ref, med, o: Math.abs(Number(x.return_1y_czk) - med), t: `${t.id}: ${x.isin} ${String(x.name).slice(0, 34)} ${Number(x.return_1y_czk).toFixed(1)} % vs. medián ${med.toFixed(1)} %` });
     }
     // 5. 11. 2026 (majitel: „každý den nový e-mail“): 1,5–5 p. b. od trhu je u fondů s jiným časem ocenění u zdroje
     // (Invesco, swapové fondy, BNP) běžné po každém prudším dni – web je sám skryje („—“, spocitejTrh) a další den se
@@ -672,6 +807,22 @@ const main = async () => {
     const velke = odlehle.filter((x) => x.o > ODLEHLE_POPLACH_PB && !x.burza && !vadnyOvereny(x.x.isin)), male = odlehle.filter((x) => x.o <= ODLEHLE_POPLACH_PB);
     if (velke.length) poplach.push({ co: `${velke.length} fondů má výnos 12 m o víc než ${ODLEHLE_POPLACH_PB} p. b. mimo svůj trh – vadná data u zdroje? Ověřit na burzovních cenách`, ukazka: velke.map((x) => x.t).slice(0, 8) });
     if (male.length) varovani.push({ co: `${male.length} fondů má výnos 12 m 1,5–${ODLEHLE_POPLACH_PB} p. b. mimo svůj trh (jiný čas ocenění u zdroje; web je skrývá „—“)`, ukazka: male.map((x) => x.t).slice(0, 8) });
+    // 2. 12. 2026 (IS3N): odlehlý fond, u kterého má STEJNÝ rozdíl proti trhu i burza, není chyba dat – sleduje jiný index
+    // (MSCI EM IMI × MSCI EM: zdroj −1,7 p. b., Xetra IS3N.DE × EUNM.DE −1,6 p. b.) a web jeho výnos skrývá zbytečně.
+    // Opožděná cena u zdroje ani jiný čas ocenění se na závěrečných cenách téže burzy neprojeví (rozdíl ≈ 0).
+    // Srovnává se rozdíl fond − největší neodlehlý fond trhu: u zdroje (return_1y, EUR) a na Xetře (Yahoo, s dividendami).
+    try {
+      const jinyIdx = [];
+      for (const o of odlehle.filter((x) => x.o <= ODLEHLE_POPLACH_PB && x.ref && x.x.return_1y != null && x.ref.return_1y != null).slice(0, 12)) {
+        await overenoBurzou(o.x); await overenoBurzou(o.ref);
+        const a = _burzaVynos.get(o.x.isin), b = _burzaVynos.get(o.ref.isin);
+        if (!a || !b) continue;
+        const uZdroje = Number(o.x.return_1y) - Number(o.ref.return_1y), naBurze = a.burza - b.burza;
+        if (Math.abs(uZdroje) >= 1 && Math.sign(uZdroje) === Math.sign(naBurze) && Math.abs(uZdroje - naBurze) <= 0.6)
+          jinyIdx.push(`${o.t} – index u zdroje „${String(o.x.index_name ?? '').slice(0, 40)}“; rozdíl proti ${o.ref.primary_ticker}: zdroj ${uZdroje.toFixed(1)} p. b., Xetra ${a.ticker} × ${b.ticker} ${naBurze.toFixed(1)} p. b.`);
+      }
+      if (jinyIdx.length) varovani.push({ co: `${jinyIdx.length} fondů web skrývá jako odlehlé, ale stejný rozdíl proti trhu má i burza – nejspíš jiný index, ne chyba dat (výnos se skrývá zbytečně): ověřit u emitenta a zapsat do JINY_INDEX (src/data/trhyDvojcata.ts)`, ukazka: jinyIdx.slice(0, 8) });
+    } catch { /* doplňková kontrola – bez burzy se neprovede */ }
     if (chybi.length) varovani.push({ co: `${chybi.length} fondů ze seznamu trhů chybí nebo nemá čerstvá data`, ukazka: chybi.slice(0, 6) });
     // ÚPLNOST: velký fond na index trhu, který v seznamu chybí (a není ve VYJIMKY) = poplach.
     const vyjimky = new Set([...(zdroj.match(/VYJIMKY[\s\S]*?\};/)?.[0] ?? '').matchAll(/([A-Z]{2}[A-Z0-9]{10}):/g)].map((m) => m[1]));
@@ -2294,11 +2445,10 @@ const main = async () => {
       for (const t of trhy) {
         // Jen fondy ke dni většiny (31. 10. 2026) – fond s jiným dnem výnosů web ukazuje s jeho datem, ne jako odlehlý.
         const f = sDnemVetsiny(t.isins.map((i) => podle.get(i)).filter(Boolean).filter((x) => x.scraping_date && dni(x) <= 14 && x.return_1y_czk != null));
-        const v = f.map((x) => Number(x.return_1y_czk)).sort((a, b) => a - b);
-        if (v.length < 3) continue;
-        const med = v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
-        const ok = f.filter((x) => Math.abs(Number(x.return_1y_czk) - med) <= 1.5);
-        for (const x of f) if (Math.abs(Number(x.return_1y_czk) - med) > 1.5) odlehle.push({ isin: x.isin, ticker: x.primary_ticker, trh: t, ref: ok[0]?.isin, o: Math.abs(Number(x.return_1y_czk) - med) });
+        // Stejné pravidlo jako blok „TRHY NA HOMEPAGE“ včetně fondů na příbuzný index (JINY_INDEX, 2. 12. 2026).
+        const { med, odlehle: mimo, ok } = odlehleTrhu(f, jinyIndexZeZdroje(zdroj));
+        if (med == null) continue;
+        for (const x of mimo) odlehle.push({ isin: x.isin, ticker: x.primary_ticker, trh: t, ref: ok[0]?.isin, o: Math.abs(Number(x.return_1y_czk) - med) });
       }
       // 26. 11. 2026: odlehlý výnos > 5 p. b. ověřený cenami Xetry (overenoBurzou) je skutečné číslo fondu s jiným časem
       // ocenění – stránka vykreslená během stahování ho může ukázat; počítá se jako mírný (varování), ne jako chyba.
@@ -3139,10 +3289,10 @@ const main = async () => {
     try {
       // Seznam ověřených chyb (jeden fond = jeden řádek v src/lib/vynosNeovereny.ts).
       const zdrojSeznamu = readFileSync('src/lib/vynosNeovereny.ts', 'utf8');
-      const seznam = new Map([...zdrojSeznamu.matchAll(/'([A-Z]{2}[A-Z0-9]{10})': \{ ticker: '([^']*)', druh: '(skok|sum|dividenda|burza)'(?:, den: '(\d{4}-\d{2}-\d{2})')?/g)]
-        .map((m) => [m[1], { ticker: m[2], druh: m[3], den: m[4] }]));
+      const seznam = new Map([...zdrojSeznamu.matchAll(/'([A-Z]{2}[A-Z0-9]{10})': \{ ticker: '([^']*)', druh: '(skok|sum|dividenda|burza)'(?:, den: '(\d{4}-\d{2}-\d{2})')?(?:, overeno: '(\d{4}-\d{2}-\d{2})')?/g)]
+        .map((m) => [m[1], { ticker: m[2], druh: m[3], den: m[4], overeno: m[5] }]));
       if (seznam.size < 5) throw new Error(`seznam NEOVERENE_VYNOSY ve vynosNeovereny.ts nenalezen (${seznam.size} položek)`);
-      const sloupce = `isin,name,primary_ticker,is_leveraged,fund_size_numeric,investment_focus,index_name,distribution_policy,scraping_date,returns_as_of,return_1m,return_3m,return_6m,return_ytd,return_1y,return_3y,return_5y,${BURZY.join(',')}`;
+      const sloupce = `isin,name,primary_ticker,is_leveraged,fund_size_numeric,investment_focus,index_name,distribution_policy,distribution_frequency,scraping_date,returns_as_of,return_1m,return_3m,return_6m,return_ytd,return_1y,return_3y,return_5y,${BURZY.join(',')}`;
 
       // A) Extrémní výnosy × skok v řadě zdroje, který burza nemá.
       const extremy = await fetch(`${URL_DB}?select=${sloupce}&scraping_date=gte.${new Date(Date.now() - 14 * 864e5).toISOString()}&or=(return_1y.lt.-80,return_1y.gt.300,return_3y.lt.-85,return_3y.gt.500,return_1m.lt.-50,return_1m.gt.100)`, hlav).then((r) => r.json());
@@ -3200,6 +3350,21 @@ const main = async () => {
         bitcoin: kandidati.filter((f) => /^bitcoin$/i.test(String(f.index_name ?? '').trim()) && !/gold|short|basket|macro|cash/i.test(f.name ?? '')),
       };
       const dnes7 = new Date().toISOString().slice(0, 10);
+      // B2) Fyzické drahé kovy – přesné jádro (2. 12. 2026, SGLD): vadný bod KONCE řady u zdroje posune všechna období
+      //     stejným poměrem. Šum řady (níže) ani práh 2 p. b. v žebříčku to nevidí. 30. 11. 2026 to měly u zdroje tři
+      //     produkty Invesco najednou: zlato SGLD −0,49 %, stříbro SSLV −1,55 % (výnos za rok −15,5 % místo −14,2 %),
+      //     platina SPPP −0,76 %; burza (Londýn, poměr k iShares/WisdomTree) ten den beze změny. Jen varování – další
+      //     stažení bod obvykle srovná (scripts/kontrola-cisty-index.mjs `posunKonceRady`, test posunKonceRady.test.mjs).
+      try {
+        const terKovu = await fetch(`${URL_DB}?select=isin,ter_numeric&isin=in.(${kandidati.filter((f) => /Precious/.test(f.investment_focus ?? '')).map((f) => f.isin).join(',')})`, hlav).then((r) => r.json());
+        const ter = new Map((Array.isArray(terKovu) ? terKovu : []).map((x) => [x.isin, x.ter_numeric]));
+        const posun = [];
+        for (const kov of ['Gold', 'Silver', 'Platinum', 'Palladium']) {
+          const sk = kandidati.filter((f) => f.investment_focus === `Precious Metals, ${kov}` && !seznam.has(f.isin) && !/hedg|\bEAH\b|\bH-|future|yield|bitcoin|\bshort\b/i.test(f.name ?? ''));
+          posun.push(...posunKonceRady(sk.map((f) => ({ ...f, ter_numeric: ter.get(f.isin) })), { min: 4 }));
+        }
+        if (posun.length) varovani.push({ co: `Fyzické drahé kovy: konec řady produktu je u zdroje posunutý proti ostatním produktům na stejný kov – všechny jeho výnosy za období jsou dnes o tolik vedle (kolo7 B2; další stažení to obvykle srovná, trvá-li 3 dny → NEOVERENE_VYNOSY): ${posun.length}`, ukazka: posun.slice(0, 6) });
+      } catch (e) { nalezy.nejde.push(`drahé kovy – posun konce řady: ${e.message}`); }
       for (const [jm, clenove] of Object.entries(skupiny)) {
         if (clenove.length < 8) { nalezy.nejde.push(`skupina ${jm}: jen ${clenove.length} fondů`); continue; }
         const rady = new Map();
@@ -3236,23 +3401,49 @@ const main = async () => {
 
       // C) Dividendy distribučních tříd: 100 největších + položky seznamu. Yahoo ex-den (> 3 dny starý, ≥ 0,25 % ceny)
       //    bez dividendy u zdroje v ±10 dnech (zdroj u části fondů vede den výplaty, ne ex-den – CHSPI, VECP).
-      const dist = await fetch(`${URL_DB}?select=${sloupce}&distribution_policy=eq.Distributing&scraping_date=gte.${new Date(Date.now() - 3 * 864e5).toISOString()}&order=fund_size_numeric.desc.nullslast&limit=100`, hlav).then((r) => r.json());
+      //    2. 12. 2026 (revize žebříčků, IQQY): varování „zdroj ji doplní do 3 týdnů“ znamenalo, že web tři týdny ukazoval
+      //    nižší výnos a nikdo nezasáhl. Teď:
+      //    - třídu s akumulačním dvojčetem web skrývá SÁM (src/lib/tridyFondu.ts, vzor chybějící výplaty; hlídá blok
+      //      „kolo10 dividendy“) → tady se už nehlásí, jen spočítá;
+      //    - třídy BEZ dvojčete (dividendové fondy – nejvyšší výplaty) se berou navíc: 60 největších mimo první stovku;
+      //    - výplata ≥ 1 % ceny, kterou zdroj 5+ dní po ex-dni nemá a web výnos ukazuje, = POPLACH (výnos nižší o ≥ 1 p. b.,
+      //      samo se to nespraví včas → přidat do NEOVERENE_VYNOSY); menší = varování, po 3 týdnech poplach jako dřív;
+      //    - kde burza (Yahoo) data nemá, aspoň KALENDÁŘ výplat ze seznamu zdroje (`dividendaPoTerminu`) – varování.
+      const distVse = await fetch(`${URL_DB}?select=${sloupce}&distribution_policy=eq.Distributing&scraping_date=gte.${new Date(Date.now() - 3 * 864e5).toISOString()}&order=fund_size_numeric.desc.nullslast&limit=500`, hlav).then((r) => r.json());
+      const dist = Array.isArray(distVse) ? distVse : [];
+      let bezDvojcete = new Set();
+      try { bezDvojcete = chybejiciDividendy(fondy).bezDvojcete; } catch { /* bez seznamu – jen první stovka */ }
       const divSeznam = [...seznam].filter(([, z]) => z.druh === 'dividenda').map(([i]) => i);
-      const divFondy = [...(Array.isArray(dist) ? dist : []), ...(await fetch(`${URL_DB}?select=${sloupce}&isin=in.(${divSeznam.join(',')})`, hlav).then((r) => r.json()))];
+      const divFondy = [...dist.slice(0, 100), ...dist.slice(100).filter((f) => bezDvojcete.has(f.isin)).slice(0, 60),
+        ...(await fetch(`${URL_DB}?select=${sloupce}&isin=in.(${divSeznam.join(',')})`, hlav).then((r) => r.json()))];
+      // Co web skrývá sám (značka _vynX ve srovnávači; API je v cache CDN až 24 h – stav z posledního přegenerování).
+      let webSkryva = new Set();
+      try { const a = await fetch(`${WEB_URL}/api/etf/screener`).then((x) => x.json()).then(rozbalSrovnavac); if (Array.isArray(a)) webSkryva = new Set(a.filter((x) => x._vynX).map((x) => x.isin)); } catch { /* bez webu se nic nepřeskočí */ }
+      nalezy.Cvelke = []; nalezy.Ckalendar = []; nalezy.Cskryte = 0;
       const hotovo7 = new Set();
       for (const f of divFondy) {
         if (hotovo7.has(f.isin)) continue;
         hotovo7.add(f.isin);
         const y = await prvniBurza(f, false, '2y', true);
-        if (!y) continue;
         let src;
         try { src = (await radaZdroje(f.isin, zpet7(dnes7, 14), dnes7, true)).dividendy; } catch { continue; }
+        const zSeznamu = seznam.get(f.isin);
+        if (!y) {
+          // Burza nedostupná → kalendář výplat ze seznamu zdroje (odhad, jen varování).
+          const k = zSeznamu || webSkryva.has(f.isin) ? null : dividendaPoTerminu(src, f.distribution_frequency, konecVynosu(f));
+          if (k) nalezy.Ckalendar.push(`${f.isin} ${f.primary_ticker ?? ''} ${String(f.name ?? '').slice(0, 40)}: poslední výplata u zdroje ${k.posledni}, další čekána kolem ${k.ocekavana} (rozestup ${k.rozestup} dní) – burzu nejde ověřit`);
+          continue;
+        }
         const posl = y.rada.at(-1)?.[1];
         const chybi = y.dividendy.filter((d) => d.den >= zpet7(dnes7, 13) && dnu7(d.den, dnes7) > 3 && posl > 0 && d.castka / posl >= 0.0025 && !src.some((s) => dnu7(s, d.den) <= 10));
-        const zSeznamu = seznam.get(f.isin);
         if (zSeznamu && !chybi.some((d) => dnu7(d.den, zSeznamu.den ?? d.den) <= 3)) nalezy.smazat.push(`${f.isin} ${f.primary_ticker} (dividenda ${zSeznamu.den}): zdroj ji už má`);
         if (zSeznamu) continue;
-        for (const d of chybi) (dnu7(d.den, dnes7) > 21 ? nalezy.Cstare : nalezy.C).push(`${f.isin} ${f.primary_ticker} (${y.sym}): ex ${d.den} ${d.castka} ${y.mena} ≈ ${(100 * d.castka / posl).toFixed(2)} % ceny – zdroj ji nemá`);
+        if (chybi.length && webSkryva.has(f.isin)) { nalezy.Cskryte++; continue; }
+        for (const d of chybi) {
+          const podil = d.castka / posl, stari = dnu7(d.den, dnes7);
+          (stari > 21 ? nalezy.Cstare : podil >= 0.01 && stari > 5 ? nalezy.Cvelke : nalezy.C)
+            .push(`${f.isin} ${f.primary_ticker} (${y.sym}): ex ${d.den} ${d.castka} ${y.mena} ≈ ${(100 * podil).toFixed(2)} % ceny – zdroj ji nemá${bezDvojcete.has(f.isin) ? ' (kontrola k ní akumulační dvojče ke stejnému dni nenašla)' : ''}`);
+        }
       }
 
       // D) Fondy z ISIN.csv, které poslední běh scraperu neuložil. Dvě známé příčiny: dávka 5 fondů padá na jednom
@@ -3289,14 +3480,26 @@ const main = async () => {
         const OBD7 = /^(return_(1m|3m|6m|ytd|1y|3y|5y)(_czk|_usd)?)$/;
         const radky = api.filter((x) => seznam.has(x.isin));
         const zapojeno = radky.some((x) => x._vynX);
-        for (const x of radky) if (Object.entries(x).some(([k, v]) => OBD7.test(k) && v != null)) nalezy.web.push(`${x.isin} ${seznam.get(x.isin).ticker}: srovnávač ukazuje výnos za období`);
+        // 2. 12. 2026: položka zapsaná v posledních 8 dnech ještě nemusí být nasazená (web se staví jednou týdně, API
+        // srovnávače je navíc v cache CDN 24 h) → varování „čeká na nasazení“, ne poplach. Starší a pořád vidět = poplach.
+        const cerstve = [];
+        for (const x of radky) if (Object.entries(x).some(([k, v]) => OBD7.test(k) && v != null)) {
+          const z = seznam.get(x.isin);
+          const novy = z.overeno && (Date.now() - new Date(`${z.overeno}T00:00:00Z`).getTime()) / 864e5 <= 8;
+          (novy ? cerstve : nalezy.web).push(`${x.isin} ${z.ticker}: srovnávač ukazuje výnos za období${novy ? ` (zapsáno ${z.overeno})` : ''}`);
+        }
+        if (cerstve.length) varovani.push({ co: `Nově zapsané ověřeně chybné výnosy (src/lib/vynosNeovereny.ts) web ještě ukazuje – skryje je nejbližší nasazení (týdenní přestavba); po 8 dnech od zápisu je to poplach: ${cerstve.length}`, ukazka: cerstve.slice(0, 12) });
         if (nalezy.web.length) (zapojeno ? poplach : varovani).push({ co: `Ověřeně chybné výnosy (src/lib/vynosNeovereny.ts) jsou na webu vidět${zapojeno ? '' : ' – seznam ještě není zapojený v src/lib/trhy.ts (odlehleZTrhu → sNeoverenymi) a na detailu'}: ${nalezy.web.length}`, ukazka: nalezy.web.slice(0, 8) });
       } else varovani.push({ co: 'Kontrola kolo7 (F): /api/etf/screener se nenačetl – zobrazení seznamu neověřeno', ukazka: [] });
 
       if (nalezy.A.length) poplach.push({ co: `Výnos přes skok v řadě zdroje, který burza nemá (kolo7 A) – ověřit a přidat do NEOVERENE_VYNOSY (src/lib/vynosNeovereny.ts): ${nalezy.A.length}`, ukazka: nalezy.A.slice(0, 10) });
       if (nalezy.B.length) poplach.push({ co: `Produkt bez tržní kotvy se zašuměnou řadou zdroje (kolo7 B) – výnos k jednomu dni nesedí s burzou; ověřit a přidat do NEOVERENE_VYNOSY: ${nalezy.B.length}`, ukazka: nalezy.B.slice(0, 10) });
       if (nalezy.Cstare.length) poplach.push({ co: `Zdroj dat přes 3 týdny nemá vyplacenou dividendu distribuční třídy (kolo7 C) – výnos s dividendami je nižší; přidat do NEOVERENE_VYNOSY: ${nalezy.Cstare.length}`, ukazka: nalezy.Cstare.slice(0, 10) });
-      if (nalezy.C.length) varovani.push({ co: `Zdroj dat zatím nemá nedávnou dividendu distribuční třídy (kolo7 C; obvykle ji doplní do 3 týdnů) – výnos s dividendami je do té doby nižší: ${nalezy.C.length}`, ukazka: nalezy.C.slice(0, 12) });
+      // Do sobotní přestavby 5. 12. 2026 produkce pravidlo dvojčat nemá (třídy s dvojčetem by sem padaly) → do 6. 12. varování.
+      if (nalezy.Cvelke.length) (Date.now() < Date.parse('2026-12-06T00:00:00Z') ? varovani : poplach).push({ co: `Zdroj dat nemá vyplacenou dividendu ≥ 1 % ceny a web výnos fondu ukazuje – je nižší o celou výplatu (kolo7 C); ověřit u emitenta a přidat do NEOVERENE_VYNOSY (src/lib/vynosNeovereny.ts, druh 'dividenda'): ${nalezy.Cvelke.length}`, ukazka: nalezy.Cvelke.slice(0, 10) });
+      if (nalezy.C.length) varovani.push({ co: `Zdroj dat zatím nemá nedávnou dividendu distribuční třídy pod 1 % ceny (kolo7 C; obvykle ji doplní do 3 týdnů) – výnos s dividendami je do té doby nižší: ${nalezy.C.length}`, ukazka: nalezy.C.slice(0, 12) });
+      if (nalezy.Ckalendar.length) varovani.push({ co: `Podle kalendáře výplat má distribuční třída mít další výplatu, kterou zdroj dat nevede, a burzu nejde ověřit (kolo7 C; odhad – ověřit u emitenta): ${nalezy.Ckalendar.length}`, ukazka: nalezy.Ckalendar.slice(0, 8) });
+      if (nalezy.Cskryte) console.log(`   (kolo7 C: ${nalezy.Cskryte} distribučních tříd s chybějící dividendou u zdroje web už sám skrývá)`);
       const Dnavod = 'v logu scraperu hledej „Chunk N: Failed to upload“ (numeric field overflow shodí dávku 5 fondů; oprava etf-astro vynosy_z_rady.py MAX_VYNOS_PCT) nebo „Nezapisuji N fondů bez názvu“ (zdroj vrátil prázdný profil)';
       if (nalezy.Dopak.length >= 10) poplach.push({ co: `Scraper 2+ pracovní dny po sobě neuložil ${nalezy.Dopak.length} fondů ze seznamu ISIN (kolo7 D) – ${Dnavod}`, ukazka: nalezy.Dopak.slice(0, 8) });
       else if (nalezy.D.length >= 50) poplach.push({ co: `Poslední běh scraperu neuložil ${nalezy.D.length} fondů ze seznamu ISIN (kolo7 D) – ${Dnavod}`, ukazka: nalezy.D.slice(0, 8) });
@@ -3702,7 +3905,7 @@ const main = async () => {
         'nejlepsi-defense-etf': (f, t, fo) => /Defen[cs]e|Aerospace/i.test(fo) || /Defen[cs]e|Aerospace/i.test(t),
         'nejlepsi-kyberbezpecnost-etf': (f, t) => /Cyber|Security/i.test(t),
         'nejlepsi-robotika-etf': (f, t) => /Robot|Automation/i.test(t),
-        'nejlepsi-ai-etf': (f) => /Artificial Intelligence|\bAI\b|Machine Learning|Big Data/i.test(f.name) && !/AI Enhanced|AI Optimized/i.test(f.name),
+        'nejlepsi-ai-etf': (f) => /Artificial Intelligence|\bAI\b|Machine Learning|Big Data/i.test(f.name) && !/AI Enhanced|AI Optimized|ESG Machine Learning/i.test(f.name),
         'nejlepsi-komoditni-etf': (f, t, fo) => !/Cryptocurrenc/.test(fo) && !/Bitcoin|Ethereum|Solana|Crypto/i.test(f.name),
         'nejlepsi-zlato-etf': (f, t, fo) => /Gold/.test(fo),
         'nejlepsi-stribro-etf': (f, t, fo) => /Silver/.test(fo),
@@ -3846,6 +4049,170 @@ const main = async () => {
     }
   }
   // --- konec kolo8 zebricky ---
+
+  // --- kolo9 cisty index --- (revize žebříčků 2. 12. 2026; pravidlo č. 1, bod 4 – každá oprava má kontrolu)
+  //  Žebříčky fondů na JEDEN podklad (S&P 500, MSCI World, Nasdaq-100, DAX, STOXX 600, FTSE 100, celý svět, zlato,
+  //  stříbro, bitcoin). Revize našla ve STOXX 600 osm cizích fondů ze 17, v DAX tři ESG varianty, v Nasdaq-100 fond
+  //  s opční strategií. Kontroly výš (kolo6, kolo8 A) jsou seznamy slov psané po konkrétním nálezu; tahle hlídá vlastnost:
+  //  stejný podklad = stejný výnos (po odečtení poplatku). Cizí fond i chybná data tak pozná bez znalosti názvu.
+  //  Celé v scripts/kontrola-cisty-index.mjs (jde pustit samostatně, i proti místní kopii webu).
+  //  Do sobotní přestavby 5. 12. 2026 produkce opravu nemá → nálezy jen jako varování (majitel 5. 11. 2026: e-mail jen
+  //  když je třeba zasáhnout); od 6. 12. poplach.
+  try {
+    const nacti9 = async (cesta) => { try { const r = await fetch(`${WEB_URL}${cesta}`); return r.ok ? await r.text() : ''; } catch { return ''; } };
+    const v9 = await kontrolaCistyIndex({ nacti: nacti9 });
+    const cekaNaNasazeni9 = Date.now() < Date.parse('2026-12-06T00:00:00Z');
+    for (const p of v9.poplach) (cekaNaNasazeni9 ? varovani : poplach).push(cekaNaNasazeni9 ? { ...p, co: `${p.co} (oprava z 2. 12. čeká na sobotní přestavbu 5. 12.)` } : p);
+    varovani.push(...v9.varovani);
+  } catch (e) {
+    varovani.push({ co: `Kontrolu čistého indexu (kolo9) se nepodařilo provést: ${e.message}`, ukazka: [] });
+  }
+  //  Totéž v celé databázi (hrubé odchylky ≥ 8 p. b. za rok / ≥ 20 p. b. za 3 roky mezi fondy na stejný index_name):
+  //  2. 12. 2026 našlo XS8R (−22,3 % vs. +23 %), které žádná jiná kontrola neviděla. Jen varování – prověřit u emitenta.
+  try {
+    const f9 = [];
+    for (let od = 0; ; od += 1000) {
+      const r = await fetch(`${URL_DB}?select=isin,name,index_name,ter_numeric,return_1y_czk,return_3y_czk,returns_as_of,primary_ticker&scraping_date=gte.${new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10)}&order=isin`,
+        { headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, Range: `${od}-${od + 999}` } }).then((x) => x.json());
+      if (!Array.isArray(r)) throw new Error('čtení fondů selhalo');
+      f9.push(...r);
+      if (r.length < 1000) break;
+    }
+    const skryte9 = new Set([...readFileSync('src/lib/vynosNeovereny.ts', 'utf8').matchAll(/'([A-Z]{2}[A-Z0-9]{10})': \{ ticker:/g)].map((m) => m[1]));
+    const n9 = odchylkyStejnyIndex(f9, skryte9);
+    if (n9.length) varovani.push({ co: `Fondy na stejný index mají hrubě jiný výnos (${n9.length}) – prověřit u emitenta/burzy; pak skrýt výnos (src/lib/vynosNeovereny.ts), nebo zapsat do OVERENY_ROZDIL_DB (scripts/kontrola-cisty-index.mjs)`, ukazka: n9.slice(0, 10) });
+  } catch (e) {
+    varovani.push({ co: `Kontrolu „stejný index = stejný výnos“ v celé databázi (kolo9) se nepodařilo provést: ${e.message}`, ukazka: [] });
+  }
+  // --- konec kolo9 cisty index ---
+
+  // --- kolo9 dividenda --- (mobilní revize žebříčků 3. 12. 2026; pravidlo č. 1, bod 4)
+  //  Dividendový žebříček ukazuje dividendový výnos za 12 měsíců (current_dividend_yield_numeric). Před zveřejněním
+  //  ověřeno proti výplatám na burze (Yahoo) u 12 ze 14 fondů – shoda do 0,05 p. b. Hlídá: číslo na stránce = databáze,
+  //  hodnota v rozumném rozsahu (0–15 %) a že výnos sedí s výplatami (dividends_12m ÷ výnos = cena podílu, kladná).
+  try {
+    const h9d = await fetch(`${WEB_URL}/nejlepsi-etf/nejlepsi-dividendove-etf`).then((r) => (r.ok ? r.text() : ''));
+    const rd = radkyZPayloadu(h9d).filter((r) => r.div !== undefined);
+    if (rd.length) {
+      const db = await fetch(`${URL_DB}?select=isin,current_dividend_yield_numeric,dividends_12m_numeric&isin=in.(${rd.map((r) => r.isin).join(',')})`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } }).then((x) => x.json());
+      const podle = new Map((Array.isArray(db) ? db : []).map((f) => [f.isin, f]));
+      const chyby = [];
+      for (const r of rd) {
+        const f = podle.get(r.isin);
+        const v = f?.current_dividend_yield_numeric == null ? null : Number(f.current_dividend_yield_numeric);
+        if (r.div != null && (r.div <= 0 || r.div > 15)) chyby.push(`${r.isin} ${r.ticker ?? ''}: dividendový výnos ${r.div} % mimo rozsah 0–15 %`);
+        if ((r.div ?? null) !== null && v !== null && Math.abs(r.div - v) > 0.006) chyby.push(`${r.isin} ${r.ticker ?? ''}: stránka ${r.div} %, databáze ${v} %`);
+        if (r.div != null && v === null) chyby.push(`${r.isin} ${r.ticker ?? ''}: stránka ukazuje ${r.div} %, databáze výnos nemá`);
+      }
+      if (chyby.length) poplach.push({ co: `Dividendový žebříček: dividendový výnos nesedí s databází nebo je mimo rozsah (${chyby.length})`, ukazka: chyby.slice(0, 8) });
+      // Kalibrace 3. 12. 2026 (Markéta): častý dotaz tvrdil „dividendový výnos zde neuvádíme jako pevné číslo“, seznam ho přitom ukazuje.
+      if (/neuvádíme jako pevné číslo/.test(h9d)) (new Date() >= new Date('2026-12-13') ? poplach : varovani).push({ co: 'Dividendový žebříček: častý dotaz tvrdí, že dividendový výnos neuvádíme, seznam ho přitom ukazuje', ukazka: [] });
+    }
+  } catch (e) {
+    varovani.push({ co: `Kontrolu dividendového výnosu na žebříčku (kolo9) se nepodařilo provést: ${e.message}`, ukazka: [] });
+  }
+  // --- konec kolo9 dividenda ---
+
+  // --- kolo11 stejný TER --- (mobilní revize žebříčků 3. 12. 2026; pravidlo č. 1, bod 4)
+  //  Úvod žebříčku: „FUSD: TER 0,25 % (stejný poplatek mají ještě 3 fondy v celé kategorii)“ – tabulka přitom ukázala
+  //  5 dalších fondů s 0,25 %. Počet vynechával švýcarské fondy a varianty „ex-…“. Hlídá: u žebříčků s celou kategorií
+  //  v tabulce = počet řádků s tím TER, velikostí nad prahem z věty a bez měnového zajištění (vč. jmenovaného fondu) − 1.
+  try {
+    const stranky11 = ['nejlepsi-dividendove-etf', 'nejlepsi-msci-world-etf', 'nejlepsi-sp500-etf', 'nejlepsi-zlato-etf', 'nejlepsi-celosvetove-etf'];
+    const chyby = [], stare = [];
+    for (const s of stranky11) {
+      const h = await fetch(`${WEB_URL}/nejlepsi-etf/${s}`).then((r) => (r.ok ? r.text() : ''));
+      const p = (h.match(/<p data-odpoved="zebricek"[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? '').replace(/<[^>]+>/g, '').replace(/<!-- -->|&nbsp;| /g, ' ').replace(/\s+/g, ' ');
+      if (/v celé kategorii\)/.test(p)) { stare.push(s); continue; }
+      const m = p.match(/TER (\d+(?:,\d+)?) ?%(?: \(stejný poplatek|, stejný) (?:mají|má) ještě (\d+) (?:\S+ )?\S+(?: nad (\d+) mil)?/);
+      if (!m) continue;
+      const ter = Number(m[1].replace(',', '.')), n = Number(m[2]), prah = Number(m[3] ?? 100); // bez prahu ve větě = práh karet 100 mil. € (z ⓘ za větou)
+      const celkem = Number((p.match(/v žebříčku ([\d ]+) fond/)?.[1] ?? '').replace(/\s/g, ''));
+      const radky = radkyZPayloadu(h);
+      if (!radky.length || radky.length < celkem) continue; // tabulka nenese celou kategorii – z ní se počet ověřit nedá
+      const shoda = radky.filter((r) => r.ter != null && Math.abs(r.ter - ter) < 1e-9 && (r.velikost ?? 0) >= prah && (/zajist|hedg/.test(s) || !r.zajisteni)).length;
+      if (shoda - 1 !== n) chyby.push(`${s}: věta „ještě ${n}“ s TER ${m[1]} %, tabulka má ${shoda - 1} dalších (nad ${prah} mil. €, bez zajištění)`);
+    }
+    if (chyby.length) poplach.push({ co: `Žebříčky: počet fondů se stejným poplatkem v úvodu nesedí s tabulkou (${chyby.length})`, ukazka: chyby });
+    if (stare.length && new Date() >= new Date('2026-12-13')) poplach.push({ co: `Žebříčky: úvod stále píše „v celé kategorii“ (oprava z 3. 12. nenasazena?)`, ukazka: stare });
+    else if (stare.length) varovani.push({ co: `Žebříčky: oprava počtu fondů se stejným poplatkem čeká na nasazení (${stare.length} stránek)`, ukazka: stare });
+  } catch (e) {
+    varovani.push({ co: `Kontrolu počtu fondů se stejným poplatkem (kolo11) se nepodařilo provést: ${e.message}`, ukazka: [] });
+  }
+  // --- konec kolo11 stejný TER ---
+
+  // --- kolo12 stejný index --- (mobilní revize žebříčků 3. 12. 2026, art director kolo 9; pravidlo č. 1, bod 4)
+  //  Celosvětové ETF tvrdily „Fondy sledují stejný index“ (FTSE All-World, MSCI ACWI, ACWI IMI…) a rozdíly ve výnosu
+  //  vydávaly za šum. Hlídá: kde stránka říká „stejný index“, musí ho podle bloku „Co v kategorii je“ („Sleduje ho X z Y“)
+  //  sledovat aspoň 80 % fondů žebříčku (názvy indexů od zdroje nejsou jednotné – DAX 7 z 8).
+  try {
+    const stranky12 = ['nejlepsi-sp500-etf', 'nejlepsi-msci-world-etf', 'nejlepsi-nasdaq-etf', 'nejlepsi-celosvetove-etf', 'nejlepsi-dax-etf',
+      'nejlepsi-stoxx600-etf', 'nejlepsi-ftse100-etf', 'nejlepsi-emerging-markets-etf'];
+    const chyby = [];
+    for (const s of stranky12) {
+      const h = await fetch(`${WEB_URL}/nejlepsi-etf/${s}`).then((r) => (r.ok ? r.text() : ''));
+      const t = h.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/<!-- -->|&nbsp;| /g, ' ').replace(/\s+/g, ' ');
+      if (!/Fondy sledují stejný index|mezi fondy na stejný index/.test(t)) continue;
+      const m = [...t.matchAll(/Sleduje ho ([\d ]+) z ([\d ]+) /g)].map((x) => [Number(x[1].replace(/\s/g, '')), Number(x[2].replace(/\s/g, ''))]);
+      const nej = m.reduce((a, b) => (b[0] > a[0] ? b : a), [0, 1]);
+      // Bez bloku „Sleduje ho…“ (stránka s jediným indexem ho neukazuje) se tvrzení z dat stránky ověřit nedá – přeskočit.
+      if (m.length && nej[0] / nej[1] < 0.8) chyby.push(`${s}: tvrdí „stejný index“, nejčastější index ale sleduje jen ${nej[0]} z ${nej[1]} fondů`);
+    }
+    // Do nasazení opravy (sobotní přestavba 12. 12.) je produkce známě špatně (celosvětové) → varování, pak poplach.
+    if (chyby.length) (new Date() >= new Date('2026-12-13') ? poplach : varovani).push({ co: `Žebříčky: věta „stejný index“ tam, kde fondy sledují různé indexy (${chyby.length})`, ukazka: chyby });
+  } catch (e) {
+    varovani.push({ co: `Kontrolu „stejný index“ (kolo12) se nepodařilo provést: ${e.message}`, ukazka: [] });
+  }
+  // --- konec kolo12 stejný index ---
+
+  // --- kolo10 dividendy --- (revize žebříčků 2. 12. 2026; pravidlo č. 1, bod 4 – každá oprava má kontrolu)
+  //  Zdroj dat připisuje dividendy distribučním třídám se zpožděním; do té doby jsou VŠECHNY výnosy za období nižší
+  //  o celou výplatu (IQQY za rok +14,58 % vedle EUNK +15,02 %; emitent +15,41 / +15,43 %; u pololetních dluhopisových
+  //  fondů 1,5–2,9 p. b.). Web distribuční třídu, která za akumulační třídou téhož fondu zaostává vzorem „jednorázový
+  //  schod“, sám skrývá (src/lib/tridyFondu.ts). Tady NEZÁVISLÁ implementace nad databází (scripts/kontrola-dividend.mjs):
+  //   a) třída se vzorem, kterou web UKAZUJE s výnosem → chyba pravidla webu (API srovnávače je v cache až 24 h, proto
+  //      poplach jen když je pravidlo nasazené a třída má ≥ 500 mil. €; jinak varování),
+  //   b) dvojice tříd, které se liší o ≥ 0,5 % BEZ vzoru výplaty (jiná chyba zdroje) → varování k ověření burzou.
+  try {
+    const f10 = [];
+    for (let od = 0; ; od += 1000) {
+      const r = await fetch(`${URL_DB}?select=isin,name,fund_provider,primary_ticker,distribution_policy,is_leveraged,returns_as_of,fund_size_numeric,return_1m,return_3m,return_6m,return_1y&scraping_date=gte.${new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10)}&order=isin`,
+        { headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, Range: `${od}-${od + 999}` } }).then((x) => x.json());
+      if (!Array.isArray(r)) throw new Error('čtení fondů selhalo');
+      f10.push(...r);
+      if (r.length < 1000) break;
+    }
+    const v10 = chybejiciDividendy(f10);
+    if (f10.length > 3000 && v10.bezDvojcete.size > f10.filter((x) => /distrib/i.test(x.distribution_policy ?? '')).length * 0.95) throw new Error('kontrola nenašla skoro žádná dvojčata – rozbitý klíč tříd?');
+    // Výjimky webu: ověřené distribuční třídy (zdroj nadsazuje akumulační – UBS CH) a ověřené rozdíly tříd.
+    const zdroj10 = readFileSync('src/lib/tridyFondu.ts', 'utf8');
+    const overene10 = new Set([...(zdroj10.match(/OVERENY_VYNOS_TRIDY[\s\S]*?\n\};/)?.[0] ?? '').matchAll(/^\s*([A-Z]{2}[A-Z0-9]{10}):/gm)].map((m) => m[1]));
+    const skutecne10 = new Set([...(zdroj10.match(/ROZDIL_TRID_SKUTECNY[\s\S]*?\n\];/)?.[0] ?? '').matchAll(/'([A-Z]{2}[A-Z0-9]{10})'/g)].map((m) => m[1]));
+    const api10 = await fetch(`${WEB_URL}/api/etf/screener`).then((x) => x.json()).then(rozbalSrovnavac).catch(() => null);
+    if (!Array.isArray(api10) || api10.length < 1000) throw new Error('/api/etf/screener se nenačetl');
+    const web10 = new Map(api10.map((x) => [x.isin, x]));
+    const maVynos = (isin) => { const w = web10.get(isin); return !!w && !w._vynX && ['return_ytd', 'return_1y', 'return_3y', 'return_5y'].some((k) => w[k] != null); };
+    const cz10 = (x) => `${x < 0 ? '−' : '+'}${Math.abs(x).toFixed(2).replace('.', ',')} %`;
+    const kandidati = v10.vzor.filter((x) => !overene10.has(x.isin) && !skutecne10.has(x.isin) && web10.has(x.isin)).sort((a, b) => (b.velikost ?? 0) - (a.velikost ?? 0));
+    const ukazuje = kandidati.filter((x) => maVynos(x.isin));
+    const popis10 = (x) => `${x.isin} ${x.ticker ?? ''} ${x.nazev.slice(0, 44)} (${Math.round(x.velikost ?? 0)} mil. €): od ${x.od} ${cz10(x.rozdil)} proti ${x.proti.join(', ')}`;
+    // Nasazeno = web aspoň polovinu tříd se vzorem skrývá (nebo žádná taková právě není – pak není co hlásit).
+    const nasazeno10 = kandidati.length > 0 && (kandidati.length - ukazuje.length) * 2 >= kandidati.length;
+    if (ukazuje.length && !nasazeno10)
+      varovani.push({ co: `Distribuční třídy zaostávají za akumulační třídou téhož fondu vzorem chybějící dividendy a web jejich výnos ukazuje – produkce ještě nemá pravidlo z 2. 12. 2026 (kolo10; po přestavbě je web skryje sám): ${ukazuje.length} z ${kandidati.length}`, ukazka: ukazuje.slice(0, 12).map(popis10) });
+    else if (ukazuje.length) {
+      const velke = ukazuje.filter((x) => (x.velikost ?? 0) >= 500);
+      if (velke.length) poplach.push({ co: `Distribuční třída zaostává za akumulační vzorem chybějící dividendy, ale web její výnos ukazuje (kolo10; pravidlo vynosTridNesedi v src/lib/tridyFondu.ts ji nechytilo, nebo je API srovnávače starší než dnešní data – když to zítra trvá, je to chyba pravidla): ${velke.length}`, ukazka: velke.slice(0, 10).map(popis10) });
+      const male = ukazuje.filter((x) => (x.velikost ?? 0) < 500);
+      if (male.length) varovani.push({ co: `Menší distribuční třídy se vzorem chybějící dividendy, které web ukazuje s výnosem (kolo10; cache srovnávače až 24 h): ${male.length}`, ukazka: male.slice(0, 8).map(popis10) });
+    }
+    const bez10 = v10.bezVzoru.filter((x) => (x.velikost ?? 0) >= 100 && maVynos(x.isin) && !overene10.has(x.isin) && !skutecne10.has(x.isin)).sort((a, b) => (b.velikost ?? 0) - (a.velikost ?? 0));
+    if (bez10.length) varovani.push({ co: `Distribuční a akumulační třída téhož fondu se ke stejnému dni liší o ≥ 0,5 % bez vzoru chybějící dividendy a web obě ukazuje (kolo10) – jedna je špatně; ověřit burzou → OVERENY_VYNOS_TRIDY / NEOVERENE_VYNOSY: ${bez10.length}`, ukazka: bez10.slice(0, 10).map((x) => `${x.isin} ${x.ticker ?? ''} ${x.nazev.slice(0, 40)} (${Math.round(x.velikost ?? 0)} mil. €): 1m/3m/6m/1R ${x.rada.map((r) => (r == null ? '—' : cz10(r))).join(' / ')} proti ${x.proti.join(', ')}`) });
+    console.log(`   (kolo10: ${v10.vzor.length} distribučních tříd se vzorem chybějící dividendy, web jich ${kandidati.length - ukazuje.length} skrývá; ${v10.bezDvojcete.size} distribučních tříd nemá akumulační dvojče)`);
+  } catch (e) {
+    varovani.push({ co: `Kontrolu chybějících dividend distribučních tříd (kolo10) se nepodařilo provést: ${e.message}`, ukazka: [] });
+  }
+  // --- konec kolo10 dividendy ---
 
   // --- audit texty --- (audit nástrojů 22. 10. 2026; pravidlo č. 1, bod 4 – každá oprava má kontrolu)
   //  Statické texty a výpočty na stránkách (src/app/**/page.tsx): V4 /pruvodce (vzorec v kódu; čísla hlídá kolo6 bod 7),

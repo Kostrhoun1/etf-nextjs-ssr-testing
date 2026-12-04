@@ -149,7 +149,7 @@ const TIPY_FILTRU: Record<string, string> = {
   'Investiční styl': 'Fondy, které vybírají akcie podle jednoho rysu: Value = levné vůči zisku, Growth = rychle rostoucí, Momentum = v poslední době rostoucí, Quality = ziskové s nízkým dluhem, Small cap = malé firmy.',
   'Max. TER (%)': 'Nejvyšší roční poplatek fondu, který vám ještě nevadí – např. 0,20 %.',
   'Velikost fondu': 'Kolik peněz fond spravuje – větší fondy mívají nižší náklady na obchodování a menší riziko, že je emitent zruší.',
-  'Měnové zajištění': 'Zajištěná třída za malý poplatek tlumí výkyvy kurzu (např. dolaru vůči euru) – do koruny ale nezajišťuje žádná.',
+  'Měnové zajištění': 'Zajištěná třída za malý poplatek tlumí výkyvy kurzu (např. dolaru vůči euru) – do koruny ale jen několik malých fondů (od roku 2026).',
   'Min. dividenda (%)': 'Jen fondy, které za rok vyplatí na dividendách aspoň tolik procent z ceny podílu.',
   'Replikace': 'Fyzická = fond akcie z indexu opravdu drží; syntetická = výnos indexu mu dodává banka přes swap.',
   'Stáří fondu': 'Jak dlouho fond existuje – starší fond má delší a ověřenější historii výnosů.',
