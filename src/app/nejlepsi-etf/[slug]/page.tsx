@@ -690,6 +690,8 @@ export default async function CategoryDetailPreview(
       r1: { CZK: r1d(e.return_1y_czk), EUR: r1d(e.return_1y), USD: r1d(e.return_1y_usd) },
       r3: { CZK: r1d(e.return_3y_czk), EUR: r1d(e.return_3y), USD: r1d(e.return_3y_usd) },
       typ: k === 'unknown' ? null : k,
+      // Replikace (4. 12. 2026): jen známé hodnoty zdroje („Physical“, „Synthetic…“); prázdná = nic, nehádá se.
+      ...((s) => (/synth|swap/.test(s) ? { repl: 'swap' as const } : /physical|full|sampl|optim/.test(s) ? { repl: 'fyzicky' as const } : {}))((e.replication ?? '').toLowerCase()),
       // Kolo 8 (payload): prázdné příznaky (null/false) se do dat pro klienta neposílají – 300 řádků × ~50 B.
       ...((z) => (z ? { zajisteni: z } : {}))(zajisteni(e.name)),
       ...((dv) => (dv ? { vynosyK: dv, vynosyPozadu: vynosyPozadu(e, dataDate) } : {}))(jineDatumVynosu(e, dataDate)),

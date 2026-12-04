@@ -33,6 +33,9 @@ export interface RadekFondu {
   r1: Record<Currency, number | null>;
   r3: Record<Currency, number | null>;
   typ: 'acc' | 'dist' | null;
+  /** Replikace (4. 12. 2026, video „Jak vybrat ETF na S&P 500“): fyzický fond drží akcie indexu, swapový dostává výnos
+   *  indexu od banky podle smlouvy. Chybí = zdroj replikaci neuvádí (pak se nic neukazuje, nehádá se). */
+  repl?: 'fyzicky' | 'swap';
   /** Měna zajištění („EUR“, „CHF“…), „ano“ když měna není poznat, null = nezajištěná třída. */
   zajisteni?: string | null;
   /** Den výnosů fondu („16. 10. 2026“) jen když se liší od „Data k …“ žebříčku (zpožděná řada u zdroje,
@@ -75,7 +78,9 @@ const TER_NULA_TEXT = 'Tento produkt nemá roční poplatek (TER 0 %), zdarma al
 // Kolo 8 (Markéta: GLD2, GLDCO2 mají „—“ bez vysvětlení).
 const TEXT_BEZ_VYNOSU = 'Výnos za celé toto období u fondu nemáme – nejčastěji proto, že je fond mladší.';
 const TEXT_CH = 'Fond sídlí ve Švýcarsku, ne v EU – část brokerů ho českým investorům nenabízí. Dostupnost si ověřte u svého brokera.';
-const TEXT_VYNOS_K = 'Zdroj má ceny tohoto fondu z jiného dne – jeho výnos platí k uvedenému dni, ne ke dni dat ostatních fondů.';
+const TEXT_SWAP = 'Swapový fond nemusí držet akcie z indexu – výnos indexu mu podle smlouvy platí banka. Riziko protistrany omezují pravidla EU na 10 % majetku fondu.';
+const TEXT_FYZICKY = 'Fyzický fond drží akcie z indexu (všechny, nebo jejich reprezentativní výběr).';
+const TEXT_VYNOS_K ='Zdroj má ceny tohoto fondu z jiného dne – jeho výnos platí k uvedenému dni, ne ke dni dat ostatních fondů.';
 const terUzel = (v: number | null) => (v === 0
   ? <span data-ter-nula title={TER_NULA_TEXT} className="cursor-help">{terF(0)}<sup className="text-slate-400">*</sup></span>
   : terF(v));
@@ -225,6 +230,8 @@ export default function TabulkaFondu({
   }, [obnoveno, klic, vzestupne, typ, bezZajisteni, pocet, cur]);
 
   const maOba = radky.some((r) => r.typ === 'acc') && radky.some((r) => r.typ === 'dist');
+  // Fyzický/swapový jen tam, kde žebříček má obojí (jinak by štítek v každém řádku nic nerozlišoval).
+  const maObeRepl = radky.some((r) => r.repl === 'swap') && radky.some((r) => r.repl === 'fyzicky');
 
   const r1 = (r: RadekFondu) => r.r1[cur];
   const r3 = (r: RadekFondu) => r.r3[cur];
@@ -514,6 +521,7 @@ export default function TabulkaFondu({
                       {/* Kolo 3 (obě revize): měna třídy („USD“) se na mobilu neukazuje – byla jen u části fondů (jen u shodných názvů)
                           a četla se jako měna obchodu; tickery fondy rozliší. Na počítači zůstává řádek třídy pod názvem. */}
                       {r.typ && !bezTypu && <span className="whitespace-nowrap">· {r.typ === 'acc' ? 'akumulační' : 'distribuční'}</span>}
+                      {r.repl && maObeRepl && <span data-repl={r.repl} className="whitespace-nowrap" title={r.repl === 'swap' ? TEXT_SWAP : TEXT_FYZICKY}>· {r.repl === 'swap' ? 'swapový' : 'fyzický'}</span>}
                       {tridaMena && <span className="md:hidden whitespace-nowrap">· verze v {tridaMena}</span>}
                       {/* Kolo 9 (art director: „+1 další měna“ neříká, o jakou jde): vyjmenované měny ostatních verzí. */}
                       {verziU.get(r.isin) && <span data-dalsi-meny className="whitespace-nowrap">· i v {verziU.get(r.isin)!.join(', ')}</span>}
