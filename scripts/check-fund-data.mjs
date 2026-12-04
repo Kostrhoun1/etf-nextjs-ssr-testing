@@ -83,7 +83,7 @@ const ZLATA_SADA = [
 ];
 
 async function nactiFondy() {
-  const cols = 'isin,name,fund_provider,ter_numeric,return_1y,is_leveraged,distribution_policy,updated_at,scraping_date,category,holding_1_name,holding_9_name,holding_10_name,primary_ticker,total_exchanges,index_name,investment_focus,volatility_1y,volatility_3y,volatility_5y,return_1m,return_3y,max_drawdown_1y,max_drawdown_3y,max_drawdown_5y,returns_as_of,return_ytd'; // kolo6: výnosy zlata, poklesy tříd; kolo6b: den výnosů
+  const cols = 'fund_size_numeric,fund_currency,return_5y,return_inception,isin,name,fund_provider,ter_numeric,return_1y,is_leveraged,distribution_policy,updated_at,scraping_date,category,holding_1_name,holding_9_name,holding_10_name,primary_ticker,total_exchanges,index_name,investment_focus,volatility_1y,volatility_3y,volatility_5y,return_1m,return_3y,max_drawdown_1y,max_drawdown_3y,max_drawdown_5y,returns_as_of,return_ytd'; // kolo6: výnosy zlata, poklesy tříd; kolo6b: den výnosů
   let all = [];
   for (let off = 0; ; off += 1000) {
     const r = await fetch(`${URL_DB}?select=${cols}&order=isin&limit=1000&offset=${off}`,
@@ -179,6 +179,113 @@ const overenoBurzou = async (x) => {
   return vysl;
 };
 
+// ── DOPLŇKOVÉ FONDY MIMO justETF (4. 12. 2026) ──
+// Korunově zajištěné třídy BlueSphere (KBC AM / HANetf) justETF neuvádí → hlavní scraper je nikdy nestáhne; plní je
+// etf-astro scraper/doplnkove_fondy.py od emitenta (job doplnkove_fondy ve scrape.yml). Tady NEZÁVISLÁ kontrola:
+// řádek existuje, je čerstvý, nemá „0 %“ z DEFAULT 0 sloupců, TER sedí se stránkou emitenta a velikost třídy
+// přepočtená ZDE (stránka emitenta ÷ kurz ČNB, jiná cesta než xlsx v Pythonu) sedí s DB. terMax = strop z dodatku prospektu.
+const DOPLNKOVE_FONDY = {
+  IE000AZ0ORF1: { ticker: 'BSUC', terMax: 0.40, stranka: 'https://hanetf.com/fund/bsuc-bluesphere-us-equity-czk-hedged-etf/' },
+  IE000YC7FPB6: { ticker: 'BSWC', terMax: 0.40, stranka: 'https://hanetf.com/fund/bswc-bluesphere-world-equity-czk-hedged-etf/' },
+  IE000K5XQD29: { ticker: 'BEEC', terMax: 0.40, stranka: 'https://hanetf.com/fund/beec-bluesphere-european-equity-czk-hedged-etf/' },
+  IE000W1W8IY2: { ticker: 'BSTC', terMax: 0.50, stranka: 'https://hanetf.com/fund/bstc-bluesphere-us-technology-czk-hedged-etf/' },
+};
+const DOPLNKOVE_MAX_STARI_DNI = 5; // pátek → pondělní kontrola 15:30 UTC = 3,4 dne; 5 = jeden zmeškaný běh projde
+async function kontrolaDoplnkovychFondu(fondy, poplach, varovani) {
+  const podleIsin = new Map(fondy.map((x) => [x.isin, x]));
+  const chybi = [], stare = [], nuly = [], spatne = [], webNepozna = [];
+  for (const [isin, k] of Object.entries(DOPLNKOVE_FONDY)) {
+    const f = podleIsin.get(isin);
+    if (!f) { chybi.push(`${isin} ${k.ticker}`); continue; }
+    const stari = (Date.now() - new Date(f.scraping_date)) / 864e5;
+    if (!f.scraping_date || !(stari <= DOPLNKOVE_MAX_STARI_DNI)) stare.push(`${isin} ${k.ticker} data z ${String(f.scraping_date).slice(0, 10)}`);
+    // DEFAULT 0 v etf_funds: vynechaný sloupec při vložení = „výnos 0,0 %“. Fond mladší roku nemá 1/3/5 let ani volatilitu.
+    const nulove = ['return_1y', 'return_3y', 'return_5y', 'volatility_1y', 'max_drawdown_1y', 'return_ytd'].filter((c) => f[c] != null && Number(f[c]) === 0);
+    if (nulove.length) nuly.push(`${isin} ${k.ticker}: ${nulove.join(', ')} = 0`);
+    if (f.ter_numeric != null && !(Number(f.ter_numeric) > 0 && Number(f.ter_numeric) <= k.terMax)) spatne.push(`${isin} ${k.ticker}: TER ${f.ter_numeric} mimo (0, ${k.terMax}]`);
+    if (f.fund_size_numeric != null && !(Number(f.fund_size_numeric) > 0 && Number(f.fund_size_numeric) < 5000)) spatne.push(`${isin} ${k.ticker}: velikost ${f.fund_size_numeric} mil. EUR`);
+    // Web pozná zajištění JEN z názvu (src/utils/hedgingDetection.ts) – bez „CZK Hedged“ by fond vypadal jako nezajištěný.
+    if (!/\bCZK Hedged\b/.test(String(f.name)) || f.fund_currency !== 'CZK') webNepozna.push(`${isin} ${k.ticker}: „${f.name}“, měna ${f.fund_currency}`);
+  }
+  // Řádky se zapisují až PO nasazení oprav textů (5. 12. 2026) – do 7. 12. jen varování, pak poplach.
+  if (chybi.length) (new Date() >= new Date('2026-12-07') ? poplach : varovani).push({ co: `${chybi.length} korunově zajištěných fondů (mimo justETF) chybí v etf_funds – web je neukazuje (etf-astro scraper/doplnkove_fondy.py)`, ukazka: chybi });
+  // Žebříčky berou fondy od 10 mil. € (src/lib/etf-data.ts) – pak přestane platit „třídy zajištěné do koruny v přehledu nejsou“
+  // (src/components/design-preview/categoryContent.ts: americké, ESG, akumulační, distribuční, indické, průmyslové, vládní dluhopisy).
+  const velke = Object.entries(DOPLNKOVE_FONDY).filter(([i]) => Number(podleIsin.get(i)?.fund_size_numeric) >= 10).map(([i, k]) => `${i} ${k.ticker}: ${podleIsin.get(i).fund_size_numeric} mil. €`);
+  if (velke.length) varovani.push({ co: `Korunově zajištěný fond má ≥ 10 mil. € – může se objevit v žebříčcích; ověřit věty „třídy zajištěné do koruny v přehledu nejsou“ v categoryContent.ts`, ukazka: velke });
+  if (stare.length) poplach.push({ co: `${stare.length} korunově zajištěných fondů má data starší ${DOPLNKOVE_MAX_STARI_DNI} dní – job doplnkove_fondy ve scrape.yml neběží nebo emitent nezveřejnil NAV`, ukazka: stare });
+  if (nuly.length) poplach.push({ co: `Korunově zajištěné fondy mají výnos/volatilitu přesně 0 – nejspíš DEFAULT 0 při vložení, web ukazuje „0 %“ místo „—“`, ukazka: nuly });
+  if (spatne.length) poplach.push({ co: `Korunově zajištěné fondy: nemožný TER nebo velikost`, ukazka: spatne });
+  if (webNepozna.length) poplach.push({ co: `Korunově zajištěné fondy: název bez „CZK Hedged“ nebo měna ≠ CZK – web zajištění nepozná`, ukazka: webNepozna });
+
+  // Externí kotva: stránka emitenta (TER, velikost třídy v Kč) + kurz ČNB. Prostý User-Agent – firewall HANetf zavírá
+  // spojení UA tvářícím se jako prohlížeč (ověřeno 4. 12. 2026).
+  try {
+    const radek = (h, popisek) => h.match(new RegExp(`<td>${popisek}</td>\\s*<td>([^<]*)</td>`, 'i'))?.[1]?.trim() ?? null;
+    const cnb = await fetch('https://www.cnb.cz/cs/financni-trhy/devizovy-trh/kurzy-devizoveho-trhu/kurzy-devizoveho-trhu/denni_kurz.txt').then((r) => r.text());
+    const eur = cnb.split('\n').map((l) => l.split('|')).find((c) => c[3] === 'EUR');
+    const kurz = eur ? Number(eur[4].replace(',', '.')) / Number(eur[2]) : null;
+    const rozdily = [];
+    for (const [isin, k] of Object.entries(DOPLNKOVE_FONDY)) {
+      const f = podleIsin.get(isin);
+      if (!f) continue;
+      const h = await fetch(k.stranka, { headers: { 'User-Agent': 'etfpruvodce-check-fund-data/1.0' } }).then((r) => (r.ok ? r.text() : ''));
+      if (radek(h, 'ISIN') !== isin) { varovani.push({ co: `Stránka emitenta ${k.ticker} se nenačetla nebo nemá ISIN ${isin} – kontrola TER/velikosti vynechána`, ukazka: [k.stranka] }); continue; }
+      const terBps = radek(h, 'TER')?.match(/^(\d+(?:\.\d+)?)\s*bps$/i);
+      const terWeb = terBps ? Number(terBps[1]) / 100 : null;
+      if (terWeb != null && f.ter_numeric != null && Math.abs(terWeb - Number(f.ter_numeric)) > 0.001)
+        rozdily.push({ tezke: true, t: `${k.ticker}: TER v DB ${f.ter_numeric} %, emitent ${terWeb} %` });
+      const aum = radek(h, 'Net assets of Share Class')?.replace(/[^\d.]/g, '');
+      if (aum && kurz && f.fund_size_numeric != null) {
+        const mojeEur = Number(aum) / kurz / 1e6, db = Number(f.fund_size_numeric);
+        const odchylka = Math.abs(mojeEur / db - 1);
+        // Stránka může být o den novější než DB (přítoky) → do 10 % jen tiše; přes 50 % = chyba jednotky (Kč místo EUR ~24×).
+        if (odchylka > 0.5) rozdily.push({ tezke: true, t: `${k.ticker}: velikost v DB ${db} mil. EUR, emitent ${mojeEur.toFixed(2)} mil. EUR (Kč ÷ ČNB)` });
+        else if (odchylka > 0.1) rozdily.push({ tezke: false, t: `${k.ticker}: velikost v DB ${db} mil. EUR, emitent ${mojeEur.toFixed(2)} mil. EUR` });
+      }
+    }
+    const tezke = rozdily.filter((r) => r.tezke).map((r) => r.t), lehke = rozdily.filter((r) => !r.tezke).map((r) => r.t);
+    if (tezke.length) poplach.push({ co: 'Korunově zajištěné fondy: TER nebo velikost v DB nesedí se stránkou emitenta', ukazka: tezke });
+    if (lehke.length) varovani.push({ co: 'Korunově zajištěné fondy: velikost v DB se od stránky emitenta liší o 10–50 % (jiný den?)', ukazka: lehke });
+  } catch (e) {
+    varovani.push({ co: `Kontrola korunově zajištěných fondů proti emitentovi selhala: ${e.message}`, ukazka: [] });
+  }
+
+  // Texty webu, které tvrdí, že fondy zajištěné do koruny neexistují – jakmile je máme v datech, jsou nepravdivé.
+  if (podleIsin.size && Object.keys(DOPLNKOVE_FONDY).some((i) => podleIsin.has(i))) {
+    const NEPRAVDA = /(zajištěné proti koruně \(CZK\) prakticky neexistují|do koruny ale nezajišťuje žádná|proti koruně reálně k dispozici není|zajištěné přímo do koruny prakticky nejsou dostupné|NIKDY do CZK)/;
+    // „třídy zajištěné do koruny v přehledu nejsou“ (categoryContent.ts) se nehlídá: platí, nebo neplatí podle kategorie.
+    const nalezy = [];
+    const projdi = (d) => {
+      for (const n of readdirSync(d)) {
+        const p = `${d}/${n}`;
+        if (statSync(p).isDirectory()) projdi(p);
+        else if (/\.(tsx?|mdx?)$/.test(n)) {
+          readFileSync(p, 'utf8').split('\n').forEach((l, i) => { const m = l.match(NEPRAVDA); if (m) nalezy.push(`${p.replace(/^.*\/src\//, 'src/')}:${i + 1} „${m[1]}“`); });
+        }
+      }
+    };
+    try { projdi(new URL('../src', import.meta.url).pathname); } catch (e) { varovani.push({ co: `Kontrola textů o zajištění do CZK selhala: ${e.message}`, ukazka: [] }); }
+    if (nalezy.length) poplach.push({ co: `${nalezy.length} textů webu tvrdí, že ETF zajištěné do koruny neexistují – web je přitom ukazuje (BlueSphere CZK Hedged)`, ukazka: nalezy.slice(0, 8) });
+
+    // Detail CZK zajištěného fondu: štítek „Zajištěno do CZK“ a žádné „zajištěná do CZK, ne do korun“ (věty psané pro EUR/USD
+    // třídy) ani „0,0 %“ za výnos, který fond mladší roku nemá. Na produkci jen když je ISIN v pevné sadě (scripts/lib/cil.mjs).
+    for (const isin of R.detaily(['IE000YC7FPB6'], 'detail korunově zajištěného fondu (BSWC)')) {
+      if (!podleIsin.has(isin)) continue;
+      try {
+        const h = await fetch(`${WEB_URL}/etf/${isin}`).then((r) => (r.ok ? r.text() : ''));
+        const text = h.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;| /g, ' ').replace(/\s+/g, ' ');
+        const vady = [];
+        if (!/Zajištěno do CZK/.test(text)) vady.push('chybí štítek „Zajištěno do CZK“');
+        for (const re of [/do CZK\s*,? ne do korun/, /vůči CZK, ne vůči koruně/, /Vůči koruně zajištěná není/, /tlumí jen pohyby vůči CZK, ne vůči koruně/])
+          if (re.test(text)) vady.push(`nepravdivá věta: ${re.source}`);
+        if (!text.includes('BlueSphere World Equity')) vady.push('stránka se nenačetla / chybí název fondu');
+        if (vady.length) poplach.push({ co: `Detail /etf/${isin} (CZK zajištěný fond) ukazuje nepravdu o zajištění`, ukazka: vady });
+      } catch (e) { varovani.push({ co: `Detail /etf/${isin} se nepodařilo zkontrolovat: ${e.message}`, ukazka: [] }); }
+    }
+  }
+}
+
 const main = async () => {
   const fondy = await nactiFondy();
   const isinList = await fetch(ISIN_CSV).then((r) => (r.ok ? r.text() : ''))
@@ -259,13 +366,14 @@ const main = async () => {
   const bezNazvu = fondy.filter((x) => !x.name || !String(x.name).trim());
   if (bezNazvu.length) varovani.push({ co: `${bezNazvu.length} fondů BEZ NÁZVU – jsou vidět ve srovnávači i jako stránka „ETF fond"`, ukazka: ukazka(bezNazvu) });
   if (isinList.size > 4000) {
-    const mimo = fondy.filter((x) => !isinList.has(x.isin));
+    const mimo = fondy.filter((x) => !isinList.has(x.isin) && !DOPLNKOVE_FONDY[x.isin]); // doplňkové fondy hlídá vlastní blok níže
     if (mimo.length) varovani.push({ co: `${mimo.length} fondů už NENÍ v nabídce (chybí v seznamu scraperu) – data se jim neobnovují; žebříčky je vynechávají po 14 dnech, srovnávač po 30, detail ukazuje varování o stáří dat (ověřeno na produkci 29. 11. 2026)`, ukazka: ukazka(mimo) });
   } else {
     varovani.push({ co: `Seznam ISIN scraperu se nepodařilo načíst (${isinList.size} položek) – kontrola zmizelých fondů vynechána`, ukazka: [] });
   }
   const zaseklé = fondy.filter((x) => dni(x) > 90 && isinList.has(x.isin));
   if (zaseklé.length) varovani.push({ co: `${zaseklé.length} fondů je v nabídce, ale scraper je přes 90 dní neaktualizoval`, ukazka: ukazka(zaseklé, (x) => `${x.isin} ${String(x.name).slice(0, 34)} (data z ${String(x.scraping_date || x.updated_at).slice(0, 10)})`) });
+  await kontrolaDoplnkovychFondu(fondy, poplach, varovani);
   const paka = fondy.filter((x) => x.is_leveraged && CYKLUS.test(x.name || '') && !/(\d(\.\d+)?x\b|leverag|inverse|daily short)/i.test(x.name || '')); // VIX „Short-Term Futures 2.25x“ je páka opravdu
   if (paka.length) varovani.push({ co: `${paka.length} fondů s krátkou durací označených jako pákové (skryté ve srovnávači)`, ukazka: ukazka(paka) });
   // Extrémní roční výnos ověřený burzou (Yahoo × kurz ECB) – 30 dní po ověření se nehlásí, pak se varování vrátí

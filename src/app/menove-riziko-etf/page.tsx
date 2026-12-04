@@ -45,7 +45,7 @@ export default async function MenoveRizikoEtf() {
     },
     {
       q: 'Zajistí mě EUR hedged ETF proti pohybu koruny?',
-      a: 'Ne. „EUR hedged“ znamená zajištění do eura, ne do koruny. Jako český investor pořád nesete riziko kurzu EUR/CZK. Fondy zajištěné přímo do koruny prakticky nejsou dostupné, takže Čech typicky drží nezajištěný globální fond a měnový pohyb bere jako součást hry.',
+      a: 'Ne. „EUR hedged“ znamená zajištění do eura, ne do koruny. Jako český investor pořád nesete riziko kurzu EUR/CZK. Fondy zajištěné přímo do koruny jsou výjimka (několik malých fondů od roku 2026, s poplatkem 0,40–0,50 % ročně), takže Čech typicky drží nezajištěný globální fond a měnový pohyb bere jako součást hry.',
     },
     {
       q: 'Kolik zajištění stojí?',
@@ -196,7 +196,7 @@ export default async function MenoveRizikoEtf() {
               // 20. 10. 2006 → 21. 10. 2026 USD 11,05 %/r, CZK 10,84 %/r, kurz 22,454 → 21,593 Kč/USD.
               [TrendingUp, 'Měna se nevyruší sama', 'S&P 500 za 10 let do 21. 10. 2026 vydělal 15,5 % ročně v dolarech, ale 13,9 % v korunách – dolar mezitím zlevnil z 24,82 na 21,59 Kč. Za 20 let byl rozdíl menší (11,1 proti 10,8 % ročně), protože kurz skončil blízko výchozího.'],
               [Coins, 'Zajištění stojí peníze', 'Náklady na hedging (podle rozdílu úrokových sazeb) ukrajují z výnosu každý rok – navíc k poplatku TER.'],
-              [Landmark, 'Do korun se nezajišťuje', 'Fondy se zajišťují do EUR nebo USD, prakticky ne do CZK. „EUR hedged“ vás před pohybem koruny stejně neochrání.'],
+              [Landmark, 'Do korun se zajišťuje jen výjimečně', 'Fondy se zajišťují hlavně do EUR nebo USD, do CZK jen několik malých fondů (od roku 2026). „EUR hedged“ vás před pohybem koruny neochrání.'],
             ] as [typeof TrendingUp, string, string][]).map(([Icon, t, d]) => (
               <div key={t} className="rounded-lg border border-slate-200 bg-white p-5">
                 <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-teal-50 text-teal-700 border border-slate-200 mb-3"><Icon className="w-5 h-5" /></span>

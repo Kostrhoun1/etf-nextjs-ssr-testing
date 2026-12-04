@@ -426,10 +426,12 @@ export default async function ETFDetailPreview(
   const shortName = etf.name.replace(/\s+UCITS ETF.*/i, '').replace(/\s+\(.*\)/, '').trim();
 
   // měnově zajištěný (hedged) fond – JEDNA funkce webu (detectHedging; dřív vlastní regex, který neznal „hEUR“, „EAH CHF“…).
-  // Zajištění je do měny třídy (EUR, CHF…), NIKDY do CZK → český investor nese kurzové riziko vůči koruně vždy.
+  // Zajištění je do měny třídy (EUR, CHF…); do CZK jen výjimečně (BlueSphere od 4/2026, mimo justETF – etf-astro
+  // scraper/doplnkove_fondy.py) → texty o „ne do korun“ jen pro třídy zajištěné do jiné měny (zajistenoDoKorun).
   const zajisteni = zajisteniFondu({ name: etf.name, index_name: etf.index_name });
   const isHedged = zajisteni.isHedged;
   const menaZajisteni = zajisteni.hedgedCurrency;
+  const zajistenoDoKorun = isHedged && menaZajisteni === 'CZK';
   const typ = typProduktu({ name: etf.name, category: r.category as string | null, investment_focus: r.investment_focus as string | null });
   const dluhovyProdukt = jeDluhovyProdukt({ name: etf.name, description_en: r.description_en as string | null });
   // ETC/ETN/ETP není fond (dluhový cenný papír emitenta) → v nadpisech a popiscích „produkt(u)“ (kolo 6b: BRNT, BITC, SGLN).
@@ -810,7 +812,7 @@ export default async function ETFDetailPreview(
     }] : []),
     {
       q: 'Proč ukazujete výnos v korunách?',
-      a: `Protože jako český investor utrácíte koruny. ${vetaMeny}, ale váš reálný výnos ovlivňuje i pohyb kurzu. Výnos přepočtený do Kč proto ukazuje, kolik byste reálně vydělali nebo prodělali.${isHedged ? ` Tato třída je měnově zajištěná${menaZajisteni ? ` do ${menaZajisteni}` : ''} – zajištění tlumí kurz vůči ${menaZajisteni ?? 'měně třídy'}, ne vůči koruně.` : ''} Výnos v EUR nebo USD si přepnete v sekci Výkonnost.`,
+      a: `Protože jako český investor utrácíte koruny. ${vetaMeny}, ale váš reálný výnos ovlivňuje i pohyb kurzu. Výnos přepočtený do Kč proto ukazuje, kolik byste reálně vydělali nebo prodělali.${zajistenoDoKorun ? ' Tato třída je zajištěná do korun – zajištění tlumí vliv kurzu na výnos v Kč, výnos v EUR a USD naopak ovlivňuje kurz koruny.' : isHedged ? ` Tato třída je měnově zajištěná${menaZajisteni ? ` do ${menaZajisteni}` : ''} – zajištění tlumí kurz vůči ${menaZajisteni ?? 'měně třídy'}, ne vůči koruně.` : ''} Výnos v EUR nebo USD si přepnete v sekci Výkonnost.`,
     },
   ];
   const faqSchema = {
@@ -836,7 +838,7 @@ export default async function ETFDetailPreview(
       : ['Sledovaný index', indexLabel ?? (aktivni ? 'žádný (aktivně řízený fond)' : '—')],
     ...(radekPozic ? [radekPozic] : []),
     [<InfoTip key="mena" label={`Měna, ve které ${dluhovyProdukt ? 'je produkt vedený' : 'fond vede účetnictví'}. Měnové riziko vůči koruně určuje hlavně to, do čeho ${dluhovyProdukt ? 'produkt' : 'fond'} investuje.`}>Měna {slovoFondu}</InfoTip>, etf.fund_currency || '—'],
-    ...(isHedged ? [[<InfoTip key="zaj" label="Třída fondu zajišťuje kurz podkladových aktiv vůči uvedené měně. Vůči koruně zajištěná není – výnos v Kč dál ovlivňuje kurz této měny ke koruně.">Měnové zajištění</InfoTip>, menaZajisteni ? `do ${menaZajisteni}` : 'ano'] as [React.ReactNode, React.ReactNode]] : []),
+    ...(isHedged ? [[<InfoTip key="zaj" label={zajistenoDoKorun ? 'Třída fondu zajišťuje kurz podkladových aktiv vůči koruně – výnos v Kč proto kurz ovlivňuje výrazně méně. Zajištění není zadarmo a není dokonalé.' : 'Třída fondu zajišťuje kurz podkladových aktiv vůči uvedené měně. Vůči koruně zajištěná není – výnos v Kč dál ovlivňuje kurz této měny ke koruně.'}>Měnové zajištění</InfoTip>, menaZajisteni ? `do ${menaZajisteni}` : 'ano'] as [React.ReactNode, React.ReactNode]] : []),
     ['Datum vzniku', dateLabel(etf.inception_date)],
     ['Emitent', etf.fund_provider || '—'],
     ['ISIN', <span key="isin" className="font-mono text-[13px]">{etf.isin}</span>],
@@ -1020,8 +1022,9 @@ export default async function ETFDetailPreview(
           {isHedged && (
             <p data-zajisteni-poznamka className="mb-3 flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-slate-700 leading-relaxed">
               <Info className="w-4 h-4 mt-0.5 shrink-0 text-sky-700" aria-hidden="true" />
-              <span>Třída je měnově zajištěná {menaZajisteni ? `do ${menaZajisteni}` : ''}, ne do korun. Výnos {menaZajisteni ? `v ${menaZajisteni}` : 'v měně třídy'} proto zhruba odpovídá indexu bez vlivu kurzu jeho měny; výnos v Kč ovlivňuje kurz {menaZajisteni ?? 'měny třídy'}/CZK{menaZajisteni !== 'USD' ? ` a výnos v USD kurz ${menaZajisteni ?? 'měny třídy'}/USD – v dolarech se proto od výnosu indexu může výrazně lišit` : ''}.{' '}
-                <Link href="/menove-riziko-etf" className="font-medium text-teal-700 underline underline-offset-2">Jak měna mění výnos v Kč</Link></span>
+              {zajistenoDoKorun ? <span>Třída je měnově zajištěná do korun. Výnos v Kč proto zhruba odpovídá indexu bez vlivu kurzu jeho měny; výnos v EUR a USD naopak ovlivňuje kurz koruny k těmto měnám.{' '}
+                <Link href="/menove-riziko-etf" className="font-medium text-teal-700 underline underline-offset-2">Jak měna mění výnos v Kč</Link></span> : <span>Třída je měnově zajištěná {menaZajisteni ? `do ${menaZajisteni}` : ''}, ne do korun. Výnos {menaZajisteni ? `v ${menaZajisteni}` : 'v měně třídy'} proto zhruba odpovídá indexu bez vlivu kurzu jeho měny; výnos v Kč ovlivňuje kurz {menaZajisteni ?? 'měny třídy'}/CZK{menaZajisteni !== 'USD' ? ` a výnos v USD kurz ${menaZajisteni ?? 'měny třídy'}/USD – v dolarech se proto od výnosu indexu může výrazně lišit` : ''}.{' '}
+                <Link href="/menove-riziko-etf" className="font-medium text-teal-700 underline underline-offset-2">Jak měna mění výnos v Kč</Link></span>}
             </p>
           )}
           {novyFond ? (
