@@ -27,6 +27,8 @@
 
 import { appendFileSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { vytvorRezim } from './lib/cil.mjs';
+import { kontrolaCistyIndex, odchylkyStejnyIndex } from './kontrola-cisty-index.mjs';
+import { nactiOpravy, kontrolaIndexuTrid, kontrolaWebuOprav, nactiFondyZDb } from './kontrola-index-trid.mjs';
 
 const KEY = process.env.SUPABASE_KEY;
 const WEB_URL = process.env.WEB_URL || 'https://etfpruvodce.cz'; // pro test proti lokálnímu buildu
@@ -3696,7 +3698,7 @@ const main = async () => {
         'nejlepsi-defense-etf': (f, t, fo) => /Defen[cs]e|Aerospace/i.test(fo) || /Defen[cs]e|Aerospace/i.test(t),
         'nejlepsi-kyberbezpecnost-etf': (f, t) => /Cyber|Security/i.test(t),
         'nejlepsi-robotika-etf': (f, t) => /Robot|Automation/i.test(t),
-        'nejlepsi-ai-etf': (f) => /Artificial Intelligence|\bAI\b|Machine Learning|Big Data/i.test(f.name) && !/AI Enhanced|AI Optimized/i.test(f.name),
+        'nejlepsi-ai-etf': (f) => /Artificial Intelligence|\bAI\b|Machine Learning|Big Data/i.test(f.name) && !/AI Enhanced|AI Optimized|ESG Machine Learning/i.test(f.name),
         'nejlepsi-komoditni-etf': (f, t, fo) => !/Cryptocurrenc/.test(fo) && !/Bitcoin|Ethereum|Solana|Crypto/i.test(f.name),
         'nejlepsi-zlato-etf': (f, t, fo) => /Gold/.test(fo),
         'nejlepsi-stribro-etf': (f, t, fo) => /Silver/.test(fo),
@@ -3840,6 +3842,65 @@ const main = async () => {
     }
   }
   // --- konec kolo8 zebricky ---
+
+  // --- kolo9 cisty index --- (revize žebříčků 2. 12. 2026; pravidlo č. 1, bod 4 – každá oprava má kontrolu)
+  //  Žebříčky fondů na JEDEN podklad (S&P 500, MSCI World, Nasdaq-100, DAX, STOXX 600, FTSE 100, celý svět, zlato,
+  //  stříbro, bitcoin). Revize našla ve STOXX 600 osm cizích fondů ze 17, v DAX tři ESG varianty, v Nasdaq-100 fond
+  //  s opční strategií. Kontroly výš (kolo6, kolo8 A) jsou seznamy slov psané po konkrétním nálezu; tahle hlídá vlastnost:
+  //  stejný podklad = stejný výnos (po odečtení poplatku). Cizí fond i chybná data tak pozná bez znalosti názvu.
+  //  Celé v scripts/kontrola-cisty-index.mjs (jde pustit samostatně, i proti místní kopii webu).
+  //  Do sobotní přestavby 5. 12. 2026 produkce opravu nemá → nálezy jen jako varování (majitel 5. 11. 2026: e-mail jen
+  //  když je třeba zasáhnout); od 6. 12. poplach.
+  try {
+    const nacti9 = async (cesta) => { try { const r = await fetch(`${WEB_URL}${cesta}`); return r.ok ? await r.text() : ''; } catch { return ''; } };
+    const v9 = await kontrolaCistyIndex({ nacti: nacti9 });
+    const cekaNaNasazeni9 = Date.now() < Date.parse('2026-12-06T00:00:00Z');
+    for (const p of v9.poplach) (cekaNaNasazeni9 ? varovani : poplach).push(cekaNaNasazeni9 ? { ...p, co: `${p.co} (oprava z 2. 12. čeká na sobotní přestavbu 5. 12.)` } : p);
+    varovani.push(...v9.varovani);
+  } catch (e) {
+    varovani.push({ co: `Kontrolu čistého indexu (kolo9) se nepodařilo provést: ${e.message}`, ukazka: [] });
+  }
+  //  Totéž v celé databázi (hrubé odchylky ≥ 8 p. b. za rok / ≥ 20 p. b. za 3 roky mezi fondy na stejný index_name):
+  //  2. 12. 2026 našlo XS8R (−22,3 % vs. +23 %), které žádná jiná kontrola neviděla. Jen varování – prověřit u emitenta.
+  try {
+    const f9 = [];
+    for (let od = 0; ; od += 1000) {
+      const r = await fetch(`${URL_DB}?select=isin,name,index_name,ter_numeric,return_1y_czk,return_3y_czk,returns_as_of,primary_ticker&scraping_date=gte.${new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10)}&order=isin`,
+        { headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, Range: `${od}-${od + 999}` } }).then((x) => x.json());
+      if (!Array.isArray(r)) throw new Error('čtení fondů selhalo');
+      f9.push(...r);
+      if (r.length < 1000) break;
+    }
+    const skryte9 = new Set([...readFileSync('src/lib/vynosNeovereny.ts', 'utf8').matchAll(/'([A-Z]{2}[A-Z0-9]{10})': \{ ticker:/g)].map((m) => m[1]));
+    let opravy9 = {};
+    try { opravy9 = nactiOpravy(); } catch { /* větev bez src/lib/opravyIndexu.ts */ }
+    const n9 = odchylkyStejnyIndex(f9, skryte9, { opravy: opravy9 });
+    if (n9.length) varovani.push({ co: `Fondy na stejný index mají hrubě jiný výnos (${n9.length}) – prověřit u emitenta/burzy; pak skrýt výnos (src/lib/vynosNeovereny.ts), nebo zapsat do OVERENY_ROZDIL_DB (scripts/kontrola-cisty-index.mjs)`, ukazka: n9.slice(0, 10) });
+  } catch (e) {
+    varovani.push({ co: `Kontrolu „stejný index = stejný výnos“ v celé databázi (kolo9) se nepodařilo provést: ${e.message}`, ukazka: [] });
+  }
+  // --- konec kolo9 cisty index ---
+
+  // --- kolo10 index trid --- (2. 12. 2026; pravidlo č. 1, bod 4 – každá oprava má kontrolu)
+  //  Třídy téhož fondu musí mít stejný index. Zdroj u některých tříd uvádí název JINÉHO indexu (iShares European Property
+  //  Yield Acc vedený na index s Británií, iShares Global Corp Bond CHF Hedged na index i se státními dluhopisy, Amundi
+  //  Prime Global Government Bond GBP Hedged, KraneShares California Carbon) → web ukazoval špatný „Sledovaný index“
+  //  a cizí „Další fondy na index“. Opravy: src/lib/opravyIndexu.ts; celé v scripts/kontrola-index-trid.mjs.
+  //  Web opravu dostane až se sobotní přestavbou 5. 12. 2026 → do té doby jen varování, od 6. 12. poplach.
+  try {
+    const opravy10 = nactiOpravy();
+    const v10 = kontrolaIndexuTrid(await nactiFondyZDb(KEY), opravy10);
+    if (v10.nove.length) varovani.push({ co: `Třídy téhož fondu mají u zdroje různý název indexu (${v10.nove.length}) – ověřit u emitenta; pak oprava v src/lib/opravyIndexu.ts, nebo (jen jiný zápis téhož indexu) ZNAME_SKUPINY v scripts/kontrola-index-trid.mjs`, ukazka: v10.nove.slice(0, 10) });
+    if (v10.neplatne.length) varovani.push({ co: `Oprava názvu indexu (src/lib/opravyIndexu.ts) se už neuplatňuje – zdroj hodnotu změnil; ověřit a položku smazat nebo upravit (${v10.neplatne.length})`, ukazka: v10.neplatne });
+    const nacti10 = async (cesta) => { try { const r = await fetch(`${WEB_URL}${cesta}`); return r.ok ? await r.text() : ''; } catch { return ''; } };
+    const w10 = await kontrolaWebuOprav(opravy10, nacti10);
+    const cekaNaNasazeni10 = Date.now() < Date.parse('2026-12-06T00:00:00Z');
+    if (w10.spatne.length) (cekaNaNasazeni10 ? varovani : poplach).push({ co: `Detail fondu ukazuje špatný sledovaný index, přestože je opravený v src/lib/opravyIndexu.ts (${w10.spatne.length})${cekaNaNasazeni10 ? ' – oprava z 2. 12. čeká na sobotní přestavbu 5. 12.' : ' – některé čtení fondů nejde přes opravIndex/opravIndexy'}`, ukazka: w10.spatne });
+    if (w10.nejde.length) varovani.push({ co: `Kontrolu opraveného indexu na detailu nešlo provést (${w10.nejde.length})`, ukazka: w10.nejde });
+  } catch (e) {
+    varovani.push({ co: `Kontrolu „třídy téhož fondu = stejný index“ (kolo10) se nepodařilo provést: ${e.message}`, ukazka: [] });
+  }
+  // --- konec kolo10 index trid ---
 
   // --- audit texty --- (audit nástrojů 22. 10. 2026; pravidlo č. 1, bod 4 – každá oprava má kontrolu)
   //  Statické texty a výpočty na stránkách (src/app/**/page.tsx): V4 /pruvodce (vzorec v kódu; čísla hlídá kolo6 bod 7),

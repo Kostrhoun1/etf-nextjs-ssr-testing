@@ -322,9 +322,13 @@ export default function TabulkaFondu({
       {zobrazene.some((r) => r.ter === 0) && (
         <p data-ter-nula-poznamka className="mt-2 text-xs leading-snug text-slate-500"><sup>*</sup> {TER_NULA_TEXT} V řazení podle TER jsou proto na konci.</p>
       )}
-      {zobrazene.some((r) => r.vynosyK) && (
-        <p className="mt-1 text-xs leading-snug text-slate-500">„k 16. 10.“ u fondu = jeho výnosy platí k uvedenému dni, ne k {datum} jako u ostatních (zdroj má jeho ceny posunuté); při řazení podle výnosu je proto až na konci.</p>
-      )}
+      {/* Revize 2. 12. 2026: příklad data se bere z tabulky – dřív natvrdo „k 16. 10.“, i když řádky měly „k 27. 11.“. */}
+      {(() => {
+        const priklad = zobrazene.find((r) => r.vynosyK)?.vynosyK;
+        return priklad ? (
+          <p data-poznamka-vynosy-k className="mt-1 text-xs leading-snug text-slate-500">„k {bezRoku(priklad)}“ u fondu = jeho výnosy platí k uvedenému dni, ne k {datum} jako u ostatních (zdroj má jeho ceny posunuté); při řazení podle výnosu je proto až na konci.</p>
+        ) : null;
+      })()}
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         {zbyva > 0 ? (
           <button type="button" onClick={() => setPocet((p) => p + 40)} className="inline-flex items-center gap-1 min-h-11 text-sm font-semibold text-teal-700 hover:text-teal-800">

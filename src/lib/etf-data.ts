@@ -20,6 +20,7 @@ import { rizikoNesedi, type RizikoPole } from '@/lib/tridyFondu';
 import { indexDetailu, klicPodobnych, prefixIndexu, zajisteniFondu, type FondDetailu } from '@/lib/detailFondu';
 import { odlehleIsiny, kotvyRizika, radkyTrhu, trhyZRadku, odlehleZTrhu, kotvyZRadku, tridyZRadku } from '@/lib/trhy';
 import { bezVynosuObdobi, bezOdlehlychVynosu, bezOdlehlehoVynosu } from '@/lib/vynosNeovereny';
+import { opravIndex, opravIndexy } from '@/lib/opravyIndexu';
 
 // Direct Supabase client for build-time data fetching (SSG/ISR).
 // Jen veřejný klíč – proč, viz src/lib/supabase-config.ts.
@@ -89,6 +90,13 @@ export interface CategoryConfig {
     distribution_policy?: string;
     regions?: string[];
     minTer?: number;
+    /** ČISTÝ INDEX (revize žebříčků 2. 12. 2026): žebříček fondů na JEDEN index (S&P 500, MSCI World, Nasdaq-100, DAX,
+     *  STOXX 600, FTSE 100, celý svět). `filtrKategorie` pak sám vyřadí všechno, co čistý index nesleduje – sektory a
+     *  faktory (BROAD_MARKET_EXCLUDES), varianty s jinou metodikou (INDEX_VARIANTY) a opční/pákové strategie
+     *  (JINA_STRATEGIE). Dřív si každý žebříček vedl vlastní seznam a tři na něj zapomněly: ve STOXX 600 bylo 8 ze 17
+     *  fondů cizích (Energy +39,7 % za rok vedle +15,8 %), v DAX tři ESG varianty, v Nasdaq-100 fond s opční strategií.
+     *  Hlídá scripts/kontrola-cisty-index.mjs (jména i výnosy – stejný podklad musí mít stejný výnos). */
+    cistyIndex?: boolean;
   };
   sortBy?: keyof ETFBasicInfo;
   sortOrder?: 'asc' | 'desc';
@@ -163,6 +171,11 @@ export function filtrKategorie(q: any, config: CategoryConfig): any {
       }
     }
     for (const re of config.filters.nameExcludeMatches ?? []) query = query.not('name', 'imatch', re);
+    // Čistý index: společné pojistky pro všechny žebříčky na jeden index (viz CategoryConfig.filters.cistyIndex).
+    if (config.filters.cistyIndex) {
+      const uz = new Set((config.filters.nameExcludes ?? []).map((t) => t.toLowerCase()));
+      for (const term of MIMO_CISTY_INDEX) if (!uz.has(term.toLowerCase())) query = query.not('name', 'ilike', `%${term}%`);
+    }
 
     // Zaměření podle zdroje (investment_focus). NULL u akcií/komodit není, ale „not ilike“ by NULL tiše vyřadil –
     // proto u vyřazení výslovně „je NULL, nebo neodpovídá“.
@@ -306,7 +319,7 @@ export async function getTopETFsForCategory(config: CategoryConfig): Promise<ETF
       return [];
     }
 
-    return (data || []) as ETFBasicInfo[];
+    return opravIndexy((data || []) as ETFBasicInfo[]);
   } catch (error) {
     console.error(`Error in getTopETFsForCategory for ${config.slug}:`, error);
     return [];
@@ -421,7 +434,7 @@ async function vsichniKandidatiPodobnych(): Promise<KandidatPodobnych[]> {
       .order('isin')
       .range(od, od + 999);
     if (error || !data) throw new Error(`kandidáti podobných fondů: ${error?.message ?? 'bez dat'}`);
-    out.push(...(data as unknown as KandidatPodobnych[]));
+    out.push(...opravIndexy(data as unknown as KandidatPodobnych[]));
     if (data.length < 1000) return out;
   }
   return out;
@@ -433,7 +446,10 @@ async function vsichniKandidatiPodobnych(): Promise<KandidatPodobnych[]> {
  * předgenerovaná dvojice se nemůžou rozejít (31. 10. 2026). Mimo build jeden dotaz na fond jako dřív. Řazení
  * velikost ↓ a při shodě ISIN ↑ (dřív při shodné velikosti náhodné pořadí z DB) – obě cesty dávají totéž.
  */
-export async function getPodobneFondy(fond: FondDetailu & { isin: string }): Promise<PodobnyFond[]> {
+export async function getPodobneFondy(vstup: FondDetailu & { isin: string }): Promise<PodobnyFond[]> {
+  // Ověřená oprava názvu indexu (src/lib/opravyIndexu.ts) u fondu i u kandidátů – jinak by IPRE (index bez Británie)
+  // stál mezi „dalšími fondy“ na index s Británií a naopak.
+  const fond = opravIndex(vstup);
   const klic = klicPodobnych(indexDetailu(fond));
   const prefix = prefixIndexu(fond.index_name);
   if (!klic || !prefix) return [];
@@ -461,7 +477,7 @@ export async function getPodobneFondy(fond: FondDetailu & { isin: string }): Pro
       .order('isin')
       .limit(PODOBNE_LIMIT);
     if (error || !data) return [];
-    return vyberPodobne(fond, data as unknown as KandidatPodobnych[]);
+    return vyberPodobne(fond, opravIndexy(data as unknown as KandidatPodobnych[]));
   } catch {
     return [];
   }
@@ -650,10 +666,10 @@ export async function getFeaturedETFs(): Promise<{
     ]);
 
     return {
-      bySize: (bySizeResult.data || []) as ETFBasicInfo[],
-      byPerformance: jedenNaTema((byPerformanceResult.data || []) as ETFBasicInfo[]).slice(0, 20),
-      byRating: (byRatingResult.data || []) as ETFBasicInfo[],
-      lowCost: (lowCostResult.data || []) as ETFBasicInfo[],
+      bySize: opravIndexy((bySizeResult.data || []) as ETFBasicInfo[]),
+      byPerformance: opravIndexy(jedenNaTema((byPerformanceResult.data || []) as ETFBasicInfo[]).slice(0, 20)),
+      byRating: opravIndexy((byRatingResult.data || []) as ETFBasicInfo[]),
+      lowCost: opravIndexy((lowCostResult.data || []) as ETFBasicInfo[]),
     };
   } catch (error) {
     console.error('Error in getFeaturedETFs:', error);
@@ -882,7 +898,7 @@ export async function getETFsByIsins(isins: string[]): Promise<ETFBasicInfo[]> {
       .select(ETF_SELECT_FIELDS)
       .in('isin', isins);
     if (error || !data) return [];
-    const byIsin = new Map((data as ETFBasicInfo[]).map((e) => [e.isin, e]));
+    const byIsin = new Map(opravIndexy(data as ETFBasicInfo[]).map((e) => [e.isin, e]));
     return isins.map((i) => byIsin.get(i)).filter((e): e is ETFBasicInfo => Boolean(e));
   } catch (e) {
     console.error('Error in getETFsByIsins:', e);
@@ -1017,7 +1033,7 @@ export async function getComparisonETFData(
     }
 
     // Výběr fondu pro ticker (hlavní ticker > XETRA > ostatní, při shodě větší fond): src/lib/odkazyDvojic.ts.
-    const radky = data as unknown as Record<string, unknown>[];
+    const radky = opravIndexy(data as unknown as Record<string, unknown>[]);
     const nejlepsi = (ticker: string) => vyberFondProSymbol(radky, ticker);
     // Odlehlý výnos (src/lib/vynosNeovereny.ts): výnosy za období null – stejně jako detail fondu.
     const odlehle = await odlehleP;
@@ -1109,7 +1125,7 @@ export async function getComparisonETFsByIsins(isins: string[]): Promise<Compari
     ]);
     if (error || !data) return [];
     // Odlehlý výnos (src/lib/vynosNeovereny.ts): výnosy za období null – stejně jako detail fondu a srovnávač.
-    const byIsin = new Map(bezOdlehlychVynosu(data as ComparisonETF[], odlehle).map((e) => [e.isin, e]));
+    const byIsin = new Map(bezOdlehlychVynosu(opravIndexy(data as ComparisonETF[]), odlehle).map((e) => [e.isin, e]));
     const vysledek = isins.map((i) => byIsin.get(i)).filter((e): e is ComparisonETF => !!e);
     // Ostatní třídy téhož fondu (stejný poskytovatel a název před „UCITS ETF“) – kontrola volatility.
     const sourozenci = await Promise.all(vysledek.map((e) => tridyTehozFondu(e)));
@@ -1207,7 +1223,7 @@ export async function getScreenerETFData(): Promise<ScreenerETF[]> {
         .order('isin', { ascending: true })
         .range(from, from + PAGE - 1);
       if (error || !data || data.length === 0) break;
-      all.push(...(data as unknown as ScreenerETF[]));
+      all.push(...opravIndexy(data as unknown as ScreenerETF[]));
       if (data.length < PAGE) break;
     }
     return all;
@@ -1544,7 +1560,21 @@ const BROAD_MARKET_EXCLUDES = [
 const INDEX_VARIANTY = [
   'Equal Weight', 'ESG', ' SRI', 'Screened', 'Scored', 'Leaders', 'Paris', 'Climate', ' PAB', ' CTB',
   'Socially', 'Sustainable', 'Enhanced', ' Active', 'Universal', 'Islamic', 'Shariah', 'Selection', 'Catholic',
+  // Revize 2. 12. 2026 (ověření u emitenta): BNP Paribas Easy „MSCI World Min TE“ sleduje MSCI World Select Filtered
+  // Min TE (index s vyřazenými firmami), ne MSCI World – v názvu fondu to prozradí jen „Min TE“.
+  'Min TE',
 ];
+
+/** Strategie, které index jen používají jako podklad a NEKOPÍRUJÍ ho: opce (Buffer, Covered Call…), výběr části indexu
+ *  (Top 20, Capped), páka a short. Revize 2. 12. 2026: „First Trust Vest Nasdaq-100 Moderate Buffer“ v žebříčku
+ *  Nasdaq-100 (+7,9 % za rok vedle +14,4 %), „STOXX Europe 600 Top 20“ ve STOXX 600. */
+const JINA_STRATEGIE = [
+  'Buffer', 'Covered Call', 'Put Write', 'Overwrite', 'Collar', 'Top 10', 'Top 20', 'Top 50', 'Capped', 'Low Vol',
+  'Leverage', 'LevDAX', 'Short', 'Inverse', ' 2x', ' 3x', ' x2', ' x3', 'VIX',
+];
+/** Všechno, co do žebříčku na jeden index nepatří (filters.cistyIndex). STOXX supersektory („Oil & Gas“, „Basic
+ *  Resources“…) má navíc žebříček STOXX 600 ve vlastním nameExcludes. */
+export const MIMO_CISTY_INDEX = [...BROAD_MARKET_EXCLUDES, ...INDEX_VARIANTY, ...JINA_STRATEGIE];
 
 export const categoryConfigs: Record<string, CategoryConfig> = {
   'nejlepsi-etf-2026': {
@@ -1636,7 +1666,7 @@ export const categoryConfigs: Record<string, CategoryConfig> = {
       category: 'Akcie',
       nameContains: ['S&P 500', 'S&P500', 'SP500'],
       // Jiné indexy postavené na S&P 500 (Top 20, 3% Capped, nízká volatilita) a opční strategie nejsou „S&P 500 ETF“.
-      nameExcludes: [...BROAD_MARKET_EXCLUDES, ...INDEX_VARIANTY, 'Top 20', 'Top 10', 'Capped', 'Covered Call', 'Low Vol'],
+      cistyIndex: true,
       minFundSize: 100,
     },
     sortBy: 'fund_size_numeric',
@@ -1651,7 +1681,8 @@ export const categoryConfigs: Record<string, CategoryConfig> = {
     filters: {
       category: 'Akcie',
       nameContains: ['MSCI World'],
-      nameExcludes: [...BROAD_MARKET_EXCLUDES, ...INDEX_VARIANTY, 'ex USA', 'ex-USA', 'ex EMU', 'ex Europe', 'ACWI', 'All-World', 'All World'],
+      cistyIndex: true,
+      nameExcludes: ['ex USA', 'ex-USA', 'ex EMU', 'ex Europe', 'ACWI', 'All-World', 'All World'],
       minFundSize: 100,
     },
     sortBy: 'fund_size_numeric',
@@ -2095,7 +2126,9 @@ export const categoryConfigs: Record<string, CategoryConfig> = {
       nameContains: ['Artificial Intelligence', ' AI ', 'Machine Learning', 'Big Data'],
       // Kolo 8: „AI Enhanced“ / „AI Optimized“ = kvantové fondy na celý trh, které AI jen používají k výběru akcií
       // (Pictet PQWD/PQEU/PQWX, LAIQON) – vyhrávaly kartu „Nejnižší poplatek“.
-      nameExcludes: ['AI Enhanced', 'AI Optimized'],
+      // Revize 2. 12. 2026: stejný případ je Ossiam „Europe ESG Machine Learning“ (strojové učení jen POUŽÍVÁ k výběru
+      // evropských akcií, do AI firem neinvestuje).
+      nameExcludes: ['AI Enhanced', 'AI Optimized', 'ESG Machine Learning'],
       minFundSize: 50,
     },
     sortBy: 'fund_size_numeric',
@@ -2143,7 +2176,8 @@ export const categoryConfigs: Record<string, CategoryConfig> = {
     filters: {
       category: 'Akcie',
       nameContains: ['All-World', 'All World', 'ACWI', 'All Country', 'AC World', 'Global All-Cap', 'Global All Cap'],
-      nameExcludes: [...BROAD_MARKET_EXCLUDES, ...INDEX_VARIANTY, 'Developed', 'ex USA', 'ex-USA', 'ex-U.S', 'ex U.S', 'Fundamental'],
+      cistyIndex: true,
+      nameExcludes: ['Developed', 'ex USA', 'ex-USA', 'ex-U.S', 'ex U.S', 'Fundamental'],
       minFundSize: 100,
     },
     sortBy: 'fund_size_numeric',
@@ -2173,6 +2207,7 @@ export const categoryConfigs: Record<string, CategoryConfig> = {
     filters: {
       category: 'Akcie',
       nameContains: ['DAX'],
+      cistyIndex: true, // revize 2. 12. 2026: tři „DAX ESG“ (+12,3 až +12,9 % za rok vedle +7,0 %)
       nameExcludes: ['MDAX', 'TecDAX', 'SDAX', 'DivDAX', 'DAXplus'],
       minFundSize: 100,
     },
@@ -2202,6 +2237,7 @@ export const categoryConfigs: Record<string, CategoryConfig> = {
     filters: {
       category: 'Akcie',
       nameContains: ['FTSE 100', 'FTSE100', 'FTSE-100'],
+      cistyIndex: true,
       minFundSize: 100,
     },
     sortBy: 'fund_size_numeric',
@@ -2232,7 +2268,7 @@ export const categoryConfigs: Record<string, CategoryConfig> = {
       // Jen Nasdaq-100 (dřív „Nasdaq“ i „NDX“ – chytalo Nasdaq Cybersecurity, Smart Grid, Semiconductor
       // a „Indxx“ Aerospace; revize 18. 10. 2026). Covered Call = opční strategie, ne index.
       nameContains: ['Nasdaq-100', 'Nasdaq 100', 'Nasdaq100'],
-      nameExcludes: ['Biotech', 'Covered Call', ...INDEX_VARIANTY],
+      cistyIndex: true, // revize 2. 12. 2026: i sektory a opční strategie („Moderate Buffer“ +7,9 % vedle +14,4 %)
       minFundSize: 100,
     },
     sortBy: 'fund_size_numeric',
@@ -2261,6 +2297,9 @@ export const categoryConfigs: Record<string, CategoryConfig> = {
     filters: {
       category: 'Akcie',
       nameContains: ['STOXX 600', 'STOXX600', 'Europe 600'],
+      // Revize 2. 12. 2026: vlastní seznam sektorů níž psal „Health Care“, „Industrial Goods“, „Oil & Gas“ – Amundi je
+      // jmenuje „Healthcare“, „Industrials“, „Energy“ a proklouzly, stejně jako ESG, SRI, Equal Weight a Top 20.
+      cistyIndex: true,
       nameExcludes: ['Banks', 'Basic Resources', 'Utilities', 'Insurance', 'Health Care', 'Technology', 'Oil & Gas', 'Telecommunications', 'Automobiles', 'Chemicals', 'Construction', 'Financial Services', 'Food & Beverage', 'Industrial Goods', 'Media', 'Personal & Household', 'Real Estate', 'Retail', 'Travel & Leisure', 'Optimised'],
       minFundSize: 100,
     },

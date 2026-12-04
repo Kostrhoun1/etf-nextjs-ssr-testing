@@ -356,6 +356,13 @@ const nactiZebricek = reactCache(async (slug: string) => {
     .filter((e) => e.ter_numeric != null && e.ter_numeric > 0 && (e.fund_size_numeric ?? 0) >= PRAH_KARET && (jeZajistKategorie || !zajisteni(e.name)))
     .sort((a, b) => porovnejNejlevnejsi(proPravidlo(a), proPravidlo(b)));
   const stejnyTer = byTer[0] ? byTer.filter((e) => e !== byTer[0] && e.ter_numeric === byTer[0].ter_numeric).length : 0;
+  // Revize 2. 12. 2026 (dividendové: titulek „TER od 0,12 %“, karta 0,25 %, tabulka 0,12 %): švýcarské fondy se na karty
+  // nevybírají, ale karta to neříkala. Když je v tabulce švýcarský fond levnější než karta (stejné pravidlo: nad práh
+  // karet, bez zajištění), karta ho výslovně zmíní. Jen u žebříčků s celou kategorií v tabulce.
+  const levnejsiCH = !castecneNacteno && byTer[0]
+    ? etfs.filter((e) => jeSvycarskyFond(e.isin, e.name) && e.ter_numeric != null && e.ter_numeric > 0 && e.ter_numeric < byTer[0].ter_numeric!
+      && (e.fund_size_numeric ?? 0) >= PRAH_KARET && !zajisteni(e.name)).sort((a, b) => a.ter_numeric! - b.ter_numeric!)[0] ?? null
+    : null;
   const s3 = kandidati.filter((e) => e.return_3y_czk != null);
   const vykonObdobi: '3y' | '1y' = s3.length >= 3 ? '3y' : '1y';
   const byPerf = (vykonObdobi === '3y' ? s3 : kandidati.filter((e) => e.return_1y_czk != null))
@@ -376,7 +383,7 @@ const nactiZebricek = reactCache(async (slug: string) => {
 
   return {
     cfg, etfs, pocetDb, celkem, prah, dataDatum, bySize, indexova, sVykonem, nejvetsi, nejvetsiJeCH, jeEsgKategorie,
-    byTer, stejnyTer, vykonObdobi, byPerf, hodnotaVykonu, medianVykonu, terOd, neovereneVynosy,
+    byTer, stejnyTer, levnejsiCH, vykonObdobi, byPerf, hodnotaVykonu, medianVykonu, terOd, neovereneVynosy,
   };
 });
 
@@ -507,7 +514,7 @@ export default async function CategoryDetailPreview(
   const z = await nactiZebricek(slug);
   const {
     etfs, pocetDb, celkem, prah, bySize, indexova, sVykonem, nejvetsi, jeEsgKategorie,
-    byTer, stejnyTer, vykonObdobi, byPerf, hodnotaVykonu, medianVykonu,
+    byTer, stejnyTer, levnejsiCH, vykonObdobi, byPerf, hodnotaVykonu, medianVykonu,
   } = z;
   // Datum dat: bez tichého fallbacku na dnešek (pravidlo č. 1) – když se nenačte, štítek „Data k“ chybí.
   const dataDate = z.dataDatum;
@@ -535,10 +542,11 @@ export default async function CategoryDetailPreview(
   };
   pushReco('Největší fond', Trophy, nejvetsi, nejvetsi ? money(nejvetsi.fund_size_numeric) : '', 'spravovaný majetek',
     z.nejvetsiJeCH ? 'Největší fond mimo švýcarské fondy (sídlo CH) – ty v Česku nabízí jen část brokerů, proto je na karty nevybíráme; v tabulce zůstávají.' : undefined);
+  const chPozn = levnejsiCH ? ` Švýcarské fondy (sídlo CH) na karty nevybíráme – v Česku je nabízí jen část brokerů; v tabulce je levnější ${nazevFondu(levnejsiCH.name)} (${ter(levnejsiCH.ter_numeric)}).` : '';
   pushReco('Nejnižší poplatek', Wallet, byTer[0], byTer[0] ? ter(byTer[0].ter_numeric) : '', 'roční poplatek',
     byTer[0] && stejnyTer > 0
-      ? `Stejný poplatek ${ter(byTer[0].ter_numeric)} ${stejnyTer >= 2 && stejnyTer <= 4 ? 'mají' : 'má'} ${stejnyTer} ${dalsiFondy(stejnyTer)} – při shodě ukazujeme akumulační, pak větší fond. Jen fondy nad ${prahText} bez měnového zajištění.`
-      : `Jen fondy nad ${prahText} bez měnového zajištění.`);
+      ? `Stejný poplatek ${ter(byTer[0].ter_numeric)} ${stejnyTer >= 2 && stejnyTer <= 4 ? 'mají' : 'má'} ${stejnyTer} ${dalsiFondy(stejnyTer)} – při shodě ukazujeme akumulační, pak větší fond. Jen fondy nad ${prahText} bez měnového zajištění.${chPozn}`
+      : `Jen fondy nad ${prahText} bez měnového zajištění.${chPozn}`);
   if (sVykonem && byPerf[0]) {
     const v = hodnotaVykonu(byPerf[0]);
     const med = medianVykonu;
@@ -640,9 +648,15 @@ export default async function CategoryDetailPreview(
     ],
   };
 
-  const itemListSchema = bySize.length > 0 ? {
+  // Strukturovaná data = výchozí pohled tabulky (revize 2. 12. 2026): bez měnově zajištěných tříd a ve stejném pořadí.
+  // U žebříčku nejlevnějších dřív začínala největším fondem (SXR8), tabulka nejlevnějším (SPYL). Hlídá kontrola-cisty-index.mjs.
+  const proTer = (e: ETFBasicInfo) => ({ ter: e.ter_numeric, acc: distKind(e.distribution_policy) === 'acc', velikost: e.fund_size_numeric });
+  const vychoziPoradi = (cfg.sortBy === 'ter_numeric'
+    ? etfs.filter((e) => e.ter_numeric != null && e.ter_numeric > 0).sort((a, b) => porovnejNejlevnejsi(proTer(a), proTer(b)))
+    : bySize).filter((e) => !zajisteni(e.name));
+  const itemListSchema = vychoziPoradi.length > 0 ? {
     '@context': 'https://schema.org', '@type': 'ItemList', name: cfg.title,
-    itemListElement: bySize.slice(0, 10).map((e, i) => ({
+    itemListElement: vychoziPoradi.slice(0, 10).map((e, i) => ({
       '@type': 'ListItem', position: i + 1,
       item: { '@type': 'FinancialProduct', name: shortName(e.name), identifier: e.isin, url: `https://etfpruvodce.cz/etf/${e.isin}` },
     })),
