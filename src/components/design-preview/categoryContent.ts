@@ -486,7 +486,7 @@ export const categoryContent: Record<string, CategoryContent> = {
     "faqs": [
       {
         "q": "Kolik reálně vydělám na dividendách z těchto ETF?",
-        "a": "Dividendový výnos se mění s cenou akcií i s výší vyplácených dividend, proto ho zde neuvádíme jako pevné číslo. Z hrubé dividendy se v ČR odvádí 15% daň a výsledek v korunách ovlivňuje i kurz. Výnosy fondů v korunách jsou v tabulce výše."
+        "a": "U každého fondu v seznamu je dividendový výnos za posledních 12 měsíců – kolik fond vyplatil, v procentech dnešní ceny. Je to minulá výplata, ne slib: fond ji může snížit a mění se i s cenou. Příklad: při výnosu 3 % by ze 100 000 Kč přišlo zhruba 3 000 Kč ročně před daní; z hrubé dividendy se v ČR odvádí 15% daň, takže po ní asi 2 550 Kč, a částku v korunách ovlivňuje i kurz. Celkový výnos fondu (cena i dividendy) najdete po přepnutí řazení na „1 rok“."
       },
       {
         "q": "Musím dividendy z ETF danit a jak?",
