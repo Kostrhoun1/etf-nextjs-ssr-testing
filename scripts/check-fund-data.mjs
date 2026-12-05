@@ -2783,7 +2783,14 @@ const main = async () => {
         for (let n = 0; n < 2;) { x.setUTCDate(x.getUTCDate() + 1); if (x.getUTCDay() !== 0 && x.getUTCDay() !== 6) n++; }
         return x;
       };
-      const tyden = fondy.filter((x) => x.returns_as_of && x.scraping_date && (Date.now() - utc(x.scraping_date)) / 864e5 <= 7);
+      // Doplňkové fondy (BlueSphere CZK Hedged, mimo justETF) mají výnosy z oficiální historie NAV emitenta – NAV dne D
+      // je konečný hned po zveřejnění (typicky ráno D + 1), mez „D + 2 prac. dny“ zdroje justETF se na ně nevztahuje
+      // (falešný poplach 4. 12. 2026: BSUC/BEEC k 3. 12. stažené 4. 12. 13:21 UTC; kotva EXSA.DE / ^SP500TR sedí).
+      // Pro ně platí jen: den NAV musí být dřív než den stažení (NAV dne D nemůže existovat před koncem D).
+      const tydenVse = fondy.filter((x) => x.returns_as_of && x.scraping_date && (Date.now() - utc(x.scraping_date)) / 864e5 <= 7);
+      const tyden = tydenVse.filter((x) => !DOPLNKOVE_FONDY[x.isin]);
+      const navZBudoucna = tydenVse.filter((x) => DOPLNKOVE_FONDY[x.isin] && String(x.returns_as_of).slice(0, 10) >= utc(x.scraping_date).toISOString().slice(0, 10));
+      if (navZBudoucna.length) poplach.push({ co: `${navZBudoucna.length} korunově zajištěných fondů (NAV emitenta) má den výnosů stejný nebo pozdější než den stažení – NAV toho dne ještě nemohl být konečný (etf-astro scraper/doplnkove_fondy.py)`, ukazka: ukazka(navZBudoucna, (x) => `${x.isin} returns_as_of ${x.returns_as_of}, staženo ${String(x.scraping_date).slice(0, 16)}`) });
       const predbezne = tyden.filter((x) => utc(x.scraping_date) < konecnyOd(x.returns_as_of));
       if (predbezne.length) poplach.push({ co: `${predbezne.length} z ${tyden.length} fondů stažených za posledních 7 dní má výnosy k dni, který zdroj při stažení ještě nemusel mít konečný (stažení dřív než returns_as_of + 2 prac. dny 05:00 UTC) – výnosy z předběžného bodu; scraper nedodržel mez konečnosti (etf-astro scraper/vynosy_z_rady.py, mez_konecnosti)`, ukazka: ukazka(predbezne, (x) => `${x.isin} returns_as_of ${x.returns_as_of}, staženo ${utc(x.scraping_date).toISOString().slice(0, 16).replace('T', ' ')} UTC (konečný až od ${konecnyOd(x.returns_as_of).toISOString().slice(0, 16).replace('T', ' ')})`) });
     }
