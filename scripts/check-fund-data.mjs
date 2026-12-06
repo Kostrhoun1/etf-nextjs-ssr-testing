@@ -4214,7 +4214,14 @@ const main = async () => {
       if (male.length) varovani.push({ co: `Menší distribuční třídy se vzorem chybějící dividendy, které web ukazuje s výnosem (kolo10; cache srovnávače až 24 h): ${male.length}`, ukazka: male.slice(0, 8).map(popis10) });
     }
     const bez10 = v10.bezVzoru.filter((x) => (x.velikost ?? 0) >= 100 && maVynos(x.isin) && !overene10.has(x.isin) && !skutecne10.has(x.isin)).sort((a, b) => (b.velikost ?? 0) - (a.velikost ?? 0));
-    if (bez10.length) varovani.push({ co: `Distribuční a akumulační třída téhož fondu se ke stejnému dni liší o ≥ 0,5 % bez vzoru chybějící dividendy a web obě ukazuje (kolo10) – jedna je špatně; ověřit burzou → OVERENY_VYNOS_TRIDY / NEOVERENE_VYNOSY: ${bez10.length}`, ukazka: bez10.slice(0, 10).map((x) => `${x.isin} ${x.ticker ?? ''} ${x.nazev.slice(0, 40)} (${Math.round(x.velikost ?? 0)} mil. €): 1m/3m/6m/1R ${x.rada.map((r) => (r == null ? '—' : cz10(r))).join(' / ')} proti ${x.proti.join(', ')}`) });
+    // 6. 12. 2026: první případ (XZMD 1D, 255 mil. €, 1M +0,29 % vs XZMU −0,96 %, burza XZMD.DE s dividendou ≈ −1,2 %)
+    // byl SKUTEČNÁ chyba zdroje (vadný bod na začátku 1M okna) a web ji ukazoval → rozdíl ≥ 1 % je poplach, ne varování
+    // (pravidlo č. 1, bod 4). Menší rozdíly 0,5–1 % zůstávají varováním (šum jednoho dne u menších tříd).
+    const popisBez10 = (x) => `${x.isin} ${x.ticker ?? ''} ${x.nazev.slice(0, 40)} (${Math.round(x.velikost ?? 0)} mil. €): 1m/3m/6m/1R ${x.rada.map((r) => (r == null ? '—' : cz10(r))).join(' / ')} proti ${x.proti.join(', ')}`;
+    const bez10Velke = bez10.filter((x) => Math.abs(Number(x.rozdil)) >= 1);
+    const bez10Male = bez10.filter((x) => !bez10Velke.includes(x));
+    if (bez10Velke.length) poplach.push({ co: `Distribuční a akumulační třída téhož fondu se ke stejnému dni liší o ≥ 1 % bez vzoru chybějící dividendy a web obě ukazuje (kolo10) – jedna je špatně; ověřit burzou (Yahoo s dividendami) → chybnou do NEOVERENE_VYNOSY (druh 'burza'), správnou do OVERENY_VYNOS_TRIDY. Je-li vadný jen bod na začátku 1M okna (3M+ sedí), zmizí sám do ~2 prac. dnů: ${bez10Velke.length}`, ukazka: bez10Velke.slice(0, 10).map(popisBez10) });
+    if (bez10Male.length) varovani.push({ co: `Distribuční a akumulační třída téhož fondu se ke stejnému dni liší o 0,5–1 % bez vzoru chybějící dividendy a web obě ukazuje (kolo10) – jedna je špatně; ověřit burzou → OVERENY_VYNOS_TRIDY / NEOVERENE_VYNOSY: ${bez10Male.length}`, ukazka: bez10Male.slice(0, 10).map(popisBez10) });
     console.log(`   (kolo10: ${v10.vzor.length} distribučních tříd se vzorem chybějící dividendy, web jich ${kandidati.length - ukazuje.length} skrývá; ${v10.bezDvojcete.size} distribučních tříd nemá akumulační dvojče)`);
   } catch (e) {
     varovani.push({ co: `Kontrolu chybějících dividend distribučních tříd (kolo10) se nepodařilo provést: ${e.message}`, ukazka: [] });

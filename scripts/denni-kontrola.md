@@ -338,6 +338,15 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
   po úpravě **bez poplachu**, 17 varování – stejná jako včera (BSWC/BSTC zatím bez výnosů, `returns_as_of` null). Usage viz tabulka (5. 12.).
   Otevřené: job `doplnkove_fondy` ve scrape.yml je jen návrh na větvi etf-astro (PR zatím není) – kontrola od 7. 12. hlásí poplach, když data
   BlueSphere zestárnou nad 5 dní; NEOVERENE_VYNOSY má 8 neplatných položek (dividendy 19. 11. zdroj už doplnil) k úklidu při příštím balíku webu.
+- 6. 12. 2026 ~11 UTC (denní kontrola, neděle; usage Vercelu ráno – řádek 6. 12. v tabulce): web běží (200, build 4. 12. 13:09). Za 26 h joby
+  zelené (kontrola dat 5. 12. 22:25 bez poplachu, zlaté případy, smoke, sync indexů; přestavba 5. 12. přeskočena), Supabase dotaz tříd fondů
+  (GET) 424 / 24 h ✓. **Varování kolo10 „XZMD vs XZMU“ (od 4. 12.) = skutečná chyba zdroje:** XZMD (IE000UMV0L21, 1D, 255 mil. €) 1M k 2. 12.
+  +0,29 % EUR (web „1 měsíc +0,3 %“), XZMU 1C −0,96 %; burza Xetra 2. 11. → 2. 12.: XZMU.DE −1,23 %, XZMD.DE cena −1,37 % + dividenda
+  0,0229 € (ex 18. 11.) ≈ −1,2 %. 3M/6M/1R obou tříd se liší jen o 0,07 p. b. → vadný je bod zdroje u XZMD na začátku 1M okna (~2. 11.).
+  Pravidlo tříd na webu rozdíl jen v 1M záměrně bere jako šum, proto „—“ nedostal. **Nenasazováno** (3. nasazení za 7 dní, okno čtení ISR
+  102 %): s pondělním/úterním stažením (výnosy k 3.–4. 12.) bod z 1M okna vypadne sám. **Kontrola zpřísněna:** kolo10 bez vzoru dividendy
+  s rozdílem ≥ 1 % u fondu ≥ 100 mil. € = POPLACH (0,5–1 % dál varování); ověřeno proti produkci (poplach 1 = XZMD). **7.–8. 12. ověřit**,
+  že XZMD po stažení sedí s XZMU (1M rozdíl < 0,5 %); když ne, přidat XZMD do NEOVERENE_VYNOSY (druh 'burza') a nasadit.
 - 7. 11. 2026: Fluid CPU 4 h 4 min / 4 h → Vercel ohlásil pozastavení účtu (majitel zvolil čekat, ne platit). Middleware
   zrušen (37 % CPU). **Vypnuté workflow** `zlate-pripady.yml` a `prod-smoke.yml` (šetří CPU) – znovu zapnout
   (`gh workflow enable … --repo Kostrhoun1/etf-nextjs-ssr-testing`), až bude rezerva CPU ≥ 30 min. Je-li web
