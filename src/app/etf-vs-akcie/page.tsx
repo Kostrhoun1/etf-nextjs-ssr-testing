@@ -18,7 +18,7 @@ export const revalidate = 86400;
 export const metadata: Metadata = {
   title: titulek('ETF, nebo jednotlivé akcie? Srovnání pro začátečníka (v Kč)'),
   description:
-    'ETF, nebo vlastní akcie? Většina akcií dlouhodobě nepřekoná ani státní pokladniční poukázky a 4 % firem vytvořila veškerý čistý zisk trhu. Rozdíly srozumitelně.',
+    'ETF, nebo vlastní akcie? Většina akcií dlouhodobě nepřekoná ani státní pokladniční poukázky a 4 % firem vytvořila veškerý čistý zisk trhu. Rozdíly srozumitelně.',
   alternates: { canonical: '/etf-vs-akcie' },
   openGraph: {
     title: 'ETF, nebo jednotlivé akcie? Srovnání pro začátečníka (v Kč)',
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
       ogImage({
         title: 'ETF, nebo jednotlivé akcie?',
         eyebrow: 'Vzdělávací pilíř',
-        stat: '4 %',
+        stat: '4 %',
         statLabel: 'firem vytvořilo veškerý čistý zisk akciového trhu (1926–2025)',
       }),
     ],
@@ -38,8 +38,8 @@ export const metadata: Metadata = {
 };
 
 const pct = (v: number | null) =>
-  v == null ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(1).replace('.', ',')} %`;
-const ter = (v: number | null) => (v == null ? '—' : `${v.toFixed(2).replace('.', ',')} %`);
+  v == null ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(1).replace('.', ',')} %`;
+const ter = (v: number | null) => (v == null ? '—' : `${v.toFixed(2).replace('.', ',')} %`);
 
 /* Široké „koupíte celý trh“ fondy – ukázka toho, co znamená ETF místo jedné akcie.
    Data se dotahují živě z naší DB, ISIN je stabilní identifikátor. */
@@ -65,7 +65,7 @@ export default async function EtfVsAkciePage() {
     },
     {
       q: 'Proč většina jednotlivých akcií zaostává za indexem?',
-      a: 'Výnos akciového trhu je extrémně nerovnoměrně rozdělený. Rozsáhlý výzkum profesora Hendrika Bessembindera nad americkými akciemi od roku 1926 ukázal, že za celou dobu své existence překonala jen necelá polovina akcií (kolem 41 %) výnos i těch nejbezpečnějších státních pokladničních poukázek, více než polovina skončila v celkové ztrátě a veškerý čistý zisk trhu vytvořila pouhá 4 % nejúspěšnějších firem. Když koupíte celý index, máte těch pár velkých vítězů automaticky uvnitř. Když sázíte na pár vybraných akcií, je velká šance, že je minete.',
+      a: 'Výnos akciového trhu je extrémně nerovnoměrně rozdělený. Rozsáhlý výzkum profesora Hendrika Bessembindera nad americkými akciemi od roku 1926 ukázal, že za celou dobu své existence překonala jen necelá polovina akcií (kolem 41 %) výnos i těch nejbezpečnějších státních pokladničních poukázek, více než polovina skončila v celkové ztrátě a veškerý čistý zisk trhu vytvořila pouhá 4 % nejúspěšnějších firem. Když koupíte celý index, máte těch pár velkých vítězů automaticky uvnitř. Když sázíte na pár vybraných akcií, je velká šance, že je minete.',
     },
     {
       q: 'Kolik firem vlastně koupím jedním ETF?',
@@ -77,15 +77,15 @@ export default async function EtfVsAkciePage() {
     },
     {
       q: 'Kdy dávají jednotlivé akcie smysl?',
-      a: 'Když vás investování opravdu baví, máte čas sledovat firmy a rozumíte tomu, co kupujete – a hlavně když jde o menší část portfolia, kterou si můžete dovolit ztratit, aniž to ohrozí vaše cíle. Osvědčený přístup je „jádro a satelit“: pevné jádro tvoří široký ETF (klidně 80–90 % portfolia) a menší satelit jsou jednotlivé akcie nebo tematické sázky. Tak se necháte bavit stock pickingem, ale výsledek celého portfolia stojí na diverzifikaci.',
+      a: 'Když vás investování opravdu baví, máte čas sledovat firmy a rozumíte tomu, co kupujete – a hlavně když jde o menší část portfolia, kterou si můžete dovolit ztratit, aniž to ohrozí vaše cíle. Osvědčený přístup je „jádro a satelit“: pevné jádro tvoří široký ETF (klidně 80–90 % portfolia) a menší satelit jsou jednotlivé akcie nebo tematické sázky. Tak se necháte bavit stock pickingem, ale výsledek celého portfolia stojí na diverzifikaci.',
     },
     {
       q: 'Jak se liší daně u ETF a u jednotlivých akcií?',
-      a: 'V Česku platí pro ETF i pro akcie stejná pravidla: zisk z prodeje je osvobozený, pokud cenný papír držíte déle než 3 roky (časový test), nebo když úhrn vašich prodejů za rok nepřekročí 100 000 Kč. Rozdíl je v praxi u dividend a rebalancování – u akumulačního ETF se dividendy reinvestují uvnitř fondu a nemusíte je danit ani hlídat, kdežto u portfolia jednotlivých akcií řešíte dividendy od každé firmy zvlášť. Detaily rozebírá průvodce daněmi z ETF.',
+      a: 'V Česku platí pro ETF i pro akcie stejná pravidla: zisk z prodeje je osvobozený, pokud cenný papír držíte déle než 3 roky (časový test), nebo když úhrn vašich prodejů za rok nepřekročí 100 000 Kč. Rozdíl je v praxi u dividend a rebalancování – u akumulačního ETF se dividendy reinvestují uvnitř fondu a nemusíte je danit ani hlídat, kdežto u portfolia jednotlivých akcií řešíte dividendy od každé firmy zvlášť. Detaily rozebírá průvodce daněmi z ETF.',
     },
     {
       q: 'Nejsou náklady na ETF vyšší kvůli poplatku fondu?',
-      a: `ETF má roční poplatek (TER), u širokých indexových fondů typicky 0,05–0,22 % ročně – tedy pár desítek korun ročně z každých 10 000 Kč. Za to dostanete hotovou diverzifikaci a automatickou správu. U jednotlivých akcií sice roční poplatek fondu neplatíte, ale abyste dosáhli srovnatelného rozložení rizika, museli byste nakoupit desítky titulů a platit poplatek za každý obchod zvlášť – u malých částek se to nevyplatí. Poplatky si spočítáte v naší kalkulačce.`,
+      a: `ETF má roční poplatek (TER), u širokých indexových fondů typicky 0,05–0,22 % ročně – tedy pár desítek korun ročně z každých 10 000 Kč. Za to dostanete hotovou diverzifikaci a automatickou správu. U jednotlivých akcií sice roční poplatek fondu neplatíte, ale abyste dosáhli srovnatelného rozložení rizika, museli byste nakoupit desítky titulů a platit poplatek za každý obchod zvlášť – u malých částek se to nevyplatí. Poplatky si spočítáte v naší kalkulačce.`,
     },
   ];
 
@@ -146,7 +146,7 @@ export default async function EtfVsAkciePage() {
             <p className="mt-3 text-slate-300 text-sm md:text-base leading-relaxed max-w-2xl">
               Vypadá to jako férový souboj – vybrat si pár šikovných akcií, nebo koupit celý trh přes ETF.
               Jenže data mluví jasně: za posledních ~100 let vytvořila <strong className="text-white">veškerý čistý
-              zisk akciového trhu pouhá 4 % firem</strong> a víc než polovina jednotlivých akcií skončila v celkové
+              zisk akciového trhu pouhá 4 % firem</strong> a víc než polovina jednotlivých akcií skončila v celkové
               ztrátě. Když koupíte index, máte ty vzácné vítěze automaticky uvnitř. Ukážeme proč – s daty a v korunách.
             </p>
             <div className="mt-5 flex flex-wrap gap-2.5">
@@ -219,9 +219,9 @@ export default async function EtfVsAkciePage() {
           />
           <div className="grid gap-3 sm:grid-cols-3">
             {([
-              [Percent, 'jen ~41 %', 'akcií za celou dobu své existence překonalo výnos i těch nejbezpečnějších státních pokladničních poukázek. Zbytek na bezrizikové aktivum nedosáhl.'],
-              [TrendingDown, 'přes 50 %', 'jednotlivých akcií skončilo za svůj život v celkové ztrátě. Náhodně vybraná akcie je tak spíš prodělečná sázka než výherní los.'],
-              [Sparkles, 'pouhá 4 %', 'nejúspěšnějších firem vytvořila veškerý čistý zisk celého akciového trhu za ~100 let. Kdo je mine, mine i většinu výnosu.'],
+              [Percent, 'jen ~41 %', 'akcií za celou dobu své existence překonalo výnos i těch nejbezpečnějších státních pokladničních poukázek. Zbytek na bezrizikové aktivum nedosáhl.'],
+              [TrendingDown, 'přes 50 %', 'jednotlivých akcií skončilo za svůj život v celkové ztrátě. Náhodně vybraná akcie je tak spíš prodělečná sázka než výherní los.'],
+              [Sparkles, 'pouhá 4 %', 'nejúspěšnějších firem vytvořila veškerý čistý zisk celého akciového trhu za ~100 let. Kdo je mine, mine i většinu výnosu.'],
             ] as [typeof Percent, string, string][]).map(([Icon, t, d]) => (
               <div key={t} className="rounded-lg border border-slate-200 bg-white p-5">
                 <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-teal-50 text-teal-700 border border-teal-100 mb-3"><Icon className="w-5 h-5" /></span>
@@ -235,7 +235,7 @@ export default async function EtfVsAkciePage() {
             <p className="text-sm text-slate-700 leading-relaxed">
               Klíčový důsledek: úspěch na burze <strong>nezáleží na průměrné firmě, ale na tom, jestli vlastníte
               ty vzácné vítěze</strong>. Index je má v sobě automaticky – když firma vyroste, roste i její váha
-              v indexu. Kdo sází na pár vybraných akcií, má naopak velkou šanci, že se do těch 4 % netrefí. A není to
+              v indexu. Kdo sází na pár vybraných akcií, má naopak velkou šanci, že se do těch 4 % netrefí. A není to
               jen americká zvláštnost: v letech 1990–2020 zaostalo za americkými pokladničními poukázkami 55,2 % amerických
               a 57,4 % neamerických akcií (Bessembinder, Chen, Choi a Wei: Long-Term Shareholder Returns: Evidence from
               64,000 Global Stocks, Financial Analysts Journal, 2023).
@@ -314,34 +314,53 @@ export default async function EtfVsAkciePage() {
             title="ETF vs. jednotlivé akcie: bod po bodu"
             desc="Nejde o to, že by jedno bylo „správné“ a druhé „špatné“. Každá cesta má jinou cenu – v riziku, čase i pohodlí."
           />
-          <div className="rounded-xl border border-slate-200 bg-white overflow-x-auto">
-            <table className="w-full min-w-[46rem] text-sm">
-              <thead>
-                <tr className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wide border-b border-slate-200">
-                  <th className="py-3 px-4 text-left font-medium">Vlastnost</th>
-                  <th className="py-3 px-4 text-left font-medium">Široký ETF</th>
-                  <th className="py-3 px-4 text-left font-medium">Jednotlivé akcie</th>
-                </tr>
-              </thead>
-              <tbody className="[&_td]:py-3 [&_td]:px-4 [&_td]:align-top">
-                {([
+          {/* Mobil (9. 12. 2026): karty místo tabulky 46rem – na telefonu byl vidět jen půl sloupce ETF a akcie vůbec. */}
+          {(() => {
+            const BODY = [
                   ['Diverzifikace', 'Hotová – stovky až tisíce firem v jednom nákupu', 'Musíte si ji poskládat sami z desítek titulů'],
                   ['Riziko krachu jedné firmy', 'Rozpuštěné, jeden bankrot skoro nepocítíte', 'Koncentrované, může smazat velkou část portfolia'],
                   ['Čas a znalosti', 'Minimální – kup a drž', 'Vysoké – analýza firem, sledování, rozhodování'],
-                  ['Poplatky', 'Roční TER 0,05–0,22 % u širokých fondů', 'Bez TER, ale poplatek za každý obchod zvlášť'],
-                  ['Daně v ČR', 'Časový test 3 roky nebo 100 000 Kč/rok', 'Stejná pravidla, ale dividendy řešíte u každé firmy'],
+                  ['Poplatky', 'Roční TER 0,05–0,22 % u širokých fondů', 'Bez TER, ale poplatek za každý obchod zvlášť'],
+                  ['Daně v ČR', 'Časový test 3 roky nebo 100 000 Kč/rok', 'Stejná pravidla, ale dividendy řešíte u každé firmy'],
                   ['Šance překonat trh', 'Získáte přesně tržní výnos (mínus malý poplatek)', 'Vysoká šance zaostat – většina akcií zaostává'],
                   ['Emoce', 'Nuda pomáhá – míň důvodů panikařit', 'Velké výkyvy svádějí k prodeji ve špatnou chvíli'],
-                ] as [string, string, string][]).map(([label, etf, stock]) => (
-                  <tr key={label} className="border-b border-slate-100 last:border-0">
-                    <td className="font-medium text-slate-900">{label}</td>
-                    <td className="text-slate-600">{etf}</td>
-                    <td className="text-slate-600">{stock}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                ] as [string, string, string][];
+            return (
+              <>
+                <ul className="md:hidden space-y-3">
+                  {BODY.map(([label, etf, stock]) => (
+                    <li key={label} className="rounded-xl border border-slate-200 bg-white p-4">
+                      <p className="font-semibold text-slate-900">{label}</p>
+                      <dl className="mt-2 space-y-2 text-sm">
+                        <div><dt className="text-xs font-medium uppercase tracking-wide text-teal-700">Široký ETF</dt><dd className="text-slate-700">{etf}</dd></div>
+                        <div><dt className="text-xs font-medium uppercase tracking-wide text-slate-500">Jednotlivé akcie</dt><dd className="text-slate-700">{stock}</dd></div>
+                      </dl>
+                    </li>
+                  ))}
+                </ul>
+                <div className="hidden md:block rounded-xl border border-slate-200 bg-white overflow-x-auto">
+                  <table className="w-full min-w-[46rem] text-sm">
+                    <thead>
+                      <tr className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wide border-b border-slate-200">
+                        <th className="py-3 px-4 text-left font-medium">Vlastnost</th>
+                        <th className="py-3 px-4 text-left font-medium">Široký ETF</th>
+                        <th className="py-3 px-4 text-left font-medium">Jednotlivé akcie</th>
+                      </tr>
+                    </thead>
+                    <tbody className="[&_td]:py-3 [&_td]:px-4 [&_td]:align-top">
+                      {BODY.map(([label, etf, stock]) => (
+                        <tr key={label} className="border-b border-slate-100 last:border-0">
+                          <td className="font-medium text-slate-900">{label}</td>
+                          <td className="text-slate-600">{etf}</td>
+                          <td className="text-slate-600">{stock}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            );
+          })()}
           <p className="mt-3 text-sm text-slate-500 leading-relaxed max-w-3xl">
             <Info className="inline w-4 h-4 text-slate-400 mr-1 -mt-0.5" />
             Pravidla zdanění jsou pro ETF i akcie v Česku shodná – rozebírá je{' '}
@@ -363,7 +382,7 @@ export default async function EtfVsAkciePage() {
               <p className="font-semibold text-slate-900">Akcie mají místo, když…</p>
               <ul className="mt-3 space-y-2 text-sm">
                 <li className="flex items-start gap-2 text-slate-600"><CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" /> Investování vás baví a máte čas firmy sledovat.</li>
-                <li className="flex items-start gap-2 text-slate-600"><CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" /> Jde o menší „satelit“ (klidně 10–20 %), ne o základ portfolia.</li>
+                <li className="flex items-start gap-2 text-slate-600"><CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" /> Jde o menší „satelit“ (klidně 10–20 %), ne o základ portfolia.</li>
                 <li className="flex items-start gap-2 text-slate-600"><CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" /> Rozumíte tomu, co kupujete, a unesete výkyvy i ztrátu.</li>
                 <li className="flex items-start gap-2 text-slate-600"><CheckCircle2 className="w-4 h-4 text-teal-600 shrink-0 mt-0.5" /> Jádro už máte pokryté širokým ETF.</li>
               </ul>
@@ -382,7 +401,7 @@ export default async function EtfVsAkciePage() {
           <p className="mt-3 text-sm text-slate-500 leading-relaxed max-w-3xl">
             <Info className="inline w-4 h-4 text-slate-400 mr-1 -mt-0.5" />
             Osvědčený kompromis je strategie <strong className="text-slate-700">„jádro a satelit“</strong>: pevné
-            jádro tvoří široký ETF (80–90 % portfolia) a menší satelit jsou vlastní akcie nebo tematické sázky.
+            jádro tvoří široký ETF (80–90 % portfolia) a menší satelit jsou vlastní akcie nebo tematické sázky.
             Jak jádro poskládat, ukazují{' '}
             <Link href="/portfolio-strategie" className="text-teal-700 hover:underline">modelová portfolia</Link>.
           </p>

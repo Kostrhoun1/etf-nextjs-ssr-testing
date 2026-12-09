@@ -31,7 +31,7 @@ const fmtCZK = (amount: number) =>
     maximumFractionDigits: 0,
   }).format(amount);
 
-/* Popisky osy: nezlomitelné mezery (U+00A0) – recharts jinak „1,5 mil. Kč“ láme na dva řádky. */
+/* Popisky osy: nezlomitelné mezery (U+00A0) – recharts jinak „1,5 mil. Kč“ láme na dva řádky. */
 const fmtCompact = (v: number) => {
   if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1).replace('.', ',')}\u00a0mil.\u00a0Kč`;
   if (v >= 1_000) return `${Math.round(v / 1000)}\u00a0tis.\u00a0Kč`;
@@ -122,7 +122,7 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: Array<{
 
 export default function HypotecniKalkulackaWidget() {
   // Výchozí hodnoty 1:1 z původní komponenty MortgageCalculator.tsx
-  // null = prázdné / nedopsané pole → výsledek „—“. Sazba „4,9“ = 4,9 % (dřív 49 % a splátka 147 001 Kč).
+  // null = prázdné / nedopsané pole → výsledek „—“. Sazba „4,9“ = 4,9 % (dřív 49 % a splátka 147 001 Kč).
   const [propertyValueV, setPropertyValue] = useState<number | null>(4500000);
   const [loanAmountV, setLoanAmount] = useState<number | null>(3600000);
   const [interestRateV, setInterestRate] = useState<number | null>(5.5);
@@ -184,7 +184,7 @@ export default function HypotecniKalkulackaWidget() {
           Parametry hypotéky
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* Dřív se při změně ceny úvěr sám přepsal na 80 % – během psaní (mezistav „600 000“ cestou
+          {/* Dřív se při změně ceny úvěr sám přepsal na 80 % – během psaní (mezistav „600 000“ cestou
               k „6 000 000“) tak uživateli zmizela zadaná výše úvěru. Teď jen varování níže. */}
           <CisloPole
             id="propertyValue"
@@ -250,11 +250,11 @@ export default function HypotecniKalkulackaWidget() {
             </span>
             <div>
               <p className="text-xs text-slate-500 inline-flex items-center gap-1">
-                <InfoTip label="LTV (loan-to-value) = poměr úvěru k ceně nemovitosti. Banky obvykle půjčí maximálně 80–90 % ceny.">
+                <InfoTip label="LTV (loan-to-value) = poměr úvěru k ceně nemovitosti. Banky obvykle půjčí maximálně 80–90 % ceny.">
                   Poměr úvěru k ceně
                 </InfoTip>
               </p>
-              <p className="font-semibold text-slate-900 tabular-nums">{vstupyOk ? `${ltv.toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} %` : '—'}</p>
+              <p className="font-semibold text-slate-900 tabular-nums">{vstupyOk ? `${ltv.toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} %` : '—'}</p>
             </div>
           </div>
         </div>
@@ -279,7 +279,7 @@ export default function HypotecniKalkulackaWidget() {
             <div className="flex items-start gap-2.5">
               <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
               <p className="text-sm text-amber-900/80">
-                Poměr úvěru k ceně přesahuje 90 %. Banky obvykle vyžadují alespoň 10–20 % vlastních zdrojů a vyšší poměr znamená přísnější podmínky i sazbu.
+                Poměr úvěru k ceně přesahuje 90 %. Banky obvykle vyžadují alespoň 10–20 % vlastních zdrojů a vyšší poměr znamená přísnější podmínky i sazbu.
               </p>
             </div>
           </div>
@@ -411,11 +411,11 @@ export default function HypotecniKalkulackaWidget() {
             <table className="w-full text-xs">
               <thead className="bg-slate-50 text-slate-600 sticky top-0">
                 <tr>
-                  <th className="px-3 py-2 text-left font-medium">Měsíc</th>
-                  <th className="px-3 py-2 text-right font-medium">Splátka</th>
-                  <th className="px-3 py-2 text-right font-medium">Úrok</th>
-                  <th className="px-3 py-2 text-right font-medium">Jistina</th>
-                  <th className="px-3 py-2 text-right font-medium">Zbývá dluh</th>
+                  <th className="px-2 sm:px-3 py-2 text-left font-medium">Měsíc</th>
+                  <th className="hidden sm:table-cell px-2 sm:px-3 py-2 text-right font-medium">Splátka</th>
+                  <th className="px-2 sm:px-3 py-2 text-right font-medium">Úrok</th>
+                  <th className="px-2 sm:px-3 py-2 text-right font-medium">Jistina</th>
+                  <th className="px-2 sm:px-3 py-2 text-right font-medium">Zbývá dluh</th>
                 </tr>
               </thead>
               <tbody>
@@ -424,22 +424,22 @@ export default function HypotecniKalkulackaWidget() {
                     key={item.month}
                     className={index % 12 === 0 ? 'bg-teal-50/40' : 'hover:bg-slate-50'}
                   >
-                    <td className="px-3 py-1.5 font-medium text-slate-700">
+                    <td className="px-2 sm:px-3 py-1.5 font-medium text-slate-700">
                       {index % 12 === 0 && (
-                        <span className="text-teal-700 font-semibold">Rok {Math.floor(index / 12) + 1}</span>
+                        <span className="whitespace-nowrap text-teal-700 font-semibold">Rok {Math.floor(index / 12) + 1}</span>
                       )}
-                      <span className="block text-[11px] text-slate-400">měsíc {item.month}</span>
+                      <span className="block whitespace-nowrap text-[11px] text-slate-400">měsíc {item.month}</span>
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums text-slate-700">
+                    <td className="hidden sm:table-cell px-2 sm:px-3 py-1.5 text-right tabular-nums text-slate-700">
                       {fmtCZK(Math.round(item.monthlyPayment))}
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums text-red-600">
+                    <td className="px-2 sm:px-3 py-1.5 text-right tabular-nums text-red-600">
                       {fmtCZK(Math.round(item.interestPayment))}
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums text-emerald-600">
+                    <td className="px-2 sm:px-3 py-1.5 text-right tabular-nums text-emerald-600">
                       {fmtCZK(Math.round(item.principalPayment))}
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums text-slate-700">
+                    <td className="px-2 sm:px-3 py-1.5 text-right tabular-nums text-slate-700">
                       {fmtCZK(Math.round(item.remainingDebt))}
                     </td>
                   </tr>
@@ -461,7 +461,7 @@ export default function HypotecniKalkulackaWidget() {
             <Home className="w-4 h-4" /> Co si z toho odnést
           </p>
           <p className="mt-3 text-sm md:text-base text-teal-50 leading-relaxed">
-            Při úvěru {fmtCZK(loanAmount)}, sazbě {interestRate.toLocaleString('cs-CZ')} % a splatnosti{' '}
+            Při úvěru {fmtCZK(loanAmount)}, sazbě {interestRate.toLocaleString('cs-CZ')} % a splatnosti{' '}
             {loanPeriod} {loanPeriod === 1 ? 'rok' : loanPeriod >= 2 && loanPeriod <= 4 ? 'roky' : 'let'} zaplatíte měsíčně{' '}
             <strong className="font-semibold">{fmtCZK(Math.round(summary.monthlyPayment))}</strong> a celkem
             bance vrátíte <strong className="font-semibold">{fmtCZK(Math.round(summary.totalPayments))}</strong>.

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/cisty-plat' },
   title: titulek('Kalkulačka čisté mzdy 2026: výpočet čistého platu z hrubého'),
   description:
-    'Spočítejte si čistou mzdu z hrubé podle pravidel pro rok 2026 – pojistné, daň 15/23 %, sleva na poplatníka i na děti. Včetně nákladů zaměstnavatele.',
+    'Spočítejte si čistou mzdu z hrubé podle pravidel pro rok 2026 – pojistné, daň 15/23 %, sleva na poplatníka i na děti. Včetně nákladů zaměstnavatele.',
 };
 
 export default async function CistyPlatPreview() {
@@ -27,27 +27,27 @@ export default async function CistyPlatPreview() {
   const faqs = [
     {
       q: 'Jak se počítá čistá mzda v roce 2026?',
-      a: 'Z hrubé mzdy se nejdřív strhne pojistné zaměstnance – sociální 7,1 % a zdravotní 4,5 % (dohromady 11,6 %). Z hrubé mzdy se dále spočítá daň z příjmů sazbou 15 % (u vysokých příjmů 23 % nad limit). Od daně se odečtou slevy, hlavně sleva na poplatníka 2 570 Kč měsíčně. Čistá mzda = hrubá mzda − pojistné − daň po slevách.',
+      a: 'Z hrubé mzdy se nejdřív strhne pojistné zaměstnance – sociální 7,1 % a zdravotní 4,5 % (dohromady 11,6 %). Z hrubé mzdy se dále spočítá daň z příjmů sazbou 15 % (u vysokých příjmů 23 % nad limit). Od daně se odečtou slevy, hlavně sleva na poplatníka 2 570 Kč měsíčně. Čistá mzda = hrubá mzda − pojistné − daň po slevách.',
     },
     {
       q: 'Jaké jsou sazby pojistného a daně pro rok 2026?',
-      a: 'Zaměstnanec odvádí sociální pojištění 7,1 % (6,5 % důchodové + 0,6 % nemocenské) a zdravotní pojištění 4,5 %. Daň z příjmů je 15 %, u části příjmu nad 146 901 Kč měsíčně (36násobek průměrné mzdy ročně) je sazba 23 %. Základní sleva na poplatníka je 2 570 Kč měsíčně, tedy 30 840 Kč ročně.',
+      a: 'Zaměstnanec odvádí sociální pojištění 7,1 % (6,5 % důchodové + 0,6 % nemocenské) a zdravotní pojištění 4,5 %. Daň z příjmů je 15 %, u části příjmu nad 146 901 Kč měsíčně (36násobek průměrné mzdy ročně) je sazba 23 %. Základní sleva na poplatníka je 2 570 Kč měsíčně, tedy 30 840 Kč ročně.',
     },
     {
       q: 'Co je sleva na poplatníka a jak funguje?',
-      a: 'Sleva na poplatníka je 2 570 Kč měsíčně (30 840 Kč ročně) a náleží každému zaměstnanci. Odečítá se přímo z vypočtené daně, ne ze základu daně. Pokud je sleva vyšší než daň, daň vyjde nula – peníze se ale nevracejí zpět nad rámec daně.',
+      a: 'Sleva na poplatníka je 2 570 Kč měsíčně (30 840 Kč ročně) a náleží každému zaměstnanci. Odečítá se přímo z vypočtené daně, ne ze základu daně. Pokud je sleva vyšší než daň, daň vyjde nula – peníze se ale nevracejí zpět nad rámec daně.',
     },
     {
       q: 'Jak velké jsou slevy na děti v roce 2026?',
-      a: 'Daňové zvýhodnění na děti je progresivní podle pořadí dítěte: 1 267 Kč měsíčně na 1. dítě, 1 860 Kč na 2. dítě a 2 320 Kč na 3. a každé další dítě. Tyto částky se odečítají od daně a mohou daň snížit i pod nulu (vzniká daňový bonus).',
+      a: 'Daňové zvýhodnění na děti je progresivní podle pořadí dítěte: 1 267 Kč měsíčně na 1. dítě, 1 860 Kč na 2. dítě a 2 320 Kč na 3. a každé další dítě. Tyto částky se odečítají od daně a mohou daň snížit i pod nulu (vzniká daňový bonus).',
     },
     {
       q: 'Kolik stojí moje pracovní místo zaměstnavatele?',
-      a: 'Zaměstnavatel platí nad rámec vaší hrubé mzdy ještě pojistné: 24,8 % na sociální a 9 % na zdravotní pojištění, dohromady 33,8 %. U hrubé mzdy 45 000 Kč tak celkové náklady zaměstnavatele činí zhruba 60 210 Kč měsíčně.',
+      a: 'Zaměstnavatel platí nad rámec vaší hrubé mzdy ještě pojistné: 24,8 % na sociální a 9 % na zdravotní pojištění, dohromady 33,8 %. U hrubé mzdy 45 000 Kč tak celkové náklady zaměstnavatele činí zhruba 60 210 Kč měsíčně.',
     },
     {
       q: 'Co je superhrubá mzda a platí ještě?',
-      a: 'Superhrubá mzda byla zrušena k 1. 1. 2021. Dříve se z ní (hrubá mzda navýšená o pojistné zaměstnavatele) počítala daň. Od roku 2021 se daň počítá přímo z hrubé mzdy sazbou 15 %, což zaměstnancům zvýšilo čistou mzdu.',
+      a: 'Superhrubá mzda byla zrušena k 1. 1. 2021. Dříve se z ní (hrubá mzda navýšená o pojistné zaměstnavatele) počítala daň. Od roku 2021 se daň počítá přímo z hrubé mzdy sazbou 15 %, což zaměstnancům zvýšilo čistou mzdu.',
     },
   ];
   const faqSchema = {
@@ -127,19 +127,19 @@ export default async function CistyPlatPreview() {
 
               {/* Mini-metriky – fixní sazby 2026 */}
               <div className="mt-6 md:mt-0 md:w-72 shrink-0 grid grid-cols-3 md:grid-cols-1 gap-2.5">
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Pojistné zaměstnance</p>
-                  <p className="text-lg font-bold tabular-nums">11,6 %</p>
-                  <p className="text-xs text-slate-400">sociální 7,1 % + zdravotní 4,5 %</p>
+                  <p className="text-lg font-bold tabular-nums">11,6 %</p>
+                  <p className="text-xs text-slate-400">sociální 7,1 % + zdravotní 4,5 %</p>
                 </div>
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Daň z příjmů</p>
-                  <p className="text-lg font-bold tabular-nums">15 / 23 %</p>
+                  <p className="text-lg font-bold tabular-nums whitespace-nowrap">15/23 %</p>
                   <p className="text-xs text-slate-400">vyšší sazba nad limit</p>
                 </div>
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Sleva na poplatníka</p>
-                  <p className="text-lg font-bold tabular-nums text-emerald-400">2 570 Kč</p>
+                  <p className="text-lg font-bold tabular-nums text-emerald-400">2 570 Kč</p>
                   <p className="text-xs text-slate-400">měsíčně</p>
                 </div>
               </div>
@@ -164,8 +164,8 @@ export default async function CistyPlatPreview() {
             </p>
             <ol className="mt-5 grid sm:grid-cols-3 gap-3">
               {([
-                [Receipt, '1. Pojistné', 'Z hrubé mzdy se strhne sociální 7,1 % a zdravotní 4,5 % pojištění zaměstnance.'],
-                [BadgePercent, '2. Daň po slevách', 'Z hrubé mzdy se spočítá daň 15 % a od ní se odečtou slevy (na poplatníka, na děti).'],
+                [Receipt, '1. Pojistné', 'Z hrubé mzdy se strhne sociální 7,1 % a zdravotní 4,5 % pojištění zaměstnance.'],
+                [BadgePercent, '2. Daň po slevách', 'Z hrubé mzdy se spočítá daň 15 % a od ní se odečtou slevy (na poplatníka, na děti).'],
                 [Wallet, '3. Čistá mzda', 'Co zbude po pojistném a dani po slevách, je vaše čistá mzda na účet.'],
               ] as [typeof Receipt, string, string][]).map(([Icon, t, d]) => (
                 <li key={t} className="rounded-lg bg-slate-50 p-3">
@@ -189,10 +189,10 @@ export default async function CistyPlatPreview() {
           <div className="rounded-lg border border-slate-200 bg-white p-5 md:p-6">
             <div className="grid sm:grid-cols-2 gap-3">
               {([
-                [Receipt, 'Sociální pojištění (7,1 %)', 'Důchodové (6,5 %) a nemocenské (0,6 %) pojištění. Z něj se platí starobní důchody a nemocenská.'],
-                [Receipt, 'Zdravotní pojištění (4,5 %)', 'Platba do veřejného zdravotního pojištění. Pokrývá vaši zdravotní péči.'],
-                [BadgePercent, 'Sleva na poplatníka', 'Základní sleva 2 570 Kč měsíčně, kterou má každý zaměstnanec. Odečítá se přímo z daně.'],
-                [BadgePercent, 'Daňové zvýhodnění na děti', 'Progresivní sleva podle pořadí dítěte: 1 267 / 1 860 / 2 320 Kč měsíčně. Sníží daň, případně vznikne bonus.'],
+                [Receipt, 'Sociální pojištění (7,1 %)', 'Důchodové (6,5 %) a nemocenské (0,6 %) pojištění. Z něj se platí starobní důchody a nemocenská.'],
+                [Receipt, 'Zdravotní pojištění (4,5 %)', 'Platba do veřejného zdravotního pojištění. Pokrývá vaši zdravotní péči.'],
+                [BadgePercent, 'Sleva na poplatníka', 'Základní sleva 2 570 Kč měsíčně, kterou má každý zaměstnanec. Odečítá se přímo z daně.'],
+                [BadgePercent, 'Daňové zvýhodnění na děti', 'Progresivní sleva podle pořadí dítěte: 1 267 / 1 860 / 2 320 Kč měsíčně. Sníží daň, případně vznikne bonus.'],
               ] as [typeof Receipt, string, string][]).map(([Icon, t, d]) => (
                 <div key={t} className="rounded-lg bg-slate-50 p-4">
                   <span className="flex items-center justify-center w-9 h-9 rounded-lg bg-white text-teal-700 border border-slate-200 mb-3"><Icon className="w-4 h-4" /></span>
@@ -203,7 +203,7 @@ export default async function CistyPlatPreview() {
             </div>
             <p className="mt-4 text-sm text-slate-600 leading-relaxed">
               Kromě hrubé a čisté mzdy je dobré znát i{' '}
-              <InfoTip label="Celkové náklady zaměstnavatele = hrubá mzda + 24,8 % sociální + 9 % zdravotní pojištění, které platí zaměstnavatel navíc nad vaši hrubou mzdu.">
+              <InfoTip label="Celkové náklady zaměstnavatele = hrubá mzda + 24,8 % sociální + 9 % zdravotní pojištění, které platí zaměstnavatel navíc nad vaši hrubou mzdu.">
                 náklady zaměstnavatele
               </InfoTip>
               {' '}– kolik vaše místo reálně stojí firmu. Tu částku vidíte ve výsledku kalkulačky.

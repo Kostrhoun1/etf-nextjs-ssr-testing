@@ -36,7 +36,7 @@ const fmtCZK = (amount: number) =>
     maximumFractionDigits: 0,
   }).format(amount);
 
-/* Popisky osy: nezlomitelné mezery (U+00A0) – recharts jinak „1,5 mil. Kč“ láme na dva řádky. */
+/* Popisky osy: nezlomitelné mezery (U+00A0) – recharts jinak „1,5 mil. Kč“ láme na dva řádky. */
 const fmtCompact = (v: number) => {
   if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1).replace('.', ',')}\u00a0mil.\u00a0Kč`;
   if (v >= 1_000) return `${Math.round(v / 1000)}\u00a0tis.\u00a0Kč`;
@@ -124,7 +124,7 @@ function ChartTooltip({ active, payload }: { active?: boolean; payload?: Array<{
 
 export default function UverovaKalkulackaWidget() {
   // Výchozí hodnoty 1:1 z původní komponenty ConsumerLoanCalculator.tsx
-  // null = prázdné / nedopsané pole → výsledek „—“ (žádná tichá 0, žádné „4,9“ → 49 %).
+  // null = prázdné / nedopsané pole → výsledek „—“ (žádná tichá 0, žádné „4,9“ → 49 %).
   const [loanAmountV, setLoanAmount] = useState<number | null>(500000);
   const [interestRateV, setInterestRate] = useState<number | null>(8.5);
   const [loanPeriodV, setLoanPeriod] = useState<number | null>(5);
@@ -195,7 +195,7 @@ export default function UverovaKalkulackaWidget() {
             step="10000"
             onChange={setLoanAmount}
             suffix="Kč"
-            hint="Obvykle 50 000 – 2 000 000 Kč"
+            hint="Obvykle 50 000 – 2 000 000 Kč"
           />
           <CisloPole
             id="interestRate"
@@ -213,7 +213,7 @@ export default function UverovaKalkulackaWidget() {
             step="0.1"
             onChange={setInterestRate}
             suffix="%"
-            hint="Typicky 6 – 15 % ročně"
+            hint="Typicky 6 – 15 % ročně"
           />
           <CisloPole
             id="loanPeriod"
@@ -237,10 +237,10 @@ export default function UverovaKalkulackaWidget() {
                 <p className="font-semibold text-amber-800">Zkontrolujte zadané hodnoty</p>
                 <ul className="mt-1 space-y-0.5">
                   {(loanAmount < 50000 || loanAmount > 2000000) && (
-                    <li>Výše úvěru je mimo obvyklý rozsah 50 000 – 2 000 000 Kč.</li>
+                    <li>Výše úvěru je mimo obvyklý rozsah 50 000 – 2 000 000 Kč.</li>
                   )}
                   {(interestRate < 3 || interestRate > 25) && (
-                    <li>Úroková sazba je mimo obvyklý rozsah 3 – 25 % ročně.</li>
+                    <li>Úroková sazba je mimo obvyklý rozsah 3 – 25 % ročně.</li>
                   )}
                 </ul>
               </div>
@@ -292,7 +292,7 @@ export default function UverovaKalkulackaWidget() {
               <p className="text-sm text-slate-500">Poměr přeplatku</p>
             </div>
             <p className="text-xl font-bold text-slate-900 tabular-nums">
-              {summary.interestPercentage.toFixed(1).replace('.', ',')} %
+              {summary.interestPercentage.toFixed(1).replace('.', ',')} %
             </p>
             <p className="text-xs text-slate-400 mt-1">přeplatek v % z výše úvěru</p>
           </div>
@@ -381,7 +381,7 @@ export default function UverovaKalkulackaWidget() {
             <Wallet className="w-4 h-4" /> Co si z toho odnést
           </p>
           <p className="mt-3 text-sm md:text-base text-slate-200 leading-relaxed">
-            Za úvěr {fmtCZK(loanAmount)} při sazbě {interestRate.toLocaleString('cs-CZ')} % ročně na{' '}
+            Za úvěr {fmtCZK(loanAmount)} při sazbě {interestRate.toLocaleString('cs-CZ')} % ročně na{' '}
             {loanPeriod} {loanPeriod === 1 ? 'rok' : loanPeriod < 5 ? 'roky' : 'let'} celkem zaplatíte{' '}
             <strong className="font-semibold">{fmtCZK(summary.totalPayments)}</strong>. To, co vidíte
             jako přeplatek, je cena za to, že peníze máte hned – proto se vyplatí porovnávat{' '}
@@ -410,11 +410,11 @@ export default function UverovaKalkulackaWidget() {
             <table className="w-full text-xs">
               <thead className="bg-slate-50 text-slate-600 sticky top-0">
                 <tr>
-                  <th className="px-3 py-2 text-left font-medium">Měsíc</th>
-                  <th className="px-3 py-2 text-right font-medium">Splátka</th>
-                  <th className="px-3 py-2 text-right font-medium">Úrok</th>
-                  <th className="px-3 py-2 text-right font-medium">Jistina</th>
-                  <th className="px-3 py-2 text-right font-medium">Zůstatek</th>
+                  <th className="px-2 sm:px-3 py-2 text-left font-medium">Měsíc</th>
+                  <th className="hidden sm:table-cell px-2 sm:px-3 py-2 text-right font-medium">Splátka</th>
+                  <th className="px-2 sm:px-3 py-2 text-right font-medium">Úrok</th>
+                  <th className="px-2 sm:px-3 py-2 text-right font-medium">Jistina</th>
+                  <th className="px-2 sm:px-3 py-2 text-right font-medium">Zůstatek</th>
                 </tr>
               </thead>
               <tbody>
@@ -423,22 +423,22 @@ export default function UverovaKalkulackaWidget() {
                     key={item.month}
                     className={index % 12 === 0 ? 'bg-teal-50/40' : 'hover:bg-slate-50'}
                   >
-                    <td className="px-3 py-1.5 font-medium text-slate-700">
+                    <td className="px-2 sm:px-3 py-1.5 font-medium text-slate-700">
                       {index % 12 === 0 && (
-                        <span className="text-teal-700 font-semibold">Rok {Math.floor(index / 12) + 1}</span>
+                        <span className="whitespace-nowrap text-teal-700 font-semibold">Rok {Math.floor(index / 12) + 1}</span>
                       )}
-                      <span className="block text-[11px] text-slate-400">měsíc {item.month}</span>
+                      <span className="block whitespace-nowrap text-[11px] text-slate-400">měsíc {item.month}</span>
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums text-slate-700">
+                    <td className="hidden sm:table-cell px-2 sm:px-3 py-1.5 text-right tabular-nums text-slate-700">
                       {fmtCZK(Math.round(item.monthlyPayment))}
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums text-red-600">
+                    <td className="px-2 sm:px-3 py-1.5 text-right tabular-nums text-red-600">
                       {fmtCZK(Math.round(item.interestPayment))}
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums text-emerald-600">
+                    <td className="px-2 sm:px-3 py-1.5 text-right tabular-nums text-emerald-600">
                       {fmtCZK(Math.round(item.principalPayment))}
                     </td>
-                    <td className="px-3 py-1.5 text-right tabular-nums text-slate-700">
+                    <td className="px-2 sm:px-3 py-1.5 text-right tabular-nums text-slate-700">
                       {fmtCZK(Math.round(item.remainingDebt))}
                     </td>
                   </tr>

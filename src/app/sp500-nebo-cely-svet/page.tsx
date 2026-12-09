@@ -40,11 +40,11 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const pct = (v: number, d = 1) => `${v >= 0 ? '' : '−'}${Math.abs(v * 100).toLocaleString('cs-CZ', { minimumFractionDigits: d, maximumFractionDigits: d })} %`;
-const pctZ = (v: number, d = 1) => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toLocaleString('cs-CZ', { minimumFractionDigits: d, maximumFractionDigits: d })} %`;
+const pct = (v: number, d = 1) => `${v >= 0 ? '' : '−'}${Math.abs(v * 100).toLocaleString('cs-CZ', { minimumFractionDigits: d, maximumFractionDigits: d })} %`;
+const pctZ = (v: number, d = 1) => `${v >= 0 ? '+' : '−'}${Math.abs(v * 100).toLocaleString('cs-CZ', { minimumFractionDigits: d, maximumFractionDigits: d })} %`;
 /** Rozdíl výnosů v procentních bodech (ne v procentech). */
-const pb = (v: number, znam = false) => `${znam ? (v >= 0 ? '+' : '−') : v < 0 ? '−' : ''}${Math.abs(v * 100).toLocaleString('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} p. b.`;
-const kc = (v: number) => `${Math.round(v).toLocaleString('cs-CZ')} Kč`;
+const pb = (v: number, znam = false) => `${znam ? (v >= 0 ? '+' : '−') : v < 0 ? '−' : ''}${Math.abs(v * 100).toLocaleString('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} p. b.`;
+const kc = (v: number) => `${Math.round(v).toLocaleString('cs-CZ')} Kč`;
 
 const MESICE1 = ['leden', 'únor', 'březen', 'duben', 'květen', 'červen', 'červenec', 'srpen', 'září', 'říjen', 'listopad', 'prosinec'];
 const mesicRok = (iso: string) => `${MESICE1[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
@@ -125,7 +125,7 @@ function OknaTabulka({ okna, souper }: { okna: Okna[]; souper: string }) {
           {okna.map((o) => (
             <tr key={o.roky}>
               <td className="px-3 py-2">{o.roky} {tvar(o.roky, 'rok', 'roky', 'let')} <span className="text-xs text-slate-500">({o.celkem} období)</span></td>
-              <td className="px-3 py-2 text-right">{Math.round((100 * o.vyhraSp) / o.celkem)} %</td>
+              <td className="px-3 py-2 text-right">{Math.round((100 * o.vyhraSp) / o.celkem)} %</td>
               <td className="px-3 py-2 text-right">{pb(o.median, true)} ročně</td>
               <td className="px-3 py-2 text-right text-slate-600">{pb(o.p10, true)} až {pb(o.p90, true)}</td>
             </tr>
@@ -151,7 +151,7 @@ export default async function Sp500NeboSvet() {
   const faqs = d && sp && sv ? [
     { q: 'Je lepší investovat do S&P 500, nebo do celého světa?', a: `${sp.cagr > sv.cagr ? 'Od poloviny roku 2008 vyhrál S&P 500' : 'Od poloviny roku 2008 vyhrály akcie celého světa'}: S&P 500 vydělal v korunách ${pct(sp.cagr)} ročně, akcie celého světa ${pct(sv.cagr)}. ${sp.cagr > sv.cagr ? 'Neplatí to ale vždy' : 'A neplatilo to jen teď'} – v dekádě 2000–2009 ztrácel S&P 500 v korunách ${pct(Math.abs(d.dekada2000.sp500))} ročně a zbytek světa dopadl lépe (${pct(d.dekada2000.mimoUsa)} ročně). Kdo neumí předpovědět, který region povede příště, drží celý svět.` },
     { q: 'Proč byl propad v roce 2008 v korunách menší než v dolarech?', a: `Protože koruna v krizi oslabila – dolarová aktiva v Kč tím ztratila méně. Od poloviny 2008 byl nejhlubší propad S&P 500 v dolarech ${pct(d.usdPropad.sp500)}, v korunách jen ${pct(sp.maxPokles)}. Neplatí to vždy: když koruna posiluje, výsledek v Kč naopak zhorší.` },
-    { q: 'Kolik z celého světa tvoří USA?', a: `V indexech celého světa (FTSE All-World, MSCI ACWI) tvoří americké firmy zhruba ${usaPodil ?? 60} % – kdo drží celý svět, má tedy USA stejně jako hlavní část portfolia, jen ne celé.` },
+    { q: 'Kolik z celého světa tvoří USA?', a: `V indexech celého světa (FTSE All-World, MSCI ACWI) tvoří americké firmy zhruba ${usaPodil ?? 60} % – kdo drží celý svět, má tedy USA stejně jako hlavní část portfolia, jen ne celé.` },
   ] : [];
   const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 
@@ -192,7 +192,7 @@ export default async function Sp500NeboSvet() {
               <p className="font-semibold text-slate-900">Krátká odpověď</p>
               <p className="mt-1.5">
                 Od poloviny roku 2008 vydělal S&amp;P 500 v korunách <strong>{pct(sp.cagr)} ročně</strong>, akcie celého světa{' '}
-                <strong>{pct(sv.cagr)} ročně</strong>. Ze 100 000 Kč by bylo {kc(sp.konec)} proti {kc(sv.konec)}.{' '}
+                <strong>{pct(sv.cagr)} ročně</strong>. Ze 100 000 Kč by bylo {kc(sp.konec)} proti {kc(sv.konec)}.{' '}
                 {sp.cagr > sv.cagr ? 'Jenže' : 'A'} v dekádě <strong>2000–2009 ztrácel S&amp;P 500 v korunách {pct(Math.abs(d.dekada2000.sp500))} ročně</strong> a zbytek světa
                 na tom byl lépe. Která část světa povede příště, dopředu nikdo neví – proto evidence mluví spíš pro celý svět.
               </p>
@@ -203,8 +203,8 @@ export default async function Sp500NeboSvet() {
               className="mt-8"
               datum={new Date(d.posledniDen).toLocaleDateString('cs-CZ', { timeZone: 'UTC' })}
               radky={[
-                { co: 'S&P 500 (fond SPY) – ročně v Kč od 7/2008', hodnota: pct(sp.cagr), pozn: `ze 100 000 Kč ${kc(sp.konec)}` },
-                { co: 'Celý svět (fond VT) – ročně v Kč od 7/2008', hodnota: pct(sv.cagr), pozn: `ze 100 000 Kč ${kc(sv.konec)}` },
+                { co: 'S&P 500 (fond SPY) – ročně v Kč od 7/2008', hodnota: pct(sp.cagr), pozn: `ze 100 000 Kč ${kc(sp.konec)}` },
+                { co: 'Celý svět (fond VT) – ročně v Kč od 7/2008', hodnota: pct(sv.cagr), pozn: `ze 100 000 Kč ${kc(sv.konec)}` },
                 { co: 'Nejhlubší propad S&P 500 od 2008 (v Kč / v USD)', hodnota: `${pct(sp.maxPokles)} / ${pct(d.usdPropad.sp500)}` },
                 { co: 'S&P 500 v dekádě 2000–2009 (v Kč)', hodnota: `${pct(d.dekada2000.sp500)} ročně`, pozn: `svět mimo USA ${pct(d.dekada2000.mimoUsa)} ročně` },
               ]}
@@ -219,19 +219,19 @@ export default async function Sp500NeboSvet() {
             {/* Tabulka od 2008 */}
             <section className="mt-8">
               <h2 className="text-xl font-bold tracking-tight">Od roku 2008 v korunách</h2>
-              <p className="mt-1.5 text-sm text-slate-600">Investice 100 000 Kč v červenci 2008 (od té doby existuje celosvětový fond VT). Po poplatcích ETF, před daní, s ročním vyvažováním.</p>
+              <p className="mt-1.5 text-sm text-slate-600">Investice 100 000 Kč v červenci 2008 (od té doby existuje celosvětový fond VT). Po poplatcích ETF, před daní, s ročním vyvažováním.</p>
               <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200 bg-white">
-                <table className="w-full text-sm">
+                <table className="w-full text-[13px] sm:text-sm">
                   <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
-                    <tr><th className="px-4 py-2.5">Co</th><th className="px-4 py-2.5 text-right">Ročně</th><th className="px-4 py-2.5 text-right">Ze 100 000 Kč</th><th className="px-4 py-2.5 text-right">Nejhorší propad</th></tr>
+                    <tr><th className="px-2 sm:px-4 py-2.5">Co</th><th className="px-2 sm:px-4 py-2.5 text-right">Ročně</th><th className="px-2 sm:px-4 py-2.5 text-right">Ze 100 000 Kč</th><th className="px-2 sm:px-4 py-2.5 text-right">Nejhorší propad</th></tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 tabular-nums">
                     {d.od2008.map((r) => (
                       <tr key={r.id}>
-                        <td className="px-4 py-2.5 font-medium text-slate-900">{r.nazev}</td>
-                        <td className="px-4 py-2.5 text-right">{pct(r.cagr)}</td>
-                        <td className="px-4 py-2.5 text-right">{kc(r.konec)}</td>
-                        <td className="px-4 py-2.5 text-right text-red-700">{pct(r.maxPokles)}</td>
+                        <td className="px-2 sm:px-4 py-2.5 font-medium text-slate-900">{r.nazev}</td>
+                        <td className="px-2 sm:px-4 py-2.5 text-right">{pct(r.cagr)}</td>
+                        <td className="px-2 sm:px-4 py-2.5 text-right">{kc(r.konec)}</td>
+                        <td className="px-2 sm:px-4 py-2.5 text-right text-red-700">{pct(r.maxPokles)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -259,7 +259,7 @@ export default async function Sp500NeboSvet() {
                 </li>
                 <li className="rounded-lg border border-slate-200 bg-white p-4">
                   <strong>S&amp;P 500 proti světu mimo USA (od 2000):</strong> S&amp;P 500 byl lepší v{' '}
-                  <strong>{d.okna10MimoUsa.vyhra} z {d.okna10MimoUsa.celkem}</strong> období ({Math.round((100 * d.okna10MimoUsa.vyhra) / d.okna10MimoUsa.celkem)} %).
+                  <strong>{d.okna10MimoUsa.vyhra} z {d.okna10MimoUsa.celkem}</strong> období ({Math.round((100 * d.okna10MimoUsa.vyhra) / d.okna10MimoUsa.celkem)} %).
                   Rozdíl ale kolísal od {pb(d.okna10MimoUsa.min, true)} do {pb(d.okna10MimoUsa.max, true)} ročně – kdo začal v roce 2000, dopadl s USA
                   hůř než se zbytkem světa ({pct(d.dekada2000.sp500)} vs. {pct(d.dekada2000.mimoUsa)} ročně za 2000–2009).
                 </li>
@@ -280,7 +280,7 @@ export default async function Sp500NeboSvet() {
                         <td className="px-4 py-1.5">{r.rok}</td>
                         <td className={`px-4 py-1.5 text-right ${r.sp500 < 0 ? 'text-red-700' : ''}`}>{pctZ(r.sp500)}</td>
                         <td className={`px-4 py-1.5 text-right ${r.svet < 0 ? 'text-red-700' : ''}`}>{pctZ(r.svet)}</td>
-                        <td className="px-4 py-1.5 text-right text-slate-600">{r.sp500 >= r.svet ? 'S&P 500' : 'svět'}</td>
+                        <td className="px-4 py-1.5 text-right text-slate-600">{r.sp500 >= r.svet ? 'S&P\u00a0500' : 'svět'}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -303,15 +303,15 @@ export default async function Sp500NeboSvet() {
                     <div key={f.isin} className="rounded-xl border border-slate-200 bg-white p-4 text-sm">
                       <p className="font-semibold text-slate-900"><Link href={`/etf/${f.isin}`} className="hover:text-teal-700">{f.ticker}</Link> <span className="font-normal text-slate-500">· TER {pct(f.ter, 2)}</span></p>
                       <p className="mt-2 text-xs uppercase tracking-wide text-slate-500">Země</p>
-                      <ul className="mt-1 space-y-0.5 tabular-nums">{f.zeme.slice(0, 4).map(([n, w]) => <li key={n} className="flex justify-between"><span>{ZEME_CS[n] ?? n}</span><span>{w.toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} %</span></li>)}</ul>
+                      <ul className="mt-1 space-y-0.5 tabular-nums">{f.zeme.slice(0, 4).map(([n, w]) => <li key={n} className="flex justify-between"><span>{ZEME_CS[n] ?? n}</span><span>{w.toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} %</span></li>)}</ul>
                       <p className="mt-2 text-xs uppercase tracking-wide text-slate-500">Odvětví</p>
-                      <ul className="mt-1 space-y-0.5 tabular-nums">{f.sektory.slice(0, 4).map(([n, w]) => <li key={n} className="flex justify-between"><span>{ceskySektor(n)}</span><span>{w.toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} %</span></li>)}</ul>
+                      <ul className="mt-1 space-y-0.5 tabular-nums">{f.sektory.slice(0, 4).map(([n, w]) => <li key={n} className="flex justify-between"><span>{ceskySektor(n)}</span><span>{w.toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} %</span></li>)}</ul>
                     </div>
                   ))}
                 </div>
                 <p className="mt-2 text-xs text-slate-500" data-slozeni-k={h.slozeni.map((f) => f.datum ?? '').join(',')}>{slozeniK(h.slozeni)} Odvětví podle klasifikace zdroje dat, ne GICS – podíly se proto mohou lišit od údajů emitentů indexů.</p>
                 <p className="mt-3 text-[15px] text-slate-700 leading-relaxed">
-                  Volba tedy není „USA, nebo ne“. Kdo kupuje celý svět, má v USA zhruba {h.slozeni[1].zeme.find(([n]) => n === 'United States')?.[1].toLocaleString('cs-CZ', { maximumFractionDigits: 0 }) ?? '60'} % peněz.
+                  Volba tedy není „USA, nebo ne“. Kdo kupuje celý svět, má v USA zhruba {h.slozeni[1].zeme.find(([n]) => n === 'United States')?.[1].toLocaleString('cs-CZ', { maximumFractionDigits: 0 }) ?? '60'} % peněz.
                   Rozhoduje, jestli zbytek – Japonsko, Evropa, Tchaj-wan, Indie a další – chcete mít, nebo ne.
                 </p>
               </section>
@@ -321,18 +321,18 @@ export default async function Sp500NeboSvet() {
               <h2 className="text-xl font-bold tracking-tight">Výnosy za různě dlouhá období</h2>
               <p className="mt-1.5 text-sm text-slate-600">Průměrný roční výnos do {new Date(h.posledniDen).toLocaleDateString('cs-CZ', { timeZone: 'UTC' })}. Po poplatcích fondů, před daní.</p>
               <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200 bg-white">
-                <table className="w-full text-sm tabular-nums">
+                <table className="w-full text-[13px] sm:text-sm tabular-nums">
                   <thead className="bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
-                    <tr><th className="px-3 py-2.5">Posledních</th><th className="px-3 py-2.5 text-right">S&amp;P 500 v Kč</th><th className="px-3 py-2.5 text-right">Svět v Kč</th><th className="px-3 py-2.5 text-right">S&amp;P 500 v USD</th><th className="px-3 py-2.5 text-right">Svět v USD</th></tr>
+                    <tr><th className="px-1.5 sm:px-1.5 sm:px-3 py-2.5">Posledních</th><th className="px-1.5 sm:px-1.5 sm:px-3 py-2.5 text-right">S&amp;P 500 v Kč</th><th className="px-1.5 sm:px-1.5 sm:px-3 py-2.5 text-right">Svět v Kč</th><th className="px-1.5 sm:px-1.5 sm:px-3 py-2.5 text-right">S&amp;P 500 v USD</th><th className="px-1.5 sm:px-1.5 sm:px-3 py-2.5 text-right">Svět v USD</th></tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {h.obdobi.filter((o) => o.svet).map((o) => (
                       <tr key={o.roky}>
-                        <td className="px-3 py-2">{o.roky} {tvar(o.roky, 'rok', 'roky', 'let')}</td>
-                        <td className="px-3 py-2 text-right font-medium">{pct(o.sp.czk)}</td>
-                        <td className="px-3 py-2 text-right font-medium">{pct(o.svet!.czk)}</td>
-                        <td className="px-3 py-2 text-right text-slate-600">{pct(o.sp.usd)}</td>
-                        <td className="px-3 py-2 text-right text-slate-600">{pct(o.svet!.usd)}</td>
+                        <td className="px-1.5 sm:px-3 py-2">{o.roky} {tvar(o.roky, 'rok', 'roky', 'let')}</td>
+                        <td className="px-1.5 sm:px-3 py-2 text-right font-medium">{pct(o.sp.czk)}</td>
+                        <td className="px-1.5 sm:px-3 py-2 text-right font-medium">{pct(o.svet!.czk)}</td>
+                        <td className="px-1.5 sm:px-3 py-2 text-right text-slate-600">{pct(o.sp.usd)}</td>
+                        <td className="px-1.5 sm:px-3 py-2 text-right text-slate-600">{pct(o.svet!.usd)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -372,7 +372,7 @@ export default async function Sp500NeboSvet() {
               </div>
               <p className="mt-2 text-xs text-slate-500">Denní hodnoty s reinvesticí dividend. „Návrat“ = od vrcholu do dne, kdy hodnota poprvé znovu dosáhla vrcholu.</p>
               {(() => {
-                // Kolo 7: nejhlubší propad za CELOU řadu od 2000 (z dat), ne jen dno okna 2000–2003 (−61 %) – stejně jako /kolik-vydelaly-etf.
+                // Kolo 7: nejhlubší propad za CELOU řadu od 2000 (z dat), ne jen dno okna 2000–2003 (−61 %) – stejně jako /kolik-vydelaly-etf.
                 const mp = h.maxPropadSpKc;
                 const cov = h.krize.find((k) => k.id === 'covid');
                 const covC = cov?.rady.find((x) => x.id === 'sp' && x.mena === 'CZK'), covU = cov?.rady.find((x) => x.id === 'sp' && x.mena === 'USD');
@@ -413,7 +413,7 @@ export default async function Sp500NeboSvet() {
               )}
               <p className="mt-3 text-[15px] text-slate-700 leading-relaxed">
                 {(() => { const o10 = h.oknaSvet.find((o) => o.roky === 10); return o10 ? <>V desetiletých obdobích od roku 2008 vedl S&amp;P 500 proti celému světu
-                v {Math.round((100 * o10.vyhraSp) / o10.celkem)} % případů. Je to ale období, které začíná těsně před finanční krizí a pokrývá jedinou éru
+                v {Math.round((100 * o10.vyhraSp) / o10.celkem)} % případů. Je to ale období, které začíná těsně před finanční krizí a pokrývá jedinou éru
                 amerických technologických firem. </> : null; })()}
                 {(() => { const o1 = h.oknaMimoUsa.find((o) => o.roky === 1), o10 = h.oknaMimoUsa.find((o) => o.roky === 10); return o1 && o10 ? <>Delší srovnání se světem mimo USA ukazuje, že rozdíl umí být velký oběma směry: v jednotlivých letech od {pb(o1.min, true)} do {pb(o1.max, true)},
                 a i v desetiletých obdobích od {pb(o10.min, true)} do {pb(o10.max, true)} ročně.</> : null; })()}
@@ -440,7 +440,7 @@ export default async function Sp500NeboSvet() {
                 <h2 className="text-xl font-bold tracking-tight">Čím to koupit: nejlevnější velké fondy</h2>
                 <p className="mt-1.5 text-[15px] text-slate-700 leading-relaxed">
                   Poplatek fondu (TER) se odečítá každý rok z výnosu. Rozdíl mezi nejlevnějším a dražším fondem na stejný index bývá desetiny procenta
-                  ročně – za 20 let to dělá znatelnou částku. Fondy nad 500 mil. € bez měnového zajištění{denFondu ? `, data k ${denFondu.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' })}` : ''}:
+                  ročně – za 20 let to dělá znatelnou částku. Fondy nad 500 mil. € bez měnového zajištění{denFondu ? `, data k ${denFondu.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' })}` : ''}:
                 </p>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   {([['S&P 500', h.levne.sp], ['Celý svět (FTSE All-World)', h.levne.svet]] as const).map(([nadpis, fondy]) => (
@@ -450,7 +450,7 @@ export default async function Sp500NeboSvet() {
                         {fondy.map((f) => (
                           <li key={f.isin} className="flex items-baseline justify-between gap-3 py-1.5">
                             <Link href={`/etf/${f.isin}`} className="min-w-0 truncate text-slate-800 hover:text-teal-700"><span className="font-medium">{f.ticker || f.isin}</span> <span className="text-slate-500">{f.dist === 'Distributing' ? 'distribuční' : f.dist === 'Accumulating' ? 'akumulační' : ''}</span></Link>
-                            <span className="shrink-0 tabular-nums text-slate-700">TER {pct(f.ter, 2)} · {f.velikostMld.toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} mld. €</span>
+                            <span className="shrink-0 tabular-nums text-slate-700">TER {pct(f.ter, 2)} · {f.velikostMld.toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} mld. €</span>
                           </li>
                         ))}
                       </ul>
@@ -466,8 +466,8 @@ export default async function Sp500NeboSvet() {
             <section className="mt-8 text-[15px] text-slate-700 leading-relaxed space-y-3">
               <h2 className="text-xl font-bold tracking-tight text-slate-900">Co si z toho vzít</h2>
               <p>
-                <strong>Celý svět není sázka proti USA.</strong> Americké firmy tvoří v celosvětových indexech zhruba 60–65 %. Rozdíl je ve zbylých
-                40 % – Evropa, Japonsko, rozvíjející se trhy. Ty v posledních letech brzdily, v dekádě 2000–2009 naopak táhly.
+                <strong>Celý svět není sázka proti USA.</strong> Americké firmy tvoří v celosvětových indexech zhruba 60–65 %. Rozdíl je ve zbylých
+                40 % – Evropa, Japonsko, rozvíjející se trhy. Ty v posledních letech brzdily, v dekádě 2000–2009 naopak táhly.
               </p>
               <p>
                 <strong>Minulý vítěz není záruka.</strong> {sp.cagr > sv.cagr ? 'Poslední roky patřily USA; v dekádě 2000–2009 to bylo obráceně.' : 'Poslední roky ani dekáda 2000–2009 USA nepřály – ale ani to neříká nic o budoucnosti.'} Data neříkají,
@@ -511,8 +511,8 @@ export default async function Sp500NeboSvet() {
               <p className="mt-1">
                 Data: ETF SPY (S&amp;P 500), VT (celý svět, index FTSE Global All Cap, od 6/2008) a fond VGTSX (svět mimo USA) – denní ceny s reinvesticí dividend,
                 po poplatcích fondů, před daní. Převod do korun denním kurzem. Ověřeno: roční výnosy S&amp;P 500 proti S&amp;P Dow Jones Indices
-                (±0,3 p. b.), VT proti publikovaným výnosům fondu (±0,1 p. b.), kurzy proti ČNB; propady v krizích v USD proti S&amp;P Dow Jones
-                Indices (2000–2002 −47 %, 2007–2009 −55 %, covid −34 %, 2022 −25 %). Kolísavost = směrodatná odchylka měsíčních výnosů přepočtená na rok (stejně jako backtest),
+                (±0,3 p. b.), VT proti publikovaným výnosům fondu (±0,1 p. b.), kurzy proti ČNB; propady v krizích v USD proti S&amp;P Dow Jones
+                Indices (2000–2002 −47 %, 2007–2009 −55 %, covid −34 %, 2022 −25 %). Kolísavost = směrodatná odchylka měsíčních výnosů přepočtená na rok (stejně jako backtest),
                 korelace z měsíčních výnosů v Kč. Výnosy „od 2008“ počítáme od 1. 7. 2008 (první den dat 2. 7. 2008). Klouzavá období začínají každý měsíc, poslední rozběhlý měsíc se jako konec nepočítá.
                 Složení a poplatky fondů: justETF (náš denní scraper). Minulé výnosy nezaručují budoucí.
               </p>

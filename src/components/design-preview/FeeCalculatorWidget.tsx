@@ -22,7 +22,7 @@ const fmtCZK = (amount: number) =>
 
 /** Skloňování let (audit nástrojů 22. 10. 2026, N1: dřív „za 1 let“): 1 rok, 2–4 roky, 5+ let. */
 const let_ = (n: number) => (n === 1 ? 'rok' : n >= 2 && n <= 4 ? 'roky' : 'let');
-/* Modelové výsledky (stálý výnos, desítky let) zaokrouhlujeme na tisíce – „4 416 696 Kč“ budilo
+/* Modelové výsledky (stálý výnos, desítky let) zaokrouhlujeme na tisíce – „4 416 696 Kč“ budilo
    dojem přesnosti, kterou model nemá (revize AD 22. 10. 2026). */
 const fmtTis = (amount: number) => fmtCZK(Math.round(amount / 1000) * 1000);
 
@@ -70,8 +70,8 @@ function FeeChart({ etf, active, years, etfTER, activeTER }: { etf: number[]; ac
   return (
     <div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-3 text-xs text-slate-600">
-        <span className="flex items-center gap-1.5"><span className="inline-block w-3.5 h-1 rounded-full bg-teal-600" /> Levný ETF ({etfTER.toLocaleString('cs-CZ')} % TER)</span>
-        <span className="flex items-center gap-1.5"><span className="inline-block w-3.5 h-1 rounded-full bg-slate-400" /> Drahý fond ({activeTER.toLocaleString('cs-CZ')} % TER)</span>
+        <span className="flex items-center gap-1.5"><span className="inline-block w-3.5 h-1 rounded-full bg-teal-600" /> Levný ETF ({etfTER.toLocaleString('cs-CZ')} % TER)</span>
+        <span className="flex items-center gap-1.5"><span className="inline-block w-3.5 h-1 rounded-full bg-slate-400" /> Drahý fond ({activeTER.toLocaleString('cs-CZ')} % TER)</span>
         <span className="flex items-center gap-1.5 sm:ml-auto"><span className="inline-block w-3 h-3 rounded-sm bg-teal-100" /> rozdíl = zaplacené poplatky</span>
       </div>
       <div ref={boxRef} className="relative" onMouseMove={onMove} onMouseLeave={() => setHover(null)}>
@@ -169,7 +169,7 @@ export default function FeeCalculatorWidget() {
     }
 
     // TER se strhává z hodnoty fondu → čistý výnos = (1 + r)(1 − TER) − 1. Dřív „r − TER“, což
-    // dopad poplatku mírně podceňovalo (výchozí příklad o ~5 %; audit výpočtů 17. 10. 2026).
+    // dopad poplatku mírně podceňovalo (výchozí příklad o ~5 %; audit výpočtů 17. 10. 2026).
     const annualETFReturn = Math.max(-0.99, (1 + annualReturn) * (1 - etfTER / 100) - 1);
     const annualActiveReturn = Math.max(-0.99, (1 + annualReturn) * (1 - activeTER / 100) - 1);
 
@@ -230,7 +230,7 @@ export default function FeeCalculatorWidget() {
       {/* 3.2: výsledek nahoře na mobilu */}
       {vstupyOk && !warnSameOrHigher && (
         <MobilniVysledek cil="poplatky-vysledek" stitek={`Za ${investmentPeriod} ${let_(investmentPeriod)} s levným ETF navíc`} hodnota={fmtTis(valueDifference)}
-          doplnek={`poplatek ${etfTER.toLocaleString('cs-CZ')} % vs. ${activeTER.toLocaleString('cs-CZ')} % ročně`} />
+          doplnek={`poplatek ${etfTER.toLocaleString('cs-CZ')} % vs. ${activeTER.toLocaleString('cs-CZ')} % ročně`} />
       )}
       {/* Vstupní parametry */}
       <div className="rounded-lg border border-slate-200 bg-white p-5 md:p-6">
@@ -256,13 +256,13 @@ export default function FeeCalculatorWidget() {
             </div>
             <CisloPole id="etf-ter" label="Roční poplatek (TER)" value={etfTERV} step="0.01" min={0} max={5} onChange={setEtfTER} suffix="%" />
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <div className="rounded-lg bg-white border border-slate-200 px-3 py-2">
+              <div className="flex flex-col rounded-lg bg-white border border-slate-200 px-3 py-2">
                 <p className="text-xs text-slate-500">Konečná hodnota</p>
-                <p className="font-bold text-slate-900 tabular-nums">{K(etfFinalValue)}</p>
+                <p className="mt-auto font-bold text-slate-900 tabular-nums">{K(etfFinalValue)}</p>
               </div>
-              <div className="rounded-lg bg-white border border-slate-200 px-3 py-2">
+              <div className="flex flex-col rounded-lg bg-white border border-slate-200 px-3 py-2">
                 <p className="text-xs text-slate-500">Zaplacené poplatky</p>
-                <p className="font-semibold text-slate-900 tabular-nums">{K(etfTotalFees)}</p>
+                <p className="mt-auto font-semibold text-slate-900 tabular-nums">{K(etfTotalFees)}</p>
               </div>
             </div>
           </div>
@@ -277,13 +277,13 @@ export default function FeeCalculatorWidget() {
             </div>
             <CisloPole id="active-ter" label="Roční poplatek (TER)" value={activeTERV} step="0.01" min={0} max={5} onChange={setActiveTER} suffix="%" />
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <div className="rounded-lg bg-white border border-slate-200 px-3 py-2">
+              <div className="flex flex-col rounded-lg bg-white border border-slate-200 px-3 py-2">
                 <p className="text-xs text-slate-500">Konečná hodnota</p>
-                <p className="font-bold text-slate-900 tabular-nums">{K(activeFinalValue)}</p>
+                <p className="mt-auto font-bold text-slate-900 tabular-nums">{K(activeFinalValue)}</p>
               </div>
-              <div className="rounded-lg bg-white border border-slate-200 px-3 py-2">
+              <div className="flex flex-col rounded-lg bg-white border border-slate-200 px-3 py-2">
                 <p className="text-xs text-slate-500">Zaplacené poplatky</p>
-                <p className="font-semibold text-slate-900 tabular-nums">{K(activeTotalFees)}</p>
+                <p className="mt-auto font-semibold text-slate-900 tabular-nums">{K(activeTotalFees)}</p>
               </div>
             </div>
           </div>
@@ -298,8 +298,8 @@ export default function FeeCalculatorWidget() {
                 <p className="font-semibold text-amber-800">Zkontrolujte zadané hodnoty</p>
                 <ul className="mt-1 space-y-0.5">
                   {warnSameOrHigher && <li>Levný ETF má stejný nebo vyšší poplatek než bankovní fond – tak to v praxi téměř nebývá.</li>}
-                  {expectedReturn < 3 && <li>Velmi nízký očekávaný výnos (pod 3 % ročně).</li>}
-                  {expectedReturn > 15 && <li>Velmi vysoký očekávaný výnos (nad 15 % ročně).</li>}
+                  {expectedReturn < 3 && <li>Velmi nízký očekávaný výnos (pod 3 % ročně).</li>}
+                  {expectedReturn > 15 && <li>Velmi vysoký očekávaný výnos (nad 15 % ročně).</li>}
                 </ul>
               </div>
             </div>
@@ -346,7 +346,7 @@ export default function FeeCalculatorWidget() {
           </div>
           <p className="mt-4 text-sm text-teal-50 leading-relaxed border-t border-white/15 pt-4">
             Stejný vklad i stejný výnos trhu. Jediný rozdíl je roční poplatek (TER){' '}
-            {etfTER.toLocaleString('cs-CZ')} % vs. {activeTER.toLocaleString('cs-CZ')} % – a přesto dělá za {investmentPeriod} {let_(investmentPeriod)}{' '}
+            {etfTER.toLocaleString('cs-CZ')} % vs. {activeTER.toLocaleString('cs-CZ')} % – a přesto dělá za {investmentPeriod} {let_(investmentPeriod)}{' '}
             <strong className="font-semibold">{fmtTis(valueDifference)}</strong>. To je síla složeného úročení poplatku.
           </p>
         </div>
