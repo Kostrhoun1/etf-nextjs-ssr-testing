@@ -1517,3 +1517,11 @@ $ Treasury Bond 7-10yr EUR Hedged Dist × iShares USD Treasury Bond 7-10yr EUR H
   webu nemá náhled působit jako clickbait; na YouTube může běžet jiný.
 - **Díl 1 má délku 7:00 (`PT7M`), ne 7:01.** Soubor má 420,5 s a přehrávač YouTube ukazuje 7:00 (ověřeno v embedu 9. 12.).
   Díl 2: 529,4 s = 8:49 (`PT8M49S`). Při novém videu brát délku z přehrávače YouTube.
+
+## Dataset na /srovnani bez pole `license` – varování Search Console ignorovat (9. 12. 2026)
+
+- Search Console 7. 12. 2026 hlásí u strukturovaných dat „Datové sady“ **nekritický** problém „Chybí pole license“.
+  Pole chybí **záměrně** (`src/app/srovnani/page.tsx`, komentář u `datasetSchema`): data fondů nemáme pod žádnou
+  licencí, kterou bychom mohli udělit dál (zdroj a licence dat viz paměť „data licence až před prodejem“).
+  Vymyšlená licence (např. CC BY) by byla nepravdivé tvrzení – porušení pravidla č. 1. Varování nebrání zobrazení
+  ve Vyhledávání. **Nepřidávat `license`**, dokud nebudou data licencovaná; pak doplnit skutečnou licenci.
