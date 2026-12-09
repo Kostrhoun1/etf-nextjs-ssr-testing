@@ -110,7 +110,7 @@ export default function TriPohledyTrhu({ radky }: { radky: RadekTrhu[] }) {
               const vedlejsi = p.id === 'size' ? terF(f?.ter ?? null) : p.id === 'r1' ? pb(rozdil) : mld(f?.velikost ?? null);
               const barva = p.id === 'r1' && f?.r1 != null ? (f.r1 >= 0 ? 'text-emerald-700' : 'text-red-700') : 'text-slate-900';
               return (
-                <li key={r.trh.id} className="grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[12rem_minmax(0,1fr)_11rem_7rem_7rem] gap-x-6 gap-y-1 px-4 md:px-5 py-3 items-start md:items-center">
+                <li key={r.trh.id} className="grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[12rem_minmax(0,1fr)_11rem_7rem_7rem] gap-x-4 md:gap-x-6 gap-y-1 px-4 md:px-5 py-3 items-baseline md:items-center">
                   {/* Kolo 5: na mobilu trh nahoře zarovnaný s horním okrajem čísla (dřív visel uprostřed proti 3řádkovému bloku TER). */}
                   <Link href={r.trh.href} className="min-w-0 min-h-6 inline-flex flex-col py-0.5 hover:text-teal-800">
                     {/* Mobil: trh jako malý nadpis nad fondem (dva stejně velké názvy splývaly). */}
@@ -118,17 +118,23 @@ export default function TriPohledyTrhu({ radky }: { radky: RadekTrhu[] }) {
                     <span className="hidden md:block text-xs text-slate-500">{r.trh.index}</span>
                   </Link>
                   <span className="order-3 md:order-none col-span-2 md:col-span-1 min-w-0"><Fond f={f} /></span>
-                  <span className={`order-2 md:order-none text-right text-base font-semibold tabular-nums ${barva}`}>
-                    {hlavni}
+                  {/* Mobil (9. 12. 2026): popisek vedle čísla na jednom řádku s trhem – dřív visel pod číslem a mezi trhem a fondem vznikala díra. */}
+                  <span className={`order-2 md:order-none text-right text-base font-semibold tabular-nums whitespace-nowrap ${barva}`}>
                     {/* Mobil nemá hlavičku sloupců → popisek přímo u čísla (test s uživateli). */}
-                    <span className="md:hidden block text-[11px] font-normal text-slate-500">{p.id === 'ter' ? 'poplatek ročně' : p.id === 'size' ? 'velikost fondu' : '12 měs. v Kč'}</span>
-                    {p.id === 'r1' && rozdil != null && (
-                      <span className="md:hidden block whitespace-nowrap text-[11px] font-normal text-slate-500">{pb(rozdil)} proti mediánu</span>
-                    )}
+                    <span className="md:hidden mr-1.5 text-[11px] font-normal text-slate-500">{p.id === 'ter' ? 'poplatek ročně' : p.id === 'size' ? 'velikost fondu' : '12 měs. v Kč'}</span>
+                    {hlavni}
                     {p.id === 'ter' && r.stejnyTer > 0 && (
-                      <span className="block whitespace-nowrap text-xs font-normal text-slate-500">a {r.stejnyTer} {r.stejnyTer === 1 ? 'další fond' : r.stejnyTer <= 4 ? 'další fondy' : 'dalších fondů'} za {terF(f?.ter ?? null)}</span>
+                      <span className="hidden md:block whitespace-nowrap text-xs font-normal text-slate-500">a {r.stejnyTer} {r.stejnyTer === 1 ? 'další fond' : r.stejnyTer <= 4 ? 'další fondy' : 'dalších fondů'} za {terF(f?.ter ?? null)}</span>
                     )}
                   </span>
+                  {/* Mobil: doplňkový údaj pod fondem, odsazený na šířku loga (28 px + mezera). */}
+                  {((p.id === 'ter' && r.stejnyTer > 0) || (p.id === 'r1' && rozdil != null)) && (
+                    <span className="md:hidden order-4 col-span-2 -mt-1 pl-[38px] text-xs text-slate-500">
+                      {p.id === 'ter'
+                        ? <>a {r.stejnyTer} {r.stejnyTer === 1 ? 'další fond' : r.stejnyTer <= 4 ? 'další fondy' : 'dalších fondů'} za {terF(f?.ter ?? null)}</>
+                        : <>{pb(rozdil)} proti mediánu trhu</>}
+                    </span>
+                  )}
                   <span className="hidden md:block text-right text-sm tabular-nums text-slate-600">{vedlejsi}</span>
                   {/* Výnos v Kč (USP) ve všech záložkách; v záložce výkonu je hlavním číslem → tady TER. */}
                   <span className={`hidden md:block text-right text-sm tabular-nums ${p.id === 'r1' ? 'text-slate-600' : f?.r1 == null || r.odlehle.some((o) => o.isin === f.isin) ? 'text-slate-500' : f.r1 >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>

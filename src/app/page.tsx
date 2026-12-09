@@ -363,9 +363,10 @@ export default async function DesignPreviewV2() {
                       <p data-vynosy-k={datumVynosuIso(etf)} className="mt-2 text-xs text-amber-700">Výnos k {jineDatumVynosu(etf, dataDate)} (zdroj má ceny tohoto fondu se zpožděním)</p>
                     )}
                     <dl className="mt-3 pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-xs text-slate-500">
-                      <div><dt>Poplatek</dt><dd className="mt-0.5 text-base font-semibold text-slate-900 tabular-nums">{ter(etf.ter_numeric)}</dd></div>
-                      <div><dt>Ø ročně 5 let v Kč</dt><dd className={`mt-0.5 text-base font-semibold tabular-nums ${r5 == null ? 'text-slate-500' : r5 >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>{pct(r5)}</dd></div>
-                      <div><dt>Velikost</dt><dd className="mt-0.5 text-base font-semibold text-slate-900 tabular-nums">{money(etf.fund_size_numeric, etf.fund_currency)}</dd></div>
+                      {/* Mobil: „Ø ročně 5 let v Kč“ se láme na 2 řádky → hodnoty dolů (flex + mt-auto), ať jsou všechny tři na jedné lince. */}
+                      <div className="flex flex-col"><dt className="leading-snug">Poplatek</dt><dd className="mt-auto pt-0.5 text-base font-semibold text-slate-900 tabular-nums">{ter(etf.ter_numeric)}</dd></div>
+                      <div className="flex flex-col"><dt className="leading-snug">Ø ročně 5 let v Kč</dt><dd className={`mt-auto pt-0.5 text-base font-semibold tabular-nums ${r5 == null ? 'text-slate-500' : r5 >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>{pct(r5)}</dd></div>
+                      <div className="flex flex-col"><dt className="leading-snug">Velikost</dt><dd className="mt-auto pt-0.5 text-base font-semibold text-slate-900 tabular-nums">{money(etf.fund_size_numeric, etf.fund_currency)}</dd></div>
                     </dl>
                     {dv && (
                       <Link href={dv.href} className="mt-2 inline-flex items-center gap-1 min-h-10 text-sm font-medium text-teal-700 hover:text-teal-800">
@@ -416,8 +417,8 @@ export default async function DesignPreviewV2() {
             {portfolia.map((p) => (
               <li key={p.slug} className={PORTFOLIA_MOBIL.has(p.slug) ? undefined : 'hidden md:block'}>
                 <Link href={`/portfolio-strategie/${p.slug}`} className="grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_7rem_7rem] gap-x-6 gap-y-1.5 px-4 md:px-5 py-3 items-center hover:bg-teal-50/40 transition-colors">
-                  <span className="min-w-0 flex items-center gap-3">
-                    <span className="truncate text-[15px] font-semibold text-slate-900">{NAZEV_PORTFOLIA[p.slug] ?? p.name}</span>
+                  <span className="min-w-0 flex flex-col items-start gap-0.5 md:flex-row md:items-center md:gap-3">
+                    <span className="md:truncate text-[15px] font-semibold text-slate-900">{NAZEV_PORTFOLIA[p.slug] ?? p.name}</span>
                     <span className="shrink-0 inline-flex items-center gap-1 text-[11px] text-slate-500" title={`Riziko: ${p.risk}`}>
                       {[1, 2, 3].map((d) => <span key={d} className={`inline-block w-1.5 h-1.5 rounded-full ${d <= (RIZIKO_TECKY[p.risk] ?? 0) ? 'bg-slate-600' : 'bg-slate-200'}`} />)}
                       <span className="ml-0.5">{p.risk}</span>
@@ -528,7 +529,7 @@ function Nadpis({ id, children, meta, podnadpis, odkaz }: {
       </div>
       {(podnadpis || meta) && (
         <p className="mt-1.5 text-[15px] text-slate-600 text-pretty">
-          {podnadpis}{podnadpis && meta && ' '}{meta && <span className="whitespace-nowrap text-sm text-slate-500">· {meta}</span>}
+          {podnadpis}{podnadpis && meta && ' '}{meta && <span className="block sm:inline whitespace-nowrap text-sm text-slate-500"><span className="hidden sm:inline">· </span>{meta}</span>}
         </p>
       )}
       {odkaz && <Link href={odkaz.href} className="sm:hidden mt-1 inline-flex items-center gap-1 min-h-10 text-sm font-semibold text-teal-700">{odkaz.text} <ArrowRight className="w-4 h-4" /></Link>}
