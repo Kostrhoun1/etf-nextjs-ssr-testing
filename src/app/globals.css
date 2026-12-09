@@ -254,8 +254,9 @@
     @apply text-sm font-semibold text-white tabular-nums break-words leading-snug md:text-right;
   }
   /* pojem s vysvětlivkou ⓘ */
+  /* Mobil (9. 12. 2026): smí se zalomit – nowrap roztahoval tabulky přes okraj (dvojice fondů, detail). */
   .tip-obal {
-    @apply inline-flex items-center gap-0.5 whitespace-nowrap;
+    @apply inline-flex items-center gap-0.5 md:whitespace-nowrap;
   }
   /* řádek burzy */
   .d-burza {

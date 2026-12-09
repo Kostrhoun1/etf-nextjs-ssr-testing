@@ -168,9 +168,8 @@ export default async function BacktestPreview() {
         <section data-sekce="backtest-uvod" className="pb-5">
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-slate-900">Backtest portfolia ETF</h1>
           <p className="mt-1.5 text-sm md:text-base text-slate-600 max-w-3xl leading-relaxed">
-            Jak by vaše portfolio obstálo v minulosti (
-            <InfoTip label="Backtest = historický test strategie na skutečných datech: kolik by vydělala, jak kolísala a jak hluboko klesala.">backtest</InfoTip>
-            ) – výnos i propady v korunách, na reálných datech od roku 2000.
+            {/* nowrap: závorka se na mobilu odtrhávala od pojmu s ⓘ */}
+            Jak by vaše portfolio obstálo v minulosti <span className="whitespace-nowrap">(<InfoTip label="Backtest = historický test strategie na skutečných datech: kolik by vydělala, jak kolísala a jak hluboko klesala.">backtest</InfoTip>)</span> – výnos i propady v korunách, na reálných datech od roku 2000.
           </p>
         </section>
 
