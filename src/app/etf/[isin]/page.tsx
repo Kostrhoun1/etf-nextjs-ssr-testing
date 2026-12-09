@@ -33,7 +33,7 @@ import { prirazeniFondu, type FondProPrirazeni } from '@/lib/backtest/fondNaInde
 import { INDEX_BY_CODE } from '@/lib/backtest/indexes';
 import { nactiTrhy, odlehleIsiny, tridyVynosNesedi } from '@/lib/trhy';
 import { vynosTridText } from '@/lib/tridyFondu';
-import { duvodNeovereni, rizikoSkokem, rokNeovereny, ROK_NEOVERENY_TEXT } from '@/lib/vynosNeovereny';
+import { dividendaChybi, duvodNeovereni, rizikoSkokem, rokNeovereny, ROK_NEOVERENY_TEXT } from '@/lib/vynosNeovereny';
 import { TRHY } from '@/data/trhyDvojcata';
 import { platnyTicker, zobrazovanyTicker } from '@/lib/ticker';
 import { odkazDvojiceDetailu, type FondProOdkaz } from '@/lib/odkazyDvojic';
@@ -484,7 +484,8 @@ export default async function ETFDetailPreview(
   const distText = distLabelOf(dKind);
   const replText = replLabel(etf.replication);
   const domText = domLabel(etf.fund_domicile);
-  const divYield = num(r.current_dividend_yield_numeric as number);
+  // Zdroj nemá poslední výplatu (NEOVERENE_VYNOSY 'dividenda', SELD 9. 12. 2026) → dividendový výnos je taky špatně → „—“.
+  const divYield = dividendaChybi(etf.isin) ? null : num(r.current_dividend_yield_numeric as number);
   // Kolísavost/pokles, které nesedí s jinou třídou téhož fondu (chyba zdroje – SPSA vs SPYI), → „—“.
   const nesediRiziko = await rizikoNesediFondu(etf as unknown as Parameters<typeof rizikoNesediFondu>[0]);
   // Kolo 8: skok v řadě zdroje (NEOVERENE_VYNOSY druh 'skok', HASH) zkreslí i kolísavost a pokles → „—“ u všech.

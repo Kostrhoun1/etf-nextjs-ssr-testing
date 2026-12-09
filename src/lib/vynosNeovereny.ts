@@ -87,6 +87,9 @@ export const NEOVERENE_VYNOSY: Readonly<Record<string, NeoverenyVynos>> = {
   'IE000Y36NRJ2': { ticker: 'EBUD', druh: 'burza', overeno: '2026-11-19', dukaz: 'CO Eurizon SLJ EM Bond Strategic Income Dist: zdroj u této třídy nepočítá výplaty – seznam dividend prázdný, řada „s dividendami“ = bez nich, čtvrtletní schody proti Acc EBUA; od vzniku 11. 3. 2025 do 17. 11. 2026 Dist −2,99 % vs. Acc +5,64 %; 1R k 16. 11. zdroj +0,61 % vs. Acc +6,41 %; burza na Yahoo není' },
   'IE000UMV0L21': { ticker: 'XZMD', druh: 'burza', overeno: '2026-12-09', dukaz: 'Xtrackers MSCI USA ESG 1D (255 mil. €): zdroj 1M k 7. 12. 2026 −1,37 % (k 2. 12. +0,29 %) vs třída 1C XZMU −1,88 % (k 2. 12. −0,96 %); burza Xetra 6. 11. → 7. 12.: XZMU.DE 72,30 → 70,74 = −2,16 %, XZMD.DE 11,55 → 11,27 = −2,42 % + dividenda 0,0229 € (ex 18. 11.) ≈ −2,22 %. 3M/1R obou tříd se liší jen o 0,05 p. b. → vadný bod zdroje u XZMD na začátku 1M okna (začátek listopadu); smazat, až ho kontrola nahlásí jako neplatný' },
 };
+/** Chybí zdroji poslední výplata (druh 'dividenda')? Pak je špatně i dividendový výnos → „—“ (pro místa mimo bezVynosuObdobi). */
+export const dividendaChybi = (isin: string | null | undefined) => !!isin && NEOVERENE_VYNOSY[isin]?.druh === 'dividenda';
+
 export const NEOVERENE_ISINY: ReadonlySet<string> = new Set(Object.keys(NEOVERENE_VYNOSY));
 
 /**

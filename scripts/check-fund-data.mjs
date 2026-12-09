@@ -4131,6 +4131,10 @@ const main = async () => {
         if (r.div != null && v === null) chyby.push(`${r.isin} ${r.ticker ?? ''}: stránka ukazuje ${r.div} %, databáze výnos nemá`);
       }
       if (chyby.length) poplach.push({ co: `Dividendový žebříček: dividendový výnos nesedí s databází nebo je mimo rozsah (${chyby.length})`, ukazka: chyby.slice(0, 8) });
+      // 9. 12. 2026 (SELD): zdroj nemá poslední výplatu (NEOVERENE_VYNOSY druh 'dividenda') → web má dividendový výnos skrýt.
+      const divChybi = new Set([...readFileSync('src/lib/vynosNeovereny.ts', 'utf8').matchAll(/'([A-Z]{2}[A-Z0-9]{10})': \{ ticker: '[^']*', druh: 'dividenda'/g)].map((m) => m[1]));
+      const ukazujeDiv = rd.filter((r) => divChybi.has(r.isin) && r.div != null).map((r) => `${r.isin} ${r.ticker ?? ''}: ${r.div} %`);
+      if (ukazujeDiv.length) poplach.push({ co: `Dividendový žebříček ukazuje dividendový výnos fondu, jehož poslední výplatu zdroj nemá (NEOVERENE_VYNOSY 'dividenda' – výnos je stará výplata ÷ cena po ex-dni)`, ukazka: ukazujeDiv });
       if (cache9d.length) varovani.push({ co: `Dividendový žebříček z cache: dividendový výnos se od dnešní databáze liší do 5 % (pohyb ceny od posledního stažení; srovná se při obnově stránky): ${cache9d.length}`, ukazka: cache9d.slice(0, 5) });
       // Kalibrace 3. 12. 2026 (Markéta): častý dotaz tvrdil „dividendový výnos zde neuvádíme jako pevné číslo“, seznam ho přitom ukazuje.
       if (/neuvádíme jako pevné číslo/.test(h9d)) (new Date() >= new Date('2026-12-13') ? poplach : varovani).push({ co: 'Dividendový žebříček: častý dotaz tvrdí, že dividendový výnos neuvádíme, seznam ho přitom ukazuje', ukazka: [] });

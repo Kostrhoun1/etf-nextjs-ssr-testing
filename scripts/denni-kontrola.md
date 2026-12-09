@@ -360,7 +360,10 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
   Falešné: dividendový žebříček z ISR cache vs dnešní DB (43 fondů, rozdíl 0,01–0,02 p. b.) → kontrola: do 5 % relativně varování.
   Smazáno 8 neplatných položek NEOVERENE_VYNOSY (dividendy 19. 11. zdroj doplnil). Ověřeno: tsc, test pravidla na vzorových řádcích,
   kontrola proti produkci (zbývá jen SELD – stránka z cache 5,35 % vs DB 5,73 %, zmizí po nasazení). **Nasazeno 9. 12.** (oprava dat;
-  nahrazuje sobotní přestavbu 12. 12.) – ověření na produkci viz níže.
+  nahrazuje sobotní přestavbu 12. 12.; build 17:33 UTC). **Ověřeno na produkci:** SELD a XZMD detail „Výnosy za období neukazujeme“,
+  žebříček dividend SELD `div: null`, kontrola proti produkci **bez poplachu**. Detail SELD ale dál ukazoval dividendový výnos 5,73 %
+  (bere ho mimo bezVynosuObdobi) → oprava `dividendaChybi()` v detailu + kontrola (žebříček nesmí ukázat výnos fondu 'dividenda')
+  a **druhé nasazení 9. 12.** (oprava dat; obě dnešní = 2 za 7 dní spolu s 4. 12. → 3).
   **BlueSphere** (BSUC/BSWC/BEEC/BSTC): data z ručního zápisu 4. 12., job `doplnkove_fondy` v main scrape.yml NENÍ (jen lokální větev
   etf-astro `data/czk-zajistene-fondy`, nepushnutá, 3 commity před starým mainem). Zkušební běh skriptu dnes: velikosti k 8. 12. ano,
   ale **výnosy None** – zápis by smazal výnosy, které web teď ukazuje (k 3. 12.) → nezapisováno. Kontrola stárnutí: dokud job
