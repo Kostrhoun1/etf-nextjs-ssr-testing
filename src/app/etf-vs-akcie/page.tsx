@@ -267,27 +267,29 @@ export default async function EtfVsAkciePage() {
           {funds.length > 0 && (
             <>
               <div className="mt-4 rounded-xl border border-slate-200 bg-white overflow-x-auto">
-                <table className="w-full min-w-[44rem] text-sm">
+                {/* Mobil (9. 12. 2026): bez sloupce Index (je pod názvem) a bez min. šířky – TER a výnos byly mimo obrazovku. */}
+                <table className="w-full md:min-w-[44rem] text-sm">
                   <thead>
                     <tr className="bg-slate-50 text-slate-500 text-xs uppercase tracking-wide border-b border-slate-200">
-                      <th className="py-3 px-4 text-left font-medium">Fond (koupíte celý trh)</th>
-                      <th className="py-3 px-4 text-left font-medium">Index</th>
-                      <th className="py-3 px-4 text-right font-medium">TER</th>
-                      <th className="py-3 px-4 text-right font-medium">5 let (Kč)</th>
+                      <th className="py-3 pl-4 pr-2 md:px-4 text-left font-medium">Fond <span className="hidden md:inline">(koupíte celý trh)</span></th>
+                      <th className="hidden md:table-cell py-3 px-4 text-left font-medium">Index</th>
+                      <th className="py-3 px-2 md:px-4 text-right font-medium">TER</th>
+                      <th className="py-3 pl-2 pr-4 md:px-4 text-right font-medium whitespace-nowrap">5 let (Kč)</th>
                     </tr>
                   </thead>
                   <tbody>
                     {funds.map((f) => (
                       <tr key={f.isin} className="border-b border-slate-100 last:border-0">
-                        <td className="py-3 px-4">
+                        <td className="py-3 pl-4 pr-2 md:px-4">
                           <Link href={`/etf/${f.isin}`} className="font-medium text-slate-900 hover:text-teal-700">
                             {platnyTicker(f.primary_ticker) ?? f.name}
                           </Link>
                           <span className="block text-xs text-slate-400 leading-relaxed">{f.name}</span>
+                          {f.index_name && <span className="md:hidden block text-xs text-slate-500">{f.index_name}</span>}
                         </td>
-                        <td className="py-3 px-4 text-slate-600 text-xs">{f.index_name ?? '—'}</td>
-                        <td className="py-3 px-4 text-right tabular-nums text-slate-700">{ter(f.ter_numeric)}</td>
-                        <td className="py-3 px-4 text-right tabular-nums font-medium text-teal-700">{pct(f.return_5y_czk)}</td>
+                        <td className="hidden md:table-cell py-3 px-4 text-slate-600 text-xs">{f.index_name ?? '—'}</td>
+                        <td className="py-3 px-2 md:px-4 text-right tabular-nums text-slate-700 whitespace-nowrap">{ter(f.ter_numeric)}</td>
+                        <td className="py-3 pl-2 pr-4 md:px-4 text-right tabular-nums font-medium text-teal-700 whitespace-nowrap">{pct(f.return_5y_czk)}</td>
                       </tr>
                     ))}
                   </tbody>
