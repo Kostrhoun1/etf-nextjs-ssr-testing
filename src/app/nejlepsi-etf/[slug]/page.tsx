@@ -108,7 +108,7 @@ const SOUVISI: Record<string, { href: string; text: string }[]> = {
 const VARIANTA = /\b(ESG|SRI|Screened|Scored|Leaders|Paris|Climate|PAB|CTB|Equal Weight|Hedged|Islamic|Active|Enhanced|Socially Responsible|Low Carbon|Fossil)\b/i;
 
 /** Varianta indexu „ex-…“ (EM ex-China, Europe ex UK…) = jiný trh než hlavní index kategorie (kolo 7, 22. 10. 2026:
- *  v Emerging markets vyhrával „Nejvýkonnější“ 84X0 EM ex-China +91,6 %). Na karty se nevybírá – v tabulce zůstává. */
+ *  v Emerging markets vyhrával „Nejvýkonnější“ 84X0 EM ex-China +91,6 %). Na karty se nevybírá – v tabulce zůstává. */
 const EX_VARIANTA = /\bex[- ][a-z]/i;
 /** Kde „ex-“ na kartách smí být: široké smíšené seznamy (všechny fondy) a Asie a Pacifik (MSCI Pacific ex Japan je
  *  tam hlavní index kategorie, ne odbočka). */
@@ -168,11 +168,11 @@ function kratkeNazvy(fondy: { name: string; distribution_policy?: string | null;
 }
 
 /** Indexové kategorie: fondy sledují STEJNÝ podklad (index, kov, bitcoin) a liší se hlavně poplatkem a třídou.
- *  „Nejvýkonnější“ by tu ukazoval šum (rozdíl 1–2 p. b. mezi třídami) – místo něj neutrální „Jak vybrat“. */
+ *  „Nejvýkonnější“ by tu ukazoval šum (rozdíl 1–2 p. b. mezi třídami) – místo něj neutrální „Jak vybrat“. */
 /** Široké smíšené žebříčky: karta „Nejvýkonnější“ ZÁMĚRNĚ chybí (ZAMERNA-ROZHODNUTI.md, kolo 6) – vyhrávaly úzké
- *  sektorové sázky (polovodiče +228 %, konvertibilní dluhopisy +45 %) a první velké zelené číslo působilo jako tip. */
+ *  sektorové sázky (polovodiče +228 %, konvertibilní dluhopisy +45 %) a první velké zelené číslo působilo jako tip. */
 // Kolo 8: i nejlevnější, akumulační a distribuční – výběr podle poplatku/třídy, ne podle trhu (vyhrávaly polovodiče
-// +296 % a Staked Solana +303,8 %).
+// +296 % a Staked Solana +303,8 %).
 const BEZ_VYKONU = new Set(['nejlepsi-etf-2026', 'nejlepsi-akciove-etf', 'nejlepsi-dluhopisove-etf', 'nejlevnejsi-etf', 'nejlepsi-akumulacni-etf', 'nejlepsi-distribucni-etf']);
 
 /** Žebříčky, kde se v jedné tabulce míchají akcie s dluhopisy, komoditami a peněžním trhem → štítek typu v řádku
@@ -220,7 +220,7 @@ function tickeryBezDuplicit(fondy: ETFBasicInfo[]): Map<string, string | null> {
 const INDEXOVE: Record<string, 'akcie' | 'komodita' | 'krypto'> = {
   'nejlepsi-sp500-etf': 'akcie', 'nejlepsi-msci-world-etf': 'akcie', 'nejlepsi-nasdaq-etf': 'akcie',
   'nejlepsi-celosvetove-etf': 'akcie', 'nejlepsi-dax-etf': 'akcie', 'nejlepsi-stoxx600-etf': 'akcie', 'nejlepsi-ftse100-etf': 'akcie',
-  // Kolo 7 (22. 10. 2026): „Nejvýkonnější“ v Emerging markets vyhrávaly jiné trhy a metodiky (EM ex-China +91,6 %, Value
+  // Kolo 7 (22. 10. 2026): „Nejvýkonnější“ v Emerging markets vyhrávaly jiné trhy a metodiky (EM ex-China +91,6 %, Value
   // faktor, ESG, Islamic); mezi fondy na hlavní index (MSCI EM / EM IMI / FTSE EM) je rozdíl jen šum tříd → jako indexové.
   'nejlepsi-emerging-markets-etf': 'akcie',
   'nejlepsi-zlato-etf': 'komodita', 'nejlepsi-stribro-etf': 'komodita', 'nejlepsi-bitcoin-etf': 'krypto',
@@ -370,7 +370,7 @@ const nactiZebricek = reactCache(async (slug: string) => {
   // „Nejvýkonnější“ jen u kategorií s různými podklady (sektory, regiony…), ne u indexových a širokých smíšených.
   const sVykonem = !indexova && !BEZ_VYKONU.has(slug);
   // Kolo 6: karty z CELÉ kategorie, ne z 300 načtených fondů. Když tabulka nenese všechno (velké kategorie,
-  // žebříček řazený podle TER), načtou se kandidáti zvlášť lehkým dotazem – práh je vždy 100 mil. €.
+  // žebříček řazený podle TER), načtou se kandidáti zvlášť lehkým dotazem – práh je vždy 100 mil. €.
   const castecneNacteno = celkem > etfs.length || cfg.sortBy === 'ter_numeric';
   const vyberDb0 = castecneNacteno ? await getVyberKarty(cfg, PRAH_KARET, sVykonem) : null;
   const vyberDb = vyberDb0 && {
@@ -390,7 +390,7 @@ const nactiZebricek = reactCache(async (slug: string) => {
   const nejvetsi = castecneNacteno ? (bezEx(vyberDb?.velke ?? [])[0] ?? null) : (bezEx(mimoCH(bySize))[0] ?? null);
   const nejvetsiJeCH = castecneNacteno ? !!vyberDb?.nejvetsiJeCH : !!bySize[0] && jeSvycarskyFond(bySize[0].isin, bySize[0].name);
   // Nejvýkonnější: jen „čisté“ třídy (ne ESG/Screened/Leaders, ne měnově zajištěné – liší se metodikou nebo
-  // měnou, ne kvalitou fondu) a fondy ≥ 100 mil. €. Momentum za 12 měsíců je u indexových kategorií spíš
+  // měnou, ne kvalitou fondu) a fondy ≥ 100 mil. €. Momentum za 12 měsíců je u indexových kategorií spíš
   // šum (revize 18. 10. 2026) → primárně 3 roky v Kč, když je má aspoň 3 fondy.
   const jeEsgKategorie = /esg|udrzitel|klima|zajist|hedg|equal|stejne-vah/i.test(slug);
   // Kolo 7 (D1, 22. 10. 2026): do „Nejvýkonnějšího“ a mediánu jen fondy s výnosy ke STEJNÉMU dni jako „Data k …“
@@ -399,19 +399,19 @@ const nactiZebricek = reactCache(async (slug: string) => {
   const kandidati = zdrojVykon.filter((e) => (e.fund_size_numeric ?? 0) >= PRAH_KARET && (jeEsgKategorie || (!VARIANTA.test(e.name) && !zajisteni(e.name)))
     && denDat != null && datumVynosuIso(e) === denDat);
   // Nejnižší poplatek = PRAVIDLO HOMEPAGE (porovnejNejlevnejsi v src/lib/trhy.ts): nejnižší TER > 0, při shodě
-  // akumulační třída, pak větší fond; jen fondy nad 100 mil. € a bez měnového zajištění.
+  // akumulační třída, pak větší fond; jen fondy nad 100 mil. € a bez měnového zajištění.
   const jeZajistKategorie = /zajist|hedg/i.test(slug);
   const proPravidlo = (e: ETFBasicInfo) => ({ ter: e.ter_numeric, acc: distKind(e.distribution_policy) === 'acc', velikost: e.fund_size_numeric });
   const byTer = zdrojLevne
     .filter((e) => e.ter_numeric != null && e.ter_numeric > 0 && (e.fund_size_numeric ?? 0) >= PRAH_KARET && (jeZajistKategorie || !zajisteni(e.name)))
     .sort((a, b) => porovnejNejlevnejsi(proPravidlo(a), proPravidlo(b)));
-  // Kolo 7 mobilní revize (Markéta, 3. 12. 2026): „FUSD 0,25 %, stejný poplatek mají ještě 3 fondy v celé kategorii“, tabulka
+  // Kolo 7 mobilní revize (Markéta, 3. 12. 2026): „FUSD 0,25 %, stejný poplatek mají ještě 3 fondy v celé kategorii“, tabulka
   // ukázala 5. Počet vynechával švýcarské fondy a varianty „ex-…“ (LGGE), které se jen nevybírají na kartu. Teď počítá přesně
   // to, co věta říká: všechny fondy nad PRAH_KARET bez měnového zajištění se stejným TER (hlídá kontrola „kolo11 stejný TER“).
   const zdrojStejny = castecneNacteno ? (vyberDb?.levneVse ?? []) : etfs;
   const stejnyTer = byTer[0] ? zdrojStejny.filter((e) => e.isin !== byTer[0].isin && e.ter_numeric === byTer[0].ter_numeric
     && (e.fund_size_numeric ?? 0) >= PRAH_KARET && (jeZajistKategorie || !zajisteni(e.name))).length : 0;
-  // Revize 2. 12. 2026 (dividendové: titulek „TER od 0,12 %“, karta 0,25 %, tabulka 0,12 %; test na mobilu: „dlaždice
+  // Revize 2. 12. 2026 (dividendové: titulek „TER od 0,12 %“, karta 0,25 %, tabulka 0,12 %; test na mobilu: „dlaždice
   // odporuje tabulce“): když je v tabulce fond s nižším poplatkem nebo vyšším výnosem než na kartě, karta ho jmenuje
   // a řekne, PROČ ho nevybírá (konkrétní důvod toho fondu, ne obecný seznam). Jen u žebříčků s celou kategorií v tabulce.
   const proc = (e: ETFBasicInfo, vykon = false): string[] => [
@@ -427,8 +427,8 @@ const nactiZebricek = reactCache(async (slug: string) => {
       .sort((a, b) => a.ter_numeric! - b.ter_numeric!)[0] ?? null
     : null;
   // Kolo 9 (Markéta: „dvě závorky a dvě nejnižší čísla“): proč mají fondy s nižším poplatkem než karta smůlu – jen typy
-  // (švýcarské, malé…), aby úvod mohl říct jednou krátkou větou „Nižší poplatek (od 0,12 %) mají jen švýcarské fondy.“
-  // Kolo 9b (Markéta: „švýcarské nebo malé“ – CHDVD 10 mld. € je švýcarský, ne malý): každý typ s vlastním nejnižším TER.
+  // (švýcarské, malé…), aby úvod mohl říct jednou krátkou větou „Nižší poplatek (od 0,12 %) mají jen švýcarské fondy.“
+  // Kolo 9b (Markéta: „švýcarské nebo malé“ – CHDVD 10 mld. € je švýcarský, ne malý): každý typ s vlastním nejnižším TER.
   const nizsiDuvody = (() => {
     if (castecneNacteno || !byTer[0]) return [] as { d: string; od: number }[];
     const m = new Map<string, number>();
@@ -451,7 +451,7 @@ const nactiZebricek = reactCache(async (slug: string) => {
   const medianVykonu = sVykonem && byPerf[0] ? median(byPerf.map(hodnotaVykonu)) : null;
 
   // „TER od“ (titulek) = nejnižší TER > 0 v CELÉ kategorii – jen když ho z načtených dat umíme ověřit:
-  // celá kategorie v tabulce, žebříček řazený podle TER (první řádek), nebo práh žebříčku ≥ 100 mil. €
+  // celá kategorie v tabulce, žebříček řazený podle TER (první řádek), nebo práh žebříčku ≥ 100 mil. €
   // (pak lehký dotaz karet nese nejlevnější fondy celé kategorie). Jinak null → v titulku chybí.
   const terKladne = (xs: ETFBasicInfo[]) => xs.map((e) => e.ter_numeric).filter((t): t is number => t != null && t > 0);
   const terOd = !castecneNacteno ? (terKladne(etfs).length ? Math.min(...terKladne(etfs)) : null)
@@ -513,7 +513,7 @@ function KlicovaZebricku({ z }: { z: Zebricek }) {
 /**
  * ODPOVĚĎ NAHOŘE (kolo 7, 22. 10. 2026): nejvýš 2 krátké věty – 1) den dat, počet fondů a největší fond,
  * 2) nejnižší poplatek. Dřív 3 věty (první ~45 slov) a u dividendových/dluhopisových se v jednom odstavci míchal práh
- * žebříčku („nad 50 mil. €“) s prahem karet („nad 100 mil. €“) → práh karet jde do poznámky (vysvětlivka). Medián a výnos
+ * žebříčku („nad 50 mil. €“) s prahem karet („nad 100 mil. €“) → práh karet jde do poznámky (vysvětlivka). Medián a výnos
  * ukazují karty. Čísla = karty stránky (dataSeo); fond s jiným dnem dat nese své datum. Titulek a popisek dál
  * src/lib/zebrickySeo.ts. Hlídá check-fund-data (kolo6 seo zebricky – začíná „K {den}“, počet = data-pocet-fondu; kolo7).
  */
@@ -531,12 +531,12 @@ function odpovedNahore(d: DataZebricku): { vety: string[]; poznamka: string | nu
   const zamer = zamerZebricku(d.slug);
   const zaklad = `K${NB}${den} ${sloveso} v${NB}žebříčku ${d.celkem.toLocaleString('cs-CZ')} ${fondu(d.celkem)} nad ${d.prah}${NB}mil.${NB}€`;
   // Kolo 4 (Markéta: „ještě 12“, v tabulce 8): počet je z celé kategorie, tabulka velkých žebříčků nese jen 300 fondů.
-  // Práh karet (100 mil. €) do věty nepatří – úvod smí mít jen jeden práh (kontrola kolo7); vysvětluje ho ⓘ za větou.
+  // Práh karet (100 mil. €) do věty nepatří – úvod smí mít jen jeden práh (kontrola kolo7); vysvětluje ho ⓘ za větou.
   const dalsiTer = (n: number) => (n > 0 ? `, stejný ${n >= 2 && n <= 4 ? 'mají' : 'má'} ještě ${n} ${n === 1 ? 'další fond' : n <= 4 ? 'další fondy' : 'dalších fondů'}` : '');
   const velky = V && V.velikost != null ? `${jmeno(V)} s${NB}majetkem ${velikostText(V.velikost)}` : null;
-  // Kolo 3 (Markéta, dividendové: titulek „TER od 0,12 %“ × věta „nejnižší má FUSD 0,25 %“): když je v žebříčku nižší TER,
+  // Kolo 3 (Markéta, dividendové: titulek „TER od 0,12 %“ × věta „nejnižší má FUSD 0,25 %“): když je v žebříčku nižší TER,
   // věta řekne, mezi kterými fondy je to nejnižší (číslo prahu ne – ve větě smí být jen jeden práh; ⓘ za větou ho uvádí).
-  // Kolo 8 (Markéta: titulek „TER od 0,12 %“ × úvod „FUSD 0,25 %“) – věta řekne i nejnižší poplatek celého žebříčku.
+  // Kolo 8 (Markéta: titulek „TER od 0,12 %“ × úvod „FUSD 0,25 %“) – věta řekne i nejnižší poplatek celého žebříčku.
   const jinyMin = !!L && d.terOd != null && L.ter !== d.terOd;
   const duvody = d.nizsiDuvody ?? [];
   // Úvod smí mít nejvýš 2 věty (kontrola kolo7) → nižší poplatky jiných typů fondů jako dovětek téže věty.
@@ -579,7 +579,7 @@ function odpovedNahore(d: DataZebricku): { vety: string[]; poznamka: string | nu
     if (L && !tentyz) vety.push(`Nejnižší poplatek má ${levny}.`);
   }
   const poznamka = L || V
-    ? `Největší a nejlevnější fond vybíráme mezi fondy nad ${d.prahKaret}${NB}mil.${NB}€ bez měnového zajištění (nejlevnější s TER vyšším než 0 %)${duvody.some((x) => x.d === 'malé') ? `; „malé“ = pod ${d.prahKaret}${NB}mil.${NB}€` : ''}.${d.prah !== d.prahKaret ? ` Žebříček sám bere fondy od ${d.prah}${NB}mil.${NB}€.` : ''}`
+    ? `Největší a nejlevnější fond vybíráme mezi fondy nad ${d.prahKaret}${NB}mil.${NB}€ bez měnového zajištění (nejlevnější s TER vyšším než 0 %)${duvody.some((x) => x.d === 'malé') ? `; „malé“ = pod ${d.prahKaret}${NB}mil.${NB}€` : ''}.${d.prah !== d.prahKaret ? ` Žebříček sám bere fondy od ${d.prah}${NB}mil.${NB}€.` : ''}`
     : null;
   return { vety, poznamka };
 }
@@ -616,7 +616,7 @@ export default async function CategoryDetailPreview(
   const content = getCategoryContent(slug);
   const nejstarsi = nejstarsiDatum(etfs);
   const datumText = dataDate ? fmtDatum(dataDate) : '—';
-  const prahText = `${PRAH_KARET} mil. €`;
+  const prahText = `${PRAH_KARET} mil. €`;
   const dalsiFondy = (n: number) => (n === 1 ? 'další fond' : n <= 4 ? 'další fondy' : 'dalších fondů');
   // GEO „odpověď nahoře“: nejvýš 2 krátké věty z dat stránky s datem (kolo 7, odpovedNahore).
   const { vety: odpoved, poznamka: odpovedPoznamka } = odpovedNahore(dataSeo(z));
@@ -730,7 +730,7 @@ export default async function CategoryDetailPreview(
     : { href: `/srovnani?${sr.q}`, text: sr.text };
 
   // Infografika „co v tom je“ – složení největšího fondu kategorie. Rozložení podle zemí jen když
-  // něco říká: „USA 97 %“ u S&P 500 je informace s nulovou hodnotou → sektory.
+  // něco říká: „USA 97 %“ u S&P 500 je informace s nulovou hodnotou → sektory.
   const flagship = nejvetsi ?? bySize[0];
   const composition = flagship ? await getFlagshipComposition(flagship.isin) : null;
   let prefer = preferredDimension(slug);
@@ -851,14 +851,14 @@ export default async function CategoryDetailPreview(
             <span className="md:hidden text-[13px] text-slate-500 inline-flex items-center gap-1">
               {slug === 'nejlevnejsi-etf' ? 'Podle poplatku, ne doporučení' : 'Podle faktů, ne doporučení'}
               {/* Kolo 7 (Markéta): bublina mluvila o „kartách nahoře“, které na mobilu nejsou. */}
-              <InfoTip label={`Nic nedoporučujeme – fondy jen porovnáváme podle faktů. V seznamu ${castecneNacteno ? `je ${cfg.sortBy === 'ter_numeric' ? '300 nejlevnějších' : '300 největších'} z ${celkem.toLocaleString('cs-CZ')} fondů nad ${prah} mil. € (ostatní najdete ve srovnávači)` : `jsou fondy nad ${prah} mil. € – verze zajištěné proti kurzu a téhož fondu v jiné měně jsou sbalené (počet je nad seznamem)`}; seřadíte si ho sami podle velikosti, poplatku nebo výnosu. Pořadí není placené.`}>{null}</InfoTip>
+              <InfoTip label={`Nic nedoporučujeme – fondy jen porovnáváme podle faktů. V seznamu ${castecneNacteno ? `je ${cfg.sortBy === 'ter_numeric' ? '300 nejlevnějších' : '300 největších'} z ${celkem.toLocaleString('cs-CZ')} fondů nad ${prah} mil. € (ostatní najdete ve srovnávači)` : `jsou fondy nad ${prah} mil. € – verze zajištěné proti kurzu a téhož fondu v jiné měně jsou sbalené (počet je nad seznamem)`}; seřadíte si ho sami podle velikosti, poplatku nebo výnosu. Pořadí není placené.`}>{null}</InfoTip>
             </span>
             {/* Kolo 7: počet fondů nejvýš 2× (odpověď nahoře + věta nad tabulkou) – s odpovědí tu zůstává jen práh. */}
             <span data-pocet-fondu={pocetDb ?? undefined} className={`${odpoved.length > 0 ? 'hidden md:inline-flex' : 'inline-flex'} items-center gap-1`}>
               {odpoved.length > 0
                 ? <span>Fondy nad {prah}{'\u00a0'}mil.{'\u00a0'}€</span>
                 : <span><strong className="font-semibold text-slate-900 tabular-nums">{celkem.toLocaleString('cs-CZ')}</strong> {fondu(celkem)} nad {prah}{'\u00a0'}mil.{'\u00a0'}€</span>}
-              <InfoTip label={`V žebříčku jsou fondy se spravovaným majetkem aspoň ${prah} mil. €. Vynecháváme pákové a inverzní produkty a fondy, jejichž data nebyla 14 dní aktualizována.`}>{null}</InfoTip>
+              <InfoTip label={`V žebříčku jsou fondy se spravovaným majetkem aspoň ${prah} mil. €. Vynecháváme pákové a inverzní produkty a fondy, jejichž data nebyla 14 dní aktualizována.`}>{null}</InfoTip>
             </span>
             {dataDate && <AktualnostDat datum={dataDate} nejstarsi={nejstarsi} />}
           </div>
@@ -919,7 +919,7 @@ export default async function CategoryDetailPreview(
               })}
               {indexova && <div className="hidden md:block min-w-0"><JakVybrat druh={indexova} podobne={VICE_INDEXU.has(slug)} /></div>}
             </div>
-            {/* Kolo 3 (Markéta): dlaždice „Nejlevnější 0,25 %“ × tabulka začínající 0,12 % – na mobilu jedna věta pod dlaždicemi
+            {/* Kolo 3 (Markéta): dlaždice „Nejlevnější 0,25 %“ × tabulka začínající 0,12 % – na mobilu jedna věta pod dlaždicemi
                 (podrobný důvod u konkrétní karty v ⓘ, na počítači pod kartou). */}
 
           </section>
@@ -977,7 +977,7 @@ export default async function CategoryDetailPreview(
             {dalsiVelke.length > 0 && (
               <details data-sekce="dalsi-velke-fondy" className="group mt-3 hidden md:block rounded-xl border border-slate-200 bg-white">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-medium text-slate-800 hover:bg-slate-50 rounded-xl [&::-webkit-details-marker]:hidden">
-                  {/* Kolo 7: dřív „Další velké fondy v žebříčku (280) – nad 2 mld. €, ve výchozím pohledu tabulky nejsou“. */}
+                  {/* Kolo 7: dřív „Další velké fondy v žebříčku (280) – nad 2 mld. €, ve výchozím pohledu tabulky nejsou“. */}
                   <span>Rychlé odkazy na velké fondy <span className="font-normal text-slate-500">· nad {HEAD_MIN_SIZE / 1000}{'\u00a0'}mld.{'\u00a0'}€, které tabulka hned neukazuje</span></span>
                   <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180" />
                 </summary>

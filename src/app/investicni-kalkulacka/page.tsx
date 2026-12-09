@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 
 export default async function InvesticniKalkulackaPreview() {
   // Skutečné průměrné roční výnosy v Kč za STEJNÉ období (od 1/2004 – první rok, kdy mají data
-  // všechny tři presety). Ověřeno: CAGR z měsíčních dat vs. backtest ±0,07 p. b.
+  // všechny tři presety). Ověřeno: CAGR z měsíčních dat vs. backtest ±0,07 p. b.
   // Každé číslo má datum: posíláme první měsíc a poslední den dat (dřív jen roky „2004–2026“).
   const OBDOBI_OD = '2004-01';
   const rady = await nactiStrojCasu(['sp500', 'svet', 'vyvazene']);
@@ -44,7 +44,7 @@ export default async function InvesticniKalkulackaPreview() {
   // Všechny volby musí mít STEJNÝ konec období (jinak by srovnání neplatilo) – jinak je raději nezobrazit.
   const stejneObdobi = historicke.every((h) => h.doDen === historicke[0]?.doDen);
 
-  // „A jak by to dopadlo doopravdy?“ – výchozí scénář (100 000 Kč + 5 000 Kč měsíčně, 20 let, S&P 500) spočítaný
+  // „A jak by to dopadlo doopravdy?“ – výchozí scénář (100 000 Kč + 5 000 Kč měsíčně, 20 let, S&P 500) spočítaný
   // při ISR STEJNÝM jádrem jako /backtest (simulateAndSerialize). Při chybě null → karta ukáže „—“.
   let skutecnost: SkutecnostVysledek | null = null;
   try {
@@ -66,7 +66,7 @@ export default async function InvesticniKalkulackaPreview() {
   const faqs = [
     {
       q: 'Co je složené úročení a proč na něm tolik záleží?',
-      a: 'Složené úročení znamená, že výnosy nedostáváte jen z původně vložené částky, ale i z dříve připsaných výnosů. Příklad: 100 000 Kč při 7 % ročně je po roce 107 000 Kč; druhý rok se počítá 7 % už ze 107 000 Kč, tedy 114 490 Kč. Čím delší horizont, tím větší podíl konečné hodnoty tvoří výnosy z výnosů – proto je čas u investování zásadní.',
+      a: 'Složené úročení znamená, že výnosy nedostáváte jen z původně vložené částky, ale i z dříve připsaných výnosů. Příklad: 100 000 Kč při 7 % ročně je po roce 107 000 Kč; druhý rok se počítá 7 % už ze 107 000 Kč, tedy 114 490 Kč. Čím delší horizont, tím větší podíl konečné hodnoty tvoří výnosy z výnosů – proto je čas u investování zásadní.',
     },
     {
       q: 'Jak kalkulačka počítá pravidelné investování?',
@@ -148,11 +148,11 @@ export default async function InvesticniKalkulackaPreview() {
           </p>
           {uvodCislo && (
             <p className="mt-2 text-sm md:text-base text-slate-600 max-w-3xl leading-relaxed" data-qa="kalk-uvod-cislo" data-hodnota={Math.round(uvodCislo.hodnota)}>
-              Na skutečných datech: kdo by od {mesicUvod(uvodCislo.prvniDen)} vložil 100&nbsp;000 Kč do S&amp;P 500 a pak posílal 5&nbsp;000 Kč
+              Na skutečných datech: kdo by od {mesicUvod(uvodCislo.prvniDen)} vložil 100&nbsp;000 Kč do S&amp;P 500 a pak posílal 5&nbsp;000 Kč
               měsíčně, měl by k {fmtDenUvod(uvodCislo.posledniDen)} zhruba{' '}
               <strong className="font-semibold text-slate-900 tabular-nums whitespace-nowrap">{fmtMil1(uvodCislo.hodnota)}</strong>{' '}
               (vloženo {fmtMil1(uvodCislo.vlozeno)}, před daní) – i přes propad o{' '}
-              <span className="tabular-nums whitespace-nowrap">{Math.round(Math.abs(uvodCislo.maxPokles) * 100)} %</span> v letech {new Date(uvodCislo.vrcholPoklesu ?? uvodCislo.dnoPoklesu).getUTCFullYear()}–{new Date(uvodCislo.dnoPoklesu).getUTCFullYear()}.
+              <span className="tabular-nums whitespace-nowrap">{Math.round(Math.abs(uvodCislo.maxPokles) * 100)} %</span> v letech {new Date(uvodCislo.vrcholPoklesu ?? uvodCislo.dnoPoklesu).getUTCFullYear()}–{new Date(uvodCislo.dnoPoklesu).getUTCFullYear()}.
               {' '}<a href="#kalk-backtest" className="font-medium text-teal-700 hover:underline whitespace-nowrap">Podrobně níže</a>
             </p>
           )}

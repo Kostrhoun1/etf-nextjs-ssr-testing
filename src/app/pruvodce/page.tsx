@@ -47,7 +47,7 @@ export default async function GuidePreview() {
   // Bez čísla raději „—“ než vymyšlený odhad (kolo 6: dřív tichý fallback „4 800“).
   const countLabel = totalCount > 0 ? `${(Math.floor(totalCount / 100) * 100).toLocaleString('cs-CZ')}+` : '—';
   // Nejnižší TER = STEJNÉ PRAVIDLO jako žebříček a homepage (porovnejNejlevnejsi, src/lib/trhy.ts): TER > 0,
-  // fond ≥ 100 mil. €, bez měnového zajištění, při shodě akumulační, pak větší. Kolo 6: dřív první řádek dotazu (XD9D).
+  // fond ≥ 100 mil. €, bez měnového zajištění, při shodě akumulační, pak větší. Kolo 6: dřív první řádek dotazu (XD9D).
   const proPravidlo = (e: ETFBasicInfo) => ({ ter: e.ter_numeric, acc: distKind(e.distribution_policy) === 'acc', velikost: e.fund_size_numeric });
   const levne = featured.lowCost
     .filter((e) => e.ter_numeric != null && e.ter_numeric > 0 && (e.fund_size_numeric ?? 0) >= 100 && !detectHedging(e.name).isHedged)
@@ -66,8 +66,8 @@ export default async function GuidePreview() {
     ? (perfVals.length % 2 ? perfVals[(perfVals.length - 1) / 2] : (perfVals[perfVals.length / 2 - 1] + perfVals[perfVals.length / 2]) / 2)
     : null;
 
-  // Modelový příklad poplatků – počítá se, ne natvrdo (kolo 6: r/12 dávalo 5 085 000 / 4 207 000 Kč).
-  // Audit 22. 10. 2026 (V4): poplatek se strhává z hodnoty fondu → (1 + r)(1 − TER) − 1, ne r − TER (dřív rozdíl 813 000 Kč).
+  // Modelový příklad poplatků – počítá se, ne natvrdo (kolo 6: r/12 dávalo 5 085 000 / 4 207 000 Kč).
+  // Audit 22. 10. 2026 (V4): poplatek se strhává z hodnoty fondu → (1 + r)(1 − TER) − 1, ne r − TER (dřív rozdíl 813 000 Kč).
   const P = PRIKLAD_POPLATKU;
   const hodnotaLevny = hodnotaVkladu(P.mesicne, P.let, vynosPoPoplatku(P.hrubyVynos, P.terLevny));
   const hodnotaDrahy = hodnotaVkladu(P.mesicne, P.let, vynosPoPoplatku(P.hrubyVynos, P.terDrahy));
@@ -100,7 +100,7 @@ export default async function GuidePreview() {
     {
       etf: cspx,
       role: 'Sázka na USA (S&P 500)',
-      desc: '500 největších amerických firem. Koncentrovanější, historicky silný výnos, ale 100 % v jedné zemi.',
+      desc: '500 největších amerických firem. Koncentrovanější, historicky silný výnos, ale 100 % v jedné zemi.',
       icon: Landmark,
     },
   ].filter((s): s is typeof s & { etf: ETFBasicInfo } => Boolean(s.etf));
@@ -145,10 +145,10 @@ export default async function GuidePreview() {
         <>
           Zisk z prodeje je <strong>osvobozen, pokud fond držíte déle než 3 roky</strong> (časový test podle § 4 zákona
           o daních z příjmů) – od roku 2026 bez horního limitu. Osvobozen je i tehdy, když <strong>úhrn vašich prodejů
-          za rok nepřekročí 100 000 Kč</strong> (hodnotový test – jde o hrubé příjmy, ne zisk). Jinak se zisk daní 15 %
-          (u vysokých příjmů, nad 36násobek průměrné mzdy, 23 %). Dividendy u distribučních fondů podléhají 15% dani
+          za rok nepřekročí 100 000 Kč</strong> (hodnotový test – jde o hrubé příjmy, ne zisk). Jinak se zisk daní 15 %
+          (u vysokých příjmů, nad 36násobek průměrné mzdy, 23 %). Dividendy u distribučních fondů podléhají 15% dani
           a uvádějí se v přiznání. U irských fondů neřešíte americký formulář W-8BEN – správce fondu díky daňové smlouvě
-          Irsko–USA odvádí z amerických dividend jen 15 % místo 30 %.
+          Irsko–USA odvádí z amerických dividend jen 15 % místo 30 %.
         </>
       ),
     },
@@ -292,7 +292,7 @@ export default async function GuidePreview() {
 
               {/* Živé metriky z DB */}
               <div className="mt-6 md:mt-0 md:w-72 shrink-0 grid grid-cols-3 md:grid-cols-1 gap-2.5">
-                {/* Kolo 7: na mobilu 3 úzké sloupce → px-3 a text-base (dřív „+19,7 %“ přetékalo dlaždici, 74 vs 63 px). */}
+                {/* Kolo 7: na mobilu 3 úzké sloupce → px-3 a text-base (dřív „+19,7 %“ přetékalo dlaždici, 74 vs 63 px). */}
                 <div className="min-w-0 rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Fondů v databázi</p>
                   <p className="text-base sm:text-lg font-bold tabular-nums whitespace-nowrap">{countLabel}</p>
@@ -311,7 +311,7 @@ export default async function GuidePreview() {
                 {/* Kolo 6: definice a datum čísel v dlaždicích (dřív „Medián 1R – velké fondy“ bez data). */}
                 <p className="col-span-3 md:col-span-1 text-[11px] leading-snug text-slate-400">
                   {dataDen && <>Data k {dataDen}. </>}Výnos = medián výnosů za posledních 12 měsíců v korunách u 20 největších fondů v databázi.
-                  Nejnižší TER: fondy nad 100 mil. € bez měnového zajištění, při shodě akumulační, pak větší.
+                  Nejnižší TER: fondy nad 100 mil. € bez měnového zajištění, při shodě akumulační, pak větší.
                 </p>
               </div>
             </div>
@@ -425,7 +425,7 @@ export default async function GuidePreview() {
                   <li key={region}>
                     <div className="flex items-center justify-between text-sm">
                       <span className="text-slate-700">{region}</span>
-                      <span className="font-semibold tabular-nums text-slate-800">{share} %</span>
+                      <span className="font-semibold tabular-nums text-slate-800">{share} %</span>
                     </div>
                     <div className="mt-1 h-1.5 rounded-full bg-slate-100 overflow-hidden">
                       <div className="h-full rounded-full bg-teal-600" style={{ width: `${share}%` }} />
@@ -513,7 +513,7 @@ export default async function GuidePreview() {
               term="Akumulační vs distribuční"
               abbr="Co fond dělá s dividendami"
               definition="Akumulační fond dividendy automaticky reinvestuje uvnitř. Distribuční je vyplácí na váš účet."
-              why="V Česku má volba daňový dopad: vyplacené dividendy (distribuční) se daní 15 % a uvádějí v přiznání. U akumulačního tato starost odpadá."
+              why="V Česku má volba daňový dopad: vyplacené dividendy (distribuční) se daní 15 % a uvádějí v přiznání. U akumulačního tato starost odpadá."
               example="Chcete v klidu budovat majetek? Akumulační. Chcete pravidelný příjem na účet? Distribuční."
             />
             <GuideTermCard
@@ -554,9 +554,9 @@ export default async function GuidePreview() {
                 </tr>
                 <tr>
                   <td className="py-3 px-4 font-medium text-slate-800">Roční poplatky</td>
-                  <td className="py-3 px-4"><CellYes>Nízké (0,03–0,5 %)</CellYes></td>
+                  <td className="py-3 px-4"><CellYes>Nízké (0,03–0,5 %)</CellYes></td>
                   <td className="py-3 px-4"><CellYes>Žádné průběžné</CellYes></td>
-                  <td className="py-3 px-4"><CellNo>Vyšší (1–2 %)</CellNo></td>
+                  <td className="py-3 px-4"><CellNo>Vyšší (1–2 %)</CellNo></td>
                 </tr>
                 <tr>
                   <td className="py-3 px-4 font-medium text-slate-800">Časová náročnost</td>
@@ -576,9 +576,9 @@ export default async function GuidePreview() {
           {/* Mobil – karty */}
           <div className="md:hidden space-y-3">
             {[
-              { t: 'ETF (indexový fond)', rows: [['Diverzifikace', 'Stovky až tisíce firem', 'yes'], ['Poplatky', 'Nízké (0,03–0,5 %)', 'yes'], ['Náročnost', 'Nízká, pasivní', 'yes'], ['Pro začátečníka', 'Ano', 'yes']] },
+              { t: 'ETF (indexový fond)', rows: [['Diverzifikace', 'Stovky až tisíce firem', 'yes'], ['Poplatky', 'Nízké (0,03–0,5 %)', 'yes'], ['Náročnost', 'Nízká, pasivní', 'yes'], ['Pro začátečníka', 'Ano', 'yes']] },
               { t: 'Jednotlivé akcie', rows: [['Diverzifikace', 'Jen co si koupíte', 'no'], ['Poplatky', 'Žádné průběžné', 'yes'], ['Náročnost', 'Vysoká, vlastní výběr', 'no'], ['Pro začátečníka', 'Spíš ne', 'no']] },
-              { t: 'Aktivně řízený fond', rows: [['Diverzifikace', 'Široká', 'yes'], ['Poplatky', 'Vyšší (1–2 %)', 'no'], ['Náročnost', 'Nízká', 'yes'], ['Pro začátečníka', 'Jde, ale drahé', 'neutral']] },
+              { t: 'Aktivně řízený fond', rows: [['Diverzifikace', 'Široká', 'yes'], ['Poplatky', 'Vyšší (1–2 %)', 'no'], ['Náročnost', 'Nízká', 'yes'], ['Pro začátečníka', 'Jde, ale drahé', 'neutral']] },
             ].map((col) => (
               <div key={col.t} className="rounded-lg border border-slate-200 bg-white p-4">
                 <p className="font-semibold text-slate-900">{col.t}</p>
@@ -624,10 +624,10 @@ export default async function GuidePreview() {
               méně na účtu. Rozdíl {procento(P.terLevny)} vs {procento(P.terDrahy)} ročně vypadá malý, ale za 20–30 let ukrojí značnou část výnosu.
             </p>
             <p className="mt-2 text-xs text-slate-400 leading-relaxed">
-              Ilustrační výpočet za zjednodušených předpokladů: konstantní hrubé zhodnocení 7 % ročně, poplatek se strhává
+              Ilustrační výpočet za zjednodušených předpokladů: konstantní hrubé zhodnocení 7 % ročně, poplatek se strhává
               z hodnoty fondu (výnos po poplatku = 1,07 × (1 − TER) − 1, tedy {procento3(vynosPoPoplatku(P.hrubyVynos, P.terLevny))} a{' '}
               {procento3(vynosPoPoplatku(P.hrubyVynos, P.terDrahy))} ročně), měsíční úročení odpovídající roční sazbě, vklad na konci
-              měsíce, bez daní a poplatků brokera. Výnos 7 % je modelový předpoklad, ne zaručený ani změřený výnos. Na
+              měsíce, bez daní a poplatků brokera. Výnos 7 % je modelový předpoklad, ne zaručený ani změřený výnos. Na
               vlastní částku si dopad spočítejte v{' '}
               <Link href="/kalkulacka" className="text-teal-700 hover:underline font-medium">
                 kalkulačce poplatků ETF
@@ -727,8 +727,8 @@ export default async function GuidePreview() {
               v korunách“ – samotný fond zůstává v cizí měně.)
             </p>
             <GuideCallout icon={Coins} title="Měnové riziko jednou větou" tone="slate">
-              Když trh vyroste o 10 %, ale koruna proti dolaru posílí o 8 %, váš výnos v korunách je výrazně nižší než
-              10 % – kurz může výnos zvednout i ubrat.
+              Když trh vyroste o 10 %, ale koruna proti dolaru posílí o 8 %, váš výnos v korunách je výrazně nižší než
+              10 % – kurz může výnos zvednout i ubrat.
             </GuideCallout>
           </div>
 
@@ -742,10 +742,10 @@ export default async function GuidePreview() {
               </thead>
               <tbody className="divide-y divide-slate-100 text-slate-700">
                 <tr><td className="py-3 px-4">Prodej po 3+ letech držby</td><td className="py-3 px-4">Osvobozeno (§ 4 časový test), od 2026 bez limitu</td></tr>
-                <tr><td className="py-3 px-4">Roční objem prodejů do 100 000 Kč</td><td className="py-3 px-4">Osvobozeno (hodnotový test) – hrubé příjmy, ne zisk</td></tr>
-                <tr><td className="py-3 px-4">Prodej do 3 let (nad limit)</td><td className="py-3 px-4">Daň 15 % ze zisku (u vysokých příjmů 23 %)</td></tr>
-                <tr><td className="py-3 px-4">Dividenda u distribučního ETF</td><td className="py-3 px-4">15 % daň, uvést v přiznání</td></tr>
-                <tr><td className="py-3 px-4">Irský domicil fondu</td><td className="py-3 px-4">Z amer. dividend 15 % místo 30 %; W-8BEN neřešíte</td></tr>
+                <tr><td className="py-3 px-4">Roční objem prodejů do 100 000 Kč</td><td className="py-3 px-4">Osvobozeno (hodnotový test) – hrubé příjmy, ne zisk</td></tr>
+                <tr><td className="py-3 px-4">Prodej do 3 let (nad limit)</td><td className="py-3 px-4">Daň 15 % ze zisku (u vysokých příjmů 23 %)</td></tr>
+                <tr><td className="py-3 px-4">Dividenda u distribučního ETF</td><td className="py-3 px-4">15 % daň, uvést v přiznání</td></tr>
+                <tr><td className="py-3 px-4">Irský domicil fondu</td><td className="py-3 px-4">Z amer. dividend 15 % místo 30 %; W-8BEN neřešíte</td></tr>
               </tbody>
             </table>
           </div>
@@ -819,7 +819,7 @@ export default async function GuidePreview() {
               ['/etf-vs-akcie', 'ETF, nebo jednotlivé akcie?', Wallet],
               ['/sp500-nebo-cely-svet', 'S&P 500, nebo celý svět?', Globe],
               ['/portfolio-strategie', 'Modelová portfolia', Banknote],
-              ['/pravidlo-4-procent', 'Pravidlo 4 % v korunách', Calculator],
+              ['/pravidlo-4-procent', 'Pravidlo 4 % v korunách', Calculator],
               ['/infografiky', 'Infografiky ETF', TrendingUp],
             ] as [string, string, typeof Globe][]).map(([href, label, Icon]) => (
               <Link key={href} href={href} className="group flex items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-3 py-2.5 hover:border-teal-300 hover:bg-teal-50/40 transition-all">
@@ -893,7 +893,7 @@ function faqPlainText(q: string): string {
     'Akumulační, nebo distribuční ETF?':
       'Akumulační fond dividendy automaticky reinvestuje (jednodušší daně v ČR), distribuční je vyplácí na účet (15% daň a přiznání). Pro většinu začátečníků budujících majetek dává smysl akumulační.',
     'Jak se ETF daní v České republice?':
-      'Zisk z prodeje je osvobozen při držbě déle než 3 roky (§ 4 časový test, od 2026 bez limitu) nebo když úhrn prodejů za rok nepřekročí 100 000 Kč hrubých příjmů (hodnotový test). Jinak se daní 15 % (u vysokých příjmů 23 %). Dividendy u distribučních fondů podléhají 15 %. U irských fondů neřešíte W-8BEN a z amerických dividend platí 15 % místo 30 %.',
+      'Zisk z prodeje je osvobozen při držbě déle než 3 roky (§ 4 časový test, od 2026 bez limitu) nebo když úhrn prodejů za rok nepřekročí 100 000 Kč hrubých příjmů (hodnotový test). Jinak se daní 15 % (u vysokých příjmů 23 %). Dividendy u distribučních fondů podléhají 15 %. U irských fondů neřešíte W-8BEN a z amerických dividend platí 15 % místo 30 %.',
     'ETF, nebo jednotlivé akcie?':
       'Pro většinu lidí jsou ETF jednodušší a méně rizikové: jedním nákupem získáte podíl ve stovkách firem. Výběr jednotlivých akcií vyžaduje čas, znalosti a nese vyšší riziko.',
     'Co je TER a kolik ETF stojí?':

@@ -26,13 +26,13 @@ export const categoryContent: Record<string, CategoryContent> = {
   "nejlepsi-sp500-etf": {
     "introTitle": "Co je index S&P 500?",
     "intro": [
-      "S&P 500 sdružuje zhruba 500 velkých veřejně obchodovaných firem z USA a pokrývá přibližně 80 % investovatelné tržní kapitalizace amerického akciového trhu. Je vážený podle tržní kapitalizace, takže největší firmy mají v indexu největší váhu.",
+      "S&P 500 sdružuje zhruba 500 velkých veřejně obchodovaných firem z USA a pokrývá přibližně 80 % investovatelné tržní kapitalizace amerického akciového trhu. Je vážený podle tržní kapitalizace, takže největší firmy mají v indexu největší váhu.",
       "ETF na tento index patří k největším a nejlikvidnějším fondům v Evropě. Fondy se stejným indexem se liší hlavně poplatkem, velikostí, nakládáním s dividendami a domicilem; aktuální hodnoty jsou v tabulce výše."
     ],
     "verdict": [
-      "Fondy na S&P 500 drží stejné firmy, liší se hlavně poplatkem (TER), velikostí, tím, zda dividendy reinvestují (akumulační), nebo vyplácejí (distribuční), domicilem a způsobem replikace (fyzická, nebo swap). Irský domicil snižuje srážkovou daň z amerických dividend uvnitř fondu na 15 %. Rozdíly v nákladech mezi největšími fondy jsou malé; v praxi rozhoduje i to, které fondy nabízí váš broker a v jaké měně se obchodují."
+      "Fondy na S&P 500 drží stejné firmy, liší se hlavně poplatkem (TER), velikostí, tím, zda dividendy reinvestují (akumulační), nebo vyplácejí (distribuční), domicilem a způsobem replikace (fyzická, nebo swap). Irský domicil snižuje srážkovou daň z amerických dividend uvnitř fondu na 15 %. Rozdíly v nákladech mezi největšími fondy jsou malé; v praxi rozhoduje i to, které fondy nabízí váš broker a v jaké měně se obchodují."
     ],
-    "forWhom": "S&P 500 ETF drží jen americké velké firmy. Investoři je používají hlavně k dlouhodobé investici do akcií USA; kdo chce i Evropu, Japonsko nebo rozvíjející se trhy, kombinuje je s dalšími fondy, nebo volí celosvětový index. Jde o čistě akciové riziko – na krátký horizont se kvůli propadům 30–55 % v krizích nehodí.",
+    "forWhom": "S&P 500 ETF drží jen americké velké firmy. Investoři je používají hlavně k dlouhodobé investici do akcií USA; kdo chce i Evropu, Japonsko nebo rozvíjející se trhy, kombinuje je s dalšími fondy, nebo volí celosvětový index. Jde o čistě akciové riziko – na krátký horizont se kvůli propadům 30–55 % v krizích nehodí.",
     "risks": [
       "Koncentrace do USA a největších firem: pohyb několika největších titulů se výrazně promítá do celého indexu.",
       "Měnové riziko USD/CZK: podkladové akcie jsou v dolarech, výnos v korunách proto ovlivňuje kurz USD/CZK. Třídy „EUR Hedged“ zajišťují jen do eura, ne do koruny.",
@@ -41,19 +41,19 @@ export const categoryContent: Record<string, CategoryContent> = {
     "faqs": [
       {
         "q": "Který S&P 500 ETF je nejlevnější?",
-        "a": "Nejnižší TER u S&P 500 ETF se pohybuje kolem 0,03 % ročně. Aktuální pořadí podle nákladovosti najdete v žebříčku „Nejlevnější (TER)\“ na této stránce."
+        "a": "Nejnižší TER u S&P 500 ETF se pohybuje kolem 0,03 % ročně. Aktuální pořadí podle nákladovosti najdete v žebříčku „Nejlevnější (TER)\“ na této stránce."
       },
       {
         "q": "Je lepší akumulační, nebo distribuční S&P 500 ETF?",
-        "a": "Akumulační fond dividendy reinvestuje uvnitř fondu, takže se v průběhu držení nedaní ani ručně nereinvestují. Distribuční fond je vyplácí na účet; vyplacené dividendy se v ČR daní 15 %."
+        "a": "Akumulační fond dividendy reinvestuje uvnitř fondu, takže se v průběhu držení nedaní ani ručně nereinvestují. Distribuční fond je vyplácí na účet; vyplacené dividendy se v ČR daní 15 %."
       },
       {
         "q": "Jak se v ČR daní zisk z S&P 500 ETF?",
-        "a": "Zisk z prodeje je po splnění tříletého časového testu osvobozen od daně (od roku 2026 bez horního limitu). Dividendy z distribučních fondů se v ČR daní 15 % a časový test se na ně nevztahuje."
+        "a": "Zisk z prodeje je po splnění tříletého časového testu osvobozen od daně (od roku 2026 bez horního limitu). Dividendy z distribučních fondů se v ČR daní 15 % a časový test se na ně nevztahuje."
       },
       {
         "q": "Proč volit irský domicil fondu?",
-        "a": "Irské UCITS ETF mají s USA daňovou smlouvu, díky které se z amerických dividend uvnitř fondu strhává 15 % místo 30 %. Nemusíte navíc řešit formulář W-8BEN."
+        "a": "Irské UCITS ETF mají s USA daňovou smlouvu, díky které se z amerických dividend uvnitř fondu strhává 15 % místo 30 %. Nemusíte navíc řešit formulář W-8BEN."
       }
     ]
   },
@@ -67,7 +67,7 @@ export const categoryContent: Record<string, CategoryContent> = {
     "verdict": [
       "Index a definice tématu: dva AI ETF mohou mít výrazně odlišné složení. Z prvních deseti pozic je vidět, jak úzce fond téma pokrývá a jak moc se překrývá se světovým nebo technologickým ETF.",
       "Poplatek a velikost: TER tematických AI fondů je vyšší než u širokých indexových ETF. Větší fond mívá užší rozpětí nákup/prodej a nižší riziko zrušení. Aktuální poplatky a velikosti fondů jsou v tabulce výše.",
-      "Třída a domicil: akumulační třída dividendy reinvestuje, distribuční je vyplácí. Irský domicil (ISIN začíná IE) snižuje díky smlouvě s USA srážkovou daň z amerických dividend uvnitř fondu z 30 % na 15 %."
+      "Třída a domicil: akumulační třída dividendy reinvestuje, distribuční je vyplácí. Irský domicil (ISIN začíná IE) snižuje díky smlouvě s USA srážkovou daň z amerických dividend uvnitř fondu z 30 % na 15 %."
     ],
     "forWhom": "Investoři AI ETF obvykle používají jako menší tematický doplněk k širokému akciovému fondu, kterým zvyšují váhu firem spojených s umělou inteligencí. Velká část těchto firem je přitom už v indexech MSCI World a S&P 500. Tematické fondy kolísají výrazně víc než široký trh.",
     "risks": [
@@ -87,11 +87,11 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Mám vybrat akumulační, nebo distribuční AI ETF?",
-        "a": "Akumulační třída dividendy reinvestuje uvnitř fondu, takže se průběžně nic nedaní. Distribuční třída je vyplácí na účet a vyplacené dividendy se v ČR daní 15 %. U AI fondů je dividendový výnos obvykle nízký a hlavní roli hraje změna ceny akcií."
+        "a": "Akumulační třída dividendy reinvestuje uvnitř fondu, takže se průběžně nic nedaní. Distribuční třída je vyplácí na účet a vyplacené dividendy se v ČR daní 15 %. U AI fondů je dividendový výnos obvykle nízký a hlavní roli hraje změna ceny akcií."
       },
       {
         "q": "Jak se AI ETF daní v Česku?",
-        "a": "Zisk z prodeje je v ČR osvobozen, pokud fond držíte déle než 3 roky (časový test), nebo pokud úhrn příjmů z prodeje cenných papírů za rok nepřesáhne 100 000 Kč (hodnotový test); od roku 2026 bez horního limitu. Jinak se zisk daní jako ostatní příjem. Vyplacené dividendy distribučních tříd se daní 15 %; akumulační třída nic nevyplácí. Text není daňové poradenství."
+        "a": "Zisk z prodeje je v ČR osvobozen, pokud fond držíte déle než 3 roky (časový test), nebo pokud úhrn příjmů z prodeje cenných papírů za rok nepřesáhne 100 000 Kč (hodnotový test); od roku 2026 bez horního limitu. Jinak se zisk daní jako ostatní příjem. Vyplacené dividendy distribučních tříd se daní 15 %; akumulační třída nic nevyplácí. Text není daňové poradenství."
       },
       {
         "q": "Kolik portfolia je rozumné dát do AI ETF?",
@@ -106,13 +106,13 @@ export const categoryContent: Record<string, CategoryContent> = {
   "nejlepsi-americke-etf": {
     "introTitle": "Americké ETF: expozice k největší ekonomice světa",
     "intro": [
-      "Americké ETF sledují akciový trh Spojených států, který tvoří většinu celosvětových akciových indexů. Největší váhu v nich mají technologické firmy jako Apple, Microsoft, Nvidia, Amazon nebo Alphabet. Nejčastějšími indexy jsou S&P 500 (500 velkých amerických firem) a MSCI USA, který zahrnuje velké a střední firmy a pokrývá zhruba 85 % volně obchodovatelné tržní kapitalizace USA.",
-      "V tabulce jsou fondy v evropské podobě UCITS, většinou s domicilem v Irsku (ISIN začíná na IE). Smlouva o zamezení dvojího zdanění mezi Irskem a USA snižuje srážkovou daň z amerických dividend na úrovni fondu z 30 % na 15 %.",
+      "Americké ETF sledují akciový trh Spojených států, který tvoří většinu celosvětových akciových indexů. Největší váhu v nich mají technologické firmy jako Apple, Microsoft, Nvidia, Amazon nebo Alphabet. Nejčastějšími indexy jsou S&P 500 (500 velkých amerických firem) a MSCI USA, který zahrnuje velké a střední firmy a pokrývá zhruba 85 % volně obchodovatelné tržní kapitalizace USA.",
+      "V tabulce jsou fondy v evropské podobě UCITS, většinou s domicilem v Irsku (ISIN začíná na IE). Smlouva o zamezení dvojího zdanění mezi Irskem a USA snižuje srážkovou daň z amerických dividend na úrovni fondu z 30 % na 15 %.",
       "Na index MSCI USA a jeho varianty jsou v tabulce mimo jiné iShares MSCI USA Screened (IE00BFNM3G45), Xtrackers MSCI USA (IE00BJ0KDR00) a Invesco MSCI USA (IE00B60SX170, syntetická replikace). Aktuální poplatky a velikosti fondů jsou v tabulce výše."
     ],
     "verdict": [
       "Index: S&P 500 a MSCI USA se z velké části překrývají, MSCI USA navíc zahrnuje část středních firem. Varianty Screened a ESG vylučují vybrané obory (například zbraně nebo tabák), takže se jejich složení od základního indexu mírně liší.",
-      "Třída podílů a konstrukce: akumulační třída dividendy reinvestuje uvnitř fondu, distribuční je vyplácí a vyplacené dividendy se v ČR daní 15 %. Fondy se dále liší poplatkem (TER), velikostí a replikací – fyzickou, nebo syntetickou přes swap. Aktuální hodnoty jsou v tabulce výše."
+      "Třída podílů a konstrukce: akumulační třída dividendy reinvestuje uvnitř fondu, distribuční je vyplácí a vyplacené dividendy se v ČR daní 15 %. Fondy se dále liší poplatkem (TER), velikostí a replikací – fyzickou, nebo syntetickou přes swap. Aktuální hodnoty jsou v tabulce výše."
     ],
     "forWhom": "Investoři americká ETF používají jako hlavní akciovou složku portfolia, nebo jako regionální část vedle fondů na Evropu a rozvíjející se trhy. Celosvětové fondy (MSCI World, FTSE All-World) obsahují USA také, spolu s ostatními trhy.",
     "risks": [
@@ -124,7 +124,7 @@ export const categoryContent: Record<string, CategoryContent> = {
     "faqs": [
       {
         "q": "Jaký je rozdíl mezi ETF na MSCI USA a na S&P 500?",
-        "a": "S&P 500 sleduje 500 velkých amerických firem. MSCI USA pokrývá velké a střední firmy, zhruba 85 % volně obchodovatelné tržní kapitalizace USA. Oba indexy se z velké části překrývají a jejich výkonnost bývá podobná; S&P 500 je nejznámější americký benchmark."
+        "a": "S&P 500 sleduje 500 velkých amerických firem. MSCI USA pokrývá velké a střední firmy, zhruba 85 % volně obchodovatelné tržní kapitalizace USA. Oba indexy se z velké části překrývají a jejich výkonnost bývá podobná; S&P 500 je nejznámější americký benchmark."
       },
       {
         "q": "Které americké ETF má nejnižší poplatky?",
@@ -132,11 +132,11 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Mám volit akumulační, nebo distribuční variantu?",
-        "a": "Akumulační fond dividendy reinvestuje uvnitř fondu, takže investorovi nevzniká dividendový příjem, který by musel uvádět v přiznání. Distribuční fond dividendy pravidelně vyplácí a v ČR se daní 15 %. Rozdíl je tedy v tom, zda investor chce průběžný příjem, index i složení jsou u obou tříd stejné."
+        "a": "Akumulační fond dividendy reinvestuje uvnitř fondu, takže investorovi nevzniká dividendový příjem, který by musel uvádět v přiznání. Distribuční fond dividendy pravidelně vyplácí a v ČR se daní 15 %. Rozdíl je tedy v tom, zda investor chce průběžný příjem, index i složení jsou u obou tříd stejné."
       },
       {
         "q": "Jak se americké ETF daní pro českého investora?",
-        "a": "Zisk z prodeje je osvobozen po splnění časového testu (držba déle než 3 roky, od roku 2026 bez horního limitu) nebo hodnotového testu (příjmy z prodeje cenných papírů do 100 000 Kč za rok). Srážkovou daň z amerických dividend řeší irský fond na své úrovni. Dividendy vyplacené distribuční třídou se daní 15 %. Nejde o daňové poradenství."
+        "a": "Zisk z prodeje je osvobozen po splnění časového testu (držba déle než 3 roky, od roku 2026 bez horního limitu) nebo hodnotového testu (příjmy z prodeje cenných papírů do 100 000 Kč za rok). Srážkovou daň z amerických dividend řeší irský fond na své úrovni. Dividendy vyplacené distribuční třídou se daní 15 %. Nejde o daňové poradenství."
       },
       {
         "q": "Je lepší americké ETF, nebo rovnou celosvětové?",
@@ -152,7 +152,7 @@ export const categoryContent: Record<string, CategoryContent> = {
     "introTitle": "Asijsko-pacifické ETF: rozvinutá Asie a Pacifik mimo Japonsko",
     "intro": [
       "Asijsko-pacifická ETF pokrývají rozvinuté trhy Asie a Pacifiku, téměř vždy bez Japonska (v názvu „ex Japan“), které indexoví poskytovatelé vedou jako samostatný trh. Pevninská Čína, Tchaj-wan ani Indie v nich nejsou – MSCI i FTSE je řadí mezi rozvíjející se trhy.",
-      "V kategorii se potkávají dvě rodiny indexů s velmi odlišným složením. MSCI Pacific ex Japan drží 88 firem ze čtyř zemí; podle factsheetu MSCI k 30. 9. 2026 připadalo 62 % indexu na Austrálii, zbytek na Singapur, Hongkong a Nový Zéland a 46 % na finanční sektor. FTSE Developed Asia Pacific ex Japan je širší (kolem 350 titulů) a zahrnuje i Jižní Koreu, kterou FTSE na rozdíl od MSCI řadí mezi vyspělé trhy. Podle factsheetu Vanguardu k 30. 9. 2026 tvořila Korea zhruba polovinu tohoto indexu a největší pozice Samsung Electronics a SK hynix dohromady zhruba třetinu.",
+      "V kategorii se potkávají dvě rodiny indexů s velmi odlišným složením. MSCI Pacific ex Japan drží 88 firem ze čtyř zemí; podle factsheetu MSCI k 30. 9. 2026 připadalo 62 % indexu na Austrálii, zbytek na Singapur, Hongkong a Nový Zéland a 46 % na finanční sektor. FTSE Developed Asia Pacific ex Japan je širší (kolem 350 titulů) a zahrnuje i Jižní Koreu, kterou FTSE na rozdíl od MSCI řadí mezi vyspělé trhy. Podle factsheetu Vanguardu k 30. 9. 2026 tvořila Korea zhruba polovinu tohoto indexu a největší pozice Samsung Electronics a SK hynix dohromady zhruba třetinu.",
       "Fondy jsou vedené v USD nebo EUR, podkladové akcie se ale obchodují v australských, hongkongských a singapurských dolarech či korejských wonech. Výnos v korunách proto ovlivňuje několik měnových kurzů najednou."
     ],
     "verdict": [
@@ -161,8 +161,8 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
     "forWhom": "Investoři je používají hlavně k doplnění globálního nebo amerického fondu o rozvinutý Pacifik, případně vedle samostatného japonského fondu, se kterým se fond ex Japan nepřekrývá. Kvůli malému počtu zemí a velké váze jedné až dvou z nich jde o regionální doplněk, ne o široce rozložené portfolio.",
     "risks": [
-      "Koncentrace do jedné či dvou zemí: v indexu MSCI Pacific ex Japan tvořila Austrálie k 30. 9. 2026 zhruba 62 %, v indexu FTSE Developed Asia Pacific ex Japan Korea zhruba polovinu. Výnos fondu tak silně závisí na jedné ekonomice.",
-      "Sektorové vychýlení: MSCI varianta je ze 46 % finanční sektor a další velkou část tvoří těžba surovin, takže reaguje na úrokové sazby a ceny komodit. FTSE varianta je výrazně navázaná na polovodiče (Samsung Electronics, SK hynix).",
+      "Koncentrace do jedné či dvou zemí: v indexu MSCI Pacific ex Japan tvořila Austrálie k 30. 9. 2026 zhruba 62 %, v indexu FTSE Developed Asia Pacific ex Japan Korea zhruba polovinu. Výnos fondu tak silně závisí na jedné ekonomice.",
+      "Sektorové vychýlení: MSCI varianta je ze 46 % finanční sektor a další velkou část tvoří těžba surovin, takže reaguje na úrokové sazby a ceny komodit. FTSE varianta je výrazně navázaná na polovodiče (Samsung Electronics, SK hynix).",
       "Vícevrstevné měnové riziko: fond je v USD nebo EUR, akcie v AUD, HKD, SGD či KRW. Pohyb každé z těchto měn vůči koruně mění výnos v Kč nezávisle na cenách akcií.",
       "Bez Japonska a pevninské Číny: pod pojmem Asie tu nejsou japonské ani čínské firmy. Čínské společnosti kotované v Hongkongu (např. Tencent) indexy počítají do Číny, tedy do rozvíjejících se trhů."
     ],
@@ -173,7 +173,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Jaký je rozdíl mezi MSCI Pacific ex Japan a FTSE Developed Asia Pacific ex Japan?",
-        "a": "MSCI Pacific ex Japan obsahuje 88 firem ze čtyř zemí (Austrálie, Singapur, Hongkong, Nový Zéland); Austrálie měla k 30. 9. 2026 váhu 62 %. FTSE Developed Asia Pacific ex Japan má kolem 350 titulů a navíc Jižní Koreu, kterou MSCI řadí mezi rozvíjející se trhy. Korea tvořila k 30. 9. 2026 zhruba polovinu indexu FTSE, takže v něm mají velkou váhu polovodičové firmy Samsung Electronics a SK hynix."
+        "a": "MSCI Pacific ex Japan obsahuje 88 firem ze čtyř zemí (Austrálie, Singapur, Hongkong, Nový Zéland); Austrálie měla k 30. 9. 2026 váhu 62 %. FTSE Developed Asia Pacific ex Japan má kolem 350 titulů a navíc Jižní Koreu, kterou MSCI řadí mezi rozvíjející se trhy. Korea tvořila k 30. 9. 2026 zhruba polovinu indexu FTSE, takže v něm mají velkou váhu polovodičové firmy Samsung Electronics a SK hynix."
       },
       {
         "q": "Kolik je v těchto fondech vlastně Číny?",
@@ -181,11 +181,11 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Mám volit akumulační, nebo distribuční variantu?",
-        "a": "Akumulační (Acc) třída dividendy reinvestuje uvnitř fondu a průběžně se nedaní. Distribuční třída je vyplácí na účet a v ČR se vyplacené dividendy daní 15 %. V tomto regionu to hraje roli, protože australské a singapurské banky vyplácejí relativně vysoké dividendy."
+        "a": "Akumulační (Acc) třída dividendy reinvestuje uvnitř fondu a průběžně se nedaní. Distribuční třída je vyplácí na účet a v ČR se vyplacené dividendy daní 15 %. V tomto regionu to hraje roli, protože australské a singapurské banky vyplácejí relativně vysoké dividendy."
       },
       {
         "q": "Jak se asijsko-pacifická ETF daní v Česku?",
-        "a": "U evropských UCITS ETF platí český daňový režim. Zisk z prodeje je osvobozen od daně, pokud podíly držíte déle než 3 roky (časový test, od roku 2026 bez horního limitu), případně pokud příjem z prodejů cenných papírů za rok nepřesáhne 100 000 Kč. U distribučních fondů se přijaté dividendy daní sazbou 15 %. U akumulačních fondů se dividendy nevyplácejí, takže je průběžně nedaníte."
+        "a": "U evropských UCITS ETF platí český daňový režim. Zisk z prodeje je osvobozen od daně, pokud podíly držíte déle než 3 roky (časový test, od roku 2026 bez horního limitu), případně pokud příjem z prodejů cenných papírů za rok nepřesáhne 100 000 Kč. U distribučních fondů se přijaté dividendy daní sazbou 15 %. U akumulačních fondů se dividendy nevyplácejí, takže je průběžně nedaníte."
       },
       {
         "q": "Jak velké je u těchto fondů kurzové riziko vůči koruně?",
@@ -201,7 +201,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       "Podkladové akcie jsou převážně americké, výnos v korunách proto ovlivňuje kurz USD/CZK. Biotechnologické fondy bývají menší než velké indexové ETF, což se může projevit širším rozpětím mezi nákupní a prodejní cenou."
     ],
     "verdict": [
-      "Fondy se liší hlavně indexem: čistý biotechnologický index (NASDAQ Biotechnology) kolísá víc než širší healthcare innovation. Dále poplatkem (TER), velikostí fondu, replikací (fyzická, nebo swap – např. Invesco Nasdaq Biotech replikuje swapem) a třídou: akumulační dividendy reinvestuje, distribuční je vyplácí. Irský domicil snižuje srážkovou daň z amerických dividend uvnitř fondu na 15 %.",
+      "Fondy se liší hlavně indexem: čistý biotechnologický index (NASDAQ Biotechnology) kolísá víc než širší healthcare innovation. Dále poplatkem (TER), velikostí fondu, replikací (fyzická, nebo swap – např. Invesco Nasdaq Biotech replikuje swapem) a třídou: akumulační dividendy reinvestuje, distribuční je vyplácí. Irský domicil snižuje srážkovou daň z amerických dividend uvnitř fondu na 15 %.",
       "Malé fondy mívají širší spread a vyšší riziko, že je emitent zruší. Aktuální poplatky a velikosti jsou v tabulce výše."
     ],
     "forWhom": "Investoři je používají jako sektorový doplněk k široce diverzifikovanému portfoliu, obvykle s dlouhým horizontem. Sektor umí propadnout o desítky procent a zotavovat se roky; pravidelný dividendový příjem tyto fondy typicky nepřinášejí.",
@@ -222,7 +222,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Mám volit akumulační, nebo distribuční variantu?",
-        "a": "Akumulační třída dividendy reinvestuje uvnitř fondu a v průběhu držení se nedaní. Distribuční třída je vyplácí na účet a vyplacené dividendy se v ČR daní 15 %. Biotechnologické firmy obvykle vyplácejí nízké dividendy."
+        "a": "Akumulační třída dividendy reinvestuje uvnitř fondu a v průběhu držení se nedaní. Distribuční třída je vyplácí na účet a vyplacené dividendy se v ČR daní 15 %. Biotechnologické firmy obvykle vyplácejí nízké dividendy."
       },
       {
         "q": "Kolik biotech ETF zařadit do portfolia?",
@@ -230,7 +230,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Jak se v Česku daní zisk z biotech ETF?",
-        "a": "Platí stejná pravidla jako u jiných akciových ETF: zisk z prodeje je osvobozen při držení déle než 3 roky (časový test) nebo když roční úhrn příjmů z prodeje cenných papírů nepřesáhne 100 000 Kč (hodnotový test). Dividendy z distribučních fondů se daní 15 %; u akumulačních fondů se dividendy reinvestují uvnitř fondu."
+        "a": "Platí stejná pravidla jako u jiných akciových ETF: zisk z prodeje je osvobozen při držení déle než 3 roky (časový test) nebo když roční úhrn příjmů z prodeje cenných papírů nepřesáhne 100 000 Kč (hodnotový test). Dividendy z distribučních fondů se daní 15 %; u akumulačních fondů se dividendy reinvestují uvnitř fondu."
       },
       {
         "q": "Proč jsou biotech fondy menší a méně likvidní než běžná ETF?",
@@ -242,19 +242,19 @@ export const categoryContent: Record<string, CategoryContent> = {
     "introTitle": "Celosvětové ETF: jedním fondem vlastníte kus globální ekonomiky",
     "intro": [
       "Celosvětové ETF v tomto žebříčku sledují indexy celého světa – vyspělé i rozvíjející se trhy (Čína, Indie, Tchaj-wan) v jednom fondu. Nejrozšířenější jsou FTSE All-World (např. VWCE, VWRL) a MSCI ACWI (např. IUSQ, SPYY); širší varianty s malými firmami jsou MSCI ACWI IMI (SPYI) a FTSE Global All Cap (VALL). Index MSCI World, který mnoho lidí považuje za „celý svět“, obsahuje jen vyspělé trhy – proto má vlastní žebříček MSCI World ETF.",
-      "Společným rysem těchto indexů je vysoký podíl USA. V indexu MSCI ACWI tvořily k 30. 9. 2026 americké firmy 64 % váhy, Japonsko 5 % a Velká Británie 3 % (factsheet MSCI); největšími pozicemi jsou NVIDIA, Apple a Microsoft. I „celosvětový“ fond tak z velké části závisí na americkém akciovém trhu a velkých technologických firmách. Váhy regionů a sektorů se v jednom globálním fondu mění samy podle tržní kapitalizace, bez ručního vyvažování.",
+      "Společným rysem těchto indexů je vysoký podíl USA. V indexu MSCI ACWI tvořily k 30. 9. 2026 americké firmy 64 % váhy, Japonsko 5 % a Velká Británie 3 % (factsheet MSCI); největšími pozicemi jsou NVIDIA, Apple a Microsoft. I „celosvětový“ fond tak z velké části závisí na americkém akciovém trhu a velkých technologických firmách. Váhy regionů a sektorů se v jednom globálním fondu mění samy podle tržní kapitalizace, bez ručního vyvažování.",
       "Fondy jsou běžně dostupné u brokerů působících v ČR. Obchodují se v EUR nebo USD, ale měna, ve které se ETF na burze obchoduje, měnové riziko nemění – rozhoduje měnové složení podkladových akcií. Výnos v korunách pak ovlivňuje vývoj kurzu, a to oběma směry."
     ],
     "verdict": [
-      "Fondy na stejný index (např. VWCE a VWRL na FTSE All-World) drží stejné firmy a liší se hlavně poplatkem (TER), velikostí, akumulací/distribucí dividend a domicilem. Akumulační třída dividendy reinvestuje uvnitř fondu, distribuční je vyplácí na účet. Irský domicil (ISIN začíná IE) snižuje díky daňové smlouvě s USA srážkovou daň z amerických dividend uvnitř fondu z 30 % na 15 %.",
+      "Fondy na stejný index (např. VWCE a VWRL na FTSE All-World) drží stejné firmy a liší se hlavně poplatkem (TER), velikostí, akumulací/distribucí dividend a domicilem. Akumulační třída dividendy reinvestuje uvnitř fondu, distribuční je vyplácí na účet. Irský domicil (ISIN začíná IE) snižuje díky daňové smlouvě s USA srážkovou daň z amerických dividend uvnitř fondu z 30 % na 15 %.",
       "Mezi indexy je rozdíl hlavně v šíři: FTSE All-World a MSCI ACWI drží velké a střední firmy, MSCI ACWI IMI a FTSE Global All Cap přidávají i malé firmy. Aktuální poplatky a velikosti všech fondů jsou v tabulce výše (řazení „Nejlevnější“, „Největší“)."
     ],
     "forWhom": "Celosvětový fond pokrývá jedním nákupem vyspělé i rozvíjející se trhy – investoři ho proto často používají jako hlavní (jádrovou) část dlouhodobého akciového portfolia, typicky při pravidelném měsíčním investování. Jde o čistě akciové riziko: v krizích padaly tyto fondy o desítky procent, takže na krátký horizont se nehodí.",
     "risks": [
-      "Vysoká váha USA a technologií: v MSCI ACWI tvořily k 30. 9. 2026 americké firmy 64 % váhy. Propad amerického trhu nebo velkých technologických firem proto stáhne celý „celosvětový“ fond, i když se jinde daří.",
+      "Vysoká váha USA a technologií: v MSCI ACWI tvořily k 30. 9. 2026 americké firmy 64 % váhy. Propad amerického trhu nebo velkých technologických firem proto stáhne celý „celosvětový“ fond, i když se jinde daří.",
       "Záměna s MSCI World: fondy na MSCI World (např. EUNL, XDWD) nedrží Čínu, Indii ani další rozvíjející se trhy. Celý svět pokrývají indexy All-World, ACWI a Global All Cap; index je uvedený v názvu fondu i v tabulce.",
       "Měnové riziko vůči koruně: podkladové akcie jsou převážně v dolarech a dalších cizích měnách. Posílení koruny snižuje výnos v Kč, i když index v původní měně roste.",
-      "Hluboké dočasné propady: MSCI ACWI v letech 2007–2009 ztratil v USD 58 % (factsheet MSCI) a v roce 2020 globální akcie dočasně klesly o desítky procent. Kdo v propadu prodá, ztrátu realizuje."
+      "Hluboké dočasné propady: MSCI ACWI v letech 2007–2009 ztratil v USD 58 % (factsheet MSCI) a v roce 2020 globální akcie dočasně klesly o desítky procent. Kdo v propadu prodá, ztrátu realizuje."
     ],
     "faqs": [
       {
@@ -271,15 +271,15 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Mám zvolit akumulační, nebo distribuční variantu?",
-        "a": "Akumulační třída dividendy reinvestuje uvnitř fondu, takže se průběžně nic nedaní. Distribuční třída je vyplácí na účet a vyplacené dividendy se v ČR daní 15 %. Fondy na stejný index se jinak neliší složením."
+        "a": "Akumulační třída dividendy reinvestuje uvnitř fondu, takže se průběžně nic nedaní. Distribuční třída je vyplácí na účet a vyplacené dividendy se v ČR daní 15 %. Fondy na stejný index se jinak neliší složením."
       },
       {
         "q": "Musím platit daně z celosvětového ETF v Česku?",
-        "a": "Zisk z prodeje je v ČR osvobozen, pokud fond držíte déle než 3 roky (časový test), nebo pokud úhrn příjmů z prodeje cenných papírů za rok nepřesáhne 100 000 Kč (hodnotový test); od roku 2026 bez horního limitu. Jinak se zisk daní jako ostatní příjem. U akumulačních fondů se průběžně nic nedaní, vyplacené dividendy distribučních tříd se daní 15 %. Text není daňové poradenství."
+        "a": "Zisk z prodeje je v ČR osvobozen, pokud fond držíte déle než 3 roky (časový test), nebo pokud úhrn příjmů z prodeje cenných papírů za rok nepřesáhne 100 000 Kč (hodnotový test); od roku 2026 bez horního limitu. Jinak se zisk daní jako ostatní příjem. U akumulačních fondů se průběžně nic nedaní, vyplacené dividendy distribučních tříd se daní 15 %. Text není daňové poradenství."
       },
       {
         "q": "Proč je i v celosvětovém ETF tolik amerických akcií?",
-        "a": "Indexy váží firmy podle tržní kapitalizace a americké firmy jsou zdaleka největší – v MSCI ACWI tvořily k 30. 9. 2026 64 % váhy. Není to chyba, ale odraz velikosti trhů. Nižší váhu USA, než odpovídá tržní velikosti, lze dosáhnout jen kombinací s regionálními fondy (Evropa, rozvíjející se trhy)."
+        "a": "Indexy váží firmy podle tržní kapitalizace a americké firmy jsou zdaleka největší – v MSCI ACWI tvořily k 30. 9. 2026 64 % váhy. Není to chyba, ale odraz velikosti trhů. Nižší váhu USA, než odpovídá tržní velikosti, lze dosáhnout jen kombinací s regionálními fondy (Evropa, rozvíjející se trhy)."
       }
     ]
   },
@@ -312,11 +312,11 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Mám volit akumulační, nebo distribuční variantu?",
-        "a": "Akumulační třída (Acc) dividendy reinvestuje uvnitř fondu, takže investorovi nevzniká dividendový příjem k přiznání. Distribuční třída (Dist) dividendy vyplácí a ty se v ČR daní 15 % bez ohledu na časový test."
+        "a": "Akumulační třída (Acc) dividendy reinvestuje uvnitř fondu, takže investorovi nevzniká dividendový příjem k přiznání. Distribuční třída (Dist) dividendy vyplácí a ty se v ČR daní 15 % bez ohledu na časový test."
       },
       {
         "q": "Musím z čínského ETF platit v Česku daně?",
-        "a": "Zisk z prodeje je osvobozen po splnění časového testu (držba déle než 3 roky, od roku 2026 bez horního limitu) nebo hodnotového testu (příjmy z prodeje cenných papírů do 100 000 Kč za rok). Reinvestice uvnitř akumulačního fondu se u investora nedaní, dividendy z distribuční třídy se daní 15 %. Nejde o daňové poradenství."
+        "a": "Zisk z prodeje je osvobozen po splnění časového testu (držba déle než 3 roky, od roku 2026 bez horního limitu) nebo hodnotového testu (příjmy z prodeje cenných papírů do 100 000 Kč za rok). Reinvestice uvnitř akumulačního fondu se u investora nedaní, dividendy z distribuční třídy se daní 15 %. Nejde o daňové poradenství."
       },
       {
         "q": "Proč čínské akcie roky zaostávaly za americkými?",
@@ -336,13 +336,13 @@ export const categoryContent: Record<string, CategoryContent> = {
       "Podkladové akcie jsou převážně americké a v dolarech, takže výnos v korunách ovlivňuje kurz USD/CZK, i když fond koupíte v eurech nebo za koruny. Aktuální poplatky a velikosti fondů jsou v tabulce výše."
     ],
     "verdict": [
-      "Fondy se liší hlavně šíří záběru. Širší fondy na digitalizaci drží více firem a víc se překrývají s běžnými technologickými fondy; užší cloudové indexy jsou koncentrovanější a kolísavější. V roce 2022 ztratily fondy na indexy ISE Cloud Computing a BVP Nasdaq Emerging Cloud 45 až 52 % (v USD).",
+      "Fondy se liší hlavně šíří záběru. Širší fondy na digitalizaci drží více firem a víc se překrývají s běžnými technologickými fondy; užší cloudové indexy jsou koncentrovanější a kolísavější. V roce 2022 ztratily fondy na indexy ISE Cloud Computing a BVP Nasdaq Emerging Cloud 45 až 52 % (v USD).",
       "Dividendy jsou u těchto fondů okrajové a hlavní UCITS fondy kategorie jsou akumulační. Dále se liší poplatkem (TER) a velikostí; aktuální hodnoty jsou v tabulce výše. Cloudové, AI a technologické fondy často drží stejné velké firmy (Microsoft, Amazon, Alphabet), takže více takových fondů vedle sebe znamená vícenásobnou expozici k týmž titulům."
     ],
-    "forWhom": "Investoři je používají jako tematický doplněk k širokému akciovému jádru, kterým zvyšují váhu softwarových a cloudových firem. Jde o koncentrované fondy s velkými výkyvy – v roce 2022 ztratily 45 až 52 % (v USD). Kdo už drží velký podíl amerických technologií, má s nimi značný překryv.",
+    "forWhom": "Investoři je používají jako tematický doplněk k širokému akciovému jádru, kterým zvyšují váhu softwarových a cloudových firem. Jde o koncentrované fondy s velkými výkyvy – v roce 2022 ztratily 45 až 52 % (v USD). Kdo už drží velký podíl amerických technologií, má s nimi značný překryv.",
     "risks": [
       "Koncentrace do USA a dolaru: fondy jsou převážně americké a podklad je v USD. Posílení koruny vůči dolaru snižuje výnos v Kč i tehdy, když akcie rostou.",
-      "Citlivost na úrokové sazby: růstové SaaS firmy s vysokým oceněním prudce reagují na růst sazeb. V roce 2022 ztratily cloudové fondy 45 až 52 % (v USD), přestože tržby firem dál rostly.",
+      "Citlivost na úrokové sazby: růstové SaaS firmy s vysokým oceněním prudce reagují na růst sazeb. V roce 2022 ztratily cloudové fondy 45 až 52 % (v USD), přestože tržby firem dál rostly.",
       "Překryv s technologickými a AI fondy: napříč cloudovými, AI a technologickými ETF se opakují Microsoft, Amazon, Alphabet a Nvidia. Více tematických fondů tak nemusí znamenat větší diverzifikaci.",
       "Tematické a produktové riziko: změna metodiky indexu, regulace velkých technologických firem a u menších fondů širší rozpětí nákup/prodej zvyšují reálné náklady i nejistotu."
     ],
@@ -353,7 +353,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Který cloud ETF je pro začátek nejlepší - DGTL, SKYY, nebo WCLD?",
-        "a": "Liší se šíří záběru. iShares Digitalisation (DGTL, IE00BYZK4883) sleduje širší index digitalizace a drží řádově stovky firem, takže je méně koncentrovaný. First Trust (SKYY, index ISE Cloud Computing) a WisdomTree (WCLD, index BVP Nasdaq Emerging Cloud) jsou užší cloudové fondy; v roce 2022 ztratily 45 %, resp. 52 % (v USD). Aktuální poplatky a velikosti jsou v tabulce výše."
+        "a": "Liší se šíří záběru. iShares Digitalisation (DGTL, IE00BYZK4883) sleduje širší index digitalizace a drží řádově stovky firem, takže je méně koncentrovaný. First Trust (SKYY, index ISE Cloud Computing) a WisdomTree (WCLD, index BVP Nasdaq Emerging Cloud) jsou užší cloudové fondy; v roce 2022 ztratily 45 %, resp. 52 % (v USD). Aktuální poplatky a velikosti jsou v tabulce výše."
       },
       {
         "q": "Musím z akumulačního cloud ETF něco danit každý rok?",
@@ -361,7 +361,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Proč cloud ETF v roce 2022 tolik spadly, když cloud dál rostl?",
-        "a": "Cloudové firmy mají vysoké ocenění postavené na budoucích ziscích. Když centrální banky zvedly úrokové sazby, současná hodnota těchto vzdálených zisků prudce klesla a fondy na index BVP Nasdaq Emerging Cloud ztratily v roce 2022 zhruba 52 % (v USD), přestože tržby firem dál rostly. Růstová témata reagují hlavně na sazby a náladu na trhu, ne jen na výsledky firem."
+        "a": "Cloudové firmy mají vysoké ocenění postavené na budoucích ziscích. Když centrální banky zvedly úrokové sazby, současná hodnota těchto vzdálených zisků prudce klesla a fondy na index BVP Nasdaq Emerging Cloud ztratily v roce 2022 zhruba 52 % (v USD), přestože tržby firem dál rostly. Růstová témata reagují hlavně na sazby a náladu na trhu, ne jen na výsledky firem."
       },
       {
         "q": "Nesu měnové riziko, když nakupuju v korunách u XTB nebo Degiro?",
@@ -369,7 +369,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Jak velkou část portfolia dát do cloud ETF?",
-        "a": "Univerzální pravidlo neexistuje. Cloudové fondy jsou tematické a kolísavější než široký trh – v roce 2022 ztratily 45 až 52 % (v USD). Jak velký podíl takový propad v portfoliu představuje, záleží na zbytku portfolia a investičním horizontu."
+        "a": "Univerzální pravidlo neexistuje. Cloudové fondy jsou tematické a kolísavější než široký trh – v roce 2022 ztratily 45 až 52 % (v USD). Jak velký podíl takový propad v portfoliu představuje, záleží na zbytku portfolia a investičním horizontu."
       }
     ]
   },
@@ -406,7 +406,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Musím danit zisk z DAX ETF v Česku?",
-        "a": "Zisk z prodeje ETF je osvobozen při držení déle než 3 roky (časový test) nebo když roční úhrn příjmů z prodeje cenných papírů nepřesáhne 100 000 Kč (hodnotový test); jinak se daní. U akumulačních fondů se dividendy reinvestují uvnitř fondu, u distribučních se vyplacené dividendy daní 15 %. Pravidla se mohou měnit."
+        "a": "Zisk z prodeje ETF je osvobozen při držení déle než 3 roky (časový test) nebo když roční úhrn příjmů z prodeje cenných papírů nepřesáhne 100 000 Kč (hodnotový test); jinak se daní. U akumulačních fondů se dividendy reinvestují uvnitř fondu, u distribučních se vyplacené dividendy daní 15 %. Pravidla se mohou měnit."
       },
       {
         "q": "Je lepší DAX ETF s domicilem v Německu (DE), nebo v Lucembursku (LU)?",
@@ -428,7 +428,7 @@ export const categoryContent: Record<string, CategoryContent> = {
     "verdict": [
       "Záběr indexu: globální, nebo čistě evropské zbrojařské firmy, případně širší aerospace & defence s civilním letectvím. Záběr určuje, na čí obranné rozpočty (USA, Evropa) je fond navázaný.",
       "Velikost a stáří fondu: kategorie je mladá a část fondů je malá. Větší fond mívá užší rozpětí nákup/prodej a nižší riziko zrušení. TER obranných fondů je vyšší než u širokých indexových ETF – aktuální hodnoty jsou v tabulce výše.",
-      "Třída a domicil: akumulační třída dividendy reinvestuje, distribuční je vyplácí. Irský domicil (ISIN začíná IE) snižuje díky smlouvě s USA srážkovou daň z amerických dividend uvnitř fondu z 30 % na 15 %."
+      "Třída a domicil: akumulační třída dividendy reinvestuje, distribuční je vyplácí. Irský domicil (ISIN začíná IE) snižuje díky smlouvě s USA srážkovou daň z amerických dividend uvnitř fondu z 30 % na 15 %."
     ],
     "forWhom": "Investoři je používají jako tematickou sázku na růst obranných výdajů, obvykle jako menší doplněk k širokému akciovému fondu. Fondy drží relativně málo firem z jednoho odvětví, takže kolísají víc než široký trh. Část investorů je naopak z etických nebo ESG důvodů vylučuje.",
     "risks": [
@@ -456,7 +456,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Jak se v ČR daní zisk z defense ETF?",
-        "a": "Zisk z prodeje je v ČR osvobozen, pokud fond držíte déle než 3 roky (časový test), nebo pokud úhrn příjmů z prodeje cenných papírů za rok nepřesáhne 100 000 Kč (hodnotový test); od roku 2026 bez horního limitu. Jinak se zisk daní jako ostatní příjem. Akumulační fond dividendy nevyplácí, takže se průběžně nedaní; vyplacené dividendy distribučních tříd se daní 15 %."
+        "a": "Zisk z prodeje je v ČR osvobozen, pokud fond držíte déle než 3 roky (časový test), nebo pokud úhrn příjmů z prodeje cenných papírů za rok nepřesáhne 100 000 Kč (hodnotový test); od roku 2026 bez horního limitu. Jinak se zisk daní jako ostatní příjem. Akumulační fond dividendy nevyplácí, takže se průběžně nedaní; vyplacené dividendy distribučních tříd se daní 15 %."
       },
       {
         "q": "Je vhodné dát defense ETF jako jádro portfolia?",
@@ -473,28 +473,28 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
     "verdict": [
       "Strategie: high-yield fondy cílí na vysoký aktuální dividendový výnos, Dividend Aristocrats na dlouhou historii zvyšování dividendy. Indexy se liší i regionem (svět, USA, Evropa) a sektorovým složením.",
-      "Třída a domicil: dividendová ETF jsou většinou distribuční a vyplacené dividendy se v ČR daní 15 %. Irský domicil (ISIN začíná IE) díky smlouvě s USA snižuje srážkovou daň z amerických dividend uvnitř fondu z 30 % na 15 %; nizozemský domicil (NL) má jinou daňovou mechaniku.",
+      "Třída a domicil: dividendová ETF jsou většinou distribuční a vyplacené dividendy se v ČR daní 15 %. Irský domicil (ISIN začíná IE) díky smlouvě s USA snižuje srážkovou daň z amerických dividend uvnitř fondu z 30 % na 15 %; nizozemský domicil (NL) má jinou daňovou mechaniku.",
       "Náklady a výše výnosu: aktuální TER a velikost fondů jsou v tabulce výše. Mimořádně vysoký dividendový výnos u specializovaných fondů může signalizovat riziko krácení dividend."
     ],
-    "forWhom": "Investoři dividendová ETF používají k pravidelnému příjmu z portfolia, například v době čerpání úspor, nebo jako příjmovou složku většího portfolia. Vyplacené dividendy se v ČR daní 15 % a uvádějí se v daňovém přiznání.",
+    "forWhom": "Investoři dividendová ETF používají k pravidelnému příjmu z portfolia, například v době čerpání úspor, nebo jako příjmovou složku většího portfolia. Vyplacené dividendy se v ČR daní 15 % a uvádějí se v daňovém přiznání.",
     "risks": [
       "Dividenda není zaručená: v krizích ji firmy snižují nebo ruší (například banky a energetické firmy v roce 2020), takže příjem z fondu může klesnout.",
       "Sektorová koncentrace: high-yield indexy mají větší váhu financí, energetiky, utilit a telekomunikací a menší váhu technologií, takže se jejich výkonnost může od širokého trhu výrazně lišit.",
-      "Daň z dividend: vyplacené dividendy z distribučního ETF se v ČR daní 15 % a uvádějí se v přiznání; u akumulačního fondu tato povinnost nevzniká.",
+      "Daň z dividend: vyplacené dividendy z distribučního ETF se v ČR daní 15 % a uvádějí se v přiznání; u akumulačního fondu tato povinnost nevzniká.",
       "Kurzové riziko: dividendy přicházejí v EUR nebo USD, posílení koruny proto snižuje jejich hodnotu v korunách bez ohledu na výkonnost portfolia."
     ],
     "faqs": [
       {
         "q": "Kolik reálně vydělám na dividendách z těchto ETF?",
-        "a": "U každého fondu v seznamu je dividendový výnos za posledních 12 měsíců – kolik fond vyplatil, v procentech dnešní ceny. Je to minulá výplata, ne slib: fond ji může snížit a mění se i s cenou. Příklad: při výnosu 3 % by ze 100 000 Kč přišlo zhruba 3 000 Kč ročně před daní; z hrubé dividendy se v ČR odvádí 15% daň, takže po ní asi 2 550 Kč, a částku v korunách ovlivňuje i kurz. Celkový výnos fondu (cena i dividendy) najdete po přepnutí řazení na „1 rok“."
+        "a": "U každého fondu v seznamu je dividendový výnos za posledních 12 měsíců – kolik fond vyplatil, v procentech dnešní ceny. Je to minulá výplata, ne slib: fond ji může snížit a mění se i s cenou. Příklad: při výnosu 3 % by ze 100 000 Kč přišlo zhruba 3 000 Kč ročně před daní; z hrubé dividendy se v ČR odvádí 15% daň, takže po ní asi 2 550 Kč, a částku v korunách ovlivňuje i kurz. Celkový výnos fondu (cena i dividendy) najdete po přepnutí řazení na „1 rok“."
       },
       {
         "q": "Musím dividendy z ETF danit a jak?",
-        "a": "Ano. Dividendy z distribučního ETF jsou příjmem z kapitálového majetku, uvádějí se v daňovém přiznání a daní se 15 %. Srážková daň z amerických dividend se u irských fondů platí už uvnitř fondu, ne u investora. Nejde o daňové poradenství."
+        "a": "Ano. Dividendy z distribučního ETF jsou příjmem z kapitálového majetku, uvádějí se v daňovém přiznání a daní se 15 %. Srážková daň z amerických dividend se u irských fondů platí už uvnitř fondu, ne u investora. Nejde o daňové poradenství."
       },
       {
         "q": "Je lepší dividendové ETF, nebo akumulační světový index?",
-        "a": "Oba typy fondů slouží jinému účelu. Distribuční dividendové ETF vyplácí příjem průběžně a dividendy se daní 15 %. Akumulační světový index (například na MSCI World nebo FTSE All-World) dividendy reinvestuje uvnitř fondu bez průběžného zdanění u investora a zahrnuje širší trh včetně firem s nízkou nebo žádnou dividendou."
+        "a": "Oba typy fondů slouží jinému účelu. Distribuční dividendové ETF vyplácí příjem průběžně a dividendy se daní 15 %. Akumulační světový index (například na MSCI World nebo FTSE All-World) dividendy reinvestuje uvnitř fondu bez průběžného zdanění u investora a zahrnuje širší trh včetně firem s nízkou nebo žádnou dividendou."
       },
       {
         "q": "Jaký je rozdíl mezi Dividend Aristocrats a high-yield ETF?",
@@ -514,16 +514,16 @@ export const categoryContent: Record<string, CategoryContent> = {
     "introTitle": "Dluhopisové ETF: státní a firemní dluhopisy v jednom fondu",
     "intro": [
       "Dluhopisové ETF drží v jednom fondu stovky až tisíce dluhopisů států (např. Německa, USA, Francie) a velkých firem. Fond inkasuje kupóny, reinvestuje splatné dluhopisy a rozkládá riziko napříč emitenty a splatnostmi. Nejrozšířenější jsou tzv. Global Aggregate fondy, které kombinují státní i korporátní dluhopisy investičního stupně do jednoho indexu (Bloomberg Global Aggregate). Patří sem například iShares Core Global Aggregate Bond EUR Hedged (IE00BDBRDM35) nebo Vanguard Global Aggregate Bond EUR Hedged (IE00BG47KH54); aktuální poplatky jsou v tabulce výše.",
-      "U dluhopisů hraje velkou roli měna. Zahraniční dluhopis vynáší třeba 3 %, ale pokud dolar nebo euro oslabí vůči koruně o 5 %, je výnos v korunách záporný. Měnově zajištěné třídy (EUR Hedged, CZK Hedged) kurzové riziko tlumí – vůči koruně ale jen třídy zajištěné výslovně do CZK. U dluhopisů bývá kolísání kurzu větší než samotný úrokový výnos.",
+      "U dluhopisů hraje velkou roli měna. Zahraniční dluhopis vynáší třeba 3 %, ale pokud dolar nebo euro oslabí vůči koruně o 5 %, je výnos v korunách záporný. Měnově zajištěné třídy (EUR Hedged, CZK Hedged) kurzové riziko tlumí – vůči koruně ale jen třídy zajištěné výslovně do CZK. U dluhopisů bývá kolísání kurzu větší než samotný úrokový výnos.",
       "Dluhopisy se v portfoliu používají hlavně kvůli stabilitě a diverzifikaci, ne kvůli růstu. Při propadech akciových trhů se státní dluhopisy často chovaly opačně než akcie, takže ve smíšeném portfoliu tlumily výkyvy. Rok 2022 ale ukázal výjimku: když centrální banky prudce zvedaly sazby, klesly ceny akcií i dluhopisů zároveň."
     ],
     "verdict": [
       "Dluhopisové fondy se liší typem emitenta (státy, nebo firmy), ratingem (investiční stupeň, nebo high yield), splatností (durací) a měnou. Delší durace znamená větší citlivost ceny na změnu úrokových sazeb oběma směry. Měnově zajištěné třídy tlumí kurz do EUR, USD nebo jiné měny fondu – do koruny jen třídy výslovně zajištěné do CZK.",
       "Akumulační třídy kupóny reinvestují, distribuční je vyplácejí na účet. Poplatky (TER) jsou u širokých dluhopisových fondů nízké; aktuální hodnoty a velikosti fondů jsou v tabulce výše."
     ],
-    "forWhom": "Dluhopisové fondy investoři používají hlavně ke ztlumení výkyvů akciového portfolia nebo jako zdroj pravidelného příjmu (distribuční třídy). Cena dluhopisového ETF ale také kolísá – v roce 2022 klesly globální dluhopisové fondy i o víc než 10 % – takže nejsou náhradou spořicího účtu.",
+    "forWhom": "Dluhopisové fondy investoři používají hlavně ke ztlumení výkyvů akciového portfolia nebo jako zdroj pravidelného příjmu (distribuční třídy). Cena dluhopisového ETF ale také kolísá – v roce 2022 klesly globální dluhopisové fondy i o víc než 10 % – takže nejsou náhradou spořicího účtu.",
     "risks": [
-      "Úrokové riziko: když sazby rostou, ceny existujících dluhopisů klesají. Čím delší durace fondu, tím větší propad – v roce 2022 ztratily globální dluhopisové ETF i přes 10 %.",
+      "Úrokové riziko: když sazby rostou, ceny existujících dluhopisů klesají. Čím delší durace fondu, tím větší propad – v roce 2022 ztratily globální dluhopisové ETF i přes 10 %.",
       "Měnové riziko u nezajištěných tříd: posílení koruny vůči dolaru či euru může smazat celý úrokový výnos. Třídy zajištěné do EUR riziko vůči koruně neodstraňují, to dělají jen třídy zajištěné do CZK.",
       "Kreditní riziko: u korporátních a zejména high yield dluhopisů hrozí, že emitent nesplatí. U fondů investičního stupně je toto riziko nízké, ale ne nulové.",
       "Inflační riziko: pevný kupón ztrácí reálnou hodnotu, pokud inflace nečekaně vzroste. Klasické dluhopisové ETF proti inflaci nechrání; na inflaci jsou navázané samostatné fondy inflačně vázaných dluhopisů (linkers)."
@@ -547,7 +547,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Co znamená durace a proč je důležitá?",
-        "a": "Durace vyjadřuje citlivost fondu na změnu úrokových sazeb. Zjednodušeně: durace 7 znamená, že při růstu sazeb o 1 procentní bod cena fondu klesne zhruba o 7 %, a naopak. Kratší durace = klidnější průběh, delší durace = větší zisk při poklesu sazeb, ale i větší propad při jejich růstu."
+        "a": "Durace vyjadřuje citlivost fondu na změnu úrokových sazeb. Zjednodušeně: durace 7 znamená, že při růstu sazeb o 1 procentní bod cena fondu klesne zhruba o 7 %, a naopak. Kratší durace = klidnější průběh, delší durace = větší zisk při poklesu sazeb, ale i větší propad při jejich růstu."
       },
       {
         "q": "Kde dluhopisové ETF koupím a na co si dát pozor?",
@@ -558,7 +558,7 @@ export const categoryContent: Record<string, CategoryContent> = {
   "nejlepsi-emerging-markets-etf": {
     "introTitle": "Co jsou ETF na rozvíjející se trhy?",
     "intro": [
-      "Emerging markets ETF sledují akcie firem z rozvíjejících se ekonomik. Většina evropských fondů kopíruje index MSCI Emerging Markets, který pokrývá velké a střední firmy z 24 zemí (zhruba 85 % volně obchodovatelné tržní kapitalizace v každé z nich). Největší váhu mají Čína, Tchaj-wan, Indie a Jižní Korea. Varianta MSCI EM IMI přidává i malé firmy.",
+      "Emerging markets ETF sledují akcie firem z rozvíjejících se ekonomik. Většina evropských fondů kopíruje index MSCI Emerging Markets, který pokrývá velké a střední firmy z 24 zemí (zhruba 85 % volně obchodovatelné tržní kapitalizace v každé z nich). Největší váhu mají Čína, Tchaj-wan, Indie a Jižní Korea. Varianta MSCI EM IMI přidává i malé firmy.",
       "Index MSCI World rozvíjející se trhy neobsahuje; FTSE All-World a MSCI ACWI je obsahují. Fondy v kategorii jsou UCITS ETF obchodované v eurech nebo dolarech, podkladové akcie jsou v řadě místních měn.",
       "Mezi velké fondy patří iShares Core MSCI EM IMI (IE00BKM4GZ66, fyzická replikace), Amundi Core MSCI Emerging Markets Swap (LU2573966905, swap) a HSBC MSCI Emerging Markets (IE00B5SSQT16, fyzická replikace). Aktuální poplatky a velikosti jsou v tabulce výše."
     ],
@@ -588,11 +588,11 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Mám volit akumulační, nebo distribuční EM fond?",
-        "a": "Akumulační (Acc) fond dividendy reinvestuje uvnitř fondu a v průběhu držení se nedaní. Distribuční (Dist) fond je vyplácí na účet a vyplacené dividendy se v ČR daní 15 %. Dividendy z rozvíjejících se trhů v čase výrazně kolísají."
+        "a": "Akumulační (Acc) fond dividendy reinvestuje uvnitř fondu a v průběhu držení se nedaní. Distribuční (Dist) fond je vyplácí na účet a vyplacené dividendy se v ČR daní 15 %. Dividendy z rozvíjejících se trhů v čase výrazně kolísají."
       },
       {
         "q": "Jak se v Česku daní zisky z emerging markets ETF?",
-        "a": "Platí stejná pravidla jako pro ostatní akciové ETF. Zisk z prodeje je osvobozen při držení déle než 3 roky (časový test) nebo když roční úhrn příjmů z prodeje cenných papírů nepřesáhne 100 000 Kč (hodnotový test). U distribučních fondů se dividendy daní 15 %. Pravidla se mohou měnit."
+        "a": "Platí stejná pravidla jako pro ostatní akciové ETF. Zisk z prodeje je osvobozen při držení déle než 3 roky (časový test) nebo když roční úhrn příjmů z prodeje cenných papírů nepřesáhne 100 000 Kč (hodnotový test). U distribučních fondů se dividendy daní 15 %. Pravidla se mohou měnit."
       },
       {
         "q": "Kde tyto ETF v Česku koupím a v jaké měně?",
@@ -605,13 +605,13 @@ export const categoryContent: Record<string, CategoryContent> = {
     "intro": [
       "Energetické ETF investují do firem z energetického sektoru. Pod jednu kategorii spadají dva odlišné světy. Na jedné straně jsou tradiční ropné a plynárenské firmy jako Shell, ExxonMobil, Chevron, TotalEnergies nebo ConocoPhillips, které vydělávají na těžbě a zpracování fosilních paliv. Na druhé straně stojí čistá energie (clean energy) – výrobci solárních panelů, větrných turbín a technologií pro vodík a baterie. Obě skupiny se chovají a oceňují velmi odlišně.",
       "Tradiční energetiku pokrývají sektorové fondy jako Xtrackers MSCI World Energy (IE00BM67HM91) pro vyspělý svět nebo SPDR MSCI Europe Energy (IE00BKWQ0F09) pro Evropu. Drží úzký koš velkých ropných a plynárenských firem, takže jejich výsledek silně závisí na cenách ropy a plynu. Čistou energii pokrývají tematické fondy, např. iShares Global Clean Energy Transition (IE00B1XNHC34), s vyšším TER a výrazně vyšším kolísáním. Aktuální poplatky a velikosti fondů jsou v tabulce výše.",
-      "Energie tvoří jen malou část světového akciového trhu – v indexu MSCI ACWI k 30. 9. 2026 necelá 4 % (factsheet MSCI). Energetické ETF jsou proto úzká sektorová pozice. Fondy jsou vedené v USD nebo EUR, takže výnos v korunách ovlivňuje i kurz koruny."
+      "Energie tvoří jen malou část světového akciového trhu – v indexu MSCI ACWI k 30. 9. 2026 necelá 4 % (factsheet MSCI). Energetické ETF jsou proto úzká sektorová pozice. Fondy jsou vedené v USD nebo EUR, takže výnos v korunách ovlivňuje i kurz koruny."
     ],
     "verdict": [
       "Tradiční, nebo čistá energie: ropné a plynárenské fondy a clean-energy fondy sledují odlišné indexy a chovají se jinak. Rozdíl je vidět z názvu indexu i z největších pozic fondu.",
       "Region a šíře: fondy na MSCI World Energy pokrývají celý vyspělý svět, evropské fondy jen evropské firmy. Úzké sektorové indexy drží desítky firem, často s velkou vahou několika největších.",
       "Poplatek a velikost: tradiční sektorové fondy bývají levnější než tematické clean-energy fondy. Menší fondy mívají širší rozpětí nákup/prodej a vyšší riziko zrušení. Aktuální poplatky a velikosti fondů jsou v tabulce výše.",
-      "Třída a domicil: akumulační třída dividendy reinvestuje, distribuční je vyplácí (vyplacené dividendy se v ČR daní 15 %). Irský domicil (ISIN začíná IE) snižuje srážkovou daň z amerických dividend uvnitř fondu."
+      "Třída a domicil: akumulační třída dividendy reinvestuje, distribuční je vyplácí (vyplacené dividendy se v ČR daní 15 %). Irský domicil (ISIN začíná IE) snižuje srážkovou daň z amerických dividend uvnitř fondu."
     ],
     "forWhom": "Investoři je používají jako cílený doplněk k širokému akciovému fondu – buď jako sázku na ropu, plyn a dividendy, nebo na energetickou transformaci. Sektor je cyklický: několik let může zaostávat za širokým trhem a pak prudce růst. Investoři s ESG filtrem tradiční ropné fondy často vylučují.",
     "risks": [
@@ -635,15 +635,15 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Mám vybrat akumulační, nebo distribuční variantu?",
-        "a": "Akumulační třída dividendy reinvestuje uvnitř fondu, takže se průběžně nic nedaní. Distribuční třída je vyplácí na účet a vyplacené dividendy se v ČR daní 15 %."
+        "a": "Akumulační třída dividendy reinvestuje uvnitř fondu, takže se průběžně nic nedaní. Distribuční třída je vyplácí na účet a vyplacené dividendy se v ČR daní 15 %."
       },
       {
         "q": "Jak se energetická ETF daní v Česku?",
-        "a": "Zisk z prodeje je v ČR osvobozen, pokud fond držíte déle než 3 roky (časový test), nebo pokud úhrn příjmů z prodeje cenných papírů za rok nepřesáhne 100 000 Kč (hodnotový test); od roku 2026 bez horního limitu. Jinak se zisk daní jako ostatní příjem. Vyplácené dividendy z distribučních fondů se daní 15 %. Irský domicil (ISIN začínající na IE) snižuje srážkovou daň z amerických dividend uvnitř fondu."
+        "a": "Zisk z prodeje je v ČR osvobozen, pokud fond držíte déle než 3 roky (časový test), nebo pokud úhrn příjmů z prodeje cenných papírů za rok nepřesáhne 100 000 Kč (hodnotový test); od roku 2026 bez horního limitu. Jinak se zisk daní jako ostatní příjem. Vyplácené dividendy z distribučních fondů se daní 15 %. Irský domicil (ISIN začínající na IE) snižuje srážkovou daň z amerických dividend uvnitř fondu."
       },
       {
         "q": "Jsou energetická ETF vhodná jako jádro portfolia?",
-        "a": "Energie tvoří jen malou část světového akciového trhu (v MSCI ACWI k 30. 9. 2026 necelá 4 %), takže energetické ETF jsou sektorová, koncentrovaná pozice. Jádro portfolia investoři obvykle staví na široce diverzifikovaném fondu, ve kterém je energie zastoupená v tržní váze."
+        "a": "Energie tvoří jen malou část světového akciového trhu (v MSCI ACWI k 30. 9. 2026 necelá 4 %), takže energetické ETF jsou sektorová, koncentrovaná pozice. Jádro portfolia investoři obvykle staví na široce diverzifikovaném fondu, ve kterém je energie zastoupená v tržní váze."
       }
     ]
   },
@@ -680,11 +680,11 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Mají ESG ETF akumulační i distribuční verzi?",
-        "a": "Ano, u větších fondů obvykle existují obě třídy. Akumulační (ACC) verze dividendy reinvestuje uvnitř fondu, distribuční (DIST) je vyplácí a vyplacené dividendy se v ČR daní 15 %."
+        "a": "Ano, u větších fondů obvykle existují obě třídy. Akumulační (ACC) verze dividendy reinvestuje uvnitř fondu, distribuční (DIST) je vyplácí a vyplacené dividendy se v ČR daní 15 %."
       },
       {
         "q": "Jak se ESG ETF daní v Česku?",
-        "a": "Platí stejná pravidla jako u ostatních ETF. Zisk z prodeje je osvobozen po splnění časového testu (držba déle než 3 roky, od roku 2026 bez horního limitu) nebo hodnotového testu (příjmy z prodeje cenných papírů do 100 000 Kč za rok). Dividendy z distribučních tříd se daní 15 %. Nejde o daňové poradenství."
+        "a": "Platí stejná pravidla jako u ostatních ETF. Zisk z prodeje je osvobozen po splnění časového testu (držba déle než 3 roky, od roku 2026 bez horního limitu) nebo hodnotového testu (příjmy z prodeje cenných papírů do 100 000 Kč za rok). Dividendy z distribučních tříd se daní 15 %. Nejde o daňové poradenství."
       },
       {
         "q": "Jak poznám greenwashing u ESG fondu?",
@@ -696,11 +696,11 @@ export const categoryContent: Record<string, CategoryContent> = {
     "introTitle": "Evropské ETF: akcie vyspělých evropských trhů",
     "intro": [
       "Evropské ETF sledují akciové indexy vyspělých evropských trhů. Nejčastěji jde o tři indexy: STOXX Europe 600 (600 velkých, středních i malých firem ze 17 zemí včetně Velké Británie a Polska), MSCI Europe (velké a střední firmy z 15 vyspělých evropských zemí včetně Velké Británie) a FTSE Developed Europe. Mezi největší firmy patří ASML, SAP, Nestlé, Roche, Novartis, AstraZeneca nebo Shell. Oproti americkým indexům mají evropské menší váhu technologických firem a větší podíl zdravotnictví, průmyslu, financí a spotřebního zboží.",
-      "Ve světových indexech dominují USA – v MSCI ACWI měly podle factsheetu MSCI k 30. 4. 2026 váhu 63 %. Samostatný evropský fond tak zvyšuje v portfoliu váhu Evropy. Většina evropských fondů je vedená v eurech, takže měnové riziko je EUR/CZK místo USD/CZK."
+      "Ve světových indexech dominují USA – v MSCI ACWI měly podle factsheetu MSCI k 30. 4. 2026 váhu 63 %. Samostatný evropský fond tak zvyšuje v portfoliu váhu Evropy. Většina evropských fondů je vedená v eurech, takže měnové riziko je EUR/CZK místo USD/CZK."
     ],
     "verdict": [
       "Fondy se liší hlavně indexem. STOXX Europe 600 zahrnuje i menší firmy, MSCI Europe a FTSE Developed Europe jen velké a střední. Všechny tři obsahují Velkou Británii; Evropu bez Británie sledují samostatné indexy s označením „ex UK“.",
-      "Akumulační třída dividendy reinvestuje, distribuční je vyplácí na účet; vyplacené dividendy se v ČR daní 15 %. Poplatky (TER) jsou u velkých evropských fondů v řádu setin procenta a rozdíly mezi nimi malé. Aktuální poplatky a velikosti jsou v tabulce výše."
+      "Akumulační třída dividendy reinvestuje, distribuční je vyplácí na účet; vyplacené dividendy se v ČR daní 15 %. Poplatky (TER) jsou u velkých evropských fondů v řádu setin procenta a rozdíly mezi nimi malé. Aktuální poplatky a velikosti jsou v tabulce výše."
     ],
     "forWhom": "Investoři je používají hlavně ke zvýšení váhy Evropy nad úroveň, kterou má ve světovém indexu, a tím ke snížení podílu USA. Fondy jsou většinou v eurech, takže měnové riziko je EUR/CZK místo USD/CZK. Samotný evropský fond nepokrývá USA, Asii ani rozvíjející se trhy.",
     "risks": [
@@ -724,7 +724,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Mám volit akumulační, nebo distribuční verzi jako Čech?",
-        "a": "Akumulační (Acc) verze dividendy reinvestuje uvnitř fondu a průběžně se nedaní. Distribuční (Dist) verze je vyplácí na účet a vyplacené dividendy se v ČR daní 15 %. Evropské firmy vyplácejí relativně vysoké dividendy, takže rozdíl mezi třídami je tu znatelnější."
+        "a": "Akumulační (Acc) verze dividendy reinvestuje uvnitř fondu a průběžně se nedaní. Distribuční (Dist) verze je vyplácí na účet a vyplacené dividendy se v ČR daní 15 %. Evropské firmy vyplácejí relativně vysoké dividendy, takže rozdíl mezi třídami je tu znatelnější."
       },
       {
         "q": "Potřebuji evropský ETF, když už mám celosvětový fond?",
@@ -745,7 +745,7 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
     "verdict": [
       "Fondy se liší hlavně šíří indexu: americký finanční sektor (např. iShares S&P 500 Financials Sector, IE00B4JNQZ49, akumulační) zahrnuje i pojišťovny, platební firmy a burzy; evropské bankovní fondy (např. iShares STOXX Europe 600 Banks, DE000A0F5UJ7, distribuční, nebo Amundi Euro Stoxx Banks, LU1829219390, akumulační) drží jen banky a jsou koncentrovanější.",
-      "Dále se fondy liší poplatkem (TER), velikostí, domicilem a třídou: akumulační dividendy reinvestuje, distribuční je vyplácí. U fondů s americkými akciemi irský domicil snižuje srážkovou daň z dividend uvnitř fondu na 15 %. Aktuální poplatky a velikosti jsou v tabulce výše."
+      "Dále se fondy liší poplatkem (TER), velikostí, domicilem a třídou: akumulační dividendy reinvestuje, distribuční je vyplácí. U fondů s americkými akciemi irský domicil snižuje srážkovou daň z dividend uvnitř fondu na 15 %. Aktuální poplatky a velikosti jsou v tabulce výše."
     ],
     "forWhom": "Investoři je používají jako sektorovou pozici vedle široce diverzifikovaného jádra portfolia, často s názorem na vývoj úrokových sazeb nebo bankovního sektoru. Sektor je cyklický a v recesích patří k nejvíce zasaženým.",
     "risks": [
@@ -765,11 +765,11 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Vyplácejí finanční ETF dividendy a jak se daní?",
-        "a": "Banky dividendy tradičně vyplácejí. Distribuční fondy (např. iShares STOXX Europe 600 Banks) je posílají na účet, akumulační (např. iShares S&P 500 Financials Sector nebo Amundi Euro Stoxx Banks Acc) je reinvestují uvnitř fondu. Vyplacené dividendy se v ČR daní 15 % v daňovém přiznání."
+        "a": "Banky dividendy tradičně vyplácejí. Distribuční fondy (např. iShares STOXX Europe 600 Banks) je posílají na účet, akumulační (např. iShares S&P 500 Financials Sector nebo Amundi Euro Stoxx Banks Acc) je reinvestují uvnitř fondu. Vyplacené dividendy se v ČR daní 15 % v daňovém přiznání."
       },
       {
         "q": "Platí u finančních ETF časový test pro osvobození od daně?",
-        "a": "Ano, při držení déle než 3 roky je zisk z prodeje ETF osvobozen od daně z příjmů; osvobozen je i zisk, pokud roční úhrn příjmů z prodeje cenných papírů nepřesáhne 100 000 Kč. Časový test se týká zisku z prodeje, ne vyplácených dividend."
+        "a": "Ano, při držení déle než 3 roky je zisk z prodeje ETF osvobozen od daně z příjmů; osvobozen je i zisk, pokud roční úhrn příjmů z prodeje cenných papírů nepřesáhne 100 000 Kč. Časový test se týká zisku z prodeje, ne vyplácených dividend."
       },
       {
         "q": "Hodí se finanční ETF jako jádro portfolia?",
@@ -777,7 +777,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Proč záleží na domicilu fondu (Irsko vs. Německo)?",
-        "a": "Domicil ovlivňuje zdanění dividend uvnitř fondu. Irské fondy (ISIN začíná IE) mají díky daňové smlouvě s USA srážkovou daň z amerických dividend 15 % místo 30 %. U evropských bankovních ETF (domicil DE nebo LU) tento rozdíl nehraje roli, protože americké akcie nedrží."
+        "a": "Domicil ovlivňuje zdanění dividend uvnitř fondu. Irské fondy (ISIN začíná IE) mají díky daňové smlouvě s USA srážkovou daň z amerických dividend 15 % místo 30 %. U evropských bankovních ETF (domicil DE nebo LU) tento rozdíl nehraje roli, protože americké akcie nedrží."
       }
     ]
   },
@@ -790,7 +790,7 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
     "verdict": [
       "Fondy na FTSE 100 drží stejné firmy a liší se hlavně velikostí, poplatkem, třídou a měnovým zajištěním. TER velkých FTSE 100 fondů je nízký a rozdíly mezi nimi jsou malé – aktuální hodnoty jsou v tabulce výše.",
-      "Akumulační třída dividendy reinvestuje, distribuční je vyplácí (vyplacené dividendy se v ČR daní 15 %). Třídy zajištěné do EUR tlumí pohyb libry vůči euru, ne vůči koruně, a mívají vyšší TER než nezajištěné."
+      "Akumulační třída dividendy reinvestuje, distribuční je vyplácí (vyplacené dividendy se v ČR daní 15 %). Třídy zajištěné do EUR tlumí pohyb libry vůči euru, ne vůči koruně, a mívají vyšší TER než nezajištěné."
     ],
     "forWhom": "Investoři FTSE 100 ETF používají hlavně jako doplněk ke globálnímu nebo americkému portfoliu, kterým zvyšují váhu tradičních odvětví (energie, těžba, banky, léčiva) a dividendových firem. Distribuční třídy využívají ti, kdo chtějí pravidelnou výplatu dividend. Index je sektorově koncentrovaný a technologie v něm mají malou váhu.",
     "risks": [
@@ -810,11 +810,11 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Mám vybrat akumulační, nebo distribuční verzi?",
-        "a": "Distribuční třída (např. iShares Core FTSE 100 Dist, IE0005042456) vyplácí dividendy na účet; v ČR se daní 15 %. Akumulační třída (např. IE00B53HP851) dividendy reinvestuje uvnitř fondu, takže se průběžně nic nedaní. FTSE 100 patří k velkým indexům s vyšším dividendovým výnosem, takže rozdíl mezi třídami je tu citelnější."
+        "a": "Distribuční třída (např. iShares Core FTSE 100 Dist, IE0005042456) vyplácí dividendy na účet; v ČR se daní 15 %. Akumulační třída (např. IE00B53HP851) dividendy reinvestuje uvnitř fondu, takže se průběžně nic nedaní. FTSE 100 patří k velkým indexům s vyšším dividendovým výnosem, takže rozdíl mezi třídami je tu citelnější."
       },
       {
         "q": "Jak funguje měnové riziko a pomůže zajištění do eura?",
-        "a": "Index je v librách, takže nesete riziko pohybu GBP i při nákupu za koruny. Třídy zajištěné do eura (např. iShares Core FTSE 100 EUR Hedged) odstraňují kolísání libry vůči euru, ne eura vůči koruně, a mívají vyšší TER než nezajištěné třídy."
+        "a": "Index je v librách, takže nesete riziko pohybu GBP i při nákupu za koruny. Třídy zajištěné do eura (např. iShares Core FTSE 100 EUR Hedged) odstraňují kolísání libry vůči euru, ne eura vůči koruně, a mívají vyšší TER než nezajištěné třídy."
       },
       {
         "q": "Kde FTSE 100 ETF koupím a v jaké měně?",
@@ -822,7 +822,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Jak se v Česku daní zisk z FTSE 100 ETF?",
-        "a": "Zisk z prodeje je v ČR osvobozen, pokud fond držíte déle než 3 roky (časový test), nebo pokud úhrn příjmů z prodeje cenných papírů za rok nepřesáhne 100 000 Kč (hodnotový test); od roku 2026 bez horního limitu. Jinak se zisk daní jako ostatní příjem. Vyplacené dividendy z distribuční třídy se daní 15 % v roce, kdy je obdržíte; akumulační třída nic nevyplácí. Text není daňové poradenství."
+        "a": "Zisk z prodeje je v ČR osvobozen, pokud fond držíte déle než 3 roky (časový test), nebo pokud úhrn příjmů z prodeje cenných papírů za rok nepřesáhne 100 000 Kč (hodnotový test); od roku 2026 bez horního limitu. Jinak se zisk daní jako ostatní příjem. Vyplacené dividendy z distribuční třídy se daní 15 % v roce, kdy je obdržíte; akumulační třída nic nevyplácí. Text není daňové poradenství."
       }
     ]
   },
@@ -863,7 +863,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Jak se v Česku daní zisk z Growth ETF?",
-        "a": "Platí standardní pravidla pro akciové ETF: zisk z prodeje je osvobozen po splnění časového testu (držba déle než 3 roky, od roku 2026 bez horního limitu) nebo hodnotového testu (příjmy z prodeje cenných papírů do 100 000 Kč za rok). U akumulační třídy investor neřeší průběžné dividendy. Nejde o daňové poradenství."
+        "a": "Platí standardní pravidla pro akciové ETF: zisk z prodeje je osvobozen po splnění časového testu (držba déle než 3 roky, od roku 2026 bez horního limitu) nebo hodnotového testu (příjmy z prodeje cenných papírů do 100 000 Kč za rok). U akumulační třídy investor neřeší průběžné dividendy. Nejde o daňové poradenství."
       },
       {
         "q": "Není lepší koupit rovnou technologický nebo Nasdaq ETF?",
@@ -880,7 +880,7 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
     "verdict": [
       "Fondy se dělí podle indexu: globální (MSCI World Health Care – USA, Evropa, Japonsko, přes sto firem), americké (S&P 500 Health Care) a evropské (MSCI Europe Health Care). Globální index zahrnuje vedle amerických firem i Roche, Novartis nebo Novo Nordisk; americký je čistě z USA.",
-      "Irský domicil díky smlouvě s USA snižuje srážkovou daň z amerických dividend uvnitř fondu z 30 na 15 %. Akumulační třída dividendy reinvestuje, distribuční je vyplácí (v ČR se daní 15 %). Fondy se dále liší poplatkem (TER) a velikostí; aktuální hodnoty jsou v tabulce výše."
+      "Irský domicil díky smlouvě s USA snižuje srážkovou daň z amerických dividend uvnitř fondu z 30 na 15 %. Akumulační třída dividendy reinvestuje, distribuční je vyplácí (v ČR se daní 15 %). Fondy se dále liší poplatkem (TER) a velikostí; aktuální hodnoty jsou v tabulce výše."
     ],
     "forWhom": "Investoři je používají k navýšení váhy zdravotnictví nad tržní úroveň v širokém akciovém portfoliu. Sektor bývá méně citlivý na hospodářský cyklus, ale může roky zaostávat za trhem a reaguje na regulaci cen léků.",
     "risks": [
@@ -900,11 +900,11 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Akumulační, nebo distribuční třída?",
-        "a": "Akumulační (Acc) třída dividendy reinvestuje uvnitř fondu, takže je průběžně nedaníte ani ručně nereinvestujete. Distribuční (Dist) třída je vyplácí na účet a v ČR se daní 15 %. Zdravotnictví nepatří mezi sektory s nejvyššími dividendami, rozdíl mezi třídami je tu proto menší než např. u realit."
+        "a": "Akumulační (Acc) třída dividendy reinvestuje uvnitř fondu, takže je průběžně nedaníte ani ručně nereinvestujete. Distribuční (Dist) třída je vyplácí na účet a v ČR se daní 15 %. Zdravotnictví nepatří mezi sektory s nejvyššími dividendami, rozdíl mezi třídami je tu proto menší než např. u realit."
       },
       {
         "q": "Musím dividendy z healthcare ETF danit v Česku?",
-        "a": "U akumulačního fondu se dividendy nevyplácejí, takže průběžně nedaníte nic. U distribučního zdaňujete přijaté dividendy sazbou 15 %. Zisk z prodeje je v ČR osvobozen po více než 3 letech držení (časový test); od roku 2026 bez horního limitu."
+        "a": "U akumulačního fondu se dividendy nevyplácejí, takže průběžně nedaníte nic. U distribučního zdaňujete přijaté dividendy sazbou 15 %. Zisk z prodeje je v ČR osvobozen po více než 3 letech držení (časový test); od roku 2026 bez horního limitu."
       },
       {
         "q": "Kolik z portfolia dát do healthcare ETF?",
@@ -919,9 +919,9 @@ export const categoryContent: Record<string, CategoryContent> = {
   "nejlepsi-japonske-etf": {
     "introTitle": "Co jsou japonské ETF?",
     "intro": [
-      "Japonské ETF drží akcie japonských firem, například Toyoty, Sony, Nintenda nebo Keyence. Většina fondů sleduje index MSCI Japan, který pokrývá velké a střední firmy (zhruba 85 % volně obchodovatelné tržní kapitalizace). MSCI Japan IMI přidává i malé firmy.",
+      "Japonské ETF drží akcie japonských firem, například Toyoty, Sony, Nintenda nebo Keyence. Většina fondů sleduje index MSCI Japan, který pokrývá velké a střední firmy (zhruba 85 % volně obchodovatelné tržní kapitalizace). MSCI Japan IMI přidává i malé firmy.",
       "Alternativou je Nikkei 225, který je vážený cenou akcií (o váze rozhoduje nominální cena akcie, ne velikost firmy). Mezi velké fondy patří iShares Core MSCI Japan IMI (IE00B4L5YX21) a Amundi Core MSCI Japan (LU1781541252).",
-      "V indexu MSCI World tvořilo Japonsko v roce 2026 kolem 6 % váhy. Fondy se obchodují v eurech nebo dolarech, podkladové akcie jsou v jenech; nezajištěné třídy proto nesou kurzové riziko jenu."
+      "V indexu MSCI World tvořilo Japonsko v roce 2026 kolem 6 % váhy. Fondy se obchodují v eurech nebo dolarech, podkladové akcie jsou v jenech; nezajištěné třídy proto nesou kurzové riziko jenu."
     ],
     "verdict": [
       "Fondy se liší hlavně indexem (MSCI Japan, širší MSCI Japan IMI, nebo cenově vážený Nikkei 225), poplatkem (TER), velikostí, replikací a třídou: akumulační dividendy reinvestuje, distribuční je vyplácí. Některé třídy jsou měnově zajištěné (hedged) do EUR nebo USD.",
@@ -937,15 +937,15 @@ export const categoryContent: Record<string, CategoryContent> = {
     "faqs": [
       {
         "q": "Je lepší MSCI Japan, nebo Nikkei 225?",
-        "a": "MSCI Japan váží firmy podle tržní kapitalizace a pokrývá zhruba 85 % volně obchodovatelné tržní kapitalizace japonského trhu. Nikkei 225 je vážený cenou akcií, takže větší váhu mají akcie s vysokou nominální cenou bez ohledu na velikost firmy. Většina UCITS ETF sleduje MSCI Japan nebo MSCI Japan IMI."
+        "a": "MSCI Japan váží firmy podle tržní kapitalizace a pokrývá zhruba 85 % volně obchodovatelné tržní kapitalizace japonského trhu. Nikkei 225 je vážený cenou akcií, takže větší váhu mají akcie s vysokou nominální cenou bez ohledu na velikost firmy. Většina UCITS ETF sleduje MSCI Japan nebo MSCI Japan IMI."
       },
       {
         "q": "Mám volit akumulační, nebo distribuční japonské ETF?",
-        "a": "Akumulační třída dividendy reinvestuje uvnitř fondu a v průběhu držení se nedaní. Distribuční třída je vyplácí na účet a vyplacené dividendy se v ČR daní 15 %."
+        "a": "Akumulační třída dividendy reinvestuje uvnitř fondu a v průběhu držení se nedaní. Distribuční třída je vyplácí na účet a vyplacené dividendy se v ČR daní 15 %."
       },
       {
         "q": "Jak se japonské ETF daní v Česku?",
-        "a": "Platí standardní česká pravidla pro cenné papíry. Zisk z prodeje ETF je osvobozen při držení alespoň 3 roky (časový test) nebo když roční úhrn příjmů z prodeje cenných papírů nepřesáhne 100 000 Kč (hodnotový test). Vyplacené dividendy distribučních fondů se daní 15 %. Pravidla se mohou měnit."
+        "a": "Platí standardní česká pravidla pro cenné papíry. Zisk z prodeje ETF je osvobozen při držení alespoň 3 roky (časový test) nebo když roční úhrn příjmů z prodeje cenných papírů nepřesáhne 100 000 Kč (hodnotový test). Vyplacené dividendy distribučních fondů se daní 15 %. Pravidla se mohou měnit."
       },
       {
         "q": "Potřebuji fond zajištěný proti pohybu jenu (hedged)?",
@@ -953,7 +953,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Kolik Japonska mám mít v portfoliu?",
-        "a": "Ve světovém indexu MSCI World mělo Japonsko v roce 2026 kolem 6 % váhy, což je orientační tržní poměr. Vyšší podíl znamená větší závislost na jediném regionu."
+        "a": "Ve světovém indexu MSCI World mělo Japonsko v roce 2026 kolem 6 % váhy, což je orientační tržní poměr. Vyšší podíl znamená větší závislost na jediném regionu."
       },
       {
         "q": "Kde japonské ETF koupím a v jaké měně se obchodují?",
@@ -987,7 +987,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Vyplácejí komoditní ETF dividendy a jak se daní v Česku?",
-        "a": "Komoditní futures ETF prakticky nevyplácejí dividendy; výnos plyne z pohybu cen a z rolování kontraktů, proto bývají akumulační. Zisk z prodeje je v ČR osvobozen, pokud fond držíte déle než 3 roky (časový test), nebo pokud úhrn příjmů z prodeje cenných papírů za rok nepřesáhne 100 000 Kč (hodnotový test); od roku 2026 bez horního limitu. Jinak se zisk daní jako ostatní příjem. Text není daňové poradenství."
+        "a": "Komoditní futures ETF prakticky nevyplácejí dividendy; výnos plyne z pohybu cen a z rolování kontraktů, proto bývají akumulační. Zisk z prodeje je v ČR osvobozen, pokud fond držíte déle než 3 roky (časový test), nebo pokud úhrn příjmů z prodeje cenných papírů za rok nepřesáhne 100 000 Kč (hodnotový test); od roku 2026 bez horního limitu. Jinak se zisk daní jako ostatní příjem. Text není daňové poradenství."
       },
       {
         "q": "Co je contango a proč mi ukrajuje z výnosu?",
@@ -1032,11 +1032,11 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Mám volit akumulační, nebo distribuční verzi?",
-        "a": "Akumulační (Acc) třída dividendy reinvestuje uvnitř fondu, distribuční je vyplácí a vyplacené dividendy se v ČR daní 15 %. Dividendový výnos je u tohoto tématu nízký a většina fondů v přehledu je akumulačních."
+        "a": "Akumulační (Acc) třída dividendy reinvestuje uvnitř fondu, distribuční je vyplácí a vyplacené dividendy se v ČR daní 15 %. Dividendový výnos je u tohoto tématu nízký a většina fondů v přehledu je akumulačních."
       },
       {
         "q": "Jak se kyberbezpečnostní ETF zdaňují v Česku?",
-        "a": "Zisk z prodeje je osvobozen po splnění časového testu (držba déle než 3 roky, od roku 2026 bez horního limitu) nebo hodnotového testu (příjmy z prodeje cenných papírů do 100 000 Kč za rok). Akumulační fond nevyplácí dividendy, takže během držení investor neřeší průběžné zdanění. U irského domicilu je srážková daň z amerických dividend uvnitř fondu snížena na 15 %. Nejde o daňové poradenství."
+        "a": "Zisk z prodeje je osvobozen po splnění časového testu (držba déle než 3 roky, od roku 2026 bez horního limitu) nebo hodnotového testu (příjmy z prodeje cenných papírů do 100 000 Kč za rok). Akumulační fond nevyplácí dividendy, takže během držení investor neřeší průběžné zdanění. U irského domicilu je srážková daň z amerických dividend uvnitř fondu snížena na 15 %. Nejde o daňové poradenství."
       },
       {
         "q": "Není lepší koupit rovnou širší technologické ETF?",
@@ -1055,17 +1055,17 @@ export const categoryContent: Record<string, CategoryContent> = {
   "nejlepsi-msci-world-etf": {
     "introTitle": "MSCI World ETF: akcie vyspělých zemí v jednom fondu",
     "intro": [
-      "MSCI World je akciový index, který drží zhruba 1 300 velkých a středních firem z 23 rozvinutých zemí a pokrývá kolem 85 % tržní kapitalizace volně obchodovaných akcií v každé z nich – od amerických technologických firem přes evropské průmyslové koncerny až po japonské a australské společnosti. Index obsahuje pouze rozvinuté trhy: Čína, Indie, Tchaj-wan ani jiné rozvíjející se ekonomiky v něm nejsou. Ty přidává širší index MSCI ACWI.",
-      "Index je vážený podle tržní kapitalizace, a proto v něm mají velkou váhu USA – podle factsheetu MSCI k 30. 6. 2026 72 %. MSCI World tak není rovnoměrně rozprostřený po světě; jde převážně o USA doplněné zbytkem vyspělého světa. V krizi 2007–2009 index od vrcholu ztratil 57 % (v USD).",
+      "MSCI World je akciový index, který drží zhruba 1 300 velkých a středních firem z 23 rozvinutých zemí a pokrývá kolem 85 % tržní kapitalizace volně obchodovaných akcií v každé z nich – od amerických technologických firem přes evropské průmyslové koncerny až po japonské a australské společnosti. Index obsahuje pouze rozvinuté trhy: Čína, Indie, Tchaj-wan ani jiné rozvíjející se ekonomiky v něm nejsou. Ty přidává širší index MSCI ACWI.",
+      "Index je vážený podle tržní kapitalizace, a proto v něm mají velkou váhu USA – podle factsheetu MSCI k 30. 6. 2026 72 %. MSCI World tak není rovnoměrně rozprostřený po světě; jde převážně o USA doplněné zbytkem vyspělého světa. V krizi 2007–2009 index od vrcholu ztratil 57 % (v USD).",
       "Fondy na tento index se obchodují nejčastěji v EUR nebo USD, takže výnos v korunách ovlivňuje kurz: oslabení koruny zhodnocení zvyšuje, posílení ho snižuje. To platí pro všechny zahraniční akciové ETF, nejen pro MSCI World."
     ],
     "verdict": [
-      "Fondy na MSCI World drží stejné firmy a liší se hlavně poplatkem (TER), velikostí, akumulací/distribucí dividend, domicilem a replikací. Irský domicil (ISIN začíná IE) snižuje díky daňové smlouvě s USA srážkovou daň z amerických dividend uvnitř fondu z 30 % na 15 %. Akumulační třída dividendy reinvestuje, distribuční je vyplácí na účet.",
+      "Fondy na MSCI World drží stejné firmy a liší se hlavně poplatkem (TER), velikostí, akumulací/distribucí dividend, domicilem a replikací. Irský domicil (ISIN začíná IE) snižuje díky daňové smlouvě s USA srážkovou daň z amerických dividend uvnitř fondu z 30 % na 15 %. Akumulační třída dividendy reinvestuje, distribuční je vyplácí na účet.",
       "Fyzická replikace znamená, že fond drží akcie z indexu (často jen výběr – sampling), swapová, že výnos indexu dodává protistrana derivátu. Jak přesně fond index kopíruje, ukazuje tracking difference; u velkých fondů bývá rozdíl malý. Aktuální poplatky a velikosti jsou v tabulce výše."
     ],
     "forWhom": "MSCI World pokrývá jedním fondem akcie vyspělých zemí; rozvíjející se trhy (Čína, Indie, Tchaj-wan) v něm nejsou – kdo je chce mít, přidává samostatný fond nebo volí MSCI ACWI. Jde o čistě akciové riziko s dočasnými propady o desítky procent, proto se fondy používají hlavně k dlouhodobému investování.",
     "risks": [
-      "Vysoká koncentrace do USA: americké firmy tvořily k 30. 6. 2026 72 % indexu a velkou váhu má několik technologických megafirem. Výsledek fondu tak z velké části závisí na americkém trhu.",
+      "Vysoká koncentrace do USA: americké firmy tvořily k 30. 6. 2026 72 % indexu a velkou váhu má několik technologických megafirem. Výsledek fondu tak z velké části závisí na americkém trhu.",
       "Bez rozvíjejících se trhů: Čína, Indie, Tchaj-wan ani střední Evropa v indexu nejsou, takže při jejich růstu MSCI World zaostane a diverzifikace není celosvětová.",
       "Měnové riziko vůči koruně: fondy jsou vedené v EUR nebo USD a pohyb kurzu koruny může výnos v Kč výrazně zvýšit i snížit. Měnově zajištěné (hedged) třídy toto riziko tlumí, ale mají vyšší náklady a ruší měnovou diverzifikaci.",
       "Tracking difference: u menších fondů může být rozdíl oproti indexu větší a likvidita horší – nízké TER nemusí znamenat nejnižší reálné náklady."
@@ -1073,15 +1073,15 @@ export const categoryContent: Record<string, CategoryContent> = {
     "faqs": [
       {
         "q": "Je lepší MSCI World, nebo S&P 500?",
-        "a": "S&P 500 je čistě americký index zhruba 500 velkých firem, MSCI World přidává Evropu, Japonsko a další vyspělé trhy – s váhou USA kolem 72 % (k 30. 6. 2026). MSCI World je tedy geograficky širší a méně závislý na jediné zemi. Který index vynese víc, se v různých obdobích střídá."
+        "a": "S&P 500 je čistě americký index zhruba 500 velkých firem, MSCI World přidává Evropu, Japonsko a další vyspělé trhy – s váhou USA kolem 72 % (k 30. 6. 2026). MSCI World je tedy geograficky širší a méně závislý na jediné zemi. Který index vynese víc, se v různých obdobích střídá."
       },
       {
         "q": "Proč má MSCI World tak velkou váhu USA?",
-        "a": "Index váží firmy podle tržní kapitalizace a americké společnosti tvoří většinu hodnoty burz vyspělého světa. Váha USA proto kolísá podle toho, jak si americký trh vede vůči zbytku světa; podle factsheetů MSCI se v roce 2026 pohybovala kolem 72–74 %. Není to chyba indexu, ale MSCI World je z velké části americký."
+        "a": "Index váží firmy podle tržní kapitalizace a americké společnosti tvoří většinu hodnoty burz vyspělého světa. Váha USA proto kolísá podle toho, jak si americký trh vede vůči zbytku světa; podle factsheetů MSCI se v roce 2026 pohybovala kolem 72–74 %. Není to chyba indexu, ale MSCI World je z velké části americký."
       },
       {
         "q": "Akumulační, nebo distribuční MSCI World ETF?",
-        "a": "Akumulační třída dividendy automaticky reinvestuje uvnitř fondu a průběžně se nedaní. Distribuční třída je vyplácí na účet jako pravidelný příjem a v ČR se vyplacené dividendy daní 15 %. Zisk z prodeje je u obou osvobozen po 3 letech držení (časový test)."
+        "a": "Akumulační třída dividendy automaticky reinvestuje uvnitř fondu a průběžně se nedaní. Distribuční třída je vyplácí na účet jako pravidelný příjem a v ČR se vyplacené dividendy daní 15 %. Zisk z prodeje je u obou osvobozen po 3 letech držení (časový test)."
       },
       {
         "q": "Musím k MSCI World dokupovat i emerging markets?",
@@ -1106,13 +1106,13 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
     "verdict": [
       "Fondy na Nasdaq-100 drží stejný index a liší se hlavně poplatkem (TER), velikostí, likviditou, replikací (fyzická, nebo swap) a třídou: akumulační dividendy reinvestuje, distribuční je vyplácí. Nejstarší a největší fond nemusí být nejlevnější.",
-      "Irský domicil (ISIN začínající IE) snižuje srážkovou daň z amerických dividend uvnitř fondu na 15 % místo 30 %. Aktuální poplatky a velikosti jsou v tabulce výše."
+      "Irský domicil (ISIN začínající IE) snižuje srážkovou daň z amerických dividend uvnitř fondu na 15 % místo 30 %. Aktuální poplatky a velikosti jsou v tabulce výše."
     ],
     "forWhom": "Investoři je používají jako růstovou, technologicky zaměřenou pozici, obvykle vedle širšího jádra portfolia (S&P 500 nebo MSCI World). Index je sektorově i firemně koncentrovaný, chybí mu finanční sektor a v minulosti měl hlubší propady než široký trh.",
     "risks": [
       "Koncentrace do největších firem: několik technologických gigantů tvoří velkou část indexu, jejich propad stáhne celý fond.",
       "Sektorové riziko: index nemá finanční sektor a je silně technologický, při slabosti technologií klesá víc než široký trh.",
-      "Hlubší propady: v roce 2022 Nasdaq-100 klesl zhruba o třetinu (S&P 500 asi o 18 %), v letech 2000–2002 ztratil přes tři čtvrtiny hodnoty.",
+      "Hlubší propady: v roce 2022 Nasdaq-100 klesl zhruba o třetinu (S&P 500 asi o 18 %), v letech 2000–2002 ztratil přes tři čtvrtiny hodnoty.",
       "Měnové riziko USD/CZK: posílení koruny vůči dolaru snižuje výnos v korunách i tehdy, když index v dolarech roste."
     ],
     "faqs": [
@@ -1122,15 +1122,15 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Který NASDAQ ETF je nejlepší pro českého investora?",
-        "a": "Fondy na Nasdaq-100 sledují stejný index a liší se poplatkem, velikostí, replikací, domicilem a třídou. Irský domicil snižuje srážkovou daň z amerických dividend uvnitř fondu (15 % místo 30 %), akumulační třída dividendy reinvestuje. Pořadí podle poplatků a velikosti je v tabulce výše; žebříček řadí fondy podle dat."
+        "a": "Fondy na Nasdaq-100 sledují stejný index a liší se poplatkem, velikostí, replikací, domicilem a třídou. Irský domicil snižuje srážkovou daň z amerických dividend uvnitř fondu (15 % místo 30 %), akumulační třída dividendy reinvestuje. Pořadí podle poplatků a velikosti je v tabulce výše; žebříček řadí fondy podle dat."
       },
       {
         "q": "Vyplácejí NASDAQ 100 ETF dividendy?",
-        "a": "Velká část fondů na Nasdaq-100 je akumulačních, dividendy tedy reinvestují. Firmy v indexu vyplácejí relativně nízké dividendy. Distribuční třídy existují, například iShares Nasdaq 100 UCITS ETF (DE), DE000A0F5UF5; vyplacené dividendy se v ČR daní 15 %."
+        "a": "Velká část fondů na Nasdaq-100 je akumulačních, dividendy tedy reinvestují. Firmy v indexu vyplácejí relativně nízké dividendy. Distribuční třídy existují, například iShares Nasdaq 100 UCITS ETF (DE), DE000A0F5UF5; vyplacené dividendy se v ČR daní 15 %."
       },
       {
         "q": "Jak se daní zisk z NASDAQ ETF v Česku?",
-        "a": "Zisk z prodeje ETF je osvobozen při držení déle než 3 roky (časový test) nebo když roční úhrn příjmů z prodeje cenných papírů nepřesáhne 100 000 Kč (hodnotový test). U akumulačního fondu se během držení nevyplácejí dividendy, které by se danily. Pravidla se mohou měnit."
+        "a": "Zisk z prodeje ETF je osvobozen při držení déle než 3 roky (časový test) nebo když roční úhrn příjmů z prodeje cenných papírů nepřesáhne 100 000 Kč (hodnotový test). U akumulačního fondu se během držení nevyplácejí dividendy, které by se danily. Pravidla se mohou měnit."
       },
       {
         "q": "Je swapová replikace u NASDAQ ETF bezpečná?",
@@ -1176,11 +1176,11 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Mám zvolit akumulační, nebo distribuční variantu?",
-        "a": "Akumulační třída dividendy reinvestuje uvnitř fondu, takže se průběžně nic nedaní. Distribuční třída je vyplácí na účet a vyplacené dividendy se v ČR daní 15 %. U robotiky je dividendový výnos nízký, takže rozdíl je hlavně v tom, zda se dividendy vyplácejí, nebo reinvestují."
+        "a": "Akumulační třída dividendy reinvestuje uvnitř fondu, takže se průběžně nic nedaní. Distribuční třída je vyplácí na účet a vyplacené dividendy se v ČR daní 15 %. U robotiky je dividendový výnos nízký, takže rozdíl je hlavně v tom, zda se dividendy vyplácejí, nebo reinvestují."
       },
       {
         "q": "Jak se robotika ETF daní v Česku?",
-        "a": "Zisk z prodeje je v ČR osvobozen, pokud fond držíte déle než 3 roky (časový test), nebo pokud úhrn příjmů z prodeje cenných papírů za rok nepřesáhne 100 000 Kč (hodnotový test); od roku 2026 bez horního limitu. Jinak se zisk daní jako ostatní příjem. Vyplacené dividendy distribučních tříd se daní 15 %; u akumulačních fondů se dividendy reinvestují uvnitř fondu a v přiznání se průběžně neřeší. Text není daňové poradenství."
+        "a": "Zisk z prodeje je v ČR osvobozen, pokud fond držíte déle než 3 roky (časový test), nebo pokud úhrn příjmů z prodeje cenných papírů za rok nepřesáhne 100 000 Kč (hodnotový test); od roku 2026 bez horního limitu. Jinak se zisk daní jako ostatní příjem. Vyplacené dividendy distribučních tříd se daní 15 %; u akumulačních fondů se dividendy reinvestují uvnitř fondu a v přiznání se průběžně neřeší. Text není daňové poradenství."
       },
       {
         "q": "Kolik portfolia je rozumné dát do robotiky?",
@@ -1197,7 +1197,7 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
     "verdict": [
       "Šíře a region indexu: u malých firem je riziko selhání jednotlivé firmy vyšší, proto se fondy liší hlavně počtem titulů a regionem – Russell 2000 je čistě americký, MSCI World Small Cap globální (vyspělé trhy), MSCI Europe Small Cap evropský.",
-      "Náklady, likvidita a třída: TER small cap fondů bývá vyšší než u fondů na velké firmy, protože obchodování s méně likvidními akciemi je nákladnější. Větší fondy s vyšším objemem obchodů mívají užší rozpětí nákup/prodej. Akumulační třída dividendy reinvestuje, distribuční je vyplácí; irský domicil snižuje srážkovou daň z amerických dividend uvnitř fondu na 15 %."
+      "Náklady, likvidita a třída: TER small cap fondů bývá vyšší než u fondů na velké firmy, protože obchodování s méně likvidními akciemi je nákladnější. Větší fondy s vyšším objemem obchodů mívají užší rozpětí nákup/prodej. Akumulační třída dividendy reinvestuje, distribuční je vyplácí; irský domicil snižuje srážkovou daň z amerických dividend uvnitř fondu na 15 %."
     ],
     "forWhom": "Investoři small cap ETF přidávají k fondům na velké firmy, které malé firmy neobsahují, a rozšiřují tak akciovou část portfolia. Malé firmy kolísají víc než velké a mohou za nimi i několik let zaostávat.",
     "risks": [
@@ -1221,11 +1221,11 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Mám volit akumulační, nebo distribuční small cap ETF?",
-        "a": "Akumulační třída dividendy reinvestuje uvnitř fondu, takže investorovi nevzniká dividendový příjem k přiznání. Distribuční třída dividendy vyplácí a v ČR se daní 15 %. Index i složení jsou u obou tříd stejné."
+        "a": "Akumulační třída dividendy reinvestuje uvnitř fondu, takže investorovi nevzniká dividendový příjem k přiznání. Distribuční třída dividendy vyplácí a v ČR se daní 15 %. Index i složení jsou u obou tříd stejné."
       },
       {
         "q": "Jak se v Česku daní zisk z prodeje small cap ETF?",
-        "a": "Na zisk z prodeje se vztahuje časový test: při držbě déle než 3 roky je zisk osvobozen od daně z příjmů, od roku 2026 bez horního limitu. Osvobozené jsou také příjmy z prodeje cenných papírů do 100 000 Kč za rok (hodnotový test). Nejde o daňové poradenství."
+        "a": "Na zisk z prodeje se vztahuje časový test: při držbě déle než 3 roky je zisk osvobozen od daně z příjmů, od roku 2026 bez horního limitu. Osvobozené jsou také příjmy z prodeje cenných papírů do 100 000 Kč za rok (hodnotový test). Nejde o daňové poradenství."
       },
       {
         "q": "Proč mají small cap ETF vyšší TER než velké indexové fondy?",
@@ -1242,7 +1242,7 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
     "verdict": [
       "Zásadní je, na kterou polovinu sektoru fond míří: Consumer Staples jsou defenzivní, Consumer Discretionary cyklické a víc závislé na ekonomice. Fondy se dále liší regionem (svět, USA, Evropa) a indexem.",
-      "Akumulační třída dividendy reinvestuje, distribuční je vyplácí (v ČR se daní 15 %). Irský domicil díky smlouvě s USA snižuje srážkovou daň z amerických dividend uvnitř fondu na 15 %. Sektorové fondy bývají menší a dražší než široké indexové fondy a mívají širší rozpětí nákup/prodej; aktuální TER a velikosti jsou v tabulce výše."
+      "Akumulační třída dividendy reinvestuje, distribuční je vyplácí (v ČR se daní 15 %). Irský domicil díky smlouvě s USA snižuje srážkovou daň z amerických dividend uvnitř fondu na 15 %. Sektorové fondy bývají menší a dražší než široké indexové fondy a mívají širší rozpětí nákup/prodej; aktuální TER a velikosti jsou v tabulce výše."
     ],
     "forWhom": "Investoři je používají k přiklonění části portfolia k jednomu sektoru vedle širokého indexu. Consumer Staples slouží jako defenzivní prvek, Consumer Discretionary jako sázka na růst spotřeby s vyšším kolísáním. Sektorová koncentrace zvyšuje riziko oproti širokému trhu.",
     "risks": [
@@ -1262,11 +1262,11 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Mám volit akumulační, nebo distribuční variantu?",
-        "a": "Akumulační (accumulating) třída dividendy automaticky reinvestuje uvnitř fondu a průběžně se nedaní. Distribuční třída je vyplácí jako pravidelný hotovostní příjem; vyplacené dividendy se v ČR daní 15 %."
+        "a": "Akumulační (accumulating) třída dividendy automaticky reinvestuje uvnitř fondu a průběžně se nedaní. Distribuční třída je vyplácí jako pravidelný hotovostní příjem; vyplacené dividendy se v ČR daní 15 %."
       },
       {
         "q": "Jak jsou spotřební ETF zdaněné v Česku?",
-        "a": "Zisk z prodeje ETF je v ČR osvobozen od daně, pokud fond držíte déle než 3 roky (časový test, od roku 2026 bez horního limitu), případně pokud příjem z prodejů cenných papírů za rok nepřesáhne 100 000 Kč. U akumulačního fondu se dividendy průběžně nedaní. U distribučního fondu vyplacené dividendy podléhají 15% dani z příjmů. Nejde o daňové poradenství, konkrétní situaci ověřte s odborníkem."
+        "a": "Zisk z prodeje ETF je v ČR osvobozen od daně, pokud fond držíte déle než 3 roky (časový test, od roku 2026 bez horního limitu), případně pokud příjem z prodejů cenných papírů za rok nepřesáhne 100 000 Kč. U akumulačního fondu se dividendy průběžně nedaní. U distribučního fondu vyplacené dividendy podléhají 15% dani z příjmů. Nejde o daňové poradenství, konkrétní situaci ověřte s odborníkem."
       },
       {
         "q": "Nesu kurzové riziko, když fond kupuji v eurech?",
@@ -1287,7 +1287,7 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
     "verdict": [
       "Fondy na STOXX Europe 600 drží stejný index; liší se poplatkem (TER), velikostí, likviditou, domicilem a třídou: akumulační (Acc) dividendy reinvestuje, distribuční je vyplácí. Nejstarší a největší fondy nemusí být nejlevnější.",
-      "U širokého a likvidního indexu je běžná fyzická replikace. Vyplacené dividendy z distribučních tříd se v ČR daní 15 %. Aktuální poplatky a velikosti jsou v tabulce výše."
+      "U širokého a likvidního indexu je běžná fyzická replikace. Vyplacené dividendy z distribučních tříd se v ČR daní 15 %. Aktuální poplatky a velikosti jsou v tabulce výše."
     ],
     "forWhom": "Investoři je používají k pokrytí vyspělé Evropy včetně zemí mimo eurozónu, obvykle vedle americké nebo globální části portfolia. Kdo drží MSCI World nebo FTSE All-World, má Evropu v portfoliu už zastoupenou a STOXX 600 její váhu zvyšuje.",
     "risks": [
@@ -1307,11 +1307,11 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Mám volit akumulační, nebo distribuční verzi?",
-        "a": "Akumulační (Acc) verze dividendy reinvestuje uvnitř fondu a v průběhu držení se nedaní. Distribuční verze je vyplácí na účet a vyplacené dividendy se v ČR daní 15 % v daňovém přiznání."
+        "a": "Akumulační (Acc) verze dividendy reinvestuje uvnitř fondu a v průběhu držení se nedaní. Distribuční verze je vyplácí na účet a vyplacené dividendy se v ČR daní 15 % v daňovém přiznání."
       },
       {
         "q": "Jak se v Česku daní zisk ze STOXX 600 ETF?",
-        "a": "Na zisk z prodeje se vztahuje časový test: při držení déle než 3 roky je zisk osvobozen od daně z příjmů. Osvobozen je i zisk, pokud roční úhrn příjmů z prodeje cenných papírů nepřesáhne 100 000 Kč (hodnotový test). Vyplacené dividendy distribučních fondů se daní bez ohledu na dobu držení."
+        "a": "Na zisk z prodeje se vztahuje časový test: při držení déle než 3 roky je zisk osvobozen od daně z příjmů. Osvobozen je i zisk, pokud roční úhrn příjmů z prodeje cenných papírů nepřesáhne 100 000 Kč (hodnotový test). Vyplacené dividendy distribučních fondů se daní bez ohledu na dobu držení."
       },
       {
         "q": "Je STOXX 600 dobrá náhrada za americké akcie?",
@@ -1333,7 +1333,7 @@ export const categoryContent: Record<string, CategoryContent> = {
     "verdict": [
       "Index: Nasdaq-100 zahrnuje i firmy mimo IT sektor (Amazon, Alphabet, Tesla), sektorový S&P 500 Information Technology drží jen IT firmy podle klasifikace GICS a je ještě koncentrovanější.",
       "Poplatek a velikost: sektorové IT fondy bývají levnější než fondy na Nasdaq-100. Velké fondy mají úzké rozpětí nákup/prodej. Aktuální poplatky a velikosti fondů jsou v tabulce výše.",
-      "Třída a domicil: akumulační třída dividendy reinvestuje, distribuční je vyplácí. Irský domicil (ISIN začíná IE) snižuje díky smlouvě s USA srážkovou daň z amerických dividend uvnitř fondu z 30 % na 15 % – u fondů s převážně americkými firmami je to podstatné."
+      "Třída a domicil: akumulační třída dividendy reinvestuje, distribuční je vyplácí. Irský domicil (ISIN začíná IE) snižuje díky smlouvě s USA srážkovou daň z amerických dividend uvnitř fondu z 30 % na 15 % – u fondů s převážně americkými firmami je to podstatné."
     ],
     "forWhom": "Investoři je používají k navýšení váhy technologických firem nad rámec širokého indexu, obvykle jako doplněk k MSCI World nebo S&P 500. Tytéž firmy jsou ale i mezi největšími pozicemi těchto širokých indexů, takže se expozice sčítá. Sektor v minulosti opakovaně procházel propady o desítky procent.",
     "risks": [
@@ -1349,7 +1349,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Mám volit akumulační, nebo distribuční technologické ETF?",
-        "a": "Akumulační třída dividendy reinvestuje uvnitř fondu, takže se průběžně nic nedaní. Distribuční třída je vyplácí na účet a vyplacené dividendy se v ČR daní 15 %."
+        "a": "Akumulační třída dividendy reinvestuje uvnitř fondu, takže se průběžně nic nedaní. Distribuční třída je vyplácí na účet a vyplacené dividendy se v ČR daní 15 %."
       },
       {
         "q": "Nekupuji technologie dvakrát, když už mám S&P 500 nebo MSCI World?",
@@ -1357,11 +1357,11 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Jak se v Česku daní zisky z technologických ETF?",
-        "a": "Zisk z prodeje je v ČR osvobozen, pokud fond držíte déle než 3 roky (časový test), nebo pokud úhrn příjmů z prodeje cenných papírů za rok nepřesáhne 100 000 Kč (hodnotový test); od roku 2026 bez horního limitu. Jinak se zisk daní jako ostatní příjem. U akumulačních fondů se dividendy reinvestují uvnitř fondu, vyplacené dividendy distribučních tříd se daní 15 %. Text není daňové poradenství."
+        "a": "Zisk z prodeje je v ČR osvobozen, pokud fond držíte déle než 3 roky (časový test), nebo pokud úhrn příjmů z prodeje cenných papírů za rok nepřesáhne 100 000 Kč (hodnotový test); od roku 2026 bez horního limitu. Jinak se zisk daní jako ostatní příjem. U akumulačních fondů se dividendy reinvestují uvnitř fondu, vyplacené dividendy distribučních tříd se daní 15 %. Text není daňové poradenství."
       },
       {
         "q": "Proč většina technologických ETF má irský domicil?",
-        "a": "Irsko má výhodnou daňovou smlouvu s USA, která snižuje srážkovou daň z amerických dividend na úrovni fondu z 30 % na 15 %. Protože technologická ETF drží téměř výhradně americké firmy, irský domicil (ISIN začínající IE) tu znamená znatelně nižší daňovou ztrátu na dividendách než například lucemburský fond."
+        "a": "Irsko má výhodnou daňovou smlouvu s USA, která snižuje srážkovou daň z amerických dividend na úrovni fondu z 30 % na 15 %. Protože technologická ETF drží téměř výhradně americké firmy, irský domicil (ISIN začínající IE) tu znamená znatelně nižší daňovou ztrátu na dividendách než například lucemburský fond."
       },
       {
         "q": "Je teď dobrá doba na nákup technologických ETF?",
@@ -1378,7 +1378,7 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
     "verdict": [
       "Typ indexu: varianty Enhanced Value posuzují ocenění v rámci jednotlivých sektorů, a omezují tak sektorové vychýlení; jednodušší value indexy mohou mít výrazně větší váhu bank a energetiky. Fondy se liší i regionem (svět, Evropa, USA).",
-      "Třída a domicil: hodnotové akcie mívají vyšší dividendy, takže rozdíl mezi akumulační třídou (dividendy reinvestuje) a distribuční (vyplácí je, v ČR daň 15 %) je tu výraznější. Irský domicil snižuje srážkovou daň z amerických dividend uvnitř fondu z 30 % na 15 %. Velikost a TER fondů jsou v tabulce výše."
+      "Třída a domicil: hodnotové akcie mívají vyšší dividendy, takže rozdíl mezi akumulační třídou (dividendy reinvestuje) a distribuční (vyplácí je, v ČR daň 15 %) je tu výraznější. Irský domicil snižuje srážkovou daň z amerických dividend uvnitř fondu z 30 % na 15 %. Velikost a TER fondů jsou v tabulce výše."
     ],
     "forWhom": "Investoři value ETF používají k vědomému naklonění akciové části portfolia k levněji oceněným akciím, často jako protiváhu k velké váze technologických firem v širokých indexech. Value faktor se může od hlavního indexu odchylovat i řadu let.",
     "risks": [
@@ -1402,7 +1402,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Platím z value ETF v Česku daně a co dividendy?",
-        "a": "Zisk z prodeje je osvobozen po splnění časového testu (držba déle než 3 roky, od roku 2026 bez horního limitu) nebo hodnotového testu (příjmy z prodeje cenných papírů do 100 000 Kč za rok). Dividendy vyplacené distribuční třídou se daní 15 % každý rok bez ohledu na časový test; u akumulační třídy se dividendy reinvestují uvnitř fondu. Nejde o daňové poradenství."
+        "a": "Zisk z prodeje je osvobozen po splnění časového testu (držba déle než 3 roky, od roku 2026 bez horního limitu) nebo hodnotového testu (příjmy z prodeje cenných papírů do 100 000 Kč za rok). Dividendy vyplacené distribuční třídou se daní 15 % každý rok bez ohledu na časový test; u akumulační třídy se dividendy reinvestují uvnitř fondu. Nejde o daňové poradenství."
       },
       {
         "q": "Mám raději globální, nebo evropský value ETF?",
@@ -1417,13 +1417,13 @@ export const categoryContent: Record<string, CategoryContent> = {
   "nejlevnejsi-etf": {
     "introTitle": "Nejlevnější ETF podle TER: co poplatek zahrnuje a co ne",
     "intro": [
-      "Kategorie nejlevnějších ETF řadí fondy podle ukazatele celkové nákladovosti (TER, Total Expense Ratio). TER je roční poplatek za správu, který se nestrhává fakturou, ale průběžně se odečítá z majetku fondu. U nejlevnějších širokých akciových ETF jsou to setiny procenta ročně – například iShares Core S&P 500 (IE00B5BMR087) má TER 0,07 % (k 18. 10. 2026). Aktuální hodnoty všech fondů jsou v tabulce výše.",
-      "Poplatek je složka výsledku, která je předem známá. Rozdíl TER 0,5 procentního bodu ročně sníží konečnou hodnotu investice za 30 let zhruba o 14 % (0,995^30 ≈ 0,86), ať trh vynese cokoli. Při TER 0,07 % a investici 10 000 EUR činí poplatek zhruba 7 EUR ročně.",
+      "Kategorie nejlevnějších ETF řadí fondy podle ukazatele celkové nákladovosti (TER, Total Expense Ratio). TER je roční poplatek za správu, který se nestrhává fakturou, ale průběžně se odečítá z majetku fondu. U nejlevnějších širokých akciových ETF jsou to setiny procenta ročně – například iShares Core S&P 500 (IE00B5BMR087) má TER 0,07 % (k 18. 10. 2026). Aktuální hodnoty všech fondů jsou v tabulce výše.",
+      "Poplatek je složka výsledku, která je předem známá. Rozdíl TER 0,5 procentního bodu ročně sníží konečnou hodnotu investice za 30 let zhruba o 14 % (0,995^30 ≈ 0,86), ať trh vynese cokoli. Při TER 0,07 % a investici 10 000 EUR činí poplatek zhruba 7 EUR ročně.",
       "Většina nejlevnějších ETF má irský domicil (ISIN začíná na IE) a obchoduje se v EUR, USD nebo GBP. Výnos v korunách proto vždy ovlivňuje i kurz koruny vůči těmto měnám."
     ],
     "verdict": [
       "Vedle samotného TER se fondy liší indexem, velikostí a likviditou. Větší fondy mívají užší rozpětí nákup/prodej (spread) a menší riziko zrušení; u malého fondu může vyšší spread převážit úsporu na TER. Nízký poplatek sám o sobě neříká nic o tom, jak široký nebo koncentrovaný je index.",
-      "Akumulační třída dividendy reinvestuje, distribuční je vyplácí (v ČR se daní 15 %). Irský domicil díky smlouvě mezi Irskem a USA snižuje srážkovou daň z amerických dividend uvnitř fondu na 15 %, což u fondů na americké akcie zvyšuje čistý výnos oproti fondům z domicilů bez takové smlouvy."
+      "Akumulační třída dividendy reinvestuje, distribuční je vyplácí (v ČR se daní 15 %). Irský domicil díky smlouvě mezi Irskem a USA snižuje srážkovou daň z amerických dividend uvnitř fondu na 15 %, což u fondů na americké akcie zvyšuje čistý výnos oproti fondům z domicilů bez takové smlouvy."
     ],
     "forWhom": "Pasivní investoři sledují TER hlavně u fondů na široké indexy, které drží dlouhodobě – při delším horizontu se rozdíl v poplatcích kumuluje. U sektorových, tematických nebo aktivně řízených fondů bývá TER jen jedním z kritérií vedle obsahu fondu.",
     "risks": [
@@ -1435,7 +1435,7 @@ export const categoryContent: Record<string, CategoryContent> = {
     "faqs": [
       {
         "q": "Co přesně znamená TER a jak se strhává?",
-        "a": "TER (Total Expense Ratio) je celkový roční poplatek za správu ETF vyjádřený v procentech z hodnoty investice. Nestrhává se fakturou, ale průběžně se odečítá z majetku fondu, takže se projeví jako mírně nižší kurz. Při TER 0,07 % a investici 10 000 EUR jde zhruba o 7 EUR ročně."
+        "a": "TER (Total Expense Ratio) je celkový roční poplatek za správu ETF vyjádřený v procentech z hodnoty investice. Nestrhává se fakturou, ale průběžně se odečítá z majetku fondu, takže se projeví jako mírně nižší kurz. Při TER 0,07 % a investici 10 000 EUR jde zhruba o 7 EUR ročně."
       },
       {
         "q": "Je nejnižší TER vždy nejlepší volba?",
@@ -1443,19 +1443,19 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Kolik reálně ušetřím oproti drahému fondu?",
-        "a": "Záleží na rozdílu v TER a délce investice. Rozdíl 0,5 procentního bodu ročně sníží konečnou částku za 30 let zhruba o 14 % (0,995^30 ≈ 0,86), za 10 let zhruba o 5 %. U velkých částek a dlouhých horizontů jde o velké absolutní rozdíly."
+        "a": "Záleží na rozdílu v TER a délce investice. Rozdíl 0,5 procentního bodu ročně sníží konečnou částku za 30 let zhruba o 14 % (0,995^30 ≈ 0,86), za 10 let zhruba o 5 %. U velkých částek a dlouhých horizontů jde o velké absolutní rozdíly."
       },
       {
         "q": "Mají levné ETF akumulační, nebo distribuční variantu?",
-        "a": "Existují obě. Akumulační třída (Acc) dividendy automaticky reinvestuje uvnitř fondu. Distribuční (Dist) třída je vyplácí jako pravidelnou hotovost a vyplacené dividendy se v ČR daní 15 %."
+        "a": "Existují obě. Akumulační třída (Acc) dividendy automaticky reinvestuje uvnitř fondu. Distribuční (Dist) třída je vyplácí jako pravidelnou hotovost a vyplacené dividendy se v ČR daní 15 %."
       },
       {
         "q": "Proč mají levné ETF nejčastěji irský domicil?",
-        "a": "Irský domicil (ISIN začínající IE) je u nejlevnějších fondů běžný kvůli daňové smlouvě mezi Irskem a USA, která snižuje srážkovou daň z amerických dividend uvnitř fondu na 15 %. To u fondů na americké akcie zvyšuje čistý výnos, proto je v Irsku domicilována většina levných S&P 500 a World ETF."
+        "a": "Irský domicil (ISIN začínající IE) je u nejlevnějších fondů běžný kvůli daňové smlouvě mezi Irskem a USA, která snižuje srážkovou daň z amerických dividend uvnitř fondu na 15 %. To u fondů na americké akcie zvyšuje čistý výnos, proto je v Irsku domicilována většina levných S&P 500 a World ETF."
       },
       {
         "q": "Musím z levného ETF platit v Česku daň?",
-        "a": "Zisk z prodeje ETF je osvobozen, pokud fond držíte déle než 3 roky (časový test, od roku 2026 bez horního limitu) nebo pokud příjem z prodejů cenných papírů za rok nepřesáhne 100 000 Kč. Jinak zisk podléhá dani z příjmů. U distribučních fondů se navíc daní vyplácené dividendy (15 %). Konkrétní situaci si ověřte podle aktuálních pravidel nebo s daňovým poradcem."
+        "a": "Zisk z prodeje ETF je osvobozen, pokud fond držíte déle než 3 roky (časový test, od roku 2026 bez horního limitu) nebo pokud příjem z prodejů cenných papírů za rok nepřesáhne 100 000 Kč. Jinak zisk podléhá dani z příjmů. U distribučních fondů se navíc daní vyplácené dividendy (15 %). Konkrétní situaci si ověřte podle aktuálních pravidel nebo s daňovým poradcem."
       }
     ]
   },
@@ -1467,12 +1467,12 @@ export const categoryContent: Record<string, CategoryContent> = {
       "Všechny tři fondy mají domicil v Irsku a obchodují se na evropských burzách v eurech či dolarech. Podkladová aktiva jsou převážně v dolarech, takže výnos v korunách ovlivňuje kurz koruny."
     ],
     "verdict": [
-      "Široké akciové ETF se liší hlavně indexem (jen USA, vyspělý svět, nebo celý svět včetně rozvíjejících se trhů), poplatkem (TER), velikostí a třídou: akumulační (Acc) dividendy reinvestuje uvnitř fondu, distribuční je vyplácí. Irský domicil snižuje srážkovou daň z amerických dividend uvnitř fondu na 15 % místo 30 %.",
+      "Široké akciové ETF se liší hlavně indexem (jen USA, vyspělý svět, nebo celý svět včetně rozvíjejících se trhů), poplatkem (TER), velikostí a třídou: akumulační (Acc) dividendy reinvestuje uvnitř fondu, distribuční je vyplácí. Irský domicil snižuje srážkovou daň z amerických dividend uvnitř fondu na 15 % místo 30 %.",
       "Velké fondy mívají vysokou likviditu a úzký spread. Výkonnost za poslední rok neříká nic o výkonnosti v dalších letech; úzké fondy s nejvyšším loňským výnosem bývají koncentrované a kolísavé."
     ],
     "forWhom": "Investoři používají široké akciové ETF hlavně jako dlouhodobé jádro portfolia, často s pravidelnými měsíčními nákupy. Hodnota může v horším roce klesnout o desítky procent, proto se obvykle používají pro peníze, které investor dlouho nepotřebuje.",
     "risks": [
-      "Koncentrace do USA: i ve „světových“ indexech tvoří USA většinu (v MSCI World přes 70 % v roce 2026) a několik technologických firem velkou část váhy.",
+      "Koncentrace do USA: i ve „světových“ indexech tvoří USA většinu (v MSCI World přes 70 % v roce 2026) a několik technologických firem velkou část váhy.",
       "Měnové riziko: aktiva jsou převážně v dolarech, posílení koruny snižuje výnos v korunách i při růstu akcií.",
       "Výběr podle minulé výkonnosti: fond s nejlepším loňským výnosem nemusí vést i v dalších letech.",
       "Hluboké propady: široké akciové indexy v letech 2007–2009 ztratily přes polovinu hodnoty a zotavení trvalo roky; prodej v propadu ztrátu realizuje."
@@ -1488,15 +1488,15 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Proč jsou mezi českými investory rozšířené irské (Acc) fondy?",
-        "a": "Irský domicil snižuje srážkovou daň z amerických dividend uvnitř fondu z 30 % na 15 %. Akumulační varianta (Acc) dividendy reinvestuje uvnitř fondu, takže se v průběhu držení nevyplácejí ani nedaní. Proto jsou irské akumulační třídy mezi českými investory rozšířené."
+        "a": "Irský domicil snižuje srážkovou daň z amerických dividend uvnitř fondu z 30 % na 15 %. Akumulační varianta (Acc) dividendy reinvestuje uvnitř fondu, takže se v průběhu držení nevyplácejí ani nedaní. Proto jsou irské akumulační třídy mezi českými investory rozšířené."
       },
       {
         "q": "Jak se nejlepší ETF daní v Česku?",
-        "a": "Při držení déle než 3 roky je zisk z prodeje osvobozen od daně z příjmů (časový test); osvobozen je i zisk, pokud roční úhrn příjmů z prodeje cenných papírů nepřesáhne 100 000 Kč (hodnotový test). U akumulačních fondů se během držení nedaní žádné dividendy. Daňová pravidla se mohou měnit."
+        "a": "Při držení déle než 3 roky je zisk z prodeje osvobozen od daně z příjmů (časový test); osvobozen je i zisk, pokud roční úhrn příjmů z prodeje cenných papírů nepřesáhne 100 000 Kč (hodnotový test). U akumulačních fondů se během držení nedaní žádné dividendy. Daňová pravidla se mohou měnit."
       },
       {
         "q": "Kolik peněz potřebuji na začátek?",
-        "a": "U brokerů, kteří prodávají i zlomky podílu (Trading 212 od 1 €, XTB, Interactive Brokers), se dá začít i s několika stovkami korun; robo-poradce Portu má minimální vklad 500 Kč. Kde se kupují jen celé podíly, potřebujete aspoň cenu jednoho podílu – u velkých akciových ETF od desítek po stovky eur. Důležitější než velikost první částky je pravidelnost a dlouhý horizont. Investujte jen peníze, které několik let nebudete potřebovat."
+        "a": "U brokerů, kteří prodávají i zlomky podílu (Trading 212 od 1 €, XTB, Interactive Brokers), se dá začít i s několika stovkami korun; robo-poradce Portu má minimální vklad 500 Kč. Kde se kupují jen celé podíly, potřebujete aspoň cenu jednoho podílu – u velkých akciových ETF od desítek po stovky eur. Důležitější než velikost první částky je pravidelnost a dlouhý horizont. Investujte jen peníze, které několik let nebudete potřebovat."
       },
       {
         "q": "Vyplatí se čekat na propad trhu, než začnu investovat?",
@@ -1508,20 +1508,20 @@ export const categoryContent: Record<string, CategoryContent> = {
     "introTitle": "Akciové ETF: rozcestník podle šířky trhu",
     "intro": [
       "„Akciové ETF“ je nejširší kategorie: akcie jsou třída aktiv, ne konkrétní fond. Tahle stránka slouží jako rozcestník – konkrétní indexy (S&P 500, MSCI World, celý svět) mají vlastní žebříčky s podrobným srovnáním fondů.",
-      "Akcie dlouhodobě přinášely vyšší výnos než dluhopisy nebo hotovost, ale s největším kolísáním: světový akciový index MSCI ACWI v letech 2007–2009 ztratil v USD 58 % (factsheet MSCI) a zotavení trvalo roky. Dluhopisové ETF portfolio obvykle stabilizují, komodity slouží jako částečná ochrana před inflací.",
+      "Akcie dlouhodobě přinášely vyšší výnos než dluhopisy nebo hotovost, ale s největším kolísáním: světový akciový index MSCI ACWI v letech 2007–2009 ztratil v USD 58 % (factsheet MSCI) a zotavení trvalo roky. Dluhopisové ETF portfolio obvykle stabilizují, komodity slouží jako částečná ochrana před inflací.",
       "Fondy se liší šířkou: od celosvětových (FTSE All-World, MSCI ACWI) přes vyspělý svět (MSCI World) a USA (S&P 500) po regionální (Evropa, rozvíjející se trhy) a sektorové (technologie, energetika). Čím užší fond, tím vyšší koncentrace. Fondy jsou vedené v USD nebo EUR, takže výnos v korunách ovlivňuje i kurz koruny."
     ],
     "verdict": [
       "Šířka expozice: celosvětový fond (FTSE All-World, MSCI ACWI) drží vyspělé i rozvíjející se trhy, MSCI World jen vyspělé, S&P 500 jen USA. Regionální a sektorové fondy jsou užší a koncentrovanější. Podrobné srovnání fondů na tyto indexy je v jejich vlastních žebříčcích.",
-      "Poplatky: u širokých indexových fondů jsou TER nízké a rozdíly malé – rozdíl 0,15 procentního bodu dělá 15 Kč ročně z každých 10 000 Kč. Aktuální poplatky a velikosti fondů jsou v tabulce výše.",
-      "Třída a domicil: akumulační třída dividendy reinvestuje, distribuční je vyplácí (v ČR se daní 15 %). Irský domicil (ISIN začíná IE) snižuje díky smlouvě s USA srážkovou daň z amerických dividend uvnitř fondu z 30 % na 15 %.",
+      "Poplatky: u širokých indexových fondů jsou TER nízké a rozdíly malé – rozdíl 0,15 procentního bodu dělá 15 Kč ročně z každých 10 000 Kč. Aktuální poplatky a velikosti fondů jsou v tabulce výše.",
+      "Třída a domicil: akumulační třída dividendy reinvestuje, distribuční je vyplácí (v ČR se daní 15 %). Irský domicil (ISIN začíná IE) snižuje díky smlouvě s USA srážkovou daň z amerických dividend uvnitř fondu z 30 % na 15 %.",
       "Překryv: kombinace fondů na podobné trhy (např. celý svět + S&P 500 + Nasdaq-100) zvyšuje váhu stejných velkých firem, ne diverzifikaci."
     ],
     "forWhom": "Investoři akciové ETF používají jako hlavní zdroj dlouhodobého růstu portfolia, typicky s horizontem mnoha let a často formou pravidelného měsíčního investování. Široký fond obvykle tvoří jádro, užší regionální nebo sektorové fondy doplňky. Na peníze potřebné v horizontu několika let se kvůli propadům o desítky procent obvykle nepoužívají.",
     "risks": [
-      "Tržní riziko a propady: akciové portfolio může během medvědího trhu ztratit desítky procent (MSCI ACWI v letech 2007–2009 v USD 58 %) a zotavení může trvat roky.",
+      "Tržní riziko a propady: akciové portfolio může během medvědího trhu ztratit desítky procent (MSCI ACWI v letech 2007–2009 v USD 58 %) a zotavení může trvat roky.",
       "Měnové riziko vůči koruně: fondy jsou v USD nebo EUR a výnos v Kč ovlivňuje kurz. Měnově zajištěné třídy zajišťují do EUR nebo USD, ne do koruny, a zajištění má vlastní náklady.",
-      "Diverzifikace bývá menší, než se zdá: S&P 500 ani Nasdaq-100 nejsou „celý svět“ a i v MSCI ACWI tvořily k 30. 9. 2026 americké firmy 64 % váhy.",
+      "Diverzifikace bývá menší, než se zdá: S&P 500 ani Nasdaq-100 nejsou „celý svět“ a i v MSCI ACWI tvořily k 30. 9. 2026 americké firmy 64 % váhy.",
       "Překrývání fondů: celosvětový, americký a technologický fond drží z velké části stejné firmy (Apple, Microsoft, NVIDIA), takže jejich kombinace zvyšuje koncentraci."
     ],
     "faqs": [
@@ -1535,15 +1535,15 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Mám vybírat akumulační, nebo distribuční třídu?",
-        "a": "Akumulační třída (např. VWCE) dividendy reinvestuje uvnitř fondu, takže se průběžně nic nedaní. Distribuční třída (např. VWRL) dividendy vyplácí na účet a v ČR se daní 15 %. Investoři ve fázi budování majetku častěji drží akumulační třídy, ve fázi čerpání distribuční."
+        "a": "Akumulační třída (např. VWCE) dividendy reinvestuje uvnitř fondu, takže se průběžně nic nedaní. Distribuční třída (např. VWRL) dividendy vyplácí na účet a v ČR se daní 15 %. Investoři ve fázi budování majetku častěji drží akumulační třídy, ve fázi čerpání distribuční."
       },
       {
         "q": "Jak se v ČR v roce 2026 daní zisk z akciových ETF?",
-        "a": "U akciových ETF (cenných papírů) platí dva testy pro osvobození. Časový test: pokud fond držíte déle než 3 roky, je zisk z prodeje osvobozen – od roku 2026 bez horního limitu. Hodnotový test: pokud úhrn vašich příjmů z prodeje cenných papírů nepřesáhne 100 000 Kč za rok, je zisk osvobozen bez ohledu na dobu držby. Vyplacené dividendy z distribučních tříd se daní 15 %. Text není daňové poradenství."
+        "a": "U akciových ETF (cenných papírů) platí dva testy pro osvobození. Časový test: pokud fond držíte déle než 3 roky, je zisk z prodeje osvobozen – od roku 2026 bez horního limitu. Hodnotový test: pokud úhrn vašich příjmů z prodeje cenných papírů nepřesáhne 100 000 Kč za rok, je zisk osvobozen bez ohledu na dobu držby. Vyplacené dividendy z distribučních tříd se daní 15 %. Text není daňové poradenství."
       },
       {
         "q": "Proč je většina těchhle fondů domicilovaná v Irsku (ISIN začínající IE)?",
-        "a": "Irský domicil (ISIN začíná IE) má u fondů s americkými akciemi daňovou výhodu: Irsko má s USA smlouvu, která snižuje srážkovou daň z amerických dividend uvnitř fondu z 30 % na 15 %. Proto je tam domicilována většina velkých ETF (např. CSP1, SWDA, VWCE)."
+        "a": "Irský domicil (ISIN začíná IE) má u fondů s americkými akciemi daňovou výhodu: Irsko má s USA smlouvu, která snižuje srážkovou daň z amerických dividend uvnitř fondu z 30 % na 15 %. Proto je tam domicilována většina velkých ETF (např. CSP1, SWDA, VWCE)."
       },
       {
         "q": "Nesu měnové riziko, i když kupuji přes českého brokera v korunách?",
@@ -1561,13 +1561,13 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
     "verdict": [
       "Třída a ISIN: velké ETF často existují v akumulační i distribuční variantě se shodným indexem, ale různým ISIN. Třídu určuje označení v názvu (Acc, Accumulating, C, 1C) a jednoznačně ISIN.",
-      "Domicil: většina velkých akumulačních fondů na akcie má irský domicil (ISIN začíná IE). U amerických akcií snižuje smlouva mezi Irskem a USA srážkovou daň z dividend uvnitř fondu z 30 % na 15 %; u akumulační třídy se to projeví v hodnotě podílu.",
+      "Domicil: většina velkých akumulačních fondů na akcie má irský domicil (ISIN začíná IE). U amerických akcií snižuje smlouva mezi Irskem a USA srážkovou daň z dividend uvnitř fondu z 30 % na 15 %; u akumulační třídy se to projeví v hodnotě podílu.",
       "Náklady a velikost: TER největších fondů na S&P 500 a MSCI World se pohybuje v setinách až nízkých desetinách procenta ročně. Aktuální poplatky a velikosti jsou v tabulce výše.",
       "Typ produktu: do akumulačního filtru spadají i ETC krytá zlatem, například Amundi Physical Gold ETC (C). Nejde o fond, ale o dluhový cenný papír emitenta – podrobnosti jsou v kategorii zlatých ETC."
     ],
     "forWhom": "Investoři akumulační třídu používají hlavně ve fázi spoření, kdy příjem z portfolia nepotřebují a dividendy chtějí reinvestovat bez daňové administrativy, například při pravidelném investování do širokého indexu. Kdo z portfolia čerpá pravidelný příjem, používá spíše distribuční třídu.",
     "risks": [
-      "Akumulace daň neruší, jen ji přesouvá na prodej: zisk z prodeje podílů osvobodí časový test (držba déle než 3 roky, od roku 2026 bez horního limitu) nebo hodnotový test (příjmy z prodeje cenných papírů do 100 000 Kč za rok). Jinak se zisk daní.",
+      "Akumulace daň neruší, jen ji přesouvá na prodej: zisk z prodeje podílů osvobodí časový test (držba déle než 3 roky, od roku 2026 bez horního limitu) nebo hodnotový test (příjmy z prodeje cenných papírů do 100 000 Kč za rok). Jinak se zisk daní.",
       "Měnové riziko zůstává: fondy drží aktiva v USD či jiných měnách a výnos v korunách kolísá s kurzem. Zajištěné (hedged) třídy zajišťují obvykle do EUR, USD nebo GBP, třídy zajištěné do koruny v přehledu nejsou.",
       "Záměna produktů: akumulační filtr zahrnuje i ETC krytá zlatem a jiné ne-akciové produkty. Nejsou to fondy, ale dluhové cenné papíry emitenta s jiným rizikovým profilem.",
       "Méně viditelný dividendový výnos: výplaty nechodí na účet, takže příjem z dividend je vidět jen v hodnotě podílu, ne jako hotovost."
@@ -1579,11 +1579,11 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Musím u akumulačního ETF danit reinvestované dividendy?",
-        "a": "Ne. U akumulačního fondu se dividendy reinvestují uvnitř fondu a investorovi žádný dividendový příjem nepřiteče, takže v přiznání 15% daň z dividend neřeší. Danit se může až zisk z prodeje podílů – ten je ale osvobozený po splnění časového testu (držba déle než 3 roky, od roku 2026 bez horního limitu) nebo hodnotového testu (příjmy z prodeje cenných papírů do 100 000 Kč ročně). Nejde o daňové poradenství."
+        "a": "Ne. U akumulačního fondu se dividendy reinvestují uvnitř fondu a investorovi žádný dividendový příjem nepřiteče, takže v přiznání 15% daň z dividend neřeší. Danit se může až zisk z prodeje podílů – ten je ale osvobozený po splnění časového testu (držba déle než 3 roky, od roku 2026 bez horního limitu) nebo hodnotového testu (příjmy z prodeje cenných papírů do 100 000 Kč ročně). Nejde o daňové poradenství."
       },
       {
         "q": "Je akumulační, nebo distribuční ETF pro Čecha lepší?",
-        "a": "Třídy se liší jen nakládáním s dividendami. Akumulační třída je reinvestuje uvnitř fondu bez transakčních nákladů a bez průběžného zdanění u investora. Distribuční je vyplácí a vyplacené dividendy se daní 15 %. Index i složení jsou u obou tříd stejné; rozdíl je v tom, zda investor chce průběžný příjem."
+        "a": "Třídy se liší jen nakládáním s dividendami. Akumulační třída je reinvestuje uvnitř fondu bez transakčních nákladů a bez průběžného zdanění u investora. Distribuční je vyplácí a vyplacené dividendy se daní 15 %. Index i složení jsou u obou tříd stejné; rozdíl je v tom, zda investor chce průběžný příjem."
       },
       {
         "q": "Odstraní akumulační ETF měnové riziko vůči koruně?",
@@ -1610,9 +1610,9 @@ export const categoryContent: Record<string, CategoryContent> = {
       "Produkty na stejný podklad se liší hlavně poplatkem (TER), velikostí a emitentem. Rozdíl v TER mezi nejlevnějšími a nejdražšími bitcoinovými ETP je mnohonásobný a při dlouhém držení se kumuluje. Větší produkty mívají užší rozpětí nákup/prodej.",
       "Důležitá je struktura: fyzicky krytý produkt drží skutečné bitcoiny u custodiana, syntetický jen derivátovou expozici. Košové produkty (více kryptoměn) nebo kombinace bitcoinu se zlatem mají jiné riziko než čistý bitcoin. Aktuální poplatky a velikosti jsou v tabulce výše."
     ],
-    "forWhom": "Investoři je používají k získání expozice na cenu bitcoinu přes běžný makléřský účet, bez kryptoburzy a vlastní úschovy. Jde o vysoce volatilní aktivum, které v minulosti opakovaně ztratilo přes 70 % hodnoty. Přímý nákup bitcoinu naopak dává plnou kontrolu nad mincemi, ale i odpovědnost za jejich úschovu.",
+    "forWhom": "Investoři je používají k získání expozice na cenu bitcoinu přes běžný makléřský účet, bez kryptoburzy a vlastní úschovy. Jde o vysoce volatilní aktivum, které v minulosti opakovaně ztratilo přes 70 % hodnoty. Přímý nákup bitcoinu naopak dává plnou kontrolu nad mincemi, ale i odpovědnost za jejich úschovu.",
     "risks": [
-      "Extrémní volatilita: bitcoin běžně kolísá o desítky procent během měsíců a propady o více než 70 % od vrcholu se opakovaly (např. 2018 a 2022). Výnos za jeden rok o dalším vývoji mnoho neříká.",
+      "Extrémní volatilita: bitcoin běžně kolísá o desítky procent během měsíců a propady o více než 70 % od vrcholu se opakovaly (např. 2018 a 2022). Výnos za jeden rok o dalším vývoji mnoho neříká.",
       "Riziko emitenta a custodiana: ETP je dluhový cenný papír, ne fond s odděleným majetkem jako UCITS ETF. I u fyzicky krytých produktů nesete riziko emitenta a správce úschovy; syntetické konstrukce mají riziko vyšší.",
       "Měnové riziko vůči koruně: bitcoin se oceňuje v dolarech a produkty se obchodují v EUR nebo USD. Výnos v korunách proto vždy ovlivňuje i kurz koruny.",
       "Daňový režim: bitcoin ETP je dluhový cenný papír, ne přímo držený bitcoin. Osvobození pro cenné papíry (časový a hodnotový test) se na něj podle běžného výkladu vztahuje stejně jako u zlatých ETC; přímo držené kryptoměny se posuzují podle jiných ustanovení. U konkrétního produktu ověřte u daňového poradce."
@@ -1632,7 +1632,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Jak se v ČR daní zisk z bitcoin ETP?",
-        "a": "Bitcoin ETP je dluhový cenný papír (ne podíl ve fondu a ne přímo držený bitcoin). Zákon o daních z příjmů osvobozuje příjem z prodeje cenného papíru po více než 3 letech držby (časový test) a příjmy z prodeje cenných papírů do 100 000 Kč za rok (hodnotový test) – podle běžného výkladu tedy i u ETC a ETP. Nejde o daňové poradenství; u konkrétního produktu si to ověřte u daňového poradce. Přímo držené kryptoměny se posuzují podle jiných ustanovení."
+        "a": "Bitcoin ETP je dluhový cenný papír (ne podíl ve fondu a ne přímo držený bitcoin). Zákon o daních z příjmů osvobozuje příjem z prodeje cenného papíru po více než 3 letech držby (časový test) a příjmy z prodeje cenných papírů do 100 000 Kč za rok (hodnotový test) – podle běžného výkladu tedy i u ETC a ETP. Nejde o daňové poradenství; u konkrétního produktu si to ověřte u daňového poradce. Přímo držené kryptoměny se posuzují podle jiných ustanovení."
       },
       {
         "q": "Mám raději koupit bitcoin ETP, nebo bitcoin přímo na burze?",
@@ -1649,16 +1649,16 @@ export const categoryContent: Record<string, CategoryContent> = {
     "intro": [
       "Distribuční ETF vyplácí dividendy nebo kupóny z portfolia na účet investora, obvykle několikrát ročně. Nejde o samostatný typ indexu ani strategii, ale o třídu fondu. Většina velkých indexů (S&P 500, FTSE All-World, MSCI World, evropské akcie i dluhopisy) existuje v distribuční (Dist) i akumulační (Acc) verzi se stejným podkladem a jiným ISINem.",
       "Distribuční ETF není totéž co dividendové ETF. Dividendové fondy (např. Vanguard FTSE All-World High Dividend Yield) vybírají firmy s vysokým dividendovým výnosem – to je strategie výběru firem. Distribuční verze běžného indexu drží stejné firmy jako akumulační, jen dividendy vyplácí.",
-      "Vyplacené dividendy se v ČR daní 15 % bez ohledu na dobu držení; časový test (osvobození po třech letech) se vztahuje jen na zisk z prodeje. Výplaty přicházejí v měně fondu (USD, EUR, GBP), takže i dividenda nese kurzové riziko vůči koruně."
+      "Vyplacené dividendy se v ČR daní 15 % bez ohledu na dobu držení; časový test (osvobození po třech letech) se vztahuje jen na zisk z prodeje. Výplaty přicházejí v měně fondu (USD, EUR, GBP), takže i dividenda nese kurzové riziko vůči koruně."
     ],
     "verdict": [
       "Distribuční třídy existují u velkých širokých indexů, například Vanguard FTSE All-World Distributing (IE00B3RBWM25) na celý svět, Vanguard S&P 500 Distributing (IE00B3XXRP09) a iShares Core S&P 500 (Dist) (IE0031442068) na USA nebo iShares Core MSCI Europe (Dist) (IE00B1YZSC51) na Evropu. Tyto fondy nevybírají firmy podle dividendy, jen vyplácejí dividendy, které index přirozeně přináší.",
       "Distribuční jsou i dluhopisové fondy, například iShares Core EUR Corporate Bond (Dist) (IE00B3F81R35) a iShares Core Euro Government Bond (Dist) (IE00B4WXJJ64), které vyplácejí kupóny pololetně. Cena dluhopisových fondů kolísá s úrokovými sazbami.",
       "Fondy se liší frekvencí výplat (čtvrtletně, pololetně, ročně), poplatkem, velikostí a měnou výplaty. Rozdíl oproti akumulační třídě: akumulační fond dividendy reinvestuje uvnitř a v průběhu držení se nedaní. Aktuální poplatky a velikosti jsou v tabulce výše."
     ],
-    "forWhom": "Investoři je používají, když chtějí z portfolia pravidelný peněžní tok – například ve fázi čerpání majetku (renta, FIRE). Každá výplata se v ČR daní 15 %, a kdo dividendy znovu investuje, platí navíc nákupní poplatky.",
+    "forWhom": "Investoři je používají, když chtějí z portfolia pravidelný peněžní tok – například ve fázi čerpání majetku (renta, FIRE). Každá výplata se v ČR daní 15 %, a kdo dividendy znovu investuje, platí navíc nákupní poplatky.",
     "risks": [
-      "Daň z dividend každý rok: vyplacené dividendy se v ČR daní 15 % a časový test se na ně nevztahuje. U některých domicilů může být část daně sražena už v zahraničí.",
+      "Daň z dividend každý rok: vyplacené dividendy se v ČR daní 15 % a časový test se na ně nevztahuje. U některých domicilů může být část daně sražena už v zahraničí.",
       "Měnové riziko i u výplat: dividendy přicházejí v USD, EUR či GBP a přepočítávají se do korun. Třídy „hedged“ zajišťují nejvýš do EUR/USD, ne do koruny.",
       "Pomalejší růst než akumulační dvojče: vyplacená a zdaněná hotovost se uvnitř fondu nezhodnocuje, rozdíl se s délkou horizontu zvětšuje.",
       "Úrokové riziko u dluhopisových fondů: pravidelná výplata kupónů neznamená, že hodnota jistiny nekolísá; při růstu sazeb kurz klesá."
@@ -1674,11 +1674,11 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Jak se v Česku daní dividendy z distribučního ETF?",
-        "a": "Vyplacené dividendy se daní sazbou 15 %, každý rok bez ohledu na dobu držení – časový test se na dividendy nevztahuje, jen na zisk z prodeje. U některých domicilů může být část daně sražena už v zahraničí; podrobnosti jsou v daňovém rozcestníku. Nejde o daňové poradenství."
+        "a": "Vyplacené dividendy se daní sazbou 15 %, každý rok bez ohledu na dobu držení – časový test se na dividendy nevztahuje, jen na zisk z prodeje. U některých domicilů může být část daně sražena už v zahraničí; podrobnosti jsou v daňovém rozcestníku. Nejde o daňové poradenství."
       },
       {
         "q": "Je lepší distribuční, nebo akumulační verze?",
-        "a": "Akumulační třída dividendy reinvestuje uvnitř fondu, takže se během držení nedaní a dál se zhodnocují. Distribuční třída je vyplácí na účet a každá výplata se daní 15 %. Rozdíl je tedy hlavně v tom, zda investor chce výnos čerpat, nebo nechat ve fondu."
+        "a": "Akumulační třída dividendy reinvestuje uvnitř fondu, takže se během držení nedaní a dál se zhodnocují. Distribuční třída je vyplácí na účet a každá výplata se daní 15 %. Rozdíl je tedy hlavně v tom, zda investor chce výnos čerpat, nebo nechat ve fondu."
       },
       {
         "q": "Jak často distribuční ETF vyplácejí dividendy?",
@@ -1701,7 +1701,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       "Měna: eurové fondy nesou riziko EUR/CZK, dolarové USD/CZK. Třídy amerického HY zajištěné do eura (např. IE00BF3N7102) odstraňují pohyb USD vůči EUR, ne EUR vůči koruně.",
       "Durace a typ dluhopisů: fondy s krátkou durací (např. iShares USD Short Duration High Yield, IE00BCRY6003 distribuční / IE00BZ17CN18 akumulační) drží dluhopisy blízko splatnosti a méně reagují na změny sazeb. Fondy „fallen angels“ (iShares Fallen Angels High Yield, IE00BYM31M36 / IE00BDFJYP58) drží dluhopisy firem, které nedávno ztratily investiční rating.",
       "Poplatek a velikost: TER se mezi fondy liší – některé eurové a „broad“ fondy jsou výrazně levnější než tradiční fondy na stejný trh. Aktuální poplatky a velikosti fondů jsou v tabulce výše.",
-      "Třída: akumulační třída kupóny reinvestuje, distribuční je vyplácí (v ČR se daní 15 %)."
+      "Třída: akumulační třída kupóny reinvestuje, distribuční je vyplácí (v ČR se daní 15 %)."
     ],
     "forWhom": "Investoři high yield ETF používají jako menšinovou, výnosově agresivnější složku dluhopisové části portfolia, případně jako zdroj vyššího průběžného příjmu (distribuční třídy). Cena fondů může výrazně kolísat a v krizích obvykle klesá spolu s akciemi. Nejde o obdobu spořicího účtu ani krátkodobé rezervy.",
     "risks": [
@@ -1721,11 +1721,11 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Musím zisk z high yield ETF v ČR danit?",
-        "a": "High yield ETF jsou dluhopisové fondy (cenné papíry), takže platí stejná pravidla jako u jiných ETF. Zisk z prodeje je v ČR osvobozen, pokud fond držíte déle než 3 roky (časový test), nebo pokud úhrn příjmů z prodeje cenných papírů za rok nepřesáhne 100 000 Kč (hodnotový test); od roku 2026 bez horního limitu. Jinak se zisk daní jako ostatní příjem. U distribučních tříd se vyplacené kupóny daní 15 %. Text není daňové poradenství."
+        "a": "High yield ETF jsou dluhopisové fondy (cenné papíry), takže platí stejná pravidla jako u jiných ETF. Zisk z prodeje je v ČR osvobozen, pokud fond držíte déle než 3 roky (časový test), nebo pokud úhrn příjmů z prodeje cenných papírů za rok nepřesáhne 100 000 Kč (hodnotový test); od roku 2026 bez horního limitu. Jinak se zisk daní jako ostatní příjem. U distribučních tříd se vyplacené kupóny daní 15 %. Text není daňové poradenství."
       },
       {
         "q": "Mám volit akumulační, nebo distribuční verzi?",
-        "a": "Akumulační třída (např. IE00BF3N7094 nebo IE00BYXYYL56) reinvestuje kupóny uvnitř fondu, takže se průběžně nic nedaní. Distribuční třída (např. IE00B66F4759 nebo IE00B4PY7Y77) vyplácí kupóny na účet a ty se v ČR daní 15 %. U high yield s vyšším kupónem je tento rozdíl citelnější než u dluhopisů s nízkým výnosem."
+        "a": "Akumulační třída (např. IE00BF3N7094 nebo IE00BYXYYL56) reinvestuje kupóny uvnitř fondu, takže se průběžně nic nedaní. Distribuční třída (např. IE00B66F4759 nebo IE00B4PY7Y77) vyplácí kupóny na účet a ty se v ČR daní 15 %. U high yield s vyšším kupónem je tento rozdíl citelnější než u dluhopisů s nízkým výnosem."
       },
       {
         "q": "Mám volit eurový, nebo dolarový high yield fond?",
@@ -1779,7 +1779,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Jak se v Česku daní zisk z indického ETF?",
-        "a": "U akciových ETF platí standardní pravidla: zisk z prodeje je osvobozen po splnění časového testu (držba déle než 3 roky, od roku 2026 bez horního limitu) nebo hodnotového testu (příjmy z prodeje cenných papírů do 100 000 Kč za rok). U akumulačních fondů se reinvestice dividend uvnitř fondu u investora nedaní, u distribučních tříd se vyplacené dividendy daní 15 %. Domicil ani syntetická replikace na tato pravidla pro českého investora nic nemění. Nejde o daňové poradenství."
+        "a": "U akciových ETF platí standardní pravidla: zisk z prodeje je osvobozen po splnění časového testu (držba déle než 3 roky, od roku 2026 bez horního limitu) nebo hodnotového testu (příjmy z prodeje cenných papírů do 100 000 Kč za rok). U akumulačních fondů se reinvestice dividend uvnitř fondu u investora nedaní, u distribučních tříd se vyplacené dividendy daní 15 %. Domicil ani syntetická replikace na tato pravidla pro českého investora nic nemění. Nejde o daňové poradenství."
       }
     ]
   },
@@ -1820,11 +1820,11 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Jak se infrastrukturní ETF daní v Česku v roce 2026?",
-        "a": "Jde o akciové UCITS fondy (cenné papíry), takže platí standardní pravidla. Zisk z prodeje je osvobozen po splnění časového testu (držení déle než 3 roky; od roku 2026 bez horního limitu), nebo pokud úhrn vašich prodejů za rok nepřesáhne 100 000 Kč (hodnotový test). Dividendy z distribučních tříd se daní 15 %. U akumulačních tříd se reinvestice uvnitř fondu v přiznání neřeší. Detaily najdete v našem daňovém přehledu."
+        "a": "Jde o akciové UCITS fondy (cenné papíry), takže platí standardní pravidla. Zisk z prodeje je osvobozen po splnění časového testu (držení déle než 3 roky; od roku 2026 bez horního limitu), nebo pokud úhrn vašich prodejů za rok nepřesáhne 100 000 Kč (hodnotový test). Dividendy z distribučních tříd se daní 15 %. U akumulačních tříd se reinvestice uvnitř fondu v přiznání neřeší. Detaily najdete v našem daňovém přehledu."
       },
       {
         "q": "Mám volit distribuční, nebo akumulační infrastrukturní ETF?",
-        "a": "Akumulační třída dividendy reinvestuje uvnitř fondu a průběžně se nedaní. Distribuční třída je vyplácí jako pravidelný příjem a v ČR se daní 15 %. Infrastruktura patří k sektorům s vyššími dividendami, takže rozdíl mezi třídami je tu znatelnější než u růstových témat."
+        "a": "Akumulační třída dividendy reinvestuje uvnitř fondu a průběžně se nedaní. Distribuční třída je vyplácí jako pravidelný příjem a v ČR se daní 15 %. Infrastruktura patří k sektorům s vyššími dividendami, takže rozdíl mezi třídami je tu znatelnější než u růstových témat."
       }
     ]
   },
@@ -1837,7 +1837,7 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
     "verdict": [
       "Fondy se liší hlavně měnou a regionem emitentů (EUR, nebo USD), durací (široké indexy vs. krátké splatnosti 0–3 nebo 1–5 let), poplatkem (TER), velikostí a třídou: akumulační kupóny reinvestuje, distribuční je vyplácí. Široké fondy drží stovky emisí, takže úpadek jedné firmy má na fond malý vliv.",
-      "Kratší durace znamená menší kolísání ceny při pohybu sazeb a obvykle i nižší výnos. Vyplacené kupóny z distribučních tříd se v ČR daní 15 %. Aktuální poplatky a velikosti jsou v tabulce výše."
+      "Kratší durace znamená menší kolísání ceny při pohybu sazeb a obvykle i nižší výnos. Vyplacené kupóny z distribučních tříd se v ČR daní 15 %. Aktuální poplatky a velikosti jsou v tabulce výše."
     ],
     "forWhom": "Investoři je používají v dluhopisové části portfolia, když chtějí vyšší výnos než ze státních dluhopisů a přijímají za to kreditní riziko. V akciových krizích se kreditní přirážky mohou rozšířit a fondy pak klesají spolu s trhem.",
     "risks": [
@@ -1856,16 +1856,16 @@ export const categoryContent: Record<string, CategoryContent> = {
         "a": "Investment-grade znamená rating AAA až BBB-. High-yield ETF drží dluhopisy s nižším ratingem (BB a níže), s vyšším výnosem i vyšší pravděpodobností úpadku. Fondy v této kategorii high-yield dluhopisy nedrží; ty jsou v samostatné kategorii."
       },
       {
-        "q": "Proč měl dolarový korporátní fond výnos přes 5 % a eurový skoro nula?",
+        "q": "Proč měl dolarový korporátní fond výnos přes 5 % a eurový skoro nula?",
         "a": "Velkou část rozdílu mezi dolarovými a eurovými fondy v korunách tvoří kurz. Výnos přepočtený do korun u dolarových fondů (např. iShares USD Corporate Bond, Vanguard USD Corporate Bond) silně ovlivňuje pohyb USD/CZK, u eurových pohyb EUR/CZK. Aktuální výnosy v Kč jsou v tabulce výše."
       },
       {
         "q": "Mám volit akumulační, nebo distribuční variantu?",
-        "a": "Akumulační třída (např. iShares Core EUR Corporate Bond Acc, IE00BF11F565, nebo Vanguard EUR Corporate Bond Acc, IE00BGYWT403) kupóny reinvestuje uvnitř fondu a během držení se nedaní. Distribuční třída (např. IE00B3F81R35, IE0032895942) kupóny vyplácí a vyplacené kupóny se v ČR daní 15 %."
+        "a": "Akumulační třída (např. iShares Core EUR Corporate Bond Acc, IE00BF11F565, nebo Vanguard EUR Corporate Bond Acc, IE00BGYWT403) kupóny reinvestuje uvnitř fondu a během držení se nedaní. Distribuční třída (např. IE00B3F81R35, IE0032895942) kupóny vyplácí a vyplacené kupóny se v ČR daní 15 %."
       },
       {
         "q": "Jak se korporátní dluhopisové ETF daní v Česku?",
-        "a": "Jde o klasické cenné papíry-fondy. Zisk z prodeje podílů je osvobozen po splnění tříletého časového testu (od roku 2026 bez horního limitu), případně pokud úhrn všech prodejů nepřesáhne 100 000 Kč za rok (hodnotový test). U distribučních tříd se vyplácené kupóny daní 15 %; u akumulačních fondů se reinvestice uvnitř fondu v přiznání neřeší. Detaily najdete v našem daňovém hubu."
+        "a": "Jde o klasické cenné papíry-fondy. Zisk z prodeje podílů je osvobozen po splnění tříletého časového testu (od roku 2026 bez horního limitu), případně pokud úhrn všech prodejů nepřesáhne 100 000 Kč za rok (hodnotový test). U distribučních tříd se vyplácené kupóny daní 15 %; u akumulačních fondů se reinvestice uvnitř fondu v přiznání neřeší. Detaily najdete v našem daňovém hubu."
       },
       {
         "q": "Co když centrální banka zvedne sazby – přijdu o peníze?",
@@ -1884,7 +1884,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       "Část řetězce: výroba čisté energie je citlivá na úrokové sazby a dotace, sítě, elektrifikace a voda stojí víc na infrastruktuře a regulovaných byznysech. Tato volba nejvíc určuje, jak moc fond kolísá.",
       "Šíře fondu: široký clean-energy fond drží víc firem, úzká témata (solár, vítr, baterie, vodík) mají méně titulů a vyšší koncentraci.",
       "Velikost: řada tematických fondů je malá; u malých fondů je širší rozpětí nákup/prodej a vyšší riziko zrušení. Aktuální poplatky a velikosti fondů jsou v tabulce výše.",
-      "Třída a domicil: akumulační třída dividendy reinvestuje, distribuční je vyplácí (v ČR se daní 15 %). Irský domicil (ISIN začíná IE) snižuje srážkovou daň z amerických dividend uvnitř fondu."
+      "Třída a domicil: akumulační třída dividendy reinvestuje, distribuční je vyplácí (v ČR se daní 15 %). Irský domicil (ISIN začíná IE) snižuje srážkovou daň z amerických dividend uvnitř fondu."
     ],
     "forWhom": "Investoři je používají jako tematický doplněk k širokému akciovému fondu, zaměřený na energetickou transformaci. Čistá výroba energie a úzká témata kolísají výrazně víc než sítě a voda – čistě obnovitelné fondy prošly po roce 2021 několikaletým hlubokým propadem. Kategorie není diverzifikovanou náhradou širokého indexu.",
     "risks": [
@@ -1904,7 +1904,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Musím řešit daně, když fond drží zahraniční akcie a vyplácí dividendy?",
-        "a": "U akciových ETF platí běžná pravidla. Zisk z prodeje je v ČR osvobozen, pokud fond držíte déle než 3 roky (časový test), nebo pokud úhrn příjmů z prodeje cenných papírů za rok nepřesáhne 100 000 Kč (hodnotový test); od roku 2026 bez horního limitu. Jinak se zisk daní jako ostatní příjem. U distribučních tříd (např. iShares Global Clean Energy Transition Dist) se přijaté dividendy daní 15 %; u akumulačních tříd (např. First Trust Smart Grid, Xtrackers Electrification) se reinvestice uvnitř fondu v přiznání neřeší. Text není daňové poradenství."
+        "a": "U akciových ETF platí běžná pravidla. Zisk z prodeje je v ČR osvobozen, pokud fond držíte déle než 3 roky (časový test), nebo pokud úhrn příjmů z prodeje cenných papírů za rok nepřesáhne 100 000 Kč (hodnotový test); od roku 2026 bez horního limitu. Jinak se zisk daní jako ostatní příjem. U distribučních tříd (např. iShares Global Clean Energy Transition Dist) se přijaté dividendy daní 15 %; u akumulačních tříd (např. First Trust Smart Grid, Xtrackers Electrification) se reinvestice uvnitř fondu v přiznání neřeší. Text není daňové poradenství."
       },
       {
         "q": "Proč čistě obnovitelné fondy tolik kolísají a sítě nebo voda méně?",
@@ -1955,11 +1955,11 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Jak se v Česku daní zisk z průmyslového ETF v roce 2026?",
-        "a": "U akciového ETF platí časový test: při držbě déle než 3 roky je zisk z prodeje od daně osvobozen, od roku 2026 bez horního limitu. Hodnotový test osvobozuje příjmy z prodeje cenných papírů do 100 000 Kč za rok. Dividendy z distribučních tříd (například Xtrackers MSCI USA Industrials 1D) se daní 15 %, u akumulačních tříd (například Xtrackers MSCI World Industrials 1C) se reinvestice uvnitř fondu v přiznání neřeší. Nejde o daňové poradenství; detaily jsou v daňovém průvodci."
+        "a": "U akciového ETF platí časový test: při držbě déle než 3 roky je zisk z prodeje od daně osvobozen, od roku 2026 bez horního limitu. Hodnotový test osvobozuje příjmy z prodeje cenných papírů do 100 000 Kč za rok. Dividendy z distribučních tříd (například Xtrackers MSCI USA Industrials 1D) se daní 15 %, u akumulačních tříd (například Xtrackers MSCI World Industrials 1C) se reinvestice uvnitř fondu v přiznání neřeší. Nejde o daňové poradenství; detaily jsou v daňovém průvodci."
       },
       {
         "q": "Akumulační, nebo distribuční třída u průmyslového ETF?",
-        "a": "Akumulační třída (například Xtrackers MSCI World Industrials 1C, IE00BM67HV82, nebo iShares MSCI Europe Industrials Sector Acc, IE00BMW42520) dividendy reinvestuje uvnitř fondu a investor je neřeší v přiznání. Distribuční třídy (například Xtrackers MSCI USA Industrials 1D nebo iShares MSCI World Industrials Sector Advanced Dist) dividendy vyplácejí a ty se daní 15 %."
+        "a": "Akumulační třída (například Xtrackers MSCI World Industrials 1C, IE00BM67HV82, nebo iShares MSCI Europe Industrials Sector Acc, IE00BMW42520) dividendy reinvestuje uvnitř fondu a investor je neřeší v přiznání. Distribuční třídy (například Xtrackers MSCI USA Industrials 1D nebo iShares MSCI World Industrials Sector Advanced Dist) dividendy vyplácejí a ty se daní 15 %."
       },
       {
         "q": "Kolik procent portfolia dát do průmyslového ETF?",
@@ -1980,7 +1980,7 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
     "forWhom": "Investoři je používají k doplnění akciového portfolia o realitní sektor a distribuční třídy i jako zdroj pravidelných dividend z nájmů. REITs jsou ale akcie: v krizích obvykle padají spolu s trhem a jsou citlivé na úrokové sazby.",
     "risks": [
-      "Úrokové riziko: nemovitosti se financují dluhem a dividendy REITs konkurují dluhopisům, takže při růstu sazeb ceny REITs klesají. V roce 2022 ztratily globální realitní ETF přes 20 % (v USD) navzdory rostoucím nájmům.",
+      "Úrokové riziko: nemovitosti se financují dluhem a dividendy REITs konkurují dluhopisům, takže při růstu sazeb ceny REITs klesají. V roce 2022 ztratily globální realitní ETF přes 20 % (v USD) navzdory rostoucím nájmům.",
       "Kurzové riziko vůči koruně: globální indexy mají největší váhu v amerických REITs a podklad je hlavně v dolarech. Posílení koruny snižuje výnos v Kč; zajištění do EUR nebo USD riziko vůči koruně neodstraní.",
       "Podsektorová koncentrace: jde o jediné odvětví, jehož části se rozcházejí – kanceláře a klasický retail čelí strukturálnímu tlaku, logistika a datová centra rostou. Váhy podsektorů se mezi fondy liší.",
       "Zdanění dividend: REITs vyplácejí nadprůměrně vysoké dividendy. U distribučních tříd se v ČR daní vždy, časový test se týká jen zisku z prodeje podílu."
@@ -2000,15 +2000,15 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Mám zvolit akumulační, nebo distribuční realitní ETF?",
-        "a": "Akumulační třída (např. Amundi FTSE EPRA NAREIT Global Acc, LU1437018838, nebo HSBC FTSE EPRA NAREIT Developed Acc, IE000G6GSP88) dividendy reinvestuje uvnitř fondu, takže je průběžně nedaníte. Distribuční třída (např. HSBC IE00B5L01S80 nebo VanEck NL0009690239) je vyplácí jako pravidelný příjem z nájmů a v ČR se daní 15 %."
+        "a": "Akumulační třída (např. Amundi FTSE EPRA NAREIT Global Acc, LU1437018838, nebo HSBC FTSE EPRA NAREIT Developed Acc, IE000G6GSP88) dividendy reinvestuje uvnitř fondu, takže je průběžně nedaníte. Distribuční třída (např. HSBC IE00B5L01S80 nebo VanEck NL0009690239) je vyplácí jako pravidelný příjem z nájmů a v ČR se daní 15 %."
       },
       {
         "q": "Jak se realitní ETF daní v Česku v roce 2026?",
-        "a": "U zisku z prodeje podílu platí časový test: pokud fond držíte déle než 3 roky, je zisk osvobozen (od roku 2026 bez horního limitu), případně se uplatní hodnotový test do 100 000 Kč ročního úhrnu prodejů. Vyplacené dividendy z distribučních tříd jsou zdanitelný příjem vždy (15 %, se zápočtem zahraniční srážkové daně podle pravidel) – časový test se na ně nevztahuje. U akumulačních fondů se reinvestice uvnitř fondu v přiznání neřeší. Detaily najdete v našem daňovém rozcestníku."
+        "a": "U zisku z prodeje podílu platí časový test: pokud fond držíte déle než 3 roky, je zisk osvobozen (od roku 2026 bez horního limitu), případně se uplatní hodnotový test do 100 000 Kč ročního úhrnu prodejů. Vyplacené dividendy z distribučních tříd jsou zdanitelný příjem vždy (15 %, se zápočtem zahraniční srážkové daně podle pravidel) – časový test se na ně nevztahuje. U akumulačních fondů se reinvestice uvnitř fondu v přiznání neřeší. Detaily najdete v našem daňovém rozcestníku."
       },
       {
         "q": "Proč realitní ETF klesaly, když nemovitosti v Česku i ve světě zdražovaly?",
-        "a": "REITs reagují především na úrokové sazby, ne přímo na ceny bytů. Když centrální banky v roce 2022 prudce zvedly sazby, podražilo financování nemovitostí a dividendový výnos REITs přestal být atraktivní vůči vyšším výnosům dluhopisů. Globální realitní ETF tak v roce 2022 ztratily přes 20 % (v USD), přestože nájmy rostly. Kotované REITs jsou akcie citlivé na sazby, ne přímý ekvivalent fyzické nemovitosti."
+        "a": "REITs reagují především na úrokové sazby, ne přímo na ceny bytů. Když centrální banky v roce 2022 prudce zvedly sazby, podražilo financování nemovitostí a dividendový výnos REITs přestal být atraktivní vůči vyšším výnosům dluhopisů. Globální realitní ETF tak v roce 2022 ztratily přes 20 % (v USD), přestože nájmy rostly. Kotované REITs jsou akcie citlivé na sazby, ne přímý ekvivalent fyzické nemovitosti."
       }
     ]
   },
@@ -2046,7 +2046,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Jak se v Česku daní zisk z ropného ETC?",
-        "a": "Záleží na právní struktuře produktu. Ropné ETC jsou dluhové cenné papíry navázané na komoditu, ne fondy, takže časový test (držba nad 3 roky) ani hodnotový test (úhrn příjmů z prodeje do 100 000 Kč ročně) se na ně nemusí vztahovat stejně jako u akciových ETF. Konkrétní režim je třeba ověřit v daňovém přehledu nebo u daňového poradce."
+        "a": "Záleží na právní struktuře produktu. Ropné ETC jsou dluhové cenné papíry navázané na komoditu, ne fondy, takže časový test (držba nad 3 roky) ani hodnotový test (úhrn příjmů z prodeje do 100 000 Kč ročně) se na ně nemusí vztahovat stejně jako u akciových ETF. Konkrétní režim je třeba ověřit v daňovém přehledu nebo u daňového poradce."
       },
       {
         "q": "Vyplatí se pákové nebo short ropné ETC?",
@@ -2069,7 +2069,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       "Sektor: staples (základní spotřeba) a discretionary (cyklická spotřeba) se chovají velmi odlišně – sektor je uvedený v názvu fondu i indexu.",
       "Region: globální, americké a evropské fondy se liší složením – evropská základní spotřeba stojí hlavně na firmách jako Nestlé, L’Oréal a Unilever, americká na firmách jako Procter & Gamble, Walmart nebo Coca-Cola.",
       "Poplatek a velikost: americké sektorové fondy bývají levnější než globální. Menší fondy mívají širší rozpětí nákup/prodej. Aktuální poplatky a velikosti fondů jsou v tabulce výše.",
-      "Třída: akumulační třída dividendy reinvestuje, distribuční je vyplácí (v ČR se daní 15 %)."
+      "Třída: akumulační třída dividendy reinvestuje, distribuční je vyplácí (v ČR se daní 15 %)."
     ],
     "forWhom": "Investoři je používají k úpravě sektorových vah nad širokým fondem – staples kvůli nižšímu kolísání, discretionary jako sázku na růst spotřeby v expanzi. Oba sektory jsou v tržní váze obsažené i v běžném celosvětovém nebo S&P 500 fondu. Cyklická spotřeba umí v recesi klesnout o desítky procent.",
     "risks": [
@@ -2089,11 +2089,11 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Jak se tyto ETF daní v roce 2026 pro českého investora?",
-        "a": "Jde o akciové fondy (cenné papíry), takže platí standardní pravidla. Zisk z prodeje je v ČR osvobozen, pokud fond držíte déle než 3 roky (časový test), nebo pokud úhrn příjmů z prodeje cenných papírů za rok nepřesáhne 100 000 Kč (hodnotový test); od roku 2026 bez horního limitu. Jinak se zisk daní jako ostatní příjem. Dividendy z distribučních tříd (např. Xtrackers MSCI USA Consumer Discretionary 1D) se daní 15 %; u akumulačních fondů (např. XDWS, ESIS) se reinvestice uvnitř fondu v přiznání neřeší. Text není daňové poradenství."
+        "a": "Jde o akciové fondy (cenné papíry), takže platí standardní pravidla. Zisk z prodeje je v ČR osvobozen, pokud fond držíte déle než 3 roky (časový test), nebo pokud úhrn příjmů z prodeje cenných papírů za rok nepřesáhne 100 000 Kč (hodnotový test); od roku 2026 bez horního limitu. Jinak se zisk daní jako ostatní příjem. Dividendy z distribučních tříd (např. Xtrackers MSCI USA Consumer Discretionary 1D) se daní 15 %; u akumulačních fondů (např. XDWS, ESIS) se reinvestice uvnitř fondu v přiznání neřeší. Text není daňové poradenství."
       },
       {
         "q": "Mám raději akumulační, nebo distribuční variantu?",
-        "a": "U spotřebitelských fondů existují obě třídy. Akumulační (např. XDWS, XDWC, ESIS) dividendy reinvestují uvnitř fondu, takže se průběžně nic nedaní. Distribuční (např. XUCD) vyplácejí dividendu na účet a ta se v ČR daní 15 %."
+        "a": "U spotřebitelských fondů existují obě třídy. Akumulační (např. XDWS, XDWC, ESIS) dividendy reinvestují uvnitř fondu, takže se průběžně nic nedaní. Distribuční (např. XUCD) vyplácejí dividendu na účet a ta se v ČR daní 15 %."
       },
       {
         "q": "Proč je discretionary ETF tak koncentrované do pár firem?",
@@ -2113,7 +2113,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       "Produkty se stejným podkladem (fyzické zlato) se liší hlavně poplatkem, velikostí, emitentem a místem uložení kovu. Rozdíly ve výnosu mezi nezajištěnými třídami jsou proto malé – tabulka výše ukazuje, jak velké doopravdy jsou."
     ],
     "verdict": [
-      "Poplatek, velikost a měna třídy: u některých produktů (např. Xetra-Gold, EUWAX Gold) se náklady neúčtují jako klasický TER – údaj 0 % proto nemusí znamenat, že držení nic nestojí; podrobnosti uvádí emitent v dokumentech produktu.",
+      "Poplatek, velikost a měna třídy: u některých produktů (např. Xetra-Gold, EUWAX Gold) se náklady neúčtují jako klasický TER – údaj 0 % proto nemusí znamenat, že držení nic nestojí; podrobnosti uvádí emitent v dokumentech produktu.",
       "Typ výplaty: zlato nemá akumulační ani distribuční variantu v pravém smyslu, protože nic nevyplácí. Typ výplaty v tabulce je jen formální údaj o produktu."
     ],
     "forWhom": "Investoři zlato používají jako doplněk portfolia – aktivum, které se často chová jinak než akcie a dluhopisy. Nepřináší průběžný příjem a jeho cena umí roky stagnovat nebo klesat, proto ho investoři obvykle drží jako menšinovou část vedle akciového jádra.",
@@ -2129,15 +2129,15 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Jak se v Česku daní zisk ze zlatého ETC?",
-        "a": "Zlaté ETC je dluhový cenný papír (ne podíl ve fondu). Zákon o daních z příjmů osvobozuje příjem z prodeje cenného papíru po více než 3 letech držby (časový test) a příjmy z prodeje cenných papírů do 100 000 Kč za rok (hodnotový test) – podle běžného výkladu tedy i u ETC a ETP. Nejde o daňové poradenství; u konkrétního produktu si to ověřte u daňového poradce."
+        "a": "Zlaté ETC je dluhový cenný papír (ne podíl ve fondu). Zákon o daních z příjmů osvobozuje příjem z prodeje cenného papíru po více než 3 letech držby (časový test) a příjmy z prodeje cenných papírů do 100 000 Kč za rok (hodnotový test) – podle běžného výkladu tedy i u ETC a ETP. Nejde o daňové poradenství; u konkrétního produktu si to ověřte u daňového poradce."
       },
       {
         "q": "Proč se výnosy různých zlatých ETC liší?",
         "a": "U nezajištěných tříd hlavně kvůli poplatku a drobným rozdílům v ocenění. Velké rozdíly mají měnově zajištěné třídy – jejich výnos v korunách závisí na tom, do které měny jsou zajištěné."
       },
       {
-        "q": "Proč je u některých produktů poplatek 0 %?",
-        "a": "Některé produkty (např. Xetra-Gold) nemají klasický TER a náklady účtují jinak. Údaj 0 % v tabulce neznamená, že držení nic nestojí – co přesně držení stojí, uvádí emitent."
+        "q": "Proč je u některých produktů poplatek 0 %?",
+        "a": "Některé produkty (např. Xetra-Gold) nemají klasický TER a náklady účtují jinak. Údaj 0 % v tabulce neznamená, že držení nic nestojí – co přesně držení stojí, uvádí emitent."
       }
     ]
   },
@@ -2183,7 +2183,7 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Jak se v Česku daní zisk ze stříbrného ETC?",
-        "a": "Stříbrné ETC je dluhový cenný papír krytý kovem (ne podíl ve fondu). Zákon o daních z příjmů osvobozuje příjem z prodeje cenného papíru po více než 3 letech držby (časový test) a příjmy z prodeje cenných papírů do 100 000 Kč za rok (hodnotový test) – podle běžného výkladu tedy i u ETC a ETP. Nejde o daňové poradenství; u konkrétního produktu si to ověřte u daňového poradce."
+        "a": "Stříbrné ETC je dluhový cenný papír krytý kovem (ne podíl ve fondu). Zákon o daních z příjmů osvobozuje příjem z prodeje cenného papíru po více než 3 letech držby (časový test) a příjmy z prodeje cenných papírů do 100 000 Kč za rok (hodnotový test) – podle běžného výkladu tedy i u ETC a ETP. Nejde o daňové poradenství; u konkrétního produktu si to ověřte u daňového poradce."
       }
     ]
   },
@@ -2221,11 +2221,11 @@ export const categoryContent: Record<string, CategoryContent> = {
       },
       {
         "q": "Jak se daní zisk z vládních dluhopisových ETF v Česku (2026)?",
-        "a": "Státní dluhopisové ETF jsou cenné papíry-fondy, platí pro ně standardní pravidla. Časový test: při držení nad 3 roky je zisk z prodeje osvobozen (od 2026 bez horního limitu). Hodnotový test: úhrn prodejů do 100 000 Kč ročně je osvobozen. U distribučních tříd (např. iShares Core Euro Government Bond IE00B4WXJJ64) se vyplácené kupony daní jako příjem sazbou 15 %; u akumulačních tříd se reinvestice uvnitř fondu v přiznání neřeší. Podrobnosti vždy ověřte v daňovém hubu."
+        "a": "Státní dluhopisové ETF jsou cenné papíry-fondy, platí pro ně standardní pravidla. Časový test: při držení nad 3 roky je zisk z prodeje osvobozen (od 2026 bez horního limitu). Hodnotový test: úhrn prodejů do 100 000 Kč ročně je osvobozen. U distribučních tříd (např. iShares Core Euro Government Bond IE00B4WXJJ64) se vyplácené kupony daní jako příjem sazbou 15 %; u akumulačních tříd se reinvestice uvnitř fondu v přiznání neřeší. Podrobnosti vždy ověřte v daňovém hubu."
       },
       {
         "q": "Akumulační, nebo distribuční varianta státního dluhopisového ETF?",
-        "a": "Akumulační třída (např. Vanguard EUR Eurozone Government Bond, IE00BH04GL39) kupóny reinvestuje uvnitř fondu a během držení se nedaní. Distribuční třída (např. iShares Core Euro Government Bond, IE00B4WXJJ64) kupóny vyplácí na účet a vyplacené výnosy se v ČR daní 15 %."
+        "a": "Akumulační třída (např. Vanguard EUR Eurozone Government Bond, IE00BH04GL39) kupóny reinvestuje uvnitř fondu a během držení se nedaní. Distribuční třída (např. iShares Core Euro Government Bond, IE00B4WXJJ64) kupóny vyplácí na účet a vyplacené výnosy se v ČR daní 15 %."
       },
       {
         "q": "Proč byly některé státní dluhopisové fondy za poslední rok v mínusu, když jde o 'bezpečné' aktivum?",
@@ -2238,9 +2238,9 @@ export const categoryContent: Record<string, CategoryContent> = {
 /* Jedna věta pod nadpis žebříčku: CO kategorie je (revize kola 2: „Co je S&P 500“ bylo hluboko dole
    ve sbaleném bloku). Jen fakta; počty složek indexů ověřené proti factsheetům poskytovatelů. */
 export const categoryLead: Record<string, string> = {
-  'nejlepsi-sp500-etf': 'Index zhruba 500 největších firem v USA, vážených tržní hodnotou – pokrývá kolem 80 % hodnoty amerického akciového trhu.',
+  'nejlepsi-sp500-etf': 'Index zhruba 500 největších firem v USA, vážených tržní hodnotou – pokrývá kolem 80 % hodnoty amerického akciového trhu.',
   'nejlepsi-celosvetove-etf': 'Akcie vyspělých i rozvíjejících se trhů v jednom fondu – indexy FTSE All-World, MSCI ACWI a jejich širší varianty s malými firmami.',
-  'nejlepsi-msci-world-etf': 'Velké a střední firmy z 23 vyspělých zemí (asi 85 % jejich tržní hodnoty). Rozvíjející se trhy jako Čína nebo Indie v indexu nejsou.',
+  'nejlepsi-msci-world-etf': 'Velké a střední firmy z 23 vyspělých zemí (asi 85 % jejich tržní hodnoty). Rozvíjející se trhy jako Čína nebo Indie v indexu nejsou.',
   'nejlepsi-nasdaq-etf': '100 největších nefinančních firem z americké burzy Nasdaq, s velkou vahou technologií.',
   'nejlepsi-dluhopisove-etf': 'Fondy, které drží stovky až tisíce dluhopisů států a firem. Výnos tvoří hlavně úroky, cena kolísá se sazbami.',
   'nejlepsi-zlato-etf': 'Zlaté „ETF“ jsou téměř vždy ETC – cenné papíry kryté fyzickým zlatem v trezoru, jejichž hodnota sleduje cenu zlata.',
@@ -2260,7 +2260,7 @@ export const categoryLead: Record<string, string> = {
   'nejlepsi-financni-etf': 'Akcie bank, pojišťoven a dalších finančních firem – celý sektor v USA, Evropě nebo ve světě, případně jen banky či jen pojišťovny.',
   // SEO audit 6b (21. 10. 2026): úvody pro nejnavštěvovanější žebříčky bez vlastního popisu (GA4/Bing). Jen fakta, bez doporučení.
   'nejlepsi-etf-2026': 'Největší ETF fondy dostupné z Česka napříč akciemi, dluhopisy, komoditami i peněžním trhem, seřazené podle spravovaného majetku. Velikost říká, kolik peněz fond spravuje – ne jak si povede.',
-  'nejlevnejsi-etf': 'Fondy s nejnižším ročním poplatkem za správu (TER) napříč všemi kategoriemi. Fondy s TER 0 % vynecháváme – u akcií a dluhopisů jde o chybu zdroje, u fyzického zlata se náklady platí jinak.',
+  'nejlevnejsi-etf': 'Fondy s nejnižším ročním poplatkem za správu (TER) napříč všemi kategoriemi. Fondy s TER 0 % vynecháváme – u akcií a dluhopisů jde o chybu zdroje, u fyzického zlata se náklady platí jinak.',
   'nejlepsi-akciove-etf': 'Všechny akciové fondy nad prahem velikosti: široké světové a regionální indexy, jednotlivé země, sektory i tematické fondy. Pákové a inverzní produkty nezahrnujeme.',
   'nejlepsi-komoditni-etf': 'Produkty na zlato, stříbro, ropu, zemědělské komodity a koše komodit. Většinou jde o ETC/ETN (dluhopisové cenné papíry) – výnos nevyplácejí a ceny kolísají víc než u akcií.',
   'nejlepsi-technologicke-etf': 'Akcie technologických firem – software, polovodiče, internetové služby a hardware – v USA i ve světě. Několik největších firem v nich mívá velkou váhu.',

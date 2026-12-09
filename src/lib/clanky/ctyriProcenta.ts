@@ -1,13 +1,13 @@
 /**
- * „Pravidlo 4 % v korunách“ – čísla pro článek (Vlna 7 / bod 7.2, 17. 10. 2026).
+ * „Pravidlo 4 % v korunách“ – čísla pro článek (Vlna 7 / bod 7.2, 17. 10. 2026).
  *
- * Simulace: na začátku 1 (= 100 % portfolia). Každý měsíc na začátku měsíce výběr sazba/12 počáteční
+ * Simulace: na začátku 1 (= 100 % portfolia). Každý měsíc na začátku měsíce výběr sazba/12 počáteční
  * hodnoty, navyšovaný o českou inflaci od startu (ČSÚ, cpiLevel). Zbytek nese výnos portfolia
  * (měsíční řady stroje času = stejný engine jako backtest, Kč, roční vyvažování, po poplatcích ETF,
  * před daní). Hodnota ≤ 0 = portfolio vyčerpáno.
  *
  * OVĚŘENO 17. 10. 2026 (pravidlo č. 1) nezávislým ročním přepočtem z S&P 500 TR (S&P DJI), kurzů
- * USD/CZK ČNB k 31. 12. a míry inflace ČSÚ (skript mimo kód webu): S&P 500, 4 %, start 2000 →
+ * USD/CZK ČNB k 31. 12. a míry inflace ČSÚ (skript mimo kód webu): S&P 500, 4 %, start 2000 →
  * vyčerpáno 2012 (zde 1/2012), start 2001 → 2013 (zde 7/2013), start 2002 → 2020 (zde 2/2020),
  * start 2003 → přežilo (konec 2024 2,75× vs. zde 3,0× v 10/2026). Měsíční a roční krok se liší
  * jen načasováním výběrů, roky vyčerpání sedí.
@@ -23,7 +23,7 @@ const pridej = (ym: string, n: number) => {
 
 export interface VysledekVyberu {
   start: string;              // YYYY-MM
-  sazba: number;              // 0.04 = 4 %
+  sazba: number;              // 0.04 = 4 %
   vycerpano: string | null;   // měsíc, kdy portfolio došlo (YYYY-MM)
   /** Hodnota na konci dat jako násobek počáteční částky (nominálně, v Kč) – null když vyčerpáno. */
   hodnota: number | null;
@@ -99,7 +99,7 @@ export function simulujPruzne(rada: StrojRada, start: string, sazba: number): Vy
   return { start, sazba, vycerpano: null, hodnota: h, realne: h / (cKonec / c0), nejnize, prubeh };
 }
 
-/** Nejvyšší roční sazba (pevný výběr s inflací), která pro daný start dosud nevyčerpala portfolio. Půlení intervalu, přesnost 0,05 p. b. */
+/** Nejvyšší roční sazba (pevný výběr s inflací), která pro daný start dosud nevyčerpala portfolio. Půlení intervalu, přesnost 0,05 p. b. */
 function maxUdrzitelna(rada: StrojRada, start: string): number | null {
   let lo = 0.005, hi = 0.2;
   if (!simulujVybery(rada, start, lo) || simulujVybery(rada, start, lo)!.vycerpano) return null;
@@ -139,7 +139,7 @@ export interface CtyriProcentaPreset {
   od: string;
   /** Start v lednu každého roku (od prvního úplného roku dat do roku před posledním). */
   starty: { rok: number; s4: VysledekVyberu; s35: VysledekVyberu; s3: VysledekVyberu; pruzne4: VysledekVyberu; maxSazba: number | null }[];
-  /** Úspěšnost 3–5 % přes měsíční starty s aspoň 15 lety dat. */
+  /** Úspěšnost 3–5 % přes měsíční starty s aspoň 15 lety dat. */
   uspesnost: Uspesnost[];
   /** Měsíc posledního startu, který má 15 let dat. */
   uspesnostDo: string;

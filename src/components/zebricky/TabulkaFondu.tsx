@@ -72,13 +72,13 @@ const NB = ' ';
 const cz = (v: number, d = 1) => v.toLocaleString('cs-CZ', { minimumFractionDigits: d, maximumFractionDigits: d });
 const pct = (v: number | null) => (v == null ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${cz(Math.abs(v))}${NB}%`);
 const terF = (v: number | null) => (v == null ? '—' : `${cz(v, 2)}${NB}%`);
-/* TER 0 % (kolo 7): u ETC a krypto ETP (Xetra-Gold, EUWAX Gold, CoinShares Staked…) nejsou náklady v TER – „0,00 %*“
+/* TER 0 % (kolo 7): u ETC a krypto ETP (Xetra-Gold, EUWAX Gold, CoinShares Staked…) nejsou náklady v TER – „0,00 %*“
    s poznámkou pod tabulkou, v řazení podle TER na konci (hodnota null). Ne „zdarma“. */
-const TER_NULA_TEXT = 'Tento produkt nemá roční poplatek (TER 0 %), zdarma ale není – náklady se platí jinak, hlavně v rozdílu mezi nákupní a prodejní cenou.';
+const TER_NULA_TEXT = 'Tento produkt nemá roční poplatek (TER 0 %), zdarma ale není – náklady se platí jinak, hlavně v rozdílu mezi nákupní a prodejní cenou.';
 // Kolo 8 (Markéta: GLD2, GLDCO2 mají „—“ bez vysvětlení).
 const TEXT_BEZ_VYNOSU = 'Výnos za celé toto období u fondu nemáme – nejčastěji proto, že je fond mladší.';
 const TEXT_CH = 'Fond sídlí ve Švýcarsku, ne v EU – část brokerů ho českým investorům nenabízí. Dostupnost si ověřte u svého brokera.';
-const TEXT_SWAP = 'Swapový fond nemusí držet akcie z indexu – výnos indexu mu podle smlouvy platí banka. Riziko protistrany omezují pravidla EU na 10 % majetku fondu.';
+const TEXT_SWAP = 'Swapový fond nemusí držet akcie z indexu – výnos indexu mu podle smlouvy platí banka. Riziko protistrany omezují pravidla EU na 10 % majetku fondu.';
 const TEXT_FYZICKY = 'Fyzický fond drží akcie z indexu (všechny, nebo jejich reprezentativní výběr).';
 const TEXT_VYNOS_K ='Zdroj má ceny tohoto fondu z jiného dne – jeho výnos platí k uvedenému dni, ne ke dni dat ostatních fondů.';
 const terUzel = (v: number | null) => (v === 0
@@ -185,7 +185,7 @@ export default function TabulkaFondu({
   /** „18. 10. 2026“ – k jakému dni platí výnosy (do popisků sloupců). */
   datum: string;
   srovnavac: { href: string; text: string };
-  /** Práh velikosti žebříčku v mil. € (do vysvětlivky u velkých kategorií). */
+  /** Práh velikosti žebříčku v mil. € (do vysvětlivky u velkých kategorií). */
   prah?: number;
 }) {
   const [cur, setCur] = useCurrency();
@@ -293,14 +293,14 @@ export default function TabulkaFondu({
     mer('zalozka', { s: 'tabulka', c: k });
   };
 
-  // Kolo 6: počty JEDNOU větou („Ukazujeme 300 největších z 2 256 fondů nad 100 mil. €, bez 13 měnově zajištěných
+  // Kolo 6: počty JEDNOU větou („Ukazujeme 300 největších z 2 256 fondů nad 100 mil. €, bez 13 měnově zajištěných
   // tříd“) – dřív nadpis „287 fondů bez měnového zajištění“ + druhý řádek „300 největších z 2 256…“.
   const castecne = celkem > radky.length;
   const zajisteneVTypu = radky.filter((r) => r.zajisteni && (typ === 'vse' || r.typ === typ)).length;
   const skrytoZajistenych = bezZajisteni ? zajisteneVTypu : 0;
   const nadpis = 'Fondy v žebříčku';
   // SEO audit 6b: dřív „Ukazujeme 300 největších z 813 fondů, bez 64 zajištěných“ – ukázalo se ale 236 řádků.
-  // Teď vždy skutečný počet řádků: „Ukazujeme 236 z 300 největších fondů (celkem 813 nad 50 mil. €); 64 … skrýváme“.
+  // Teď vždy skutečný počet řádků: „Ukazujeme 236 z 300 největších fondů (celkem 813 nad 50 mil. €); 64 … skrýváme“.
   // Kolo 8 (obě revize: „úvod 54 fondů, seznam 30“, „2 296 / 300 / 286“): věta začíná stejným počtem jako úvod stránky
   // („v žebříčku“) a říká, kolik je v seznamu a proč méně. Stojí hned pod tlačítkem „Zobrazit další“.
   const jeSlovo = (n: number) => (n >= 2 && n <= 4 ? 'jsou' : 'je');
@@ -327,7 +327,7 @@ export default function TabulkaFondu({
   // Revize 2. 12. 2026: příklad data se bere z tabulky – dřív natvrdo „k 16. 10.“, i když řádky měly „k 27. 11.“.
   const priklad = zobrazene.find((r) => r.vynosyK)?.vynosyK;
   const nPoznamek = (terNula ? 1 : 0) + (priklad ? 1 : 0) + pocetPoznamek;
-  // Kolo 3 (Markéta): při řazení podle poplatku jsou produkty s TER 0 % na konci – oddělovač s důvodem, ne „chyba řazení“.
+  // Kolo 3 (Markéta): při řazení podle poplatku jsou produkty s TER 0 % na konci – oddělovač s důvodem, ne „chyba řazení“.
   const oddelTer = klic === 'ter' ? zobrazene.findIndex((r) => r.ter === 0) : -1;
 
   // Mobil: dvě čísla nad sebou – hlavní podle řazení a výnos za 1 rok (USP: výnos v Kč i ve výchozím pohledu).
@@ -345,7 +345,7 @@ export default function TabulkaFondu({
     const lo = Math.min(...v), hi = Math.max(...v);
     return pct(lo) === pct(hi) ? pct(lo) : `${pct(lo)} až ${pct(hi)}`;
   })();
-  // „3 roky celkem“: bez slova „celkem“ se +80 % četlo jako 80 % ročně (test se začátečnicí 2. 12. 2026).
+  // „3 roky celkem“: bez slova „celkem“ se +80 % četlo jako 80 % ročně (test se začátečnicí 2. 12. 2026).
   const popisSloupce = (k: Klic) => (k === 'size' ? 'Velikost' : k === 'ter' ? 'Poplatek ročně' : k === 'div' ? 'Dividenda/rok' : k === 'r1' ? `Výnos za 1 rok ${curText[cur]}` : `3 roky celkem ${curText[cur]}`);
   const textHodnoty = (k: Klic, v: number | null, r?: RadekFondu) => (k === 'size' ? vel(v) : k === 'ter' ? (r?.ter === 0 ? terUzel(0) : terF(v)) : k === 'div' ? terF(v) : pct(v));
 
@@ -489,7 +489,7 @@ export default function TabulkaFondu({
               <Fragment key={r.isin}>
               {i === oddelTer && i > 0 && (
                 <li data-ter-nula-oddel className="bg-slate-100 px-4 md:px-5 py-2 text-xs leading-snug text-slate-600">
-                  <strong className="font-semibold text-slate-800">Poplatek 0 %:</strong> u těchto produktů se náklady platí jinak než poplatkem (např. v rozpětí nákupní a prodejní ceny), proto jsou při řazení podle poplatku na konci.
+                  <strong className="font-semibold text-slate-800">Poplatek 0 %:</strong> u těchto produktů se náklady platí jinak než poplatkem (např. v rozpětí nákupní a prodejní ceny), proto jsou při řazení podle poplatku na konci.
                 </li>
               )}
               {i === oddel && (
@@ -498,7 +498,7 @@ export default function TabulkaFondu({
                 </li>
               )}
               <li data-radek={i} className={`relative scroll-mt-28 grid grid-cols-[minmax(0,1fr)_auto] ${sDividendou ? 'md:grid-cols-[2rem_minmax(0,1fr)_5rem_6.5rem_5.5rem_6rem_6rem_6.5rem]' : 'md:grid-cols-[2rem_minmax(0,1fr)_5.5rem_7rem_6.5rem_6.5rem_6.5rem]'} gap-x-2 md:gap-x-4 items-center px-3 md:px-5 py-2.5 hover:bg-slate-50/70`}>
-                {/* Kolo 7 (art director): pořadové číslo vedle titulku „Nejlepší…“ se na mobilu četlo jako hodnocení (1. místo = Korea +84,6 %). */}
+                {/* Kolo 7 (art director): pořadové číslo vedle titulku „Nejlepší…“ se na mobilu četlo jako hodnocení (1. místo = Korea +84,6 %). */}
                 <span className="hidden md:block text-xs tabular-nums text-slate-500">{i + 1}</span>
                 {/* Mobil: klikací je celý řádek (dřív jen levých ~240 z 340 px) – neviditelná vrstva přes řádek. */}
                 <Link href={`/etf/${r.isin}`} className="group min-w-0 flex items-center gap-2.5 min-h-11 after:absolute after:inset-0 after:content-[''] md:after:hidden">
@@ -552,9 +552,9 @@ export default function TabulkaFondu({
                   <span className={`block text-[13px] tabular-nums whitespace-nowrap ${mobilVedlejsi === 'r1' ? barva(vedl) : 'text-slate-600'}`}>
                     {/* Kolo 3 (art director): druhé číslo má v řádku vlastní popisek – na různých žebříčcích je to různý údaj. */}
                     {/* Kolo 4: pod 400 px popisek nad číslem (pravý sloupec užší, víc místa pro název); popisek i u velikosti. */}
-                    {/* Kolo 7 (art director): popisek i pod 400 px, vedle čísla; u velikosti ho není třeba („mld. €“ mluví samo). */}
+                    {/* Kolo 7 (art director): popisek i pod 400 px, vedle čísla; u velikosti ho není třeba („mld. €“ mluví samo). */}
                     {!(mobilVedlejsi === 'ter' && r.ter === 0) && <span className="mr-1 font-normal text-slate-500">{({ ter: 'poplatek', r1: '1 rok', r3: '3 roky', div: 'dividenda', size: 'velikost' } as Record<Klic, string>)[mobilVedlejsi]}</span>}
-                    {/* Kolo 2: TER 0 % a skrytý výnos mají vysvětlivku přímo v řádku (nad vrstvou odkazu řádku). */}
+                    {/* Kolo 2: TER 0 % a skrytý výnos mají vysvětlivku přímo v řádku (nad vrstvou odkazu řádku). */}
                     {mobilVedlejsi === 'ter' && r.ter === 0
                       ? <span className="relative z-10 inline-flex items-center gap-0.5">jiné náklady<InfoTip label={TER_NULA_TEXT}>{null}</InfoTip></span>
                       : jeVynos(mobilVedlejsi) && vedl == null && r.vynosSkryty
@@ -593,7 +593,7 @@ export default function TabulkaFondu({
             </button>
             <div className={`${poznamkyOtevrene ? '' : 'hidden'} md:block`}>
               {terNula && (
-                <p data-ter-nula-poznamka className="mt-2 text-xs leading-snug text-slate-500"><strong className="font-medium text-slate-600">Poplatek 0 % / „jiné náklady“:</strong> {TER_NULA_TEXT} V řazení podle poplatku jsou proto na konci.</p>
+                <p data-ter-nula-poznamka className="mt-2 text-xs leading-snug text-slate-500"><strong className="font-medium text-slate-600">Poplatek 0 % / „jiné náklady“:</strong> {TER_NULA_TEXT} V řazení podle poplatku jsou proto na konci.</p>
               )}
               {priklad && (
                 <p data-poznamka-vynosy-k className="mt-1 text-xs leading-snug text-slate-500">„k {bezRoku(priklad)}“ u fondu = jeho výnosy platí k uvedenému dni, ne k {datum} jako u ostatních (zdroj má jeho ceny posunuté); při řazení podle výnosu je proto až na konci.</p>

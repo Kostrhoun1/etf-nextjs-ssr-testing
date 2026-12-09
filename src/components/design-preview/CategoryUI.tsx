@@ -5,7 +5,7 @@ import { ArrowRight, TrendingUp, TrendingDown, Globe2, PieChart, Layers, Info } 
 import { ceskaZeme, ceskySektor } from '@/lib/preklady';
 
 /* ---------- Formátovače ----------
-   Jednotné formáty webu (kolo 5): „139,4 mld. €“ / „529 mil. €“, záporná čísla skutečným minus (U+2212),
+   Jednotné formáty webu (kolo 5): „139,4 mld. €“ / „529 mil. €“, záporná čísla skutečným minus (U+2212),
    mezi číslem a % / jednotkou nezlomitelná mezera (žádné „80 / %“ na konci řádku). */
 const NB = '\u00a0';
 export const ter = (v: number | null) => (v == null ? '—' : `${v.toFixed(2).replace('.', ',')}${NB}%`);
@@ -26,7 +26,7 @@ export const pct = (v: number | null) => {
   return `${v > 0 ? '+' : v < 0 ? '\u2212' : ''}${Math.abs(v).toFixed(1).replace('.', ',')}${NB}%`;
 };
 
-/** Text s čísly: „80 %“ → „80&nbsp;%“, „100 mil. €“ → nezlomitelně (pro popisy z obsahu). */
+/** Text s čísly: „80 %“ → „80&nbsp;%“, „100 mil. €“ → nezlomitelně (pro popisy z obsahu). */
 export const nbsp = (t: string) => t.replace(/(\d) (%|mil\.|mld\.|€|Kč)/g, `$1${NB}$2`).replace(/(mil\.|mld\.) €/g, `$1${NB}€`);
 
 export const shortName = (n: string) =>
@@ -196,7 +196,7 @@ function pickDimension(
   };
   for (const dim of order) {
     const slices = byDim[dim];
-    // Přeskoč degenerované případy: 0/1 segment nebo jediný „Other 100 %“.
+    // Přeskoč degenerované případy: 0/1 segment nebo jediný „Other 100 %“.
     const meaningful = slices.filter((s) => s.name.toLowerCase() !== 'other' || slices.length > 1);
     if (meaningful.length >= 2) return { dim, slices };
   }
@@ -216,7 +216,7 @@ const DIM_META: Record<Dimension, { title: string; icon: typeof Globe2; localize
 
 /**
  * Vizuální infografika „co v tom je“ – 100% skládaný pruh + legenda.
- * Segmenty se normalizují na 100 %; zbytek do 100 % je „Ostatní“.
+ * Segmenty se normalizují na 100 %; zbytek do 100 % je „Ostatní“.
  * Graceful: když vlajkový fond nemá použitelná data (zlato, ropa), vrací null.
  */
 export function CompositionInfographic({
@@ -235,11 +235,11 @@ export function CompositionInfographic({
   const meta = DIM_META[dim];
   const Icon = meta.icon;
 
-  // Segmenty (max 5) + dopočítaný zbytek do 100 %.
+  // Segmenty (max 5) + dopočítaný zbytek do 100 %.
   const top = slices.slice(0, 5).map((s) => ({ ...s, label: meta.localize(s.name) }));
   const sum = top.reduce((a, s) => a + s.weight, 0);
   const rest = Math.max(0, 100 - sum);
-  // „Ostatní“ segment: buď už je v datech (name==Other), nebo dopočet nad 3 %.
+  // „Ostatní“ segment: buď už je v datech (name==Other), nebo dopočet nad 3 %.
   const hasExplicitOther = top.some((s) => s.name.toLowerCase() === 'other');
   const showRest = !hasExplicitOther && rest > 3 && dim !== 'holding';
 
@@ -251,7 +251,7 @@ export function CompositionInfographic({
   if (showRest) segs.push({ label: 'Ostatní', weight: rest, color: REST_COLOR });
 
   const totalForScale = segs.reduce((a, s) => a + s.weight, 0) || 100;
-  // Jednotně 1 desetinné místo („45,2 %“ vedle „9,1 %“ – dřív se míchalo „45 %“ a „9,1 %“).
+  // Jednotně 1 desetinné místo („45,2 %“ vedle „9,1 %“ – dřív se míchalo „45 %“ a „9,1 %“).
   const fmtW = (w: number) => `${w.toFixed(1).replace('.', ',')}${NB}%`;
 
   return (

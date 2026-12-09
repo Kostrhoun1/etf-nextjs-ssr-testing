@@ -29,15 +29,15 @@ export default async function KurzovyDopadPreview() {
   const faqs = [
     {
       q: 'Jak velký vliv má kurz na výnos ETF v korunách?',
-      a: 'Vliv je přímý a často podceňovaný. Pokud máte fond na americké akcie a dolar oslabí vůči koruně o 15 %, vaše portfolio v přepočtu na koruny klesne zhruba o 15 % – bez ohledu na to, jak si vedly samotné akcie. Kurz tedy může výrazně zvětšit, ale i smazat výnos fondu. Kalkulačka ukazuje tento dopad zvlášť, oddělený od výnosu trhu.',
+      a: 'Vliv je přímý a často podceňovaný. Pokud máte fond na americké akcie a dolar oslabí vůči koruně o 15 %, vaše portfolio v přepočtu na koruny klesne zhruba o 15 % – bez ohledu na to, jak si vedly samotné akcie. Kurz tedy může výrazně zvětšit, ale i smazat výnos fondu. Kalkulačka ukazuje tento dopad zvlášť, oddělený od výnosu trhu.',
     },
     {
       q: 'Co je měnová expozice a podle čeho ji zadat?',
-      a: 'Měnová expozice znamená, v jakých měnách jsou skutečná aktiva fondu, ne v jaké měně fond obchodujete. Fond na americké akcie vedený v eurech má 100% dolarovou expozici – v korunách na něj působí kurz USD/CZK. Globální fond (například na index MSCI World) má zhruba 70 % v dolaru a zbytek v ostatních měnách. Expozici najdete v dokumentu fondu (tzv. fact sheet) v regionálním rozložení.',
+      a: 'Měnová expozice znamená, v jakých měnách jsou skutečná aktiva fondu, ne v jaké měně fond obchodujete. Fond na americké akcie vedený v eurech má 100% dolarovou expozici – v korunách na něj působí kurz USD/CZK. Globální fond (například na index MSCI World) má zhruba 70 % v dolaru a zbytek v ostatních měnách. Expozici najdete v dokumentu fondu (tzv. fact sheet) v regionálním rozložení.',
     },
     {
       q: 'Existuje ETF zajištěné proti koruně?',
-      a: 'Jen výjimečně. Od roku 2026 mají několik malých ETF (BlueSphere od KBC Asset Management, vydává HANetf) třídu zajištěnou do korun – na americké, evropské, světové a technologické akcie, s poplatkem 0,40–0,50 % ročně (k 3. 12. 2026). Drtivá většina zajištěných tříd se ale zajišťuje do eura nebo dolaru, což vztah ke koruně neřeší. Pro českého investora proto kurzové riziko vůči koruně zůstává u téměř všech zahraničních ETF. Zajištění navíc něco stojí – hlavně rozdíl úrokových sazeb mezi měnami.',
+      a: 'Jen výjimečně. Od roku 2026 mají několik malých ETF (BlueSphere od KBC Asset Management, vydává HANetf) třídu zajištěnou do korun – na americké, evropské, světové a technologické akcie, s poplatkem 0,40–0,50 % ročně (k 3. 12. 2026). Drtivá většina zajištěných tříd se ale zajišťuje do eura nebo dolaru, což vztah ke koruně neřeší. Pro českého investora proto kurzové riziko vůči koruně zůstává u téměř všech zahraničních ETF. Zajištění navíc něco stojí – hlavně rozdíl úrokových sazeb mezi měnami.',
     },
     {
       q: 'Jak kurzové riziko snížit?',

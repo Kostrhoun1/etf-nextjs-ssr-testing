@@ -54,7 +54,7 @@ export default function CompareTray() {
     return () => { ro.disconnect(); root.style.removeProperty('--lista-porovnani'); };
   }, [viditelna]);
 
-  // Zeslabení pravého okraje jen když řada štítků opravdu přetéká (dřív maska 80 % zhasla 3. štítek,
+  // Zeslabení pravého okraje jen když řada štítků opravdu přetéká (dřív maska 80 % zhasla 3. štítek,
   // i když se vešel – revize kola 4). Zeslabí se jen posledních 1,5 rem, zbytek štítku zůstane čitelný.
   useEffect(() => {
     const el = radaRef.current;

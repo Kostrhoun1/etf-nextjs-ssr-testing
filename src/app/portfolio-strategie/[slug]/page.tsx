@@ -142,7 +142,7 @@ export default async function PortfolioDetailPreview(
   const perf3y = weighted('return_3y_czk');
 
   /* NÁKLADY PORTFOLIA. Vážený TER složek + kolik to dělá v korunách ročně.
-     Samotné „0,18 %“ čtenáři nic neřekne; „1 800 Kč ročně z milionu“ ano – a je to
+     Samotné „0,18 %“ čtenáři nic neřekne; „1 800 Kč ročně z milionu“ ano – a je to
      přesně to číslo, které o strategii rozhoduje víc než odhad výnosu.
      Pokud některá složka TER v databázi nemá, vážíme jen pokrytou část a řekneme to. */
   const NAKLADY_PRIKLAD = 1_000_000;
@@ -379,7 +379,7 @@ export default async function PortfolioDetailPreview(
               vážený roční poplatek je{' '}
               <span className="font-semibold tabular-nums">{terInfo.ter.toLocaleString('cs-CZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %</span>
               {' '}– z investovaného milionu korun tedy{' '}
-              <span className="font-semibold tabular-nums">{terInfo.korunRocne.toLocaleString('cs-CZ')} Kč ročně</span>.
+              <span className="font-semibold tabular-nums">{terInfo.korunRocne.toLocaleString('cs-CZ')} Kč ročně</span>.
               {!terInfo.uplne && ` Počítáno z ${Math.round(terInfo.pokryti)} % portfolia – u zbylých fondů poplatek v databázi nemáme.`}
               {' '}Poplatek se strhává průběžně z hodnoty fondu, žádnou fakturu nedostanete.
               K tomu připočtěte náklady brokera (poplatek za nákup a případnou měnovou konverzi) –
@@ -469,14 +469,14 @@ export default async function PortfolioDetailPreview(
               <li key={p.slug}>
                 <Link href={`/portfolio-strategie/${p.slug}`} className="flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm hover:border-teal-300">
                   <span className="font-medium text-slate-900">{p.name}</span>
-                  <span className="shrink-0 text-xs text-slate-500">{p.risk} · {p.stocksPct} % akcií</span>
+                  <span className="shrink-0 text-xs text-slate-500">{p.risk} · {p.stocksPct} % akcií</span>
                 </Link>
               </li>
             ))}
           </ul>
           <p className="mt-3 text-sm text-slate-600 leading-relaxed">
             Kolik si z portfolia lze ročně vybírat, ukazuje{' '}
-            <Link href="/pravidlo-4-procent" className="font-medium text-teal-700 underline underline-offset-2 hover:text-teal-800">pravidlo 4 % v korunách</Link>;
+            <Link href="/pravidlo-4-procent" className="font-medium text-teal-700 underline underline-offset-2 hover:text-teal-800">pravidlo 4 % v korunách</Link>;
             jak dlouho trvaly propady, popisuje{' '}
             <Link href="/jak-dlouho-v-minusu" className="font-medium text-teal-700 underline underline-offset-2 hover:text-teal-800">Jak dlouho v minusu</Link>.
           </p>

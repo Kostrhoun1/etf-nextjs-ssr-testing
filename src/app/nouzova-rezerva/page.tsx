@@ -204,7 +204,7 @@ export default async function NouzovaRezervaPreview() {
               </h3>
               <ul className="space-y-3 text-sm">
                 {([
-                  ['Spořicí účet v korunách', 'Okamžitá dostupnost, pojištěno do 100 000 €, bez měnového rizika. Hlavní pilíř rezervy.'],
+                  ['Spořicí účet v korunách', 'Okamžitá dostupnost, pojištěno do 100 000 €, bez měnového rizika. Hlavní pilíř rezervy.'],
                   ['Krátkodobý termínovaný vklad', 'Splatnost 3–6 měsíců, mírně vyšší úrok, garance. Vhodný pro menší část rezervy.'],
                 ] as [string, string][]).map(([t, d]) => (
                   <li key={t}>

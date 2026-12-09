@@ -1,6 +1,6 @@
 /**
  * Kulaté osy grafů (revize 18. 10. 2026 – backtest a investiční kalkulačka).
- * Dřív recharts volil kroky sám („2,3 mil.“, „750 tis.“, „7,5 mil. Kč“ zalomené na dva řádky,
+ * Dřív recharts volil kroky sám („2,3 mil.“, „750 tis.“, „7,5 mil. Kč“ zalomené na dva řádky,
  * horní hodnota uříznutá). Teď kroky 1/2/2,5/5 × 10^n a jednotka v nadpisu grafu, ne na ose.
  */
 
@@ -21,7 +21,7 @@ export function kulateKroky(max: number, min = 0, cil = 4): number[] {
   return presah(b) < presah(a) ? b : a;
 }
 
-/** Číslo na osu bez jednotky: „2,5 mil.“, „500 tis.“, „0“. Jednotka patří do nadpisu grafu. */
+/** Číslo na osu bez jednotky: „2,5 mil.“, „500 tis.“, „0“. Jednotka patří do nadpisu grafu. */
 export const fmtOsa = (v: number) => {
   const a = Math.abs(v);
   // Z\u00e1porn\u00e9 hodnoty typografick\u00fdm minus \u201e\u2212\u201c (U+2212), ne spojovn\u00edkem (revize 19. 10. 2026).
@@ -32,5 +32,5 @@ export const fmtOsa = (v: number) => {
   return r === '0' ? '0' : `${z}${r}`;
 };
 
-/** Procenta na osu: \u201e\u221220 %\u201c s typografick\u00fdm minus a nezlomitelnou mezerou. */
+/** Procenta na osu: \u201e\u221220 %\u201c s typografick\u00fdm minus a nezlomitelnou mezerou. */
 export const fmtOsaPct = (v: number) => `${v < 0 && Math.round(v) !== 0 ? '\u2212' : ''}${Math.abs(Math.round(v))}\u00a0%`;

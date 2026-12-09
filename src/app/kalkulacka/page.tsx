@@ -43,7 +43,7 @@ export default async function FeeCalculatorPreview() {
     .filter((b): b is NonNullable<typeof b> => Boolean(b));
 
   /* Modelový rozdíl pro hero – předpočítaný pro výchozí vstupy kalkulačky
-     (250 000 Kč jednorázově + 12 500 Kč/měs, 30 let, 7 % p.a., TER 0,2 % vs 1,8 %).
+     (250 000 Kč jednorázově + 12 500 Kč/měs, 30 let, 7 % p.a., TER 0,2 % vs 1,8 %).
      Stejná logika jako ve widgetu, jen staticky pro náhled nad ohybem. */
   const modelDiff = (() => {
     const months = 30 * 12;
@@ -59,14 +59,14 @@ export default async function FeeCalculatorPreview() {
     };
     return run(0.2) - run(1.8);
   })();
-  // Audit 22. 10. 2026 (N2): hero na tisíce jako widget (dřív 4 416 696 Kč nad widgetem se 4 417 000 Kč).
+  // Audit 22. 10. 2026 (N2): hero na tisíce jako widget (dřív 4 416 696 Kč nad widgetem se 4 417 000 Kč).
   const modelDiffStr = `${(Math.round(modelDiff / 1000) * 1000).toLocaleString('cs-CZ')}\u00a0Kč`;
 
   /* ---------- FAQ + JSON-LD ---------- */
   const faqs = [
     {
       q: 'Co je TER u ETF?',
-      a: 'TER (Total Expense Ratio, česky celková nákladovost) je roční poplatek fondu vyjádřený v procentech z hodnoty vaší investice. Zahrnuje správu, administrativu a audit fondu. TER 0,2 % znamená, že z 250 000 Kč zaplatíte zhruba 500 Kč ročně.',
+      a: 'TER (Total Expense Ratio, česky celková nákladovost) je roční poplatek fondu vyjádřený v procentech z hodnoty vaší investice. Zahrnuje správu, administrativu a audit fondu. TER 0,2 % znamená, že z 250 000 Kč zaplatíte zhruba 500 Kč ročně.',
     },
     {
       q: 'Jak se TER strhává – přijde mi faktura?',
@@ -78,11 +78,11 @@ export default async function FeeCalculatorPreview() {
     },
     {
       q: 'Jak moc poplatky ovlivní výnos za 30 let?',
-      a: 'Zásadně, kvůli složenému úročení. Poplatek se strhává každý rok z celé hodnoty portfolia – i z částky, kterou vám trh předtím vydělal. Rozdíl mezi levným ETF (kolem 0,2 %) a drahým fondem (kolem 1,8 %) může u pravidelného investora za 30 let dělat statisíce až miliony korun. Přesné číslo pro vaše vstupy ukáže kalkulačka výše.',
+      a: 'Zásadně, kvůli složenému úročení. Poplatek se strhává každý rok z celé hodnoty portfolia – i z částky, kterou vám trh předtím vydělal. Rozdíl mezi levným ETF (kolem 0,2 %) a drahým fondem (kolem 1,8 %) může u pravidelného investora za 30 let dělat statisíce až miliony korun. Přesné číslo pro vaše vstupy ukáže kalkulačka výše.',
     },
     {
       q: 'Kolik je u ETF „nízký“ poplatek?',
-      a: 'Indexové ETF se obvykle pohybují mezi 0,03 % a 0,30 % ročně. Aktivně spravované bankovní a podílové fondy mívají 1,5–2,5 % ročně a často k tomu vstupní poplatek. Právě tento rozdíl řádu procent dělá při dlouhém horizontu obrovský rozdíl.',
+      a: 'Indexové ETF se obvykle pohybují mezi 0,03 % a 0,30 % ročně. Aktivně spravované bankovní a podílové fondy mívají 1,5–2,5 % ročně a často k tomu vstupní poplatek. Právě tento rozdíl řádu procent dělá při dlouhém horizontu obrovský rozdíl.',
     },
     {
       q: 'Jsou levné ETF horší kvalitou?',
@@ -166,7 +166,7 @@ export default async function FeeCalculatorPreview() {
               </div>
 
               {/* Živé mini-metriky */}
-              {/* Mobil: třetí karta přes celou šířku – „≈ 4 417 000 Kč“ se do třetiny nevešlo a přetékalo (3.2, 11. 11. 2026). */}
+              {/* Mobil: třetí karta přes celou šířku – „≈ 4 417 000 Kč“ se do třetiny nevešlo a přetékalo (3.2, 11. 11. 2026). */}
               <div className="mt-6 md:mt-0 md:w-72 shrink-0 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-1 gap-2.5">
                 <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
                   <p className="text-xs text-slate-400">Nejlevnější ETF (TER)</p>
@@ -175,13 +175,13 @@ export default async function FeeCalculatorPreview() {
                 </div>
                 <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
                   <p className="text-xs text-slate-400">Typický bankovní fond</p>
-                  <p className="text-lg font-bold tabular-nums">~1,8 %</p>
+                  <p className="text-lg font-bold tabular-nums">~1,8 %</p>
                   <p className="text-xs text-slate-400">aktivní správa</p>
                 </div>
                 <div className="col-span-2 sm:col-span-1 rounded-lg bg-white/5 border border-white/10 px-4 py-3">
                   <p className="text-xs text-slate-400">Modelový rozdíl / 30 let</p>
                   <p className="text-lg font-bold tabular-nums text-emerald-400" data-model-rozdil={Math.round(modelDiff)}>≈ {modelDiffStr}</p>
-                  <p className="text-xs text-slate-400">výchozí vstupy, model 7 % ročně</p>
+                  <p className="text-xs text-slate-400">výchozí vstupy, model 7 % ročně</p>
                 </div>
               </div>
             </div>
@@ -236,7 +236,7 @@ export default async function FeeCalculatorPreview() {
               automaticky a průběžně z hodnoty fondu (
               <InfoTip label="Net Asset Value — čistá hodnota aktiv fondu připadající na jeden podíl; z ní se TER průběžně odečítá.">NAV</InfoTip>
               ), takže žádná faktura vám nepřijde. Příklad v korunách:{' '}
-              <strong className="text-slate-900">TER 0,2 % u 250 000 Kč = 500 Kč ročně</strong>.
+              <strong className="text-slate-900">TER 0,2 % u 250 000 Kč = 500 Kč ročně</strong>.
             </p>
             <div className="mt-4 grid sm:grid-cols-3 gap-3">
               {([
@@ -248,7 +248,7 @@ export default async function FeeCalculatorPreview() {
                     {' '}a daně. Celkové náklady = TER + broker + spread + daně.
                   </>
                 )],
-                [Percent, 'Kolik je hodně', 'Indexové ETF 0,03–0,30 %. Bankovní a podílové fondy 1,5–2,5 % + často vstupní poplatek.'],
+                [Percent, 'Kolik je hodně', 'Indexové ETF 0,03–0,30 %. Bankovní a podílové fondy 1,5–2,5 % + často vstupní poplatek.'],
               ] as [typeof Layers, string, ReactNode][]).map(([Icon, t, d]) => (
                 <div key={t} className="rounded-lg bg-slate-50 p-4">
                   <span className="flex items-center justify-center w-9 h-9 rounded-lg bg-white text-teal-700 border border-slate-200 mb-3"><Icon className="w-4 h-4" /></span>
@@ -274,7 +274,7 @@ export default async function FeeCalculatorPreview() {
                 [Percent, 'TER', 'poplatek fondu'],
                 [Landmark, 'Poplatek brokera', 'za nákup'],
                 [Scale, 'Spread', 'rozdíl cen'],
-                [Receipt, 'Daň', 'prodej do 3 let a nad 100 000 Kč ročně'],
+                [Receipt, 'Daň', 'prodej do 3 let a nad 100 000 Kč ročně'],
               ] as [typeof Percent, string, string][]).map(([Icon, t, d], i) => (
                 <div key={t} className="flex items-stretch sm:items-center gap-2">
                   {i > 0 && <span className="text-slate-300 font-semibold self-center px-0.5">+</span>}
@@ -296,8 +296,8 @@ export default async function FeeCalculatorPreview() {
               ETF je podle § 4 zákona o daních z příjmů osvobozen, pokud mezi nákupem a prodejem uplynou víc než 3 roky
               (časový test) – počítá se <strong className="text-slate-900">pro každý nákup zvlášť</strong>, takže u pravidelného
               investování splní test nejdřív nejstarší nákupy. Osvobozený je i prodej, pokud úhrn příjmů z prodeje cenných
-              papírů za rok nepřesáhne <strong className="text-slate-900">100 000 Kč</strong> (hodnotový test; počítá se celá
-              tržba, ne zisk). Jinak se zisk daní sazbou 15 % (u vysokých příjmů 23 %). Nejde o daňové poradenství.
+              papírů za rok nepřesáhne <strong className="text-slate-900">100 000 Kč</strong> (hodnotový test; počítá se celá
+              tržba, ne zisk). Jinak se zisk daní sazbou 15 % (u vysokých příjmů 23 %). Nejde o daňové poradenství.
               Pro dlouhodobé držení se hodí levný{' '}
               <InfoTip label="Akumulační ETF dividendy reinvestuje uvnitř fondu — neřešíte každoroční zdanění výplat ani řádky v přiznání.">akumulační</InfoTip>
               {' '}ETF.

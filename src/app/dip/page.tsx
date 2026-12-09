@@ -30,8 +30,8 @@ export const metadata: Metadata = {
       ogImage({
         title: 'DIP: vyplatí se dlouhodobý investiční produkt?',
         eyebrow: 'Vzdělávací pilíř',
-        stat: '7 200 Kč',
-        statLabel: 'ročně zpět od státu (15 % z 48 000 Kč vkladu)',
+        stat: '7 200 Kč',
+        statLabel: 'ročně zpět od státu (15 % z 48 000 Kč vkladu)',
       }),
     ],
     type: 'article',
@@ -50,17 +50,17 @@ const EMPLOYER_CAP = 50_000; // osvobozený příspěvek zaměstnavatele / rok
 
 const kc = (v: number) =>
   v >= 1_000_000
-    ? `${(v / 1_000_000).toLocaleString('cs-CZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} mil. Kč`
-    : `${Math.round(v).toLocaleString('cs-CZ')} Kč`;
-const kcRound = (v: number) => `${Math.round(v).toLocaleString('cs-CZ')} Kč`;
+    ? `${(v / 1_000_000).toLocaleString('cs-CZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} mil. Kč`
+    : `${Math.round(v).toLocaleString('cs-CZ')} Kč`;
+const kcRound = (v: number) => `${Math.round(v).toLocaleString('cs-CZ')} Kč`;
 const pct = (v: number | null) =>
-  v == null ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(1).replace('.', ',')} %`;
-const ter = (v: number | null) => (v == null ? '—' : `${v.toFixed(2).replace('.', ',')} %`);
+  v == null ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(1).replace('.', ',')} %`;
+const ter = (v: number | null) => (v == null ? '—' : `${v.toFixed(2).replace('.', ',')} %`);
 
 /* Kolik ročně vložíte → jaká část jde na odpočet (strop 48 000) → kolik dostanete zpět. */
 const CONTRIB_ROWS = [12_000, 24_000, 48_000, 60_000];
-/* Reinvestovaná daňová úspora v čase (roční úspora 7 200 Kč při 15 %). */
-const YEARLY_SAVING = DEDUCTION_CAP * 0.15; // 7 200 Kč
+/* Reinvestovaná daňová úspora v čase (roční úspora 7 200 Kč při 15 %). */
+const YEARLY_SAVING = DEDUCTION_CAP * 0.15; // 7 200 Kč
 const HORIZONS = [10, 20, 30];
 
 /* Široké světové akumulační fondy – typická náplň DIP pro dlouhý horizont do důchodu.
@@ -79,8 +79,8 @@ export default async function DipPage() {
   const funds = await getETFsByIsins(DIP_ISINS);
   const datumDat = (await getDataDatum())?.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'long', year: 'numeric' }) ?? null; // čísla v tabulce fondů; kolo 7: bez návratu ke dnešku
 
-  const maxBack15 = DEDUCTION_CAP * 0.15; // 7 200 Kč
-  const maxBack23 = DEDUCTION_CAP * 0.23; // 11 040 Kč
+  const maxBack15 = DEDUCTION_CAP * 0.15; // 7 200 Kč
+  const maxBack23 = DEDUCTION_CAP * 0.23; // 11 040 Kč
   const compounded30 = fvAnnual(YEARLY_SAVING, RATE, 30);
 
   const faqs = [
@@ -90,7 +90,7 @@ export default async function DipPage() {
     },
     {
       q: 'Kolik na DIP reálně dostanu zpět od státu?',
-      a: `Vklady si odečtete od základu daně až do 48 000 Kč ročně (společný limit s penzijním připojištěním, doplňkovým penzijním spořením, soukromým životním pojištěním a daňově podporovaným pojištěním dlouhodobé péče – § 15 odst. 6 zákona o daních z příjmů). Při 15% sazbě daně to znamená až ${kcRound(maxBack15)} zpět za rok, při 23% sazbě až ${kcRound(maxBack23)}. Není to „výnos navíc“ z investice – je to vrácená daň. Kdo vloží míň než 48 000 Kč, dostane zpět 15 % z toho, co vložil.`,
+      a: `Vklady si odečtete od základu daně až do 48 000 Kč ročně (společný limit s penzijním připojištěním, doplňkovým penzijním spořením, soukromým životním pojištěním a daňově podporovaným pojištěním dlouhodobé péče – § 15 odst. 6 zákona o daních z příjmů). Při 15% sazbě daně to znamená až ${kcRound(maxBack15)} zpět za rok, při 23% sazbě až ${kcRound(maxBack23)}. Není to „výnos navíc“ z investice – je to vrácená daň. Kdo vloží míň než 48 000 Kč, dostane zpět 15 % z toho, co vložil.`,
     },
     {
       q: 'Jaké je pravidlo 120/60?',
@@ -110,7 +110,7 @@ export default async function DipPage() {
     },
     {
       q: 'Vyplatí se DIP víc než běžný účet s ETF?',
-      a: 'Záleží, co od peněz čekáte. DIP navíc dává odpočet vkladů (až 7 200 Kč zpět ročně) a případně příspěvek zaměstnavatele – to běžný účet neumí. Platíte za to ale likviditou: peníze jsou zamčené do 60 let. Přitom na běžném účtu je zisk z prodeje ETF po splnění časového testu (držba nad 3 roky) stejně osvobozený a k penězům se dostanete kdykoli. Zjednodušeně: DIP se vyplatí, když byste stejně investovali až do důchodu a chcete k tomu odpočet nebo příspěvek zaměstnavatele. Pokud potřebujete peníze dřív nebo chcete flexibilitu, běžný účet s ETF je jednodušší.',
+      a: 'Záleží, co od peněz čekáte. DIP navíc dává odpočet vkladů (až 7 200 Kč zpět ročně) a případně příspěvek zaměstnavatele – to běžný účet neumí. Platíte za to ale likviditou: peníze jsou zamčené do 60 let. Přitom na běžném účtu je zisk z prodeje ETF po splnění časového testu (držba nad 3 roky) stejně osvobozený a k penězům se dostanete kdykoli. Zjednodušeně: DIP se vyplatí, když byste stejně investovali až do důchodu a chcete k tomu odpočet nebo příspěvek zaměstnavatele. Pokud potřebujete peníze dřív nebo chcete flexibilitu, běžný účet s ETF je jednodušší.',
     },
     {
       q: 'Vyplatí se DIP dítěti?',
@@ -174,7 +174,7 @@ export default async function DipPage() {
             </h1>
             <p className="mt-3 text-slate-300 text-sm md:text-base leading-relaxed max-w-2xl">
               Za vklady do DIP vám stát vrátí <strong className="text-white">až {kcRound(maxBack15)} ročně</strong>{' '}
-              (15 % z 48 000 Kč), s vyšší sazbou až {kcRound(maxBack23)}. Zní to skvěle – jenže výhoda má cenu:
+              (15 % z 48 000 Kč), s vyšší sazbou až {kcRound(maxBack23)}. Zní to skvěle – jenže výhoda má cenu:
               peníze jsou <strong className="text-white">zamčené do 60 let</strong>. Kdy se ta výměna vyplatí a kdy je
               běžný účet s ETF jednodušší, rozebíráme dál – v korunách a bez prodeje.
             </p>
@@ -204,8 +204,8 @@ export default async function DipPage() {
             </p>
             <p>
               Matematika té úlevy vypadá lákavě. Kdyby si někdo každý rok odečetl maximum a{' '}
-              <strong className="text-slate-900">vrácenou daň 7 200 Kč pokaždé znovu investoval</strong>, mělo by z ní
-              po 30 letech při modelovém výnosu 7 % ročně kolem <strong className="text-slate-900">{kc(compounded30)}</strong>.
+              <strong className="text-slate-900">vrácenou daň 7 200 Kč pokaždé znovu investoval</strong>, mělo by z ní
+              po 30 letech při modelovém výnosu 7 % ročně kolem <strong className="text-slate-900">{kc(compounded30)}</strong>.
               Jenže to je jen jedna strana. Druhou je zámek do šedesátky – a právě o něj jde, když se ptáte,
               jestli se DIP vyplatí zrovna vám.
             </p>
@@ -216,12 +216,12 @@ export default async function DipPage() {
         <section className="pb-10" id="kolik-zpet">
           <SectionHead
             title="Kolik na DIP dostanete zpět"
-            desc="Vklady si odečtete od základu daně až do 48 000 Kč ročně. Vratka daně = vaše sazba × odečtená částka. Není to výnos z investice, je to vrácená daň."
+            desc="Vklady si odečtete od základu daně až do 48 000 Kč ročně. Vratka daně = vaše sazba × odečtená částka. Není to výnos z investice, je to vrácená daň."
           />
           {/* Kolo 8: na mobilu byla vidět jen 2 sloupce a vratka skrytá → sdílená responzivní tabulka (karty pod 640 px). */}
           <ResponzivniTabulka
             popis="Kolik daně dostanete zpět podle ročního vkladu na DIP"
-            sloupce={[{ nazev: 'Roční vklad' }, { nazev: 'Jde na odpočet' }, { nazev: 'Zpět při 15 %' }, { nazev: 'Zpět při 23 %' }]}
+            sloupce={[{ nazev: 'Roční vklad' }, { nazev: 'Jde na odpočet' }, { nazev: 'Zpět při 15 %' }, { nazev: 'Zpět při 23 %' }]}
             radky={CONTRIB_ROWS.map((c) => {
               const used = Math.min(c, DEDUCTION_CAP);
               return {
@@ -238,11 +238,11 @@ export default async function DipPage() {
           <div className="mt-4 flex items-start gap-3 rounded-lg border border-teal-100 bg-teal-50/50 p-4">
             <Info className="w-5 h-5 text-teal-700 shrink-0 mt-0.5" />
             <p className="text-sm text-slate-700 leading-relaxed">
-              Strop <strong>48 000 Kč</strong> je společný pro DIP, penzijní připojištění, doplňkové penzijní spoření,
+              Strop <strong>48 000 Kč</strong> je společný pro DIP, penzijní připojištění, doplňkové penzijní spoření,
               soukromé životní pojištění i daňově podporované pojištění dlouhodobé péče dohromady – ne pro každý zvlášť
               (<a href="https://www.zakonyprolidi.cz/cs/1992-586#p15-6" target="_blank" rel="noopener noreferrer" className="text-teal-700 underline underline-offset-2">§ 15 odst. 6 zákona o daních z příjmů</a>). Máte-li už rozjeté penzijko blízko limitu, na DIP
-              vám z odpočtu zbyde jen zbytek. Sazbu 23 % má v praxi jen menšina poplatníků s vysokým příjmem;
-              většina počítá s 15 %.
+              vám z odpočtu zbyde jen zbytek. Sazbu 23 % má v praxi jen menšina poplatníků s vysokým příjmem;
+              většina počítá s 15 %.
             </p>
           </div>
         </section>
@@ -251,7 +251,7 @@ export default async function DipPage() {
         <section className="pb-10">
           <SectionHead
             title="Co ta vrácená daň udělá v čase"
-            desc="Kdo vratku daně nechá projíst a kdo ji pokaždé znovu investuje, dopadne po letech úplně jinak. Modelově 7 200 Kč ročně (maximální úspora při 15 %), reinvestováno vždy na konci roku při modelovém výnosu 7 % p.a."
+            desc="Kdo vratku daně nechá projíst a kdo ji pokaždé znovu investuje, dopadne po letech úplně jinak. Modelově 7 200 Kč ročně (maximální úspora při 15 %), reinvestováno vždy na konci roku při modelovém výnosu 7 % p.a."
           />
           <div className="grid gap-3 sm:grid-cols-3">
             {HORIZONS.map((y) => (
@@ -259,7 +259,7 @@ export default async function DipPage() {
                 <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-teal-50 text-teal-700 border border-teal-100 mb-3"><Clock className="w-5 h-5" /></span>
                 <p className="text-2xl font-bold text-teal-700 tabular-nums">{kc(fvAnnual(YEARLY_SAVING, RATE, y))}</p>
                 <p className="text-sm text-slate-600 mt-1 leading-relaxed">
-                  po <strong>{y} letech</strong> reinvestování roční úspory 7 200 Kč. Sami byste na daních zaplatili
+                  po <strong>{y} letech</strong> reinvestování roční úspory 7 200 Kč. Sami byste na daních zaplatili
                   o {kcRound(YEARLY_SAVING * y)} víc.
                 </p>
               </div>
@@ -268,7 +268,7 @@ export default async function DipPage() {
           <p className="mt-3 text-sm text-slate-500 leading-relaxed max-w-3xl">
             <Info className="inline w-4 h-4 text-slate-400 mr-1 -mt-0.5" />
             Jde o modelový výpočet, ne o zaručený výnos – reálné číslo závisí na trhu i na tom, jestli vratku daně
-            skutečně znovu investujete. Nominálně, před inflací. Výnos 7 % ročně je modelový předpoklad (zaokrouhlený), ne
+            skutečně znovu investujete. Nominálně, před inflací. Výnos 7 % ročně je modelový předpoklad (zaokrouhlený), ne
             změřený průměr; skutečný historický výnos v korunách se podle období a indexu liší o několik procentních bodů
             ročně – s daty k dnešku ho ukazuje <Link href="/kolik-vydelaly-etf" className="text-teal-700 hover:underline">Kolik vydělaly ETF</Link>. Vlastní vklad a horizont si zkusíte v{' '}
             <Link href="/investicni-kalkulacka" className="text-teal-700 hover:underline">investiční kalkulačce</Link>.
@@ -285,7 +285,7 @@ export default async function DipPage() {
             {([
               [Clock, '120 měsíců', 'DIP musí trvat alespoň 10 let (120 měsíců). Kratší trvání = daňová výhoda propadá, i kdyby vám už bylo přes 60.'],
               [Lock, 'A zároveň do 60 let', 'Peníze smíte vybrat nejdřív v roce, kdy dosáhnete 60 let. Splněných 10 let samo o sobě nestačí, pokud je vám míň.'],
-              [AlertTriangle, 'Předčasný výběr', 'Vyberete-li dřív, dodaníte (vrátíte) uplatněné odpočty až 10 let zpětně a z příspěvků zaměstnavatele za 10 let odvedete 15 % daň.'],
+              [AlertTriangle, 'Předčasný výběr', 'Vyberete-li dřív, dodaníte (vrátíte) uplatněné odpočty až 10 let zpětně a z příspěvků zaměstnavatele za 10 let odvedete 15 % daň.'],
             ] as [typeof Clock, string, string][]).map(([Icon, t, d]) => (
               <div key={t} className="rounded-lg border border-slate-200 bg-white p-5">
                 <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-slate-100 text-slate-500 border border-slate-200 mb-3"><Icon className="w-5 h-5" /></span>
@@ -369,8 +369,8 @@ export default async function DipPage() {
             popis="DIP vs běžný účet s ETF"
             sloupce={[{ nazev: 'Vlastnost' }, { nazev: 'DIP', zarovnani: 'left' }, { nazev: 'Běžný účet s ETF', zarovnani: 'left' }]}
             radky={([
-              ['Odpočet vkladů z daní', 'Ano, až 48 000 Kč/rok', 'Ne'],
-              ['Příspěvek zaměstnavatele', 'Možný, až 50 000 Kč/rok bez daně', 'Ne'],
+              ['Odpočet vkladů z daní', 'Ano, až 48 000 Kč/rok', 'Ne'],
+              ['Příspěvek zaměstnavatele', 'Možný, až 50 000 Kč/rok bez daně', 'Ne'],
               ['Daň ze zisku', 'Osvobozeno po splnění podmínek', 'Osvobozeno po 3 letech držby (časový test)'],
               ['Přístup k penězům', 'Až od 60 let a po 10 letech', 'Kdykoli'],
               ['Sankce za předčasný výběr', 'Dodanění odpočtů 10 let zpět', 'Žádná'],
@@ -410,7 +410,7 @@ export default async function DipPage() {
                     {f.fund_size_numeric == null
                       ? '—'
                       : f.fund_size_numeric >= 1000
-                        ? `${(f.fund_size_numeric / 1000).toFixed(1).replace('.', ',')} mld. €`
+                        ? `${(f.fund_size_numeric / 1000).toFixed(1).replace('.', ',')} mld. €`
                         : `${Math.round(f.fund_size_numeric)} mil €`}
                   </span>,
                   <span className="font-medium text-teal-700">{pct(f.return_5y_czk)}</span>,
@@ -487,7 +487,7 @@ export default async function DipPage() {
               </div>
             </div>
             <div className="mt-4 pt-4 border-t border-slate-100 text-xs text-slate-400 space-y-1">
-              <p className="flex items-start gap-1.5"><Info className="w-3.5 h-3.5 mt-0.5 shrink-0" /> Výpočty jsou modelové (předpoklad 7 % p.a., nominálně před inflací, vklad na konci roku) a mají vzdělávací charakter. Nejde o investiční ani daňové poradenství a skutečné výsledky se liší. Daňová pravidla DIP se mohou měnit – ověřte si aktuální stav a konkrétní situaci proberte s daňovým poradcem. Aktualizováno {upraveno}.</p>
+              <p className="flex items-start gap-1.5"><Info className="w-3.5 h-3.5 mt-0.5 shrink-0" /> Výpočty jsou modelové (předpoklad 7 % p.a., nominálně před inflací, vklad na konci roku) a mají vzdělávací charakter. Nejde o investiční ani daňové poradenství a skutečné výsledky se liší. Daňová pravidla DIP se mohou měnit – ověřte si aktuální stav a konkrétní situaci proberte s daňovým poradcem. Aktualizováno {upraveno}.</p>
             </div>
           </div>
         </section>

@@ -27,32 +27,32 @@ export const brokers: Broker[] = [
     web: 'https://www.degiro.cz',
     cenik: { url: 'https://www.degiro.cz/data/pdf/cs/Prehled_poplatku.pdf', nazev: 'Přehled poplatků (PDF)', platnost: 'od 1. 1. 2026' },
     regulation: 'BaFin (DE), DNB/AFM (NL)',
-    protection: '100 000 EUR (DE), 90 %, max. 20 000 EUR (investice)',
-    // Cenné papíry: EdB 90 % nároku, max. 20 000 EUR – degiro.de/ueber-degiro/impressum („Für den Anspruch auf Herausgabe
+    protection: '100 000 EUR (DE), 90 %, max. 20 000 EUR (investice)',
+    // Cenné papíry: EdB 90 % nároku, max. 20 000 EUR – degiro.de/ueber-degiro/impressum („Für den Anspruch auf Herausgabe
     // von Wertpapieren ist der Entschädigungsanspruch auf 90% der Verbindlichkeiten und den Gegenwert von maximal 20.000 Euro
-    // begrenzt“), ověřeno 22. 10. 2026. Převod portfolia z DEGIRO 20 EUR za pozici + externí náklady, k DEGIRO zdarma
+    // begrenzt“), ověřeno 22. 10. 2026. Převod portfolia z DEGIRO 20 EUR za pozici + externí náklady, k DEGIRO zdarma
     // (Přehled poplatků, Rates from 01-01-2026, ověřeno 22. 10. 2026).
-    ochrana: { hotovost: '100 000 EUR (pojištění vkladů, flatexDEGIRO Bank)', cennePapiry: '90 % ztráty, max. 20 000 EUR (německý EdB)' },
-    prevodVen: '20 EUR za každou pozici + externí náklady',
+    ochrana: { hotovost: '100 000 EUR (pojištění vkladů, flatexDEGIRO Bank)', cennePapiry: '90 % ztráty, max. 20 000 EUR (německý EdB)' },
+    prevodVen: '20 EUR za každou pozici + externí náklady',
     // Přehled poplatků (degiro.cz/data/pdf/cs/Prehled_poplatku.pdf, Rates from 01-01-2026, ověřeno 22. 10. 2026):
-    //  - str. 4 ETF: „ETF Selection 0,00 €“, pozn. 1 „ETF kótované na burze Tradegate“ → ETF Selection = nákup na
-    //    TRADEGATE, ne na Xetře (audit 22. 10. 2026, S15). „Ostatní burzy 2,00 €“; str. 7 manipulační poplatek 1,00 € →
-    //    ETF Selection 1 EUR, ostatní (např. Xetra) 3 EUR celkem.
-    //  - str. 8: AutoFX 0,25 %, pozn. 2 „Veškeré převody mezi EUR a CZK jsou zdarma“.
-    //  - str. 10: 2,50 € ročně za každou zahraniční burzu (max. 0,25 % max. hodnoty účtu v roce); pozn. 1 neúčtuje se
+    //  - str. 4 ETF: „ETF Selection 0,00 €“, pozn. 1 „ETF kótované na burze Tradegate“ → ETF Selection = nákup na
+    //    TRADEGATE, ne na Xetře (audit 22. 10. 2026, S15). „Ostatní burzy 2,00 €“; str. 7 manipulační poplatek 1,00 € →
+    //    ETF Selection 1 EUR, ostatní (např. Xetra) 3 EUR celkem.
+    //  - str. 8: AutoFX 0,25 %, pozn. 2 „Veškeré převody mezi EUR a CZK jsou zdarma“.
+    //  - str. 10: 2,50 € ročně za každou zahraniční burzu (max. 0,25 % max. hodnoty účtu v roce); pozn. 1 neúčtuje se
     //    u pražské burzy a ETF Selection; pozn. 2 „Tento poplatek bude rovněž účtován za připojení k CNX, burze používané
     //    pro směnu měn.“ Výjimku pro bezplatnou směnu CZK/EUR ceník NEuvádí → u každého nákupu z korun počítáme
-    //    „+ až 2,5 EUR ročně za CNX“ jako horní mez (ZAMERNA-ROZHODNUTI.md, audit 22. 10. 2026).
-    nakup: { pasma: [{ doEur: null, procento: 0, minEur: 0, pevneEur: 1 }], burzaNakupu: 'Tradegate', smena: { procento: 0, minUsd: 0 }, ostatniEtfEur: 3, burzaRocneMaxEur: 2.5, cnxRocneMaxEur: 2.5, pozn: 'ETF Selection na burze Tradegate; ostatní ETF 3 EUR', smenaPozn: 'CZK/EUR zdarma' },
-    etfFee: '1 EUR (ETF Selection na Tradegate), 3 EUR (ostatní ETF)',
-    managementFee: '0 EUR (připojení k CNX pro směnu měn až 2,5 EUR ročně, u ETF mimo ETF Selection i k burze až 2,5 EUR ročně)',
+    //    „+ až 2,5 EUR ročně za CNX“ jako horní mez (ZAMERNA-ROZHODNUTI.md, audit 22. 10. 2026).
+    nakup: { pasma: [{ doEur: null, procento: 0, minEur: 0, pevneEur: 1 }], burzaNakupu: 'Tradegate', smena: { procento: 0, minUsd: 0 }, ostatniEtfEur: 3, burzaRocneMaxEur: 2.5, cnxRocneMaxEur: 2.5, pozn: 'ETF Selection na burze Tradegate; ostatní ETF 3 EUR', smenaPozn: 'CZK/EUR zdarma' },
+    etfFee: '1 EUR (ETF Selection na Tradegate), 3 EUR (ostatní ETF)',
+    managementFee: '0 EUR (připojení k CNX pro směnu měn až 2,5 EUR ročně, u ETF mimo ETF Selection i k burze až 2,5 EUR ročně)',
     fxFee: 'CZK/EUR zdarma, ostatní 0,25 %',
     fractional: false,
     // Ověřeno 18. a znovu 19. 10. 2026 (degiro.cz/helpdesk/contact): „our Service Desk is not available in Czech, but we're
     // happy to help you out in English“ – web je česky, podpora jen anglicky (telefon +49 69 5060419 50, Po–Pá 8–22).
     czSupport: false,
     czDividends: '35 % (možnost vratky 20 %)',
-    minDeposit: '0 EUR',
+    minDeposit: '0 EUR',
     platforms: ['Web', 'Android', 'iOS'],
     markets: ['EU', 'US', 'Asia'],
     etfCount: '3000+',
@@ -61,11 +61,11 @@ export const brokers: Broker[] = [
     specialFeatures: ['Core ETF selection', 'Dividend reinvestment', 'Tax reports'],
     pros: [
       // Dřív „(200+ fondů)“ – počet ceník neuvádí; ETF Selection = ETF kótované na Tradegate (Přehled poplatků, str. 4).
-      'ETF Selection (ETF na burze Tradegate) za 0 EUR provize',
-      'Pouze 1 EUR manipulační poplatek',
+      'ETF Selection (ETF na burze Tradegate) za 0 EUR provize',
+      'Pouze 1 EUR manipulační poplatek',
       'Bezplatná konverze CZK/EUR',
       'Široká nabídka UCITS ETF',
-      'Nízký poplatek za ETF Selection (1 EUR)'
+      'Nízký poplatek za ETF Selection (1 EUR)'
     ],
     cons: [
       'Omezení kvůli PRIIPS dokumentaci',
@@ -77,34 +77,34 @@ export const brokers: Broker[] = [
     id: 'xtb',
     name: 'XTB',
     logo: '/lovable-uploads/a7162820-5478-4cd8-9bfd-fd04b80a42ff.png',
-    description: 'Polský broker kótovaný na varšavské burze (licence KNF, v ČR organizační složka), ETF bez provize do 100 000 EUR měsíčně a česká podpora v pracovní dny.',
+    description: 'Polský broker kótovaný na varšavské burze (licence KNF, v ČR organizační složka), ETF bez provize do 100 000 EUR měsíčně a česká podpora v pracovní dny.',
     web: 'https://www.xtb.com/cz',
     cenik: { url: 'https://www.xtb.com/cz/soubory/tabulkapoplatkuaprovizi20102026.pdf', nazev: 'Tabulka poplatků a provizí (PDF)', platnost: 'ze dne 20. 10. 2026' },
     regulation: 'KNF (PL), v ČR organizační složka pod dohledem ČNB',
-    protection: 'max. 20 100 EUR (polský systém náhrad KDPW)',
+    protection: 'max. 20 100 EUR (polský systém náhrad KDPW)',
     // Garanční (kompenzační) systémy dle směrnice 97/9/ES kryjí peníze i cenné papíry klienta společným limitem.
     // Ověřeno 19. 10. 2026: XTB „Informácie o systéme ochrany investícií“ (xas-new-cdn.xtb.com/file/0103/54/…f4a31e487a.pdf,
-    // čl. 2.2 a 2.4: náhrada peněz i nakoupených nástrojů, 100 % do 3 000 EUR, nad to 90 %, chráněná částka do 22 000 EUR
-    // → výplata max. 20 100 EUR) a xtb.com/pl/ochrona-srodkow-klientow-kb (KDPW). Cenné papíry vede XTB odděleně od svého
+    // čl. 2.2 a 2.4: náhrada peněz i nakoupených nástrojů, 100 % do 3 000 EUR, nad to 90 %, chráněná částka do 22 000 EUR
+    // → výplata max. 20 100 EUR) a xtb.com/pl/ochrona-srodkow-klientow-kb (KDPW). Cenné papíry vede XTB odděleně od svého
     // majetku (CZ VOP čl. 4.36), při krachu se vracejí; náhrada nastupuje, jen kdyby chyběly. Části podílů (frakce) vlastní
     // právně XTB ve svěřenské správě pro klienta (VOP čl. 7.70) – zda je kryje systém náhrad, dokumenty neuvádějí.
-    ochrana: { hotovost: 'max. 20 100 EUR – společný limit s cennými papíry', cennePapiry: 'max. 20 100 EUR (polský systém KDPW: 100 % do 3 000 EUR, nad to 90 %)' },
-    // 0 % do 100 000 EUR objemu měsíčně (nad limit 0,2 %, min. 10 EUR); směna CZK→EUR 0,5 %.
-    // Směna při obchodu 0,5 % (Tabulka ze dne 20. 10. 2026, část 2, pozn. 2: „0,5% přirážce na vrcholu kurzu“);
-    // 0,8 % o víkendu platí jen pro převod mezi peněžními účty v různých měnách (část 1, pozn. 5). Vklad kartou ZDARMA,
-    // přes PayU 0,77 % (vklad v CZK) – dřív web psal „kartou 0,77 % / 0,70 %“ podle tabulky z 30. 9. 2026 (audit V14).
+    ochrana: { hotovost: 'max. 20 100 EUR – společný limit s cennými papíry', cennePapiry: 'max. 20 100 EUR (polský systém KDPW: 100 % do 3 000 EUR, nad to 90 %)' },
+    // 0 % do 100 000 EUR objemu měsíčně (nad limit 0,2 %, min. 10 EUR); směna CZK→EUR 0,5 %.
+    // Směna při obchodu 0,5 % (Tabulka ze dne 20. 10. 2026, část 2, pozn. 2: „0,5% přirážce na vrcholu kurzu“);
+    // 0,8 % o víkendu platí jen pro převod mezi peněžními účty v různých měnách (část 1, pozn. 5). Vklad kartou ZDARMA,
+    // přes PayU 0,77 % (vklad v CZK) – dřív web psal „kartou 0,77 % / 0,70 %“ podle tabulky z 30. 9. 2026 (audit V14).
     nakup: { pasma: [{ doEur: null, procento: 0, minEur: 0, pevneEur: 0 }], smena: { procento: 0.5, minUsd: 0 }, pozn: 'do 100 000 EUR objemu měsíčně' },
-    etfFee: 'Akcie a ETF 0 % do 100 000 EUR/měs., nad limit 0,2 % (min. 10 EUR)',
+    etfFee: 'Akcie a ETF 0 % do 100 000 EUR/měs., nad limit 0,2 % (min. 10 EUR)',
     // Tabulka poplatků a provizí XTB CZ (xtb.com/cz/soubory/tabulkapoplatkuaprovizi20102026.pdf, ověřeno 22. 10. 2026),
-    // pozn. 1: 10 EUR měsíčně, jen když zároveň 365 dní neotevřete ani neuzavřete pozici A 90 dní nevložíte peníze.
-    // Výstupní převod cenných papírů: 25 EUR za ISIN (ostatní trhy), Španělsko 0,1 % (min. 100 EUR).
-    managementFee: '0 EUR (10 EUR měsíčně, jen když rok neobchodujete a 90 dní nevložíte peníze)',
-    prevodVen: '25 EUR za každý ISIN',
+    // pozn. 1: 10 EUR měsíčně, jen když zároveň 365 dní neotevřete ani neuzavřete pozici A 90 dní nevložíte peníze.
+    // Výstupní převod cenných papírů: 25 EUR za ISIN (ostatní trhy), Španělsko 0,1 % (min. 100 EUR).
+    managementFee: '0 EUR (10 EUR měsíčně, jen když rok neobchodujete a 90 dní nevložíte peníze)',
+    prevodVen: '25 EUR za každý ISIN',
     fxFee: '0,5 %',
     fractional: true,
     czSupport: true,
     czDividends: '35 %',
-    minDeposit: '0 EUR',
+    minDeposit: '0 EUR',
     platforms: ['xStation 5', 'Web', 'Android', 'iOS'],
     markets: ['EU', 'US', 'UK'],
     etfCount: '9 600+ akcií a ETF (EU, USA)',
@@ -116,7 +116,7 @@ export const brokers: Broker[] = [
       'Přes 9 600 akcií a ETF z evropských a amerických burz',
       'Česká zákaznická podpora (Po–Pá 8–18)',
       'Moderní obchodní platforma xStation 5 zdarma',
-      'Možnost XTB demo účtu s 200 000 Kč',
+      'Možnost XTB demo účtu s 200 000 Kč',
       'Frakční práva pro investice s malým kapitálem',
       'Rychlé vklady a výběry, většinou zdarma',
       'Transparentní broker kótovaný na varšavské burze',
@@ -135,15 +135,15 @@ export const brokers: Broker[] = [
     description: 'Český broker s lokální podporou a srážkou z českých dividend 15 %.',
     web: 'https://www.fio.cz/investice',
     // Ceník základních služeb (fio.cz/docs/cz/C_zaklad.pdf): účinnost 1. 7. 2026; převod IN z Xetry k jinému obchodníkovi
-    // 25 EUR za ISIN (část N), ověřeno 22. 10. 2026.
+    // 25 EUR za ISIN (část N), ověřeno 22. 10. 2026.
     cenik: { url: 'https://www.fio.cz/docs/cz/C_zaklad.pdf', nazev: 'Ceník základních služeb (PDF)', platnost: 'od 1. 7. 2026' },
-    prevodVen: '25 EUR za každý ISIN (fondy z Xetry)',
+    prevodVen: '25 EUR za každý ISIN (fondy z Xetry)',
     regulation: 'ČNB (CZ)',
-    protection: '100 000 EUR (hotovost, FPV), 90 %, max. 20 000 EUR (cenné papíry, GFOCP)',
-    // Garanční fond OCP: náhrada 90 % nevydaného majetku, nejvýš 20 000 EUR (gfo.cz, ověřeno 22. 10. 2026).
-    ochrana: { hotovost: '100 000 EUR (Fond pojištění vkladů)', cennePapiry: '90 % ztráty, max. 20 000 EUR (Garanční fond OCP)' },
-    // Ceník od 1. 7. 2026, část (E) XETRA (ověřeno 22. 10. 2026): 3,95 EUR do 1 400 EUR, 4,95 EUR do 3 000 EUR,
-    // nad 3 000 EUR „0,15 % z objemu, min. € 6,95“ (minimum platí až do přibližně 4 633 EUR – proto ho uvádíme i v poznámce).
+    protection: '100 000 EUR (hotovost, FPV), 90 %, max. 20 000 EUR (cenné papíry, GFOCP)',
+    // Garanční fond OCP: náhrada 90 % nevydaného majetku, nejvýš 20 000 EUR (gfo.cz, ověřeno 22. 10. 2026).
+    ochrana: { hotovost: '100 000 EUR (Fond pojištění vkladů)', cennePapiry: '90 % ztráty, max. 20 000 EUR (Garanční fond OCP)' },
+    // Ceník od 1. 7. 2026, část (E) XETRA (ověřeno 22. 10. 2026): 3,95 EUR do 1 400 EUR, 4,95 EUR do 3 000 EUR,
+    // nad 3 000 EUR „0,15 % z objemu, min. € 6,95“ (minimum platí až do přibližně 4 633 EUR – proto ho uvádíme i v poznámce).
     // Směna bez poplatku, náklad je v kurzu banky – výši spreadu neznáme → smena: null („—“).
     nakup: {
       pasma: [
@@ -155,13 +155,13 @@ export const brokers: Broker[] = [
       pozn: 'do 1 400 EUR; 4,95 EUR do 3 000 EUR, pak 0,15 % (min. 6,95 EUR)',
       smenaPozn: 'v kurzu banky, výši ceník neuvádí',
     },
-    etfFee: '3,95 EUR do 1 400 EUR, 4,95 EUR do 3 000 EUR, nad 0,15 % (min. 6,95 EUR) – Xetra; české ETF 0,29–0,35 %',
-    managementFee: '0 Kč',
+    etfFee: '3,95 EUR do 1 400 EUR, 4,95 EUR do 3 000 EUR, nad 0,15 % (min. 6,95 EUR) – Xetra; české ETF 0,29–0,35 %',
+    managementFee: '0 Kč',
     fxFee: 'Bez poplatku, náklad je v kurzu banky (spread)',
     fractional: false,
     czSupport: true,
     czDividends: '15 %',
-    minDeposit: '0 Kč',
+    minDeposit: '0 Kč',
     platforms: ['Web', 'Android', 'iOS'],
     markets: ['CZ', 'EU', 'US'],
     etfCount: '200+',
@@ -195,25 +195,25 @@ export const brokers: Broker[] = [
     // from Trading 212 Markets Ltd. to Trading 212 EU GmbH“ (článek 38272842804765) – úschova cenných papírů se přesouvá
     // pod německou entitu (BaFin 10109603). Kyperský ICF: náhrada „€20,000 or 90% of the covered Client's claim, whichever
     // is lower“ (trading212.com/legal-documentation/cy/common/Investor-Compensation-Fund_EN.pdf); EU GmbH: EdW 90 %,
-    // max. 20 000 EUR (článek 24338008071581). Která entita platí pro konkrétní účet, nejde z veřejných stránek
+    // max. 20 000 EUR (článek 24338008071581). Která entita platí pro konkrétní účet, nejde z veřejných stránek
     // jednoznačně určit → web píše „probíhá přesun, ověřte u brokera“ (ZAMERNA-ROZHODNUTI.md, kolo 8).
     regulation: 'CySEC (CY) pro CZ klienty, probíhá přesun pod BaFin (DE) – ověřte u brokera, FCA (UK)',
-    protection: '90 %, max. 20 000 EUR (ICF, Kypr; po přesunu EdW, DE)',
-    ochrana: { hotovost: '90 % ztráty, max. 20 000 EUR – společný limit s cennými papíry', cennePapiry: '90 % ztráty, max. 20 000 EUR (kyperský ICF; po přesunu pod Trading 212 EU GmbH německý EdW, také 90 %, max. 20 000 EUR)' },
+    protection: '90 %, max. 20 000 EUR (ICF, Kypr; po přesunu EdW, DE)',
+    ochrana: { hotovost: '90 % ztráty, max. 20 000 EUR – společný limit s cennými papíry', cennePapiry: '90 % ztráty, max. 20 000 EUR (kyperský ICF; po přesunu pod Trading 212 EU GmbH německý EdW, také 90 %, max. 20 000 EUR)' },
     // „What is a portfolio transfer?“ (článek 16105401083805): převod akcií a ETF k/od jiného brokera i u Trading 212
     // Markets Ltd., Trading 212 si neúčtuje nic; převádějí se jen celé kusy.
     prevodVen: 'zdarma (jen celé kusy, části podílu je nutné prodat)',
-    // 0 % provize; směna CZK→EUR 0,15 %. „O víkendu 0,5 %“ VYPUŠTĚNO 19. 10. 2026: oficiální zdroj se nepodařilo dohledat
+    // 0 % provize; směna CZK→EUR 0,15 %. „O víkendu 0,5 %“ VYPUŠTĚNO 19. 10. 2026: oficiální zdroj se nepodařilo dohledat
     // (trading212.com/multi-currency i /terms blokují stažení ochranou proti botům) a Wise (wise.com/gb/blog/trading-212-fx-fees,
-    // zdroje ověřeny 15. 7. 2026) uvádí, že se poplatek o víkendu nemění. 0,5 % platí u CFD účtu, ne u Invest.
+    // zdroje ověřeny 15. 7. 2026) uvádí, že se poplatek o víkendu nemění. 0,5 % platí u CFD účtu, ne u Invest.
     nakup: { pasma: [{ doEur: null, procento: 0, minEur: 0, pevneEur: 0 }], smena: { procento: 0.15, minUsd: 0 } },
     etfFee: '0 %',
-    managementFee: '0 EUR',
-    fxFee: '0,15 %',
+    managementFee: '0 EUR',
+    fxFee: '0,15 %',
     fractional: true,
     czSupport: false,
     czDividends: '—', // neověřeno, zda T212 české akcie vůbec nabízí (18. 10. 2026) → raději „—“
-    minDeposit: '1 EUR',
+    minDeposit: '1 EUR',
     platforms: ['Web', 'Android', 'iOS'],
     markets: ['EU', 'US', 'UK'],
     etfCount: '1 400+ ETF, 11 000+ akcií',
@@ -222,7 +222,7 @@ export const brokers: Broker[] = [
     specialFeatures: ['Pie charts investing', 'Commission-free', 'AutoInvest'],
     pros: [
       'Zcela bezplatné obchodování',
-      'Frakční investování od 1 EUR',
+      'Frakční investování od 1 EUR',
       'Intuitivní mobilní aplikace',
       'Automatizované investování (Pies)'
     ],
@@ -236,24 +236,24 @@ export const brokers: Broker[] = [
     id: 'ibkr',
     name: 'Interactive Brokers',
     logo: '/lovable-uploads/4465126c-b9d7-4fc5-b560-477d3425500d.png',
-    // Rok založení a počet účtů se v textech rozcházely (1977/1978, 1,5/2,7 mil.) → vypuštěno (revize 18. 10. 2026).
+    // Rok založení a počet účtů se v textech rozcházely (1977/1978, 1,5/2,7 mil.) → vypuštěno (revize 18. 10. 2026).
     description: 'Americký broker kótovaný na Nasdaq; české klienty obsluhuje irská entita. Profesionální řešení pro zkušené investory.',
     web: 'https://www.interactivebrokers.ie',
     cenik: { url: 'https://www.interactivebrokers.ie/en/pricing/commissions-stocks.php?region=europe', nazev: 'Commissions – Stocks, ETFs (Europe)' },
     regulation: 'CBI (IE) pro CZ klienty, SEC (US)',
-    protection: '90 % ztráty, max. 20 000 EUR (ICCL, IE); SIPC jen US entita', // interactivebrokers.ie/en/general/security-investor-protection.php, ověřeno 18. 10. 2026
-    ochrana: { hotovost: '90 % ztráty, max. 20 000 EUR – společný limit s cennými papíry', cennePapiry: '90 % ztráty, max. 20 000 EUR (irský ICCL); SIPC jen US entita' },
+    protection: '90 % ztráty, max. 20 000 EUR (ICCL, IE); SIPC jen US entita', // interactivebrokers.ie/en/general/security-investor-protection.php, ověřeno 18. 10. 2026
+    ochrana: { hotovost: '90 % ztráty, max. 20 000 EUR – společný limit s cennými papíry', cennePapiry: '90 % ztráty, max. 20 000 EUR (irský ICCL); SIPC jen US entita' },
     // Ověřeno 22. 10. 2026 na interactivebrokers.ie:
-    //  - commissions-stocks-europe (Germany): Tiered 0,05 % z objemu, min. 1,25 EUR, max. 29 EUR za pokyn + poplatky
-    //    třetích stran; Fixed (SmartRouting) 0,05 %, min. 3 EUR, poplatky třetích stran v ceně. Spodní hranice = Tiered.
+    //  - commissions-stocks-europe (Germany): Tiered 0,05 % z objemu, min. 1,25 EUR, max. 29 EUR za pokyn + poplatky
+    //    třetích stran; Fixed (SmartRouting) 0,05 %, min. 3 EUR, poplatky třetích stran v ceně. Spodní hranice = Tiered.
     //    (LSE Tiered min. 1 GBP – počítáme nákup v EUR na Xetře.)
-    //  - accounts/fees/IBIS-StkFees.php (Xetra): vypořádání 0,02 EUR + 0,0008 % z objemu a regulační poplatek 0,01 EUR
-    //    za obchod → započítáno (tretiStrany). Poplatek burzy u ETF „Retail“ 0,004 % (min. 0,50 EUR), ale „waived for
+    //  - accounts/fees/IBIS-StkFees.php (Xetra): vypořádání 0,02 EUR + 0,0008 % z objemu a regulační poplatek 0,01 EUR
+    //    za obchod → započítáno (tretiStrany). Poplatek burzy u ETF „Retail“ 0,004 % (min. 0,50 EUR), ale „waived for
     //    Retail Orders executed on Xetra when Xetra is selected according to Best Execution Policy“ → může být 0, proto
     //    ho nezapočítáváme a součet je „od“ (plusBurza).
-    //  - commissions-spot-currencies: ruční směna 0,20 bp = 0,002 %, min. 2 USD; automatická konverze při nákupu bez
+    //  - commissions-spot-currencies: ruční směna 0,20 bp = 0,002 %, min. 2 USD; automatická konverze při nákupu bez
     //    provize, IB „typically add or subtract (at its discretion) 0.03%“ v kurzu, bez minima. Dřív web počítal jen
-    //    ruční směnu → „od 74 Kč“ za 2 000 Kč nebyla spodní hranice (audit 22. 10. 2026, V13). Teď levnější z obou.
+    //    ruční směnu → „od 74 Kč“ za 2 000 Kč nebyla spodní hranice (audit 22. 10. 2026, V13). Teď levnější z obou.
     nakup: {
       pasma: [{ doEur: null, procento: 0.05, minEur: 1.25, pevneEur: 0, maxEur: 29 }],
       tretiStrany: { pevneEur: 0.03, procento: 0.0008 },
@@ -263,16 +263,16 @@ export const brokers: Broker[] = [
       pozn: '+ vypořádání; poplatek burzy jen někdy (plán Tiered)',
       smenaPozn: 'ruční směna se vyplatí u velkých částek',
     },
-    etfFee: 'Xetra: 0,05 % (min. 1,25 EUR) + vypořádání a poplatky burzy (plán Tiered), v plánu Fixed min. 3 EUR',
-    managementFee: '0 EUR',
-    fxFee: '0,03 % při automatické směně, ručně 0,002 % (min. 2 USD za směnu)',
+    etfFee: 'Xetra: 0,05 % (min. 1,25 EUR) + vypořádání a poplatky burzy (plán Tiered), v plánu Fixed min. 3 EUR',
+    managementFee: '0 EUR',
+    fxFee: '0,03 % při automatické směně, ručně 0,002 % (min. 2 USD za směnu)',
     fractional: true,
     czSupport: false,
     czDividends: '35 %',
-    minDeposit: '0 USD',
+    minDeposit: '0 USD',
     platforms: ['TWS', 'Web', 'Android', 'iOS', 'Desktop'],
     // „175+ trhů“: interactivebrokers.com/en/trading/international-lp.php („more than 175 markets worldwide“, ověřeno 18. 10. 2026).
-    // Dřív tu bylo „86 burz“ a „14 000+ akcií a ETF“, v recenzi „150+ burz“ a „150 mil. instrumentů“ → jedno číslo.
+    // Dřív tu bylo „86 burz“ a „14 000+ akcií a ETF“, v recenzi „150+ burz“ a „150 mil. instrumentů“ → jedno číslo.
     markets: ['Global – 175+ trhů'],
     etfCount: 'Akcie a ETF na 175+ trzích',
     languages: ['angličtina', 'němčina', 'francouzština'],
@@ -300,15 +300,15 @@ export const brokers: Broker[] = [
     web: 'https://www.portu.cz',
     cenik: { url: 'https://www.portu.cz/smluvni-dokumentace', nazev: 'Sazebník služeb Portu', platnost: 'od 1. 9. 2026' },
     regulation: 'ČNB (CZ)',
-    protection: '90 %, max. 20 000 EUR (Garanční fond OCP)',
-    // Garanční fond OCP 90 %, max. 20 000 EUR – Portu „Informace o garančním fondu obchodníků s cennými papíry“ (ověřeno 22. 10. 2026).
-    ochrana: { hotovost: '90 % ztráty, max. 20 000 EUR – společný limit s cennými papíry', cennePapiry: '90 % ztráty, max. 20 000 EUR (Garanční fond OCP)' },
+    protection: '90 %, max. 20 000 EUR (Garanční fond OCP)',
+    // Garanční fond OCP 90 %, max. 20 000 EUR – Portu „Informace o garančním fondu obchodníků s cennými papíry“ (ověřeno 22. 10. 2026).
+    ochrana: { hotovost: '90 % ztráty, max. 20 000 EUR – společný limit s cennými papíry', cennePapiry: '90 % ztráty, max. 20 000 EUR (Garanční fond OCP)' },
     etfFee: '0,24–1 % ročně (dle částky)',
     // Ověřeno 22. 10. 2026 (Sazebník od 1. 9. 2026): rozsah platí pro Klasický účet; Účet Portu <26 má sazby poloviční
-    // (0,50–0,20 %), Dětský 0,25 %, Důchodový 0,30 %. Řetězec „ (dle objemu a fixace)“ odřezává brokerUI → neměnit.
+    // (0,50–0,20 %), Dětský 0,25 %, Důchodový 0,30 %. Řetězec „ (dle objemu a fixace)“ odřezává brokerUI → neměnit.
     managementFee: '0,24–1 % ročně (dle objemu a fixace)',
     // Sazebník služeb Portu, účinnost od 1. 9. 2026 (portu.cz/smluvni-dokumentace → „Sazebník služeb Portu“, ověřeno
-    // 22. 10. 2026): Klasický účet 1,00 % do 0,5 mil. Kč, 0,80 % 0,5–1 mil., 0,60 % 1–5 mil., 0,40 % nad 5 mil.; sazba platí
+    // 22. 10. 2026): Klasický účet 1,00 % do 0,5 mil. Kč, 0,80 % 0,5–1 mil., 0,60 % 1–5 mil., 0,40 % nad 5 mil.; sazba platí
     // na CELÝ majetek. Sleva za fixaci (Pravidla programu Slevy pro dlouhodobé investory): 5 let 20 %, 7 let 25 %,
     // 10 let 30 %, 15 let 40 % → minimum 0,4 × 0,6 = 0,24 %. „Konverze měn bez marže – V ceně“.
     roboSazby: [{ doKc: 500_000, procento: 1 }, { doKc: 1_000_000, procento: 0.8 }, { doKc: 5_000_000, procento: 0.6 }, { doKc: null, procento: 0.4 }],
@@ -317,7 +317,7 @@ export const brokers: Broker[] = [
     fractional: true,
     czSupport: true,
     czDividends: '15 %',
-    minDeposit: '500 Kč',
+    minDeposit: '500 Kč',
     platforms: ['Web', 'Android', 'iOS'],
     markets: ['ETF', 'Akcie', 'Krypto', 'české akcie'],
     etfCount: 'ETF portfolia, jednotlivé akcie, krypto',
@@ -327,7 +327,7 @@ export const brokers: Broker[] = [
     pros: [
       'Velmi uživatelský přístup',
       'Roční poplatek 0,24–1 % z hodnoty',
-      'Nízký minimální vklad (500 Kč)',
+      'Nízký minimální vklad (500 Kč)',
       'Automatická správa portfolia',
       'Flexibilní investování'
     ],
@@ -364,7 +364,7 @@ export interface NakladNakupu {
   celkemKc: number | null;
   /** K provizi se ještě připočítávají poplatky burzy (neznámá výše). */
   plusBurza: boolean;
-  /** Směna je levnější automaticky při nákupu (IBKR +0,03 % v kurzu, bez minima) než ručně (0,002 %, min. 2 USD). */
+  /** Směna je levnější automaticky při nákupu (IBKR +0,03 % v kurzu, bez minima) než ručně (0,002 %, min. 2 USD). */
   smenaAuto: boolean;
 }
 
@@ -396,8 +396,8 @@ export function nakladNakupu(b: Broker, castkaKc: number, k: Kurzy): NakladNakup
 
 
 /* ---------- Příklad nákupu: zaokrouhlené části a součet = součet ZOBRAZENÝCH částí ----------
-   Kolo 8 (22. 10. 2026): IBKR ukazoval „od 74 Kč“ a v poznámce „30 Kč + 43 Kč“ (= 73) – součet se zaokrouhloval
-   z nezaokrouhlených částí. Teď: pod 10 Kč na desetiny, jinak na celé koruny, a celkem = součet zaokrouhlených částí.
+   Kolo 8 (22. 10. 2026): IBKR ukazoval „od 74 Kč“ a v poznámce „30 Kč + 43 Kč“ (= 73) – součet se zaokrouhloval
+   z nezaokrouhlených částí. Teď: pod 10 Kč na desetiny, jinak na celé koruny, a celkem = součet zaokrouhlených částí.
    Hlídá scripts/check-fund-data.mjs (blok kolo8 obsah – součet nákladů brokerů). */
 export function castiPrikladu(n: NakladNakupu): { provize: number; smena: number | null; celkem: number | null } {
   const surovy = n.provizeKc + (n.smenaKc ?? 0);
@@ -407,14 +407,14 @@ export function castiPrikladu(n: NakladNakupu): { provize: number; smena: number
   return { provize, smena, celkem: smena == null ? null : Math.round((provize + smena) * 10) / 10 };
 }
 
-/* ---------- Příklad nákupu jako text – JEDNO znění pro recenze (2 000 Kč) i srovnávací tabulku (5 000 Kč) ----------
+/* ---------- Příklad nákupu jako text – JEDNO znění pro recenze (2 000 Kč) i srovnávací tabulku (5 000 Kč) ----------
    3.6 (listopad 2026): tabulka /srovnani-brokeru měla jen poplatek v EUR a směnu v %, kolik nákup stojí v korunách
-   bylo jen na /kde-koupit. Řádek „Nákup za 5 000 Kč“ počítá stejný model (nakladNakupu + castiPrikladu) jako recenze.
+   bylo jen na /kde-koupit. Řádek „Nákup za 5 000 Kč“ počítá stejný model (nakladNakupu + castiPrikladu) jako recenze.
    „od“ = část nákladu neznáme (Fio směna v kurzu banky, IBKR případný poplatek burzy). Bez kurzu ČNB „—“ (pravidlo č. 1).
    Hlídá scripts/check-fund-data.mjs (audit naklady – nezávislý vzorec z ceníků, kolo8 obsah – součet částí). */
 const kcPrikladu = (v: number) =>
   `${v < 10 ? v.toLocaleString('cs-CZ', { maximumFractionDigits: 1 }) : Math.round(v).toLocaleString('cs-CZ')}${nbsp}Kč`;
-// Kladný podíl pod 0,005 % by se zaokrouhlil na „0 %“ → „< 0,01 %“ (audit nákladů 22. 10. 2026, N18).
+// Kladný podíl pod 0,005 % by se zaokrouhlil na „0 %“ → „< 0,01 %“ (audit nákladů 22. 10. 2026, N18).
 const procPrikladu = (v: number) => (v > 0 && v < 0.005
   ? `<${nbsp}0,01${nbsp}%`
   : `${v.toLocaleString('cs-CZ', { maximumFractionDigits: v < 1 ? 2 : 1 })}${nbsp}%`);
@@ -451,7 +451,7 @@ const cislo = (v: number) => v.toLocaleString('cs-CZ', { maximumFractionDigits: 
 /** Burza, pro kterou platí poplatek za nákup: Xetra, u DEGIRO ETF Selection Tradegate (Přehled poplatků, str. 4). */
 export const burzaNakupu = (b: Broker) => b.nakup?.burzaNakupu ?? 'Xetra';
 
-/** „0 EUR“, „1 EUR“, „0,05 %, min. 1,25 EUR“, „od 3,95 EUR“; null = broker nemá ceník nákupu (robo-poradce). */
+/** „0 EUR“, „1 EUR“, „0,05 %, min. 1,25 EUR“, „od 3,95 EUR“; null = broker nemá ceník nákupu (robo-poradce). */
 export function popisPoplatku(b: Broker): string | null {
   const c = b.nakup;
   if (!c) return null;
@@ -461,32 +461,32 @@ export function popisPoplatku(b: Broker): string | null {
   return `${cislo(p[0].pevneEur)}${nbsp}EUR`;
 }
 
-/** Směna CZK→EUR: „0 %“, „0,5 %“, „0,002 %, min. 2 USD“; „—“ = výši neznáme (Fio: náklad je v kurzu banky). */
-export function popisSmeny(b: Broker): string | null { // IBKR: „0,03 % automaticky; ručně 0,002 %, min. 2 USD“
+/** Směna CZK→EUR: „0 %“, „0,5 %“, „0,002 %, min. 2 USD“; „—“ = výši neznáme (Fio: náklad je v kurzu banky). */
+export function popisSmeny(b: Broker): string | null { // IBKR: „0,03 % automaticky; ručně 0,002 %, min. 2 USD“
   const c = b.nakup;
   if (!c) return null;
   if (c.smena == null) return '—';
   const z = `${cislo(c.smena.procento)}${nbsp}%`;
   const rucne = c.smena.minUsd > 0 ? `${z}, min.${nbsp}${cislo(c.smena.minUsd)}${nbsp}USD` : z;
-  // IBKR (audit 22. 10. 2026): automatická směna při nákupu 0,03 % bez minima, nebo ruční 0,002 %, min. 2 USD.
+  // IBKR (audit 22. 10. 2026): automatická směna při nákupu 0,03 % bez minima, nebo ruční 0,002 %, min. 2 USD.
   // Automatická první – kontrola kolo6 (check-fund-data) bere první procento jako spodní hranici.
   return c.smena.autoProcento != null ? `${cislo(c.smena.autoProcento)}${nbsp}% automaticky; ručně ${rucne}` : rucne;
 }
 
-/** Min. vklad jednotně: „bez minima“ místo „0 EUR / 0 Kč / 0 USD“. */
+/** Min. vklad jednotně: „bez minima“ místo „0 EUR / 0 Kč / 0 USD“. */
 export const popisMinVkladu = (b: Broker) => (/^0\s/.test(b.minDeposit) ? 'bez minima' : b.minDeposit.replace(' ', nbsp));
 
 /** Kryje garanční systém hotovost i cenné papíry jedním společným limitem? (na rozdíl od pojištění vkladů u banky) */
 export const spolecnyLimit = (b: Broker) => !!b.ochrana?.hotovost.includes('společný limit');
 
-/** „90 % ztráty, max. 20 000 EUR (irský ICCL); SIPC jen US entita“ → hodnota + poznámka (jednotky jednotně v EUR). */
+/** „90 % ztráty, max. 20 000 EUR (irský ICCL); SIPC jen US entita“ → hodnota + poznámka (jednotky jednotně v EUR). */
 export function rozdelOchranu(t: string | undefined): { v: string; pozn?: string } {
   if (!t) return { v: '—' };
   const v = t.split(' – ')[0].split(' (')[0];
   const pozn = t.slice(v.length).replace(/[()]/g, '').replace(/^\s*–\s*/, '').trim();
   return { v: nezlomit(v), pozn: pozn || undefined };
 }
-/** Čísla a jednotky se nelámou („20 000 EUR“ nikdy „20 / 000 EUR“). */
+/** Čísla a jednotky se nelámou („20 000 EUR“ nikdy „20 / 000 EUR“). */
 export const nezlomit = (t: string) => t.replace(/(\d) (?=\d{3}\b)/g, '$1 ').replace(/(\d) (EUR|USD|Kč|%)/g, '$1 $2');
 /** Ochrana hotovosti; u společného limitu poznámka „společný limit pro hotovost i cenné papíry“. */
 export function ochranaHotovosti(b: Broker) {
@@ -494,7 +494,7 @@ export function ochranaHotovosti(b: Broker) {
   return spolecnyLimit(b) ? { v: r.v, pozn: 'společný limit pro hotovost i cenné papíry' } : r;
 }
 /** Cenné papíry při krachu brokera: vedené odděleně → VRACEJÍ SE; garanční systém jen nahrazuje, co by chybělo.
- *  Dřív „Cenné papíry při krachu: 20 100 EUR“ – četlo se jako „chráněné jen do 20 100 EUR“ (revize kola 5, 19. 10. 2026). */
+ *  Dřív „Cenné papíry při krachu: 20 100 EUR“ – četlo se jako „chráněné jen do 20 100 EUR“ (revize kola 5, 19. 10. 2026). */
 export function ochranaPapiru(b: Broker): { v: string; pozn?: string } {
   const r = rozdelOchranu(b.ochrana?.cennePapiry);
   if (r.v === '—') return r;
@@ -504,9 +504,9 @@ export function ochranaPapiru(b: Broker): { v: string; pozn?: string } {
 /* ---------- Roční náklad (12 nákupů) – JEDNOTNĚ s texty u brokerů ----------
    Revize kola 4: IBKR text říká „směnu stačí udělat jednou“, ale roční součet počítal směnu 12× → u vícměnového
    účtu (smenaNajednou) se počítá JEDNA směna celé roční částky. DEGIRO: ETF Selection bez poplatku za burzu,
-   ostatní ETF 3 EUR za nákup + až 2,5 EUR ročně za burzu (ověřeno v Přehledu poplatků, viz ZAMERNA-ROZHODNUTI.md).
-   Audit 22. 10. 2026: IBKR směna = levnější ze dvou cest – automatická u každého nákupu (0,03 %, bez minima), nebo
-   jedna ruční směna celé roční částky (0,002 %, min. 2 USD). DEGIRO: + až 2,5 EUR ročně za připojení k CNX. */
+   ostatní ETF 3 EUR za nákup + až 2,5 EUR ročně za burzu (ověřeno v Přehledu poplatků, viz ZAMERNA-ROZHODNUTI.md).
+   Audit 22. 10. 2026: IBKR směna = levnější ze dvou cest – automatická u každého nákupu (0,03 %, bez minima), nebo
+   jedna ruční směna celé roční částky (0,002 %, min. 2 USD). DEGIRO: + až 2,5 EUR ročně za připojení k CNX. */
 export interface NakladRocne {
   /** Součet za rok; null = některou složku neznáme (Fio směna). */
   celkemKc: number | null;
@@ -514,7 +514,7 @@ export interface NakladRocne {
   provizeKc: number;
   /** Směna jednou ručně za celý rok (vícměnový účet) – vyšlo levněji než automatická u každého nákupu. */
   smenaJednou: boolean;
-  /** Směna automaticky při každém nákupu (IBKR 0,03 % bez minima) – vyšlo levněji než jedna ruční směna. */
+  /** Směna automaticky při každém nákupu (IBKR 0,03 % bez minima) – vyšlo levněji než jedna ruční směna. */
   smenaAuto: boolean;
   /** ETF mimo zvýhodněný výběr (DEGIRO): součet za rok bez poplatku za burzu + jeho strop. */
   ostatni?: { celkemKc: number; burzaMaxKc: number };
@@ -557,10 +557,10 @@ function vitezPro(a: number, k: Kurzy): Broker | null {
 }
 
 /** Nejlevnější nákup podle částky (úseky „do X Kč broker A, od Y Kč broker B“) – pro hero /kde-koupit.
- *  Úseky najde krok 100 Kč, HRANICE se pak dopočítají půlením intervalu na stejných vzorcích (nakladNakupu) na celé
+ *  Úseky najde krok 100 Kč, HRANICE se pak dopočítají půlením intervalu na stejných vzorcích (nakladNakupu) na celé
  *  koruny: `odKc` = první celá koruna, kde vítězí nový broker, `doKc` předchozího úseku = o korunu méně.
- *  Audit 22. 10. 2026 (S14): hero tvrdil „nad 16 100 Kč DEGIRO“, kalkulačka pro 16 150 Kč ukázala Trading 212 –
- *  skutečná hranice je 1 EUR / 0,15 % = 16 177 Kč (kurz 24,265). Hlídá check-fund-data.mjs (blok „audit naklady“). */
+ *  Audit 22. 10. 2026 (S14): hero tvrdil „nad 16 100 Kč DEGIRO“, kalkulačka pro 16 150 Kč ukázala Trading 212 –
+ *  skutečná hranice je 1 EUR / 0,15 % = 16 177 Kč (kurz 24,265). Hlídá check-fund-data.mjs (blok „audit naklady“). */
 export function nejlevnejsiPodleCastky(k: Kurzy, odKc = 100, doKc = 1_000_000, krok = 100): { b: Broker | null; odKc: number; doKc: number }[] {
   const useky: { b: Broker | null; odKc: number; doKc: number }[] = [];
   for (let a = odKc; a <= doKc; a += krok) {
@@ -595,7 +595,7 @@ export function popisRegulace(b: Broker): { v: string; pozn?: string } {
   return { v: nezlomit(v), pozn: pozn || undefined };
 }
 
-/** Vedení účtu jednotně: „zdarma“ (dřív „0 Kč“ u Fio a „0 EUR“ u ostatních) + podmínka jako poznámka. */
+/** Vedení účtu jednotně: „zdarma“ (dřív „0 Kč“ u Fio a „0 EUR“ u ostatních) + podmínka jako poznámka. */
 export function popisVedeniUctu(b: Broker): { v: string; pozn?: string } {
   const t = b.managementFee;
   if (!/^0\s/.test(t)) return { v: nezlomit(t) };
@@ -609,7 +609,7 @@ export function popisPodpory(b: Broker): { v: string; pozn?: string } {
   return { v: 'Ne', pozn: b.languages.includes('čeština') ? 'web česky, podpora jen anglicky' : 'jen anglicky' };
 }
 
-/** Daň z českých dividend jednotně: „35 %“ + poznámka „možnost vratky 20 %“; „—“ = neověřeno. */
+/** Daň z českých dividend jednotně: „35 %“ + poznámka „možnost vratky 20 %“; „—“ = neověřeno. */
 export function popisDaneDividend(b: Broker): { v: string; pozn?: string } {
   const t = b.czDividends;
   if (t === '—') return { v: '—', pozn: 'neověřeno' };

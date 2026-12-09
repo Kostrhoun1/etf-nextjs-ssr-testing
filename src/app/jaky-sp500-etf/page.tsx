@@ -44,14 +44,14 @@ const DVOJICE = ['cspx-vs-vuaa', 'cspx-vs-spyl', 'cspx-vs-vusa', 'vusa-vs-vuaa',
 
 /* Kolo 5 (19. 10. 2026, pravidlo č. 1): velikost, poplatek, typ výplaty, replikace a výnos se NAČÍTAJÍ z DB
    (dřív natvrdo zastaralé velikosti fondů a výnos za 5 let pod hlavičkou „Aktualizováno“ s dnešním datem).
-   Poplatky zmíněné v textu (SPDR 0,03 %, Invesco 0,05 %, iShares/Vanguard 0,07 %) hlídá kontrola proti DB.
+   Poplatky zmíněné v textu (SPDR 0,03 %, Invesco 0,05 %, iShares/Vanguard 0,07 %) hlídá kontrola proti DB.
    Natvrdo zůstávají jen tickery (pro čtení), název a poznámka. Fond se zastaralými daty (CERSTVOST_DNI) = „—“.
    Kontrola: scripts/check-fund-data.mjs (blok kolo5 B) – stránka nesmí mít natvrdo velikost ani výnos.
    Jen fondy na ČISTÝ S&P 500 (market-cap), bez sektorových/equal-weight variant. */
 type Fund = { isin: string; tickers: string; name: string; note: string };
 const FUNDS: Fund[] = [
   { isin: 'IE00B5BMR087', tickers: 'CSPX / SXR8', name: 'iShares Core S&P 500', note: 'Největší fond na S&P 500 (nejvíc spravovaného majetku)' },
-  { isin: 'IE00BFMXXD54', tickers: 'VUAA', name: 'Vanguard S&P 500', note: 'Vanguard, akumulační, TER 0,07 %' },
+  { isin: 'IE00BFMXXD54', tickers: 'VUAA', name: 'Vanguard S&P 500', note: 'Vanguard, akumulační, TER 0,07 %' },
   { isin: 'IE000XZSV718', tickers: 'SPYL', name: 'SPDR S&P 500', note: 'Nejnižší TER; cena jednoho podílu v desítkách eur' },
   // Xetra P500 (EUR), LSE SPXS (USD) – ověřeno 19. 10. 2026 (dřív chybně „SPXP“).
   { isin: 'IE00B3YCGJ38', tickers: 'P500 / SPXS', name: 'Invesco S&P 500', note: 'Swap – historicky mírně lepší tracking' },
@@ -117,19 +117,19 @@ export default async function JakySp500Etf() {
   const faqs = [
     {
       q: 'Který S&P 500 ETF je nejlepší?',
-      a: 'Neexistuje jeden „nejlepší“ – všechny sledují stejný index, takže výnosy jsou prakticky totožné. Největší je iShares CSPX/SXR8 (nejvíc spravovaného majetku). Nejnižší poplatek má SPDR (SPYL/SPY5, TER 0,03 %). Kdo chce dividendy v hotovosti, volí distribuční (VUSA, IUSA).',
+      a: 'Neexistuje jeden „nejlepší“ – všechny sledují stejný index, takže výnosy jsou prakticky totožné. Největší je iShares CSPX/SXR8 (nejvíc spravovaného majetku). Nejnižší poplatek má SPDR (SPYL/SPY5, TER 0,03 %). Kdo chce dividendy v hotovosti, volí distribuční (VUSA, IUSA).',
     },
     {
       q: 'Jaký je rozdíl mezi CSPX a VUAA?',
-      a: `Oba jsou akumulační S&P 500 ETF s TER 0,07 %, fyzickou replikací a irským domicilem – v podstatě zaměnitelné. CSPX (iShares) je mnohem větší (${cspx.aum != null && vuaa.aum != null ? `${velikostFondu(cspx.aum)} vs ${velikostFondu(vuaa.aum)}${dateStr ? ` k ${dateStr}` : ''}` : 'několikanásobně'}), takže má lepší likviditu a o chlup lepší tracking. U brokera, který neprodává zlomky podílu, rozhoduje při malých nákupech i cena jednoho podílu – ze sledovaných fondů je nejnižší u SPYL (desítky eur), CSPX/SXR8 stojí stovky eur.`,
+      a: `Oba jsou akumulační S&P 500 ETF s TER 0,07 %, fyzickou replikací a irským domicilem – v podstatě zaměnitelné. CSPX (iShares) je mnohem větší (${cspx.aum != null && vuaa.aum != null ? `${velikostFondu(cspx.aum)} vs ${velikostFondu(vuaa.aum)}${dateStr ? ` k ${dateStr}` : ''}` : 'několikanásobně'}), takže má lepší likviditu a o chlup lepší tracking. U brokera, který neprodává zlomky podílu, rozhoduje při malých nákupech i cena jednoho podílu – ze sledovaných fondů je nejnižší u SPYL (desítky eur), CSPX/SXR8 stojí stovky eur.`,
     },
     {
       q: 'Akumulační, nebo distribuční S&P 500 ETF?',
-      a: 'Pro dlouhodobé zhodnocení je pro české investory obvykle jednodušší akumulační (CSPX, VUAA, SPYL): dividendy reinvestuje uvnitř fondu, nedaníte je každý rok a celý výnos se schová pod tříletý časový test. Distribuční (VUSA, IUSA, SPY5) vyplácí dividendy v hotovosti, které se daní 15 %.',
+      a: 'Pro dlouhodobé zhodnocení je pro české investory obvykle jednodušší akumulační (CSPX, VUAA, SPYL): dividendy reinvestuje uvnitř fondu, nedaníte je každý rok a celý výnos se schová pod tříletý časový test. Distribuční (VUSA, IUSA, SPY5) vyplácí dividendy v hotovosti, které se daní 15 %.',
     },
     {
       q: 'Proč je SPDR (SPYL) levnější, ale ne vždy výhodnější?',
-      a: 'SPDR má nejnižší TER (0,03 % vs 0,07 % u iShares/Vanguard); menší fond ale může mít širší rozpětí nákup/prodej (spread). Spread zaplatíte jednou při každém nákupu a prodeji (jako procento z obchodu), TER každý rok. Při krátkém držení nebo velmi častém obchodování proto může širší spread rozdíl v TER převážit, při dlouhodobém držení rozhoduje spíš TER.',
+      a: 'SPDR má nejnižší TER (0,03 % vs 0,07 % u iShares/Vanguard); menší fond ale může mít širší rozpětí nákup/prodej (spread). Spread zaplatíte jednou při každém nákupu a prodeji (jako procento z obchodu), TER každý rok. Při krátkém držení nebo velmi častém obchodování proto může širší spread rozdíl v TER převážit, při dlouhodobém držení rozhoduje spíš TER.',
     },
     {
       q: 'Fyzická, nebo syntetická replikace?',
@@ -326,8 +326,8 @@ export default async function JakySp500Etf() {
           <SectionHead title="Čím se fondy liší (rychlé vodítko)" desc="Fakta podle toho, co je pro vás důležité – ne doporučení." />
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {([
-              [Trophy, 'Největší fond', 'CSPX / SXR8 (iShares) – nejvíc spravovaného majetku, akumulační, TER 0,07 %.'],
-              [Percent, 'Nejnižší poplatek', 'SPYL / SPY5 (SPDR), TER 0,03 %. Spread se platí při každém obchodu – u krátkého držení ho porovnejte.'],
+              [Trophy, 'Největší fond', 'CSPX / SXR8 (iShares) – nejvíc spravovaného majetku, akumulační, TER 0,07 %.'],
+              [Percent, 'Nejnižší poplatek', 'SPYL / SPY5 (SPDR), TER 0,03 %. Spread se platí při každém obchodu – u krátkého držení ho porovnejte.'],
               [PiggyBank, 'Chci dividendy v hotovosti', 'VUSA nebo IUSA (distribuční) – vyplácí čtvrtletně.'],
               [Coins, 'Malé nákupy bez zlomků podílu', 'Rozhoduje cena jednoho podílu: SPYL stojí desítky eur, CSPX / SXR8 stovky eur.'],
             ] as [typeof Trophy, string, string][]).map(([Icon, t, d]) => (
@@ -345,8 +345,8 @@ export default async function JakySp500Etf() {
           <SectionHead title="Čtyři věci, které rozhodují" desc="Výnos ne (ten je stejný). Tohle ano." />
           <div className="space-y-3">
             {([
-              [Percent, 'Poplatek (TER)', 'Rozpětí je 0,03–0,07 % ročně. Rozdíl je malý, ale za desítky let se sečte. Při dlouhém držení má nejnižší TER (SPDR) navrch; spread se platí jen při nákupu a prodeji.'],
-              [PiggyBank, 'Akumulace vs. distribuce', 'Akumulační reinvestuje dividendy uvnitř (daňově jednodušší pro dlouhodobé zhodnocení). Distribuční vyplácí hotovost, která se daní 15 %. Viz náš průvodce daněmi.'],
+              [Percent, 'Poplatek (TER)', 'Rozpětí je 0,03–0,07 % ročně. Rozdíl je malý, ale za desítky let se sečte. Při dlouhém držení má nejnižší TER (SPDR) navrch; spread se platí jen při nákupu a prodeji.'],
+              [PiggyBank, 'Akumulace vs. distribuce', 'Akumulační reinvestuje dividendy uvnitř (daňově jednodušší pro dlouhodobé zhodnocení). Distribuční vyplácí hotovost, která se daní 15 %. Viz náš průvodce daněmi.'],
               [Layers, 'Replikace', 'Fyzická drží reálné akcie (transparentní). Syntetická (swap) mívá o chlup lepší tracking díky daňové mechanice US dividend, nese ale malé riziko protistrany.'],
               [Scale, 'Likvidita a spread', 'Větší fond = užší rozpětí nákup/prodej = levnější obchod. CSPX je zdaleka největší; drobný spread ušetříte hlavně u větších nebo jednorázových nákupů.'],
             ] as [typeof Percent, string, string][]).map(([Icon, t, d]) => (

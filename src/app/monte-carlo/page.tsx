@@ -37,7 +37,7 @@ export default async function MonteCarloPreview() {
     },
     {
       q: 'Co znamená percentil a pásmo?',
-      a: 'Percentil udává, jaký podíl scénářů skončil pod danou hodnotou. 5. percentil je pesimistický scénář – jen 5 % simulací dopadlo hůře. Medián (50. percentil) je prostřední výsledek: polovina scénářů skončila výš, polovina níž. 95. percentil je optimistický scénář, který překonalo jen 5 % simulací. Pásmo mezi nimi ukazuje, jak velká je nejistota – čím širší, tím méně jisté.',
+      a: 'Percentil udává, jaký podíl scénářů skončil pod danou hodnotou. 5. percentil je pesimistický scénář – jen 5 % simulací dopadlo hůře. Medián (50. percentil) je prostřední výsledek: polovina scénářů skončila výš, polovina níž. 95. percentil je optimistický scénář, který překonalo jen 5 % simulací. Pásmo mezi nimi ukazuje, jak velká je nejistota – čím širší, tím méně jisté.',
     },
     {
       q: 'Proč se výsledek zobrazuje jako rozsah, a ne jako jedno číslo?',
@@ -161,13 +161,13 @@ export default async function MonteCarloPreview() {
           <div className="rounded-lg border border-slate-200 bg-white p-5 md:p-6">
             <p className="text-sm text-slate-600 leading-relaxed">
               Klasická kalkulačka počítá s jedním pevným výnosem a dá vám jedno číslo. Jenže trh
-              nikdy neroste rovnoměrně – jednou přidá 25 %, jindy o 30 % spadne. Monte Carlo
+              nikdy neroste rovnoměrně – jednou přidá 25 %, jindy o 30 % spadne. Monte Carlo
               tuto <strong className="text-slate-900">kolísavost</strong> bere vážně: vygeneruje
               mnoho náhodných cest a ukáže, jak různě může stejné zadání dopadnout.
             </p>
             <div className="mt-4 rounded-lg bg-teal-50 border border-teal-200 px-4 py-3 text-sm text-teal-900 flex items-center gap-2.5">
               <Info className="w-4 h-4 text-teal-700 shrink-0" />
-              <span>Výsledkem není předpověď, ale <strong>pravděpodobnost</strong> – například „v 70 % scénářů portfolio dosáhne cíle“.</span>
+              <span>Výsledkem není předpověď, ale <strong>pravděpodobnost</strong> – například „v 70 % scénářů portfolio dosáhne cíle“.</span>
             </div>
           </div>
         </section>
@@ -186,7 +186,7 @@ export default async function MonteCarloPreview() {
                   </>
                 )],
                 [Dices, 'Náhodné měsíční výnosy', 'Pro každý měsíc se vylosuje výnos podle statistiky aktiv. Připočte se váš vklad a hodnota portfolia se přepočítá.'],
-                [BarChart3, 'Percentily ze scénářů', 'Po stovkách scénářů se z výsledků spočítají pásma: pesimistické (5 %), medián (50 %) a optimistické (95 %).'],
+                [BarChart3, 'Percentily ze scénářů', 'Po stovkách scénářů se z výsledků spočítají pásma: pesimistické (5 %), medián (50 %) a optimistické (95 %).'],
               ] as [typeof Database, string, ReactNode][]).map(([Icon, t, d]) => (
                 <div key={t} className="rounded-lg bg-slate-50 p-4">
                   <span className="flex items-center justify-center w-9 h-9 rounded-lg bg-white text-teal-700 border border-slate-200 mb-3"><Icon className="w-4 h-4" /></span>
@@ -204,9 +204,9 @@ export default async function MonteCarloPreview() {
           <div className="rounded-lg border border-slate-200 bg-white p-5 md:p-6">
             <div className="grid sm:grid-cols-3 gap-3">
               {([
-                ['bg-red-50 text-red-600', AlertTriangle, 'Pesimistický (5 %)', 'Jen 5 % scénářů dopadlo hůře. Odhad nepříznivého, ne nejhoršího možného vývoje.'],
-                ['bg-teal-50 text-teal-700', Target, 'Medián (50 %)', 'Prostřední scénář. Polovina simulací skončila výš, polovina níž – nejlepší jediný odhad.'],
-                ['bg-emerald-50 text-emerald-600', TrendingUp, 'Optimistický (95 %)', 'Jen 5 % scénářů dopadlo lépe. Příznivý, ale rozhodně ne zaručený výsledek.'],
+                ['bg-red-50 text-red-600', AlertTriangle, 'Pesimistický (5 %)', 'Jen 5 % scénářů dopadlo hůře. Odhad nepříznivého, ne nejhoršího možného vývoje.'],
+                ['bg-teal-50 text-teal-700', Target, 'Medián (50 %)', 'Prostřední scénář. Polovina simulací skončila výš, polovina níž – nejlepší jediný odhad.'],
+                ['bg-emerald-50 text-emerald-600', TrendingUp, 'Optimistický (95 %)', 'Jen 5 % scénářů dopadlo lépe. Příznivý, ale rozhodně ne zaručený výsledek.'],
               ] as [string, typeof Target, string, string][]).map(([cls, Icon, t, d]) => (
                 <div key={t} className="rounded-lg bg-slate-50 p-4">
                   <span className={`flex items-center justify-center w-9 h-9 rounded-lg mb-3 ${cls}`}><Icon className="w-4 h-4" /></span>
@@ -229,7 +229,7 @@ export default async function MonteCarloPreview() {
             {([
               ['Plánování důchodu', 'Zjistíte, s jakou pravděpodobností portfolio dosáhne cílové částky za 20–30 let.'],
               // Audit 22. 10. 2026 (S21): simulátor umí jen vklady, ne výběry z renty – „riziko načasování propadů“ v důchodu neukáže.
-              ['Dlouhé spoření', 'U horizontů 30+ let ukáže, jak široké je pásmo možných výsledků. Výběry z renty simulátor nepočítá – ty rozebírá článek Pravidlo 4 % v korunách.'],
+              ['Dlouhé spoření', 'U horizontů 30+ let ukáže, jak široké je pásmo možných výsledků. Výběry z renty simulátor nepočítá – ty rozebírá článek Pravidlo 4 % v korunách.'],
               ['Porovnání profilů', 'Srovnáte nejen výnos, ale i šíři pásma – tedy riziko – mezi opatrnou a růstovou variantou.'],
             ] as [string, string][]).map(([t, d]) => (
               <div key={t} className="rounded-lg border border-slate-200 bg-white p-4">

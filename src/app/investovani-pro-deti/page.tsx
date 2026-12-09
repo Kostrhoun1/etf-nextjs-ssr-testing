@@ -17,8 +17,8 @@ import SouvisejiciZebricky from '@/components/design-preview/SouvisejiciZebricky
 export const revalidate = 86400;
 
 /* Budoucí hodnota pravidelného měsíčního vkladu (spořicí anuita). */
-// Měsíční sazba EFEKTIVNÍ: (1 + r)^(1/12) − 1, aby „7 % ročně“ bylo opravdu 7 % ročně. Dřív r/12
-// = 7,23 % ročně (audit výpočtů 17. 10. 2026; stejně jako investiční kalkulačka).
+// Měsíční sazba EFEKTIVNÍ: (1 + r)^(1/12) − 1, aby „7 % ročně“ bylo opravdu 7 % ročně. Dřív r/12
+// = 7,23 % ročně (audit výpočtů 17. 10. 2026; stejně jako investiční kalkulačka).
 const mesicni = (annual: number) => Math.pow(1 + annual, 1 / 12) - 1;
 const fv = (pmt: number, annual: number, years: number) => {
   const r = mesicni(annual), n = years * 12;
@@ -28,7 +28,7 @@ const fv = (pmt: number, annual: number, years: number) => {
 // Modelový PŘEDPOKLAD nominálního výnosu p.a. (zaokrouhlený), ne změřený historický průměr – skutečné výnosy v Kč podle
 // období ukazuje /kolik-vydelaly-etf (audit nástrojů 22. 10. 2026, S1). Vklad vždy na KONCI měsíce (S3).
 const RATE = 0.07;
-const kcRound = (v: number) => `${Math.round(v).toLocaleString('cs-CZ')} Kč`;
+const kcRound = (v: number) => `${Math.round(v).toLocaleString('cs-CZ')} Kč`;
 
 export const metadata: Metadata = {
   title: titulek('Investování pro děti: kolik naspoříte do 18 let (ETF, v Kč)'),
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
         title: 'Investování pro děti: kolik naspoříte do 18 let',
         eyebrow: 'Vzdělávací pilíř',
         stat: kcRound(fv(1000, RATE, 18)), // počítá se z modelu (audit 22. 10. 2026, N5: dřív natvrdo)
-        statLabel: '1 000 Kč měsíčně od narození do 18 let (model 7 % ročně)',
+        statLabel: '1 000 Kč měsíčně od narození do 18 let (model 7 % ročně)',
       }),
     ],
     type: 'article',
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
 
 const MONTHLY = [500, 1000, 2000, 3000];
 
-/* Slovní podíl („zhruba třetina“) z čísla – audit 22. 10. 2026 (V5): natvrdo psané „ani ne třetina“ neplatilo (35,2 %). */
+/* Slovní podíl („zhruba třetina“) z čísla – audit 22. 10. 2026 (V5): natvrdo psané „ani ne třetina“ neplatilo (35,2 %). */
 const ZLOMKY: [number, string][] = [[1 / 5, 'pětina'], [1 / 4, 'čtvrtina'], [1 / 3, 'třetina'], [2 / 5, 'dvě pětiny'], [1 / 2, 'polovina']];
 function slovniPodil(podil: number): string {
   const [hodnota, slovo] = ZLOMKY.reduce((a, b) => (Math.abs(b[0] - podil) < Math.abs(a[0] - podil) ? b : a));
@@ -71,11 +71,11 @@ const STARTS: { label: string; years: number }[] = [
 
 const kc = (v: number) =>
   v >= 1_000_000
-    ? `${(v / 1_000_000).toLocaleString('cs-CZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} mil. Kč`
-    : `${Math.round(v).toLocaleString('cs-CZ')} Kč`;
+    ? `${(v / 1_000_000).toLocaleString('cs-CZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} mil. Kč`
+    : `${Math.round(v).toLocaleString('cs-CZ')} Kč`;
 const pct = (v: number | null) =>
-  v == null ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(1).replace('.', ',')} %`;
-const ter = (v: number | null) => (v == null ? '—' : `${v.toFixed(2).replace('.', ',')} %`);
+  v == null ? '—' : `${v > 0 ? '+' : ''}${v.toFixed(1).replace('.', ',')} %`;
+const ter = (v: number | null) => (v == null ? '—' : `${v.toFixed(2).replace('.', ',')} %`);
 
 /* Široké světové akumulační fondy – typická volba pro 18letý horizont dítěte.
    Data se dotahují živě z naší DB, ISIN je stabilní identifikátor. */
@@ -101,7 +101,7 @@ export default async function InvestovaniProDeti() {
   const faqs = [
     {
       q: 'Kolik naspořím dítěti do 18 let?',
-      a: `Při modelovém výnosu 7 % ročně vyjde 1 000 Kč měsíčně od narození do osmnáctin zhruba na ${kcRound(at18)}. Sami přitom vložíte ${kcRound(contributed18)} – zbytek, tedy asi ${kcRound(at18 - contributed18)}, udělalo složené úročení. Při 2 000 Kč měsíčně je to kolem ${kc(fv(2000, RATE, 18))}, při 500 Kč měsíčně kolem ${kc(fv(500, RATE, 18))}. Jsou to nominální částky před inflací.`,
+      a: `Při modelovém výnosu 7 % ročně vyjde 1 000 Kč měsíčně od narození do osmnáctin zhruba na ${kcRound(at18)}. Sami přitom vložíte ${kcRound(contributed18)} – zbytek, tedy asi ${kcRound(at18 - contributed18)}, udělalo složené úročení. Při 2 000 Kč měsíčně je to kolem ${kc(fv(2000, RATE, 18))}, při 500 Kč měsíčně kolem ${kc(fv(500, RATE, 18))}. Jsou to nominální částky před inflací.`,
     },
     {
       q: 'Mám investovat na jméno dítěte, nebo na svoje?',
@@ -117,11 +117,11 @@ export default async function InvestovaniProDeti() {
     },
     {
       q: 'Jak se daní investice na dítě?',
-      a: 'Stejnými pravidly jako u dospělých – dítě je samostatný daňový poplatník. Zisk z prodeje je osvobozen, pokud cenné papíry držíte déle než 3 roky (časový test), nebo pokud úhrn prodejů za rok nepřesáhne 100 000 Kč hrubých příjmů (hodnotový test). U spoření pro dítě na 18 let se časový test splní prakticky vždy, takže se daň typicky vůbec neřeší. Nejde o daňové poradenství – konkrétní situaci proberte s daňovým poradcem.',
+      a: 'Stejnými pravidly jako u dospělých – dítě je samostatný daňový poplatník. Zisk z prodeje je osvobozen, pokud cenné papíry držíte déle než 3 roky (časový test), nebo pokud úhrn prodejů za rok nepřesáhne 100 000 Kč hrubých příjmů (hodnotový test). U spoření pro dítě na 18 let se časový test splní prakticky vždy, takže se daň typicky vůbec neřeší. Nejde o daňové poradenství – konkrétní situaci proberte s daňovým poradcem.',
     },
     {
       q: 'Vyplatí se dítěti DIP?',
-      a: 'Zpravidla ne. Hlavní výhoda DIP je odečet vkladů až 48 000 Kč ročně od základu daně – jenže dítě žádný zdanitelný příjem nemá, takže si nemá co odečíst, a jako rodič si můžete odečíst pouze vklady do svého vlastního DIP. Navíc platí pravidlo 120/60: peníze jdou vybrat nejdřív po 10 letech a zároveň nejdřív v 60 letech věku. Pro cíl „mít peníze v osmnácti“ je to tedy naopak překážka – peníze by byly zamčené dalších přes 40 let.',
+      a: 'Zpravidla ne. Hlavní výhoda DIP je odečet vkladů až 48 000 Kč ročně od základu daně – jenže dítě žádný zdanitelný příjem nemá, takže si nemá co odečíst, a jako rodič si můžete odečíst pouze vklady do svého vlastního DIP. Navíc platí pravidlo 120/60: peníze jdou vybrat nejdřív po 10 letech a zároveň nejdřív v 60 letech věku. Pro cíl „mít peníze v osmnácti“ je to tedy naopak překážka – peníze by byly zamčené dalších přes 40 let.',
     },
     {
       q: 'Jaký ETF zvolit pro dítě?',
@@ -184,8 +184,8 @@ export default async function InvestovaniProDeti() {
               Investování pro děti: kolik naspoříte do 18 let?
             </h1>
             <p className="mt-3 text-slate-300 text-sm md:text-base leading-relaxed max-w-2xl">
-              <strong className="text-white">1 000 Kč měsíčně</strong> od narození do osmnáctin vyjde při modelovém
-              výnosu 7 % ročně zhruba na <strong className="text-white">{kcRound(at18)}</strong>. Vložíte přitom{' '}
+              <strong className="text-white">1 000 Kč měsíčně</strong> od narození do osmnáctin vyjde při modelovém
+              výnosu 7 % ročně zhruba na <strong className="text-white">{kcRound(at18)}</strong>. Vložíte přitom{' '}
               {kcRound(contributed18)} – zbytek udělá čas. Jenže než pošlete první korunu, musíte vyřešit otázku,
               kterou většina rodičů přeskočí: <strong className="text-white">na čí jméno</strong> ten účet vlastně bude.
             </p>
@@ -225,7 +225,7 @@ export default async function InvestovaniProDeti() {
         <section className="pb-10">
           <SectionHead
             title="Kolik naspoříte do osmnáctin"
-            desc="Budoucí hodnota pravidelného měsíčního vkladu (vždy na konci měsíce) při modelovém výnosu 7 % ročně, podle toho, kdy začnete. Nominálně, před inflací."
+            desc="Budoucí hodnota pravidelného měsíčního vkladu (vždy na konci měsíce) při modelovém výnosu 7 % ročně, podle toho, kdy začnete. Nominálně, před inflací."
           />
           <ResponzivniTabulka
             popis="Kolik naspoříte do osmnáctin podle začátku spoření"
@@ -233,7 +233,7 @@ export default async function InvestovaniProDeti() {
             radky={MONTHLY.map((pmt) => ({
               key: String(pmt),
               bunky: bunky(
-                <span className="tabular-nums">{pmt.toLocaleString('cs-CZ')} Kč měsíčně</span>,
+                <span className="tabular-nums">{pmt.toLocaleString('cs-CZ')} Kč měsíčně</span>,
                 ...STARTS.map((st) => <span key={st.label} className="font-medium text-teal-700">{kc(fv(pmt, RATE, st.years))}</span>),
                 <span className="text-slate-500">{kcRound(pmt * 216)}</span>,
               ),
@@ -242,7 +242,7 @@ export default async function InvestovaniProDeti() {
           <div className="mt-4 flex items-start gap-3 rounded-lg border border-teal-100 bg-teal-50/50 p-4">
             <Clock className="w-5 h-5 text-teal-700 shrink-0 mt-0.5" />
             <p className="text-sm text-slate-700 leading-relaxed">
-              Odklad je drahý. Kdo posílá 1 000 Kč měsíčně <strong>od narození</strong>, má v osmnácti{' '}
+              Odklad je drahý. Kdo posílá 1 000 Kč měsíčně <strong>od narození</strong>, má v osmnácti{' '}
               <strong>{kcRound(at18)}</strong>. Kdo se stejnou částkou začne{' '}
               <strong>až v devíti letech</strong>, má jen <strong data-pozde={Math.round(pozdni)} data-vcas={Math.round(at18)}>{kcRound(pozdni)}</strong> – polovina času,
               ale jen {slovniPodil(podilPozde)}. Vklad roste lineárně, výnos exponenciálně.
@@ -250,7 +250,7 @@ export default async function InvestovaniProDeti() {
           </div>
           <p className="mt-3 text-sm text-slate-500 leading-relaxed max-w-3xl">
             <Info className="inline w-4 h-4 text-slate-400 mr-1 -mt-0.5" />
-            Výnos 7 % ročně je <strong className="text-slate-700">modelový předpoklad</strong> (zaokrouhlený, před inflací), ne zaručený
+            Výnos 7 % ročně je <strong className="text-slate-700">modelový předpoklad</strong> (zaokrouhlený, před inflací), ne zaručený
             ani změřený průměr. Skutečný historický výnos v korunách se podle zvoleného období a indexu liší o několik
             procentních bodů ročně – s daty k dnešnímu dni ho ukazuje{' '}
             <Link href="/kolik-vydelaly-etf" className="text-teal-700 hover:underline">Kolik vydělaly ETF</Link> (celý svět od 7/2008,
@@ -340,7 +340,7 @@ export default async function InvestovaniProDeti() {
           <div className="grid gap-3 sm:grid-cols-3">
             {([
               [Clock, 'Časový test: 3 roky', 'Držíte-li cenné papíry déle než 3 roky, je zisk z prodeje osvobozen. U spoření na 18 let se splní prakticky vždy – proto se daň u dětského portfolia obvykle neřeší vůbec.'],
-              [Coins, 'Hodnotový test: 100 000 Kč', 'Nepřesáhne-li úhrn prodejů za rok 100 000 Kč hrubých příjmů (pozor: tržba, ne zisk), je příjem osvobozen bez ohledu na dobu držby. Dítě má tento limit vlastní.'],
+              [Coins, 'Hodnotový test: 100 000 Kč', 'Nepřesáhne-li úhrn prodejů za rok 100 000 Kč hrubých příjmů (pozor: tržba, ne zisk), je příjem osvobozen bez ohledu na dobu držby. Dítě má tento limit vlastní.'],
               [PiggyBank, 'Akumulační fond = klid', 'Akumulační třída (Acc) reinvestuje dividendy uvnitř fondu. Nechodí vám tedy nic na účet, co byste museli rok co rok danit – u dětského portfolia velké zjednodušení.'],
             ] as [typeof Clock, string, string][]).map(([Icon, t, d]) => (
               <div key={t} className="rounded-lg border border-slate-200 bg-white p-5">
@@ -371,7 +371,7 @@ export default async function InvestovaniProDeti() {
               <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-slate-100 text-slate-500 border border-slate-200 mb-3"><Landmark className="w-5 h-5" /></span>
               <p className="font-semibold text-slate-900">Daňový odečet dítě nevyužije</p>
               <p className="text-sm text-slate-600 mt-1 leading-relaxed">
-                Hlavní výhoda DIP je odečet vkladů až 48 000 Kč ročně od základu daně. Dítě ale nemá zdanitelný
+                Hlavní výhoda DIP je odečet vkladů až 48 000 Kč ročně od základu daně. Dítě ale nemá zdanitelný
                 příjem, takže nemá co snižovat – a vy si jako rodič můžete odečíst pouze vklady do svého vlastního DIP,
                 ne do dětského.
               </p>
@@ -418,7 +418,7 @@ export default async function InvestovaniProDeti() {
                     {f.fund_size_numeric == null
                       ? '—'
                       : f.fund_size_numeric >= 1000
-                        ? `${(f.fund_size_numeric / 1000).toFixed(1).replace('.', ',')} mld. €`
+                        ? `${(f.fund_size_numeric / 1000).toFixed(1).replace('.', ',')} mld. €`
                         : `${Math.round(f.fund_size_numeric)} mil €`}
                   </span>,
                   <span className="font-medium text-teal-700">{pct(f.return_5y_czk)}</span>,
@@ -496,7 +496,7 @@ export default async function InvestovaniProDeti() {
               </div>
             </div>
             <div className="mt-4 pt-4 border-t border-slate-100 text-xs text-slate-400 space-y-1">
-              <p className="flex items-start gap-1.5"><Info className="w-3.5 h-3.5 mt-0.5 shrink-0" /> Výpočty jsou modelové (předpoklad 7 % p.a., vklad na konci měsíce, nominálně před inflací a daněmi) a mají vzdělávací charakter. Nejde o investiční, daňové ani právní poradenství a skutečné výnosy se liší. Daňová a právní pravidla se mění – ověřte si aktuální stav. Aktualizováno {upraveno}.</p>
+              <p className="flex items-start gap-1.5"><Info className="w-3.5 h-3.5 mt-0.5 shrink-0" /> Výpočty jsou modelové (předpoklad 7 % p.a., vklad na konci měsíce, nominálně před inflací a daněmi) a mají vzdělávací charakter. Nejde o investiční, daňové ani právní poradenství a skutečné výnosy se liší. Daňová a právní pravidla se mění – ověřte si aktuální stav. Aktualizováno {upraveno}.</p>
             </div>
           </div>
         </section>

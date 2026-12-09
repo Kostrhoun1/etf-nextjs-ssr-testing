@@ -38,7 +38,7 @@ export interface SimulateRequestBody {
 }
 
 /* Limity: endpoint je veřejný a bez přihlášení. Bez nich šel jedním požadavkem zatížit CPU
-   (libovolně dlouhé portfolio, forecastYears=1000 drží v paměti 12 mil. čísel) – na free tieru
+   (libovolně dlouhé portfolio, forecastYears=1000 drží v paměti 12 mil. čísel) – na free tieru
    Vercelu přímá cesta k vyčerpání Fluid CPU. Zjištěno 17. 10. 2026. */
 const MAX_SLOZEK = 15
 const MAX_LET_PROGNOZY = 50
@@ -57,7 +57,7 @@ export function pripravPozadavek(raw: SimulateRequestBody): PripravenyPozadavek 
     return { ok: false, error: `Portfolio musí mít 1 až ${MAX_SLOZEK} složek.` }
   }
   // Jen indexy z manifestu – ať nejde z venku poslat libovolný kód do dotazů nad databází.
-  // Poplatek konkrétního fondu: jen rozumné číslo (0–3 % ročně), a jen u indexu se známým poplatkem
+  // Poplatek konkrétního fondu: jen rozumné číslo (0–3 % ročně), a jen u indexu se známým poplatkem
   // zdroje (sourceTer) – jinak by se poplatek odečetl dvakrát (pravidlo č. 1).
   const spatnyPoplatek = raw.portfolio.find((item) => item.feeOverride !== undefined && (
     typeof item.feeOverride !== 'number' || !Number.isFinite(item.feeOverride) || item.feeOverride < 0 || item.feeOverride > 0.03 ||
@@ -69,22 +69,22 @@ export function pripravPozadavek(raw: SimulateRequestBody): PripravenyPozadavek 
   if (!raw.startDate || !raw.endDate) return { ok: false, error: 'Chybí počáteční nebo koncové datum.' }
 
   // Váhy: jen konečná nezáporná čísla. Složky s vahou 0 engine vynechá (výsledek = portfolio bez nich);
-  // dřív 0 % shodilo výsledek na null a UI ukázalo „0 Kč, ztráta −100 %“ (revize 19. 10. 2026).
+  // dřív 0 % shodilo výsledek na null a UI ukázalo „0 Kč, ztráta −100 %“ (revize 19. 10. 2026).
   if (raw.portfolio.some((item) => typeof item.weight !== 'number' || !Number.isFinite(item.weight) || item.weight < 0)) {
-    return { ok: false, error: 'Váha složky musí být číslo od 0 do 100 %.' }
+    return { ok: false, error: 'Váha složky musí být číslo od 0 do 100 %.' }
   }
   if (!raw.portfolio.some((item) => item.weight > 0)) {
     return { ok: false, error: 'Alespoň jedna složka musí mít nenulovou váhu.' }
   }
 
-  // Součet vah = 100 % (audit 22. 10. 2026, V9). Dřív prošlo cokoli v 99–101 % BEZ normalizace: váha 0,995 tiše
-  // „ztratila“ 0,5 % portfolia při každém vyvážení (S&P 500 od 2005: CAGR 10,14 % místo 10,70 %).
+  // Součet vah = 100 % (audit 22. 10. 2026, V9). Dřív prošlo cokoli v 99–101 % BEZ normalizace: váha 0,995 tiše
+  // „ztratila“ 0,5 % portfolia při každém vyvážení (S&P 500 od 2005: CAGR 10,14 % místo 10,70 %).
   // ROZHODNUTÍ: mimo ±0,01 procentního bodu (TOLERANCE_VAH) → 400; uvnitř se váhy NORMALIZUJÍ na přesně 1
   // (zbytky plovoucí čárky typu 7,5 + 7,5 + … a zaokrouhlení formuláře na setiny procenta). Výsledek pak
-  // vždy odpovídá portfoliu, jehož váhy dávají 100 %.
+  // vždy odpovídá portfoliu, jehož váhy dávají 100 %.
   const totalWeight = raw.portfolio.reduce((sum, item) => sum + item.weight, 0)
   if (Math.abs(totalWeight - 1) > TOLERANCE_VAH) {
-    return { ok: false, error: `Váhy složek musí dát dohromady 100 % (teď ${(totalWeight * 100).toLocaleString('cs-CZ', { maximumFractionDigits: 4 })} %).` }
+    return { ok: false, error: `Váhy složek musí dát dohromady 100 % (teď ${(totalWeight * 100).toLocaleString('cs-CZ', { maximumFractionDigits: 4 })} %).` }
   }
   return {
     ok: true,
@@ -160,7 +160,7 @@ export async function simulateAndSerialize(body: SimulateRequestBody) {
   const convertedEvolution = result.evolution
   // KRATŠÍ OBDOBÍ (audit 22. 10. 2026, V8): pod rok se výnos NEanualizuje (cagr = null, UI ukáže celkový výnos
   // za období – zásada GIPS), pod 12 měsíčních výnosů se kolísavost/Sharpe/Sortino/VaR neukazují („—“).
-  // Raději „—“ než „40,8 % ročně“ a „kolísavost 0,0 %“ ze 7 týdnů.
+  // Raději „—“ než „40,8 % ročně“ a „kolísavost 0,0 %“ ze 7 týdnů.
   const s = result.summary
   const malo = s.mesicnichVynosu < MIN_MESICU_RIZIKA
   const convertedSummary = {

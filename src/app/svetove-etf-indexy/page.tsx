@@ -47,14 +47,14 @@ type Row = {
   filter?: string; // kanonický label pro proklik do /srovnani?index=… (musí odpovídat datům)
 };
 const ROWS: Row[] = [
-  { index: 'S&P 500', dev: 'jen USA', em: 'ne', small: false, firms: '500', usa: '100 %¹', etf: 'CSPX, VUAA', filter: 'S&P 500' },
-  { index: 'MSCI World', dev: '23 rozvinutých zemí', em: 'ne', small: false, firms: '1 249', usa: '72,9 %', etf: 'IWDA, SWDA', filter: 'MSCI World' },
-  { index: 'FTSE Developed', dev: 'rozvinuté trhy', em: 'ne', small: false, firms: '1 904', usa: '69,2 %', etf: 'VHVG', filter: 'FTSE Developed World' },
-  { index: 'MSCI ACWI', dev: '23 rozvinutých', em: 'ano', emNote: '12,0 %', small: false, firms: '2 414', usa: '64,2 %', etf: 'SSAC, ISAC', filter: 'MSCI ACWI' },
-  { index: 'FTSE All-World', dev: 'rozvinuté trhy', em: 'ano', emNote: '10,0 %', small: false, firms: '4 204', usa: '62,3 %', etf: 'VWCE, VWRL', filter: 'FTSE All-World' },
+  { index: 'S&P 500', dev: 'jen USA', em: 'ne', small: false, firms: '500', usa: '100 %¹', etf: 'CSPX, VUAA', filter: 'S&P 500' },
+  { index: 'MSCI World', dev: '23 rozvinutých zemí', em: 'ne', small: false, firms: '1 249', usa: '72,9 %', etf: 'IWDA, SWDA', filter: 'MSCI World' },
+  { index: 'FTSE Developed', dev: 'rozvinuté trhy', em: 'ne', small: false, firms: '1 904', usa: '69,2 %', etf: 'VHVG', filter: 'FTSE Developed World' },
+  { index: 'MSCI ACWI', dev: '23 rozvinutých', em: 'ano', emNote: '12,0 %', small: false, firms: '2 414', usa: '64,2 %', etf: 'SSAC, ISAC', filter: 'MSCI ACWI' },
+  { index: 'FTSE All-World', dev: 'rozvinuté trhy', em: 'ano', emNote: '10,0 %', small: false, firms: '4 204', usa: '62,3 %', etf: 'VWCE, VWRL', filter: 'FTSE All-World' },
   // VWCE NENÍ Global All Cap (je to FTSE All-World). UCITS fond na Global All Cap: Vanguard VALL/VGLA (IE000VAHT5T0)
   // od 18. 8. 2026 (factsheet Vanguard); v USA fond VT (pro drobné investory v EU obvykle nedostupný – chybí KID).
-  { index: 'FTSE Global All Cap', dev: 'rozvinuté trhy', em: 'ano', small: true, firms: '10 222', usa: '62,4 %', etf: 'VALL/VGLA (od 8/2026), v USA VT' },
+  { index: 'FTSE Global All Cap', dev: 'rozvinuté trhy', em: 'ano', small: true, firms: '10 222', usa: '62,4 %', etf: 'VALL/VGLA (od 8/2026), v USA VT' },
 ];
 
 export default async function SvetoveEtfIndexy() {
@@ -79,7 +79,7 @@ export default async function SvetoveEtfIndexy() {
     },
     {
       q: 'Mám do portfolia zařadit emerging markets?',
-      a: 'Emerging markets přidávají diverzifikaci a expozici na rychle rostoucí ekonomiky, ale nesou vyšší riziko a v posledních letech zaostávaly za USA. V celosvětovém indexu tvoří jen 10–12 % (FTSE All-World 10,0 %, MSCI ACWI 12,0 % k 30. 9. 2026), takže portfoliem nezahýbou dramaticky. Kdo chce mít „celý svět“, volí index s emerging markets (ACWI / All-World); kdo věří hlavně rozvinutým trhům, zůstane u MSCI World.',
+      a: 'Emerging markets přidávají diverzifikaci a expozici na rychle rostoucí ekonomiky, ale nesou vyšší riziko a v posledních letech zaostávaly za USA. V celosvětovém indexu tvoří jen 10–12 % (FTSE All-World 10,0 %, MSCI ACWI 12,0 % k 30. 9. 2026), takže portfoliem nezahýbou dramaticky. Kdo chce mít „celý svět“, volí index s emerging markets (ACWI / All-World); kdo věří hlavně rozvinutým trhům, zůstane u MSCI World.',
     },
     {
       q: 'Poznám podle názvu ETF, jaký index sleduje?',
@@ -174,7 +174,7 @@ export default async function SvetoveEtfIndexy() {
 
         {/* 1. HLAVNÍ OTÁZKA: EMERGING MARKETS ANO/NE */}
         <section className="pb-10">
-          <SectionHead title="Hlavní otázka: obsahuje to emerging markets?" desc="Podle tohoto se světové indexy dělí na dva tábory. Rozdíl je zhruba 10 % portfolia – expozice na Čínu, Indii, Tchaj-wan a další rozvíjející se ekonomiky." />
+          <SectionHead title="Hlavní otázka: obsahuje to emerging markets?" desc="Podle tohoto se světové indexy dělí na dva tábory. Rozdíl je zhruba 10 % portfolia – expozice na Čínu, Indii, Tchaj-wan a další rozvíjející se ekonomiky." />
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-5">
               <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-emerald-100 text-emerald-700 mb-3"><Globe className="w-5 h-5" /></span>
@@ -238,7 +238,7 @@ export default async function SvetoveEtfIndexy() {
           <p className="mt-2 text-xs text-slate-500 leading-relaxed max-w-3xl">
             ¹ Podle pravidel S&amp;P jsou všechny firmy v indexu americké (hlavní kotace v USA, většina majetku a tržeb v USA).
             Několik z nich je ale právně registrovaných jinde – hlavně v Irsku (např. Linde, Accenture) –, proto data fondů
-            podle země sídla uvádějí u S&amp;P 500 USA kolem 97 % (tak to ukazuje i srovnání VWCE vs CSPX).
+            podle země sídla uvádějí u S&amp;P 500 USA kolem 97 % (tak to ukazuje i srovnání VWCE vs CSPX).
           </p>
         </section>
 
@@ -248,9 +248,9 @@ export default async function SvetoveEtfIndexy() {
           <div className="space-y-3">
             {([
               [Landmark, 'S&P 500 – jen USA', '500 největších amerických firem. Není to světový index, ale nejsledovanější akciový benchmark světa. Skvělá historická výkonnost, tažená technologiemi, ale veškerá expozice v jedné zemi a jedné měně. Příklady: CSPX, VUAA.'],
-              [Building2, 'MSCI World / FTSE Developed – rozvinuté trhy', 'Zhruba 23 vyspělých ekonomik (USA, Evropa, Japonsko, Kanada, Austrálie…), dohromady 1 249 (MSCI) a 1 904 (FTSE) firem. Emerging markets NEobsahují. USA v nich váží 69–73 % (k 30. 9. 2026). Nejpopulárnější volba pro ty, kdo věří hlavně rozvinutému světu. Příklady: IWDA, SWDA, VHVG.'],
-              [Globe, 'MSCI ACWI / FTSE All-World – celý svět', 'Rozvinuté i rozvíjející se trhy v jednom fondu (2 414 firem MSCI ACWI, 4 204 FTSE All-World k 30. 9. 2026). Emerging markets tvoří 10–12 %. „Kup jeden fond a máš celý svět.“ Nejčastější volba pro pasivního dlouhodobého investora. Příklady: VWCE, VWRL (FTSE), SSAC/ISAC (MSCI).'],
-              [Layers, 'FTSE Global All Cap / MSCI ACWI IMI – úplně všechno', 'Rozvinuté + emerging + navíc malé firmy (small caps) – FTSE Global All Cap 10 222 titulů k 30. 9. 2026, z toho malé firmy 8,7 % hodnoty indexu. Nejúplnější záběr trhu. Rozdíl proti All-World je ale malý, proto většině stačí běžný all-world fond. Příklady: VALL/VGLA (Vanguard, FTSE Global All Cap, od 8/2026), SPYI (MSCI ACWI IMI).'],
+              [Building2, 'MSCI World / FTSE Developed – rozvinuté trhy', 'Zhruba 23 vyspělých ekonomik (USA, Evropa, Japonsko, Kanada, Austrálie…), dohromady 1 249 (MSCI) a 1 904 (FTSE) firem. Emerging markets NEobsahují. USA v nich váží 69–73 % (k 30. 9. 2026). Nejpopulárnější volba pro ty, kdo věří hlavně rozvinutému světu. Příklady: IWDA, SWDA, VHVG.'],
+              [Globe, 'MSCI ACWI / FTSE All-World – celý svět', 'Rozvinuté i rozvíjející se trhy v jednom fondu (2 414 firem MSCI ACWI, 4 204 FTSE All-World k 30. 9. 2026). Emerging markets tvoří 10–12 %. „Kup jeden fond a máš celý svět.“ Nejčastější volba pro pasivního dlouhodobého investora. Příklady: VWCE, VWRL (FTSE), SSAC/ISAC (MSCI).'],
+              [Layers, 'FTSE Global All Cap / MSCI ACWI IMI – úplně všechno', 'Rozvinuté + emerging + navíc malé firmy (small caps) – FTSE Global All Cap 10 222 titulů k 30. 9. 2026, z toho malé firmy 8,7 % hodnoty indexu. Nejúplnější záběr trhu. Rozdíl proti All-World je ale malý, proto většině stačí běžný all-world fond. Příklady: VALL/VGLA (Vanguard, FTSE Global All Cap, od 8/2026), SPYI (MSCI ACWI IMI).'],
             ] as [typeof Globe, string, string][]).map(([Icon, t, d]) => (
               <div key={t} className="flex items-start gap-3 rounded-lg border border-slate-200 bg-white p-5">
                 <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-teal-50 text-teal-700 border border-slate-200 shrink-0"><Icon className="w-5 h-5" /></span>
@@ -280,7 +280,7 @@ export default async function SvetoveEtfIndexy() {
               <ul className="mt-2 space-y-1.5 text-sm text-slate-600 leading-relaxed list-disc pl-4">
                 <li>Vyšší kolísavost a politické riziko.</li>
                 <li>V posledních letech zaostávaly za USA.</li>
-                <li>V celosvětovém indexu váží jen ~10 % – dopad je omezený.</li>
+                <li>V celosvětovém indexu váží jen ~10 % – dopad je omezený.</li>
               </ul>
             </div>
           </div>

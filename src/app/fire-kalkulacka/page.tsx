@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/fire-kalkulacka' },
   title: titulek('FIRE kalkulačka: kdy dosáhnu finanční nezávislosti?'),
   description:
-    'Spočítejte si v korunách, v kolika letech dosáhnete finanční nezávislosti. FIRE podle pravidla 4 % – cílová částka, rok dosažení a graf růstu portfolia.',
+    'Spočítejte si v korunách, v kolika letech dosáhnete finanční nezávislosti. FIRE podle pravidla 4 % – cílová částka, rok dosažení a graf růstu portfolia.',
 };
 
 export default async function FireKalkulackaPreview() {
@@ -36,11 +36,11 @@ export default async function FireKalkulackaPreview() {
     },
     {
       q: 'Jak kalkulačka počítá cílovou částku?',
-      a: 'Vychází z pravidla 4 % (Trinity Study): potřebná částka je 25násobek vašich ročních výdajů. Při výdajích 40 000 Kč měsíčně (480 000 Kč ročně) vychází cíl na 12 milionů Kč. Z takového portfolia pak můžete vybírat zhruba 4 % ročně, aniž byste jistinu rychle vyčerpali.',
+      a: 'Vychází z pravidla 4 % (Trinity Study): potřebná částka je 25násobek vašich ročních výdajů. Při výdajích 40 000 Kč měsíčně (480 000 Kč ročně) vychází cíl na 12 milionů Kč. Z takového portfolia pak můžete vybírat zhruba 4 % ročně, aniž byste jistinu rychle vyčerpali.',
     },
     {
-      q: 'Co je pravidlo 4 % a je spolehlivé?',
-      a: 'Pravidlo 4 % říká, že první rok vyberete 4 % portfolia a dál výběr jen navyšujete o inflaci. V amerických datech (Trinity Study) takový výběr obvykle vydržel 30 let. Na českých datech v korunách to ale neplatilo vždy: kdo začal z akcií vybírat v letech 2000–2002, tomu peníze došly (podrobně v článku Pravidlo 4 % v korunách). Pro dlouhou rentu je proto rozumné počítat s nižším výběrem, částí v dluhopisech nebo rezervě a ochotou ve špatných letech vybírat méně. Jde o odhad z historie, ne o záruku.',
+      q: 'Co je pravidlo 4 % a je spolehlivé?',
+      a: 'Pravidlo 4 % říká, že první rok vyberete 4 % portfolia a dál výběr jen navyšujete o inflaci. V amerických datech (Trinity Study) takový výběr obvykle vydržel 30 let. Na českých datech v korunách to ale neplatilo vždy: kdo začal z akcií vybírat v letech 2000–2002, tomu peníze došly (podrobně v článku Pravidlo 4 % v korunách). Pro dlouhou rentu je proto rozumné počítat s nižším výběrem, částí v dluhopisech nebo rezervě a ochotou ve špatných letech vybírat méně. Jde o odhad z historie, ne o záruku.',
     },
     {
       q: 'Jak je v kalkulačce zohledněna inflace?',
@@ -114,8 +114,8 @@ export default async function FireKalkulackaPreview() {
                 <p className="mt-2 text-slate-300 text-sm md:text-base leading-relaxed">
                   Spočítejte si, v kolika letech vám naspořené portfolio uživí výdaje a budete moct přestat pracovat.
                   Stojí na pravidle{' '}
-                  <InfoTip label="Pravidlo 4 % (Trinity Study): cílem je 25násobek ročních výdajů. V amerických datech výběr 4 % ročně obvykle vydržel 30 let; na českých datech při nešťastném začátku (2000–2002) nevydržel.">
-                    <span className="text-teal-200 underline decoration-dotted">4 %</span>
+                  <InfoTip label="Pravidlo 4 % (Trinity Study): cílem je 25násobek ročních výdajů. V amerických datech výběr 4 % ročně obvykle vydržel 30 let; na českých datech při nešťastném začátku (2000–2002) nevydržel.">
+                    <span className="text-teal-200 underline decoration-dotted">4 %</span>
                   </InfoTip>{' '}
                   a počítá v korunách.
                 </p>
@@ -133,7 +133,7 @@ export default async function FireKalkulackaPreview() {
                 </div>
               </div>
 
-              {/* Mini vysvětlení pravidla 4 % */}
+              {/* Mini vysvětlení pravidla 4 % */}
               <div className="mt-6 md:mt-0 md:w-72 shrink-0 grid grid-cols-3 md:grid-cols-1 gap-2.5">
                 <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
                   <p className="text-xs text-slate-400">Cílová částka</p>
@@ -142,13 +142,13 @@ export default async function FireKalkulackaPreview() {
                 </div>
                 <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
                   <p className="text-xs text-slate-400">Obvyklý výběr</p>
-                  <p className="text-lg font-bold tabular-nums text-teal-300">~4 %</p>
+                  <p className="text-lg font-bold tabular-nums text-teal-300">~4 %</p>
                   <p className="text-xs text-slate-400">ročně z portfolia</p>
                 </div>
                 <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
                   <p className="text-xs text-slate-400">Příklad cíle</p>
-                  <p className="text-lg font-bold tabular-nums text-teal-300">9 mil. Kč</p>
-                  <p className="text-xs text-slate-400">při výdajích 30 tis./měs</p>
+                  <p className="text-lg font-bold tabular-nums text-teal-300">9 mil. Kč</p>
+                  <p className="text-xs text-slate-400">při výdajích 30 tis./měs</p>
                 </div>
               </div>
             </div>
@@ -168,14 +168,14 @@ export default async function FireKalkulackaPreview() {
             <p className="text-sm text-slate-600 leading-relaxed">
               Princip je jednoduchý: spočítáte si, kolik potřebujete utratit za rok, vynásobíte to{' '}
               <strong className="text-slate-900">25×</strong> (
-              <InfoTip label="Pravidlo 4 %: 4 % ročně z portfolia odpovídá 1/25, proto cíl = 25násobek ročních výdajů.">
-                <span className="underline decoration-dotted">pravidlo 4 %</span>
+              <InfoTip label="Pravidlo 4 %: 4 % ročně z portfolia odpovídá 1/25, proto cíl = 25násobek ročních výdajů.">
+                <span className="underline decoration-dotted">pravidlo 4 %</span>
               </InfoTip>
               ) a tím získáte cílovou částku. Pak sledujete, kdy k ní vaše portfolio doroste.
             </p>
             <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-              Pozor, 4 % není záruka: na českých datech by výběr 4 % ze startu v letech 2000–2002 nevydržel.{' '}
-              <Link href="/pravidlo-4-procent" className="font-medium text-teal-700 hover:underline">Jak by pravidlo 4 % dopadlo v korunách</Link>
+              Pozor, 4 % není záruka: na českých datech by výběr 4 % ze startu v letech 2000–2002 nevydržel.{' '}
+              <Link href="/pravidlo-4-procent" className="font-medium text-teal-700 hover:underline">Jak by pravidlo 4 % dopadlo v korunách</Link>
             </p>
 
             <ul className="mt-5 grid sm:grid-cols-3 gap-3">
@@ -236,8 +236,8 @@ export default async function FireKalkulackaPreview() {
           <div className="rounded-lg border border-slate-200 bg-white p-5 md:p-6">
             <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2.5 text-sm text-slate-600">
               {[
-                ['Cílová částka', '25× ročních výdajů (pravidlo 4 %).'],
-                ['Strategie a výnosy', `Reálně (po inflaci): konzervativní 30/70 ${S.conservative.realnyVynos.toLocaleString('cs-CZ', { minimumFractionDigits: 1 })} %, vyvážená 60/40 ${S.moderate.realnyVynos.toLocaleString('cs-CZ', { minimumFractionDigits: 1 })} %, agresivní 80/20 ${S.aggressive.realnyVynos.toLocaleString('cs-CZ', { minimumFractionDigits: 1 })} % ročně – historický výnos v Kč ${FIRE_PREDPOKLADY.obdobi} (akcie celého světa ${FIRE_PREDPOKLADY.akcie} + státní dluhopisy eurozóny ${FIRE_PREDPOKLADY.dluhopisy}, inflace ČSÚ), data k ${FIRE_PREDPOKLADY.dataK}. Jiné 60/40 než v článku Pravidlo 4 % v korunách – tam jsou dluhopisy americké (fond AGG).`],
+                ['Cílová částka', '25× ročních výdajů (pravidlo 4 %).'],
+                ['Strategie a výnosy', `Reálně (po inflaci): konzervativní 30/70 ${S.conservative.realnyVynos.toLocaleString('cs-CZ', { minimumFractionDigits: 1 })} %, vyvážená 60/40 ${S.moderate.realnyVynos.toLocaleString('cs-CZ', { minimumFractionDigits: 1 })} %, agresivní 80/20 ${S.aggressive.realnyVynos.toLocaleString('cs-CZ', { minimumFractionDigits: 1 })} % ročně – historický výnos v Kč ${FIRE_PREDPOKLADY.obdobi} (akcie celého světa ${FIRE_PREDPOKLADY.akcie} + státní dluhopisy eurozóny ${FIRE_PREDPOKLADY.dluhopisy}, inflace ČSÚ), data k ${FIRE_PREDPOKLADY.dataK}. Jiné 60/40 než v článku Pravidlo 4 % v korunách – tam jsou dluhopisy americké (fond AGG).`],
                 ['Inflace', 'Cíl se každý rok navyšuje o zadanou míru inflace; výdaje zadáváte v dnešních cenách.'],
                 ['Horizont', 'Výpočet sleduje vývoj portfolia až 50 let dopředu.'],
                 ['Daně', 'Nezahrnuje daň z výnosů (u ETF v ČR po 3 letech osvobozeno).'],

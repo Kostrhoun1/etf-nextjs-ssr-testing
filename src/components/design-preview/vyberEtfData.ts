@@ -36,7 +36,7 @@ export const QUESTIONS: { key: keyof Answers; q: string; help?: string; options:
   },
   {
     key: 'payout', q: 'Co s dividendami?',
-    help: 'Akumulační (Acc) fond je reinvestuje uvnitř fondu – průběžně nic nedaníte. Distribuční (Dist) je vyplácí na účet (daň 15 %).',
+    help: 'Akumulační (Acc) fond je reinvestuje uvnitř fondu – průběžně nic nedaníte. Distribuční (Dist) je vyplácí na účet (daň 15 %).',
     options: [
       { v: 'acc', label: 'Reinvestovat (růst)', desc: 'Akumulační – nechci řešit daně z dividend' },
       { v: 'dist', label: 'Vyplácet na účet', desc: 'Distribuční – chci pravidelný příjem' },

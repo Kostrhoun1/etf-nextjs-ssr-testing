@@ -11,7 +11,7 @@ import {
   type PortfolioRisk,
 } from '@/components/design-preview/portfolioData';
 
-// Procento v české notaci (7,5 % místo 7.5 %), nezlomitelná mezera před %.
+// Procento v české notaci (7,5 % místo 7.5 %), nezlomitelná mezera před %.
 export const fmtPct = (v: number) =>
   `${Number.isInteger(v) ? v : v.toFixed(1).replace('.', ',')} %`;
 
@@ -27,7 +27,7 @@ export interface HistoriePortfolia {
   nahrada?: string;
   /** Odkaz do backtestu se stejnými vstupy včetně konce dat (backtestOdkaz(slug, do)). */
   odkaz?: string | null;
-  /** Konečná hodnota ze 100 000 Kč a datum kurzu posledního bodu – pro denní kontrolu dat (kolo5 A). */
+  /** Konečná hodnota ze 100 000 Kč a datum kurzu posledního bodu – pro denní kontrolu dat (kolo5 A). */
   nav?: number;
   kurzyDo?: string;
 }

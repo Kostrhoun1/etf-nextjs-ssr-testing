@@ -112,7 +112,7 @@ const cfg: FactorConfig = {
     },
     {
       q: 'Kolik value do portfolia?',
-      a: 'Pokud vůbec, tak jako doplněk širokého indexu – běžně 10–20 % akciové složky. A jen pokud jste ochotni ho držet i dekádu podprůměru; jinak je poctivější zůstat u indexu.',
+      a: 'Pokud vůbec, tak jako doplněk širokého indexu – běžně 10–20 % akciové složky. A jen pokud jste ochotni ho držet i dekádu podprůměru; jinak je poctivější zůstat u indexu.',
     },
     {
       q: 'Proč se vaše čísla liší od amerických studií?',

@@ -23,8 +23,8 @@ const ZEME: Record<string, string> = {
 /* Sektory: zdroj dat fondů používá VLASTNÍ klasifikaci – ani GICS, ani TRBC (kolo 5, 19. 10. 2026). Má sektory
    „Business Services“, „Non-Energy Materials“, „Consumer Services“, „Finance“, které TRBC nemá (TRBC: Financials,
    Basic Materials); názvy odpovídají spíš FactSet RBICS (úroveň Economy). Čísla ze zdroje sedí (SXR8: Consumer
-   Non-Cyclicals 8,88 % = údaj zdroje), jen se NEDAJÍ srovnávat s GICS od emitenta indexu (S&P 500 Consumer Staples
-   ~5 %). Proto „Necyklická spotřeba“/„Cyklická spotřeba“ – ne „Spotřeba (základní)“, které svádělo ke srovnání
+   Non-Cyclicals 8,88 % = údaj zdroje), jen se NEDAJÍ srovnávat s GICS od emitenta indexu (S&P 500 Consumer Staples
+   ~5 %). Proto „Necyklická spotřeba“/„Cyklická spotřeba“ – ne „Spotřeba (základní)“, které svádělo ke srovnání
    s GICS Staples. JEDNA sada českých názvů pro celý web (detail, porovnání, články). Kontrola: check-fund-data.mjs
    (název sektoru v DB bez překladu = varování). Krátké tvary – vejdou se do sloupce s vahou. */
 export const SEKTORY: Record<string, string> = {

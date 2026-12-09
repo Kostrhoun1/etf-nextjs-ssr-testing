@@ -12,8 +12,8 @@
  *   - krize jedna po druhé: hloubka propadu od vrcholu, dno, doba návratu na vrchol,
  *   - klouzavá okna (start každý měsíc): v kolika vyhrál S&P 500, medián a rozpětí rozdílu,
  *   - roční kolísavost a korelace z MĚSÍČNÍCH výnosů (kolo 7: kolísavost stejnou funkcí jako backtest – calculateSummary;
- *     dřív σ denních log-výnosů × √252 = 21,1 % u S&P 500 v Kč, backtest a zbytek webu 14,2 %),
- *   - „od 2008“ = od 1. 7. 2008 jako engine (první den řady 2. 7. 2008) – dřív od 30. 6. 2008 (14,7 % vs. 14,5 % ročně).
+ *     dřív σ denních log-výnosů × √252 = 21,1 % u S&P 500 v Kč, backtest a zbytek webu 14,2 %),
+ *   - „od 2008“ = od 1. 7. 2008 jako engine (první den řady 2. 7. 2008) – dřív od 30. 6. 2008 (14,7 % vs. 14,5 % ročně).
  * Ověření: viz hlavička stránky a scripts/overeni-sp500-svet-hloubka.mjs.
  */
 import { cache } from 'react';
@@ -47,7 +47,7 @@ export interface Obdobi { roky: number; od: string; sp: { czk: number; usd: numb
 
 export interface Krize {
   id: string; nazev: string; popis: string;
-  /** Pro každou řadu: hloubka propadu (−0,5 = −50 %), datum vrcholu, dna a návratu (null = dosud ne). */
+  /** Pro každou řadu: hloubka propadu (−0,5 = −50 %), datum vrcholu, dna a návratu (null = dosud ne). */
   rady: { id: string; nazev: string; mena: Mena; hloubka: number; vrchol: string; dno: string; navrat: string | null; mesicuDoNavratu: number | null }[];
 }
 
@@ -200,12 +200,12 @@ async function spocti(): Promise<Sp500NeboSvetHloubka | null> {
     });
 
     // Kolo 7: CAGR stejnou funkcí a od stejného dne jako engine (calculateSummary nad řadou od 1. 7. 2008) – dřív od 30. 6.
-    // (S&P 500 v Kč 14,7 % zde vs. 14,5 % v tabulce „Od roku 2008“ na téže stránce).
+    // (S&P 500 v Kč 14,7 % zde vs. 14,5 % v tabulce „Od roku 2008“ na téže stránce).
     const s08 = (r: TimeSeriesPoint[]) => calculateSummary(odDne(r, OD_2008), 0, 0).cagr;
     const spM = { czk: s08(spC), usd: s08(spU) };
     const menaOd2008 = { sp: spM, svet: { czk: s08(vtC), usd: s08(vtU) }, kurzRocne: (1 + spM.czk) / (1 + spM.usd) - 1 };
     // Nejhlubší propad S&P 500 v Kč za celou řadu od 1/2000 (vrchol 9/2000 → dno 3/2009): okno krize 2000–2003 končí
-    // dnem 2002/03, ale propad pokračoval do finanční krize (kolo 7: článek psal −61 %, skutečně −72 %).
+    // dnem 2002/03, ale propad pokračoval do finanční krize (kolo 7: článek psal −61 %, skutečně −72 %).
     const maxPropadSpKc = propad(spC, '2000-01-01', posledniDen);
 
     const krize: Krize[] = KRIZE_DEF.map((k) => {

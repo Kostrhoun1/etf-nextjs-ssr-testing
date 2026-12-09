@@ -155,7 +155,7 @@ function poLetech(rada: StrojRada): PodVodouPreset['poLetech'] {
       const infl = (cpiK[t] ?? NaN) / (cpiS[i] ?? NaN);
       if (!Number.isFinite(infl)) continue;
       startu++; if (pomer < 1) nom++; if (pomer < infl) real++;
-      // pravidelně: 1 Kč na začátku každého měsíce i..t
+      // pravidelně: 1 Kč na začátku každého měsíce i..t
       let podily = 0, vkladyReal = 0;
       for (let j = i; j <= t; j++) { podily += 1 / navPred(j); vkladyReal += (cpiK[t] ?? NaN) / (cpiS[j] ?? NaN); }
       const hodnota = podily * rada.nav[t];

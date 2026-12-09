@@ -51,7 +51,7 @@ export function jednouZaBuild<T>(klic: string, nacti: () => Promise<T>): Promise
 /**
  * RUNTIME (19. 11. 2026): velká sada nejvýš `ttlMs` stará v paměti běžící instance funkce (Fluid compute ji sdílí mezi
  * požadavky). Důvod: Supabase free tier 5 GB odchozích dat / měsíc překročen – třídy fondů (~1,5 MB, ~5 200 řádků) se
- * stahovaly při KAŽDÉM přegenerování dvojice, žebříčku, detailu i porovnání (~5 300 dotazů / 24 h ≈ 4,6 mil. řádků).
+ * stahovaly při KAŽDÉM přegenerování dvojice, žebříčku, detailu i porovnání (~5 300 dotazů / 24 h ≈ 4,6 mil. řádků).
  * Pravidlo č. 1: zdroj (scraper) se mění jednou denně, data jsou tak nejvýš o `ttlMs` starší než v DB – stránky s „Data k“
  * berou datum z vlastních dotazů, ne odsud. Chyba se nepamatuje (další požadavek zkusí znovu). Při buildu se nepoužívá
  * (tam `jednouZaBuild`). Kontrola: scripts/check-fund-data.mjs blok „egress Supabase“.

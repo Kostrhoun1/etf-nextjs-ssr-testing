@@ -52,7 +52,7 @@ import {
 
 // 30 dní (ne 1 den): ~4970 ETF stránek se dlouhým ocasem regeneruje ISR na požádání,
 // crawleři (Seznam/Bing) je projíždějí a každá expirovaná = 1 Vercel ISR Write. Při
-// 1denní expiraci jsme spotřebovali 75 % free-tier limitu (200k writes/měs → auto-pauza).
+// 1denní expiraci jsme spotřebovali 75 % free-tier limitu (200k writes/měs → auto-pauza).
 // Měsíční interval zastaví regeneraci ocasu skoro úplně (delší než zbytek účt. cyklu).
 // Fundamenty fondu (název, TER, složení) se mění pomalu → měsíční cache je OK; aktivní
 // srovnávač jede přes /api/etf/screener. Po resetu cyklu lze vrátit na 7 dní (604800).
@@ -99,8 +99,8 @@ export async function generateStaticParams() {
   return (await isinyDetailuKPredgenerovani()).map((isin) => ({ isin }));
 }
 
-/* Adresa detailu bez middlewaru (7. 11. 2026: middleware běžel u KAŽDÉHO požadavku na /etf/… a bral 37 % výpočetního
-   času free tieru – 1 h 30 min z 4 h; v 99,6 % případů jen pustil požadavek dál). Předgenerované detaily se servírují
+/* Adresa detailu bez middlewaru (7. 11. 2026: middleware běžel u KAŽDÉHO požadavku na /etf/… a bral 37 % výpočetního
+   času free tieru – 1 h 30 min z 4 h; v 99,6 % případů jen pustil požadavek dál). Předgenerované detaily se servírují
    bez funkce; sem dojdou jen adresy mimo build: ISIN malými písmeny → 301 na velká, neplatný ISIN (kontrolní číslice)
    → 404 BEZ dotazu do DB. */
 function overAdresu(isin: string) {
@@ -159,7 +159,7 @@ export async function generateMetadata(
 const num = (v: number | null | undefined) =>
   v == null || Number.isNaN(v) ? null : Number(v);
 
-// Jednotné formáty (kolo 5): minus „−“, nezlomitelná mezera před %, „mld. €“ – src/lib/formatyCisel.ts.
+// Jednotné formáty (kolo 5): minus „−“, nezlomitelná mezera před %, „mld. €“ – src/lib/formatyCisel.ts.
 const ter = (v: number | null | undefined) => terFmt(num(v));
 const pct = (v: number | null | undefined) => procenta(num(v));
 /** Velikost fondu je z justETF VŽDY v EUR (i u USD tříd) → vždy €. Ověřeno proti justETF. */
@@ -299,9 +299,9 @@ function podkladZPopisu(popis: string | null | undefined): string | null {
   return null;
 }
 
-/* TER 0 % (kolo 7, 22. 10. 2026): Xetra-Gold, EUWAX Gold, CoinShares Staked… – zdroj uvádí 0 %, náklady ale nesou jinak.
-   „0,00 %*“ + viditelná poznámka v sekci O fondu (title na dotyku nefunguje). Srovnávač a žebříčky totéž. */
-const terNulaText = (kategorie: string | null) => `TER 0 % neznamená, že je produkt zdarma – ${kategorie === 'Krypto'
+/* TER 0 % (kolo 7, 22. 10. 2026): Xetra-Gold, EUWAX Gold, CoinShares Staked… – zdroj uvádí 0 %, náklady ale nesou jinak.
+   „0,00 %*“ + viditelná poznámka v sekci O fondu (title na dotyku nefunguje). Srovnávač a žebříčky totéž. */
+const terNulaText = (kategorie: string | null) => `TER 0 % neznamená, že je produkt zdarma – ${kategorie === 'Krypto'
   ? 'u krypto ETP platíte náklady mimo TER (např. podílem z odměn ze stakingu, který si ponechává emitent, nebo v rozpětí nákupní a prodejní ceny)'
   : kategorie === 'Komodity' ? 'u ETC platíte náklady mimo TER (např. v rozpětí nákupní a prodejní ceny)'
   : 'náklady se platí mimo TER'}. Podrobnosti uvádí emitent v dokumentu KID.`;
@@ -310,7 +310,7 @@ const RIZIKO_SKRYTE_TEXT = 'Kolísavost a pokles u části období neuvádíme (
 
 const TIP_DIVIDENDY = 'Akumulační fond dividendy reinvestuje uvnitř (na účet nic nechodí); distribuční je vyplácí na účet.';
 const TIP_KOMODITA = 'Komodita ani kryptoměna dividendy nevyplácí – hodnota fondu se mění jen s cenou podkladu.';
-/** Max. pokles: červeně jen skutečný pokles; „0,0 %“ neutrálně (kolo 6: XEON 0,0 % červeně), „—“ šedě. */
+/** Max. pokles: červeně jen skutečný pokles; „0,0 %“ neutrálně (kolo 6: XEON 0,0 % červeně), „—“ šedě. */
 const barvaPoklesu = (v: number | null) => (v == null ? 'text-slate-400' : Math.round(v * 10) === 0 ? 'text-slate-700' : 'text-red-600');
 const volDesc = (v: number | null) =>
   v == null ? 'Data o kolísavosti nejsou k dispozici.'
@@ -469,10 +469,10 @@ export default async function ETFDetailPreview(
   const vyvojIndexu = await vyvojIndexuProFond(etf.isin, btFond);
   const [zebricekHref, zebricekLabel] = zebricekFonduSRegionem(canonIdx, (etf as unknown as { category?: string | null }).category ?? null, etf.name || '', etf.isin, (r.investment_focus as string | null) ?? null);
   const podobne = await getPodobneFondy({ ...fondProIndex, isin: etf.isin });
-  // Fond s výnosem mimo svůj trh (> 1,5 p. b. od mediánu fondů na stejný index, src/lib/trhy.ts) –
+  // Fond s výnosem mimo svůj trh (> 1,5 p. b. od mediánu fondů na stejný index, src/lib/trhy.ts) –
   // nejčastěji opožděná cena u zdroje. Pravidlo č. 1: číslo nechat, ale viditelně upozornit.
   const trhOdlehly = (await nactiTrhy())?.find((r) => r.odlehle.some((f) => f.isin === etf.isin)) ?? null;
-  // Ověřená chyba zdroje (NEOVERENE_VYNOSY, src/lib/vynosNeovereny.ts – HASH skok −97 %, EWG2 šum, I50D chybí dividenda):
+  // Ověřená chyba zdroje (NEOVERENE_VYNOSY, src/lib/vynosNeovereny.ts – HASH skok −97 %, EWG2 šum, I50D chybí dividenda):
   // výnosy za období „—“ stejně jako u odlehlého (kolo 8). `vynosySkryte` = jediná podmínka pro skrytí na detailu.
   // Kolo 8: výnos třídy nesedí s jinou třídou téhož fondu (src/lib/tridyFondu.ts `vynosTridNesedi`) → také „—“ s důvodem.
   const tridaNesedi = (await tridyVynosNesedi()).get(etf.isin);
@@ -501,7 +501,7 @@ export default async function ETFDetailPreview(
 
   // roční (kalendářní) výnosy – měnově citlivé (return_<rok>_czk/_usd v DB jsou)
   const currentYear = today.getFullYear();
-  // Chybný kalendářní rok u zdroje (seznam C v src/lib/vynosNeovereny.ts nebo rok ≤ −99,95 %) → „—“ ve všech měnách.
+  // Chybný kalendářní rok u zdroje (seznam C v src/lib/vynosNeovereny.ts nebo rok ≤ −99,95 %) → „—“ ve všech měnách.
   const rokSkryt = (y: number) => rokNeovereny(isin, y, num(r[`return_${y}`] as number));
   const calCols: CalCol[] = uzavreneRoky(today)
     .map((y) => ({
@@ -573,7 +573,7 @@ export default async function ETFDetailPreview(
     weight: num((etf as unknown as Record<string, number>)[`sector_${i + 1}_weight`]),
   })).filter((s) => s.name && s.name.trim() !== '' && s.weight != null && s.weight > 0);
   const sectorMax = Math.max(...sectors.map((s) => s.weight ?? 0), 1);
-  // Kolo 6: součet rozdělení mimo 95–100,5 % (IBC1: sektory 101,9 %) – čísla jsou podle zdroje, ale viditelně upozornit.
+  // Kolo 6: součet rozdělení mimo 95–100,5 % (IBC1: sektory 101,9 %) – čísla jsou podle zdroje, ale viditelně upozornit.
   const soucet = (xs: { weight: number | null }[]) => xs.reduce((s, x) => s + (x.weight ?? 0), 0);
   const sektoryNesedi = sectors.length > 0 && (soucet(sectors) > 100.5 || soucet(sectors) < 95) ? soucet(sectors) : null;
   const zemeNesedi = countries.length > 0 && (soucet(countries) > 100.5 || soucet(countries) < 95) ? soucet(countries) : null;
@@ -586,7 +586,7 @@ export default async function ETFDetailPreview(
     identifier: etf.isin,
     category: 'ETF',
     provider: { '@type': 'Organization', name: etf.fund_provider },
-    feesAndCommissionsSpecification: etf.ter_numeric != null ? `${etf.ter_numeric} % TER (roční nákladovost)` : undefined,
+    feesAndCommissionsSpecification: etf.ter_numeric != null ? `${etf.ter_numeric} % TER (roční nákladovost)` : undefined,
     url: `https://etfpruvodce.cz/etf/${etf.isin}`,
   };
   const breadcrumbSchema = {
@@ -646,7 +646,7 @@ export default async function ETFDetailPreview(
   const novyFond = vznik != null && today.getTime() - vznik.getTime() < 365 * 864e5 && czk.y1 == null && eur.y1 == null && usd.y1 == null;
   const vynosOdVzniku = num(r.return_inception as number);
   const vznikText = vznik ? datumKratce(vznik) : null;
-  // Malý fond (< 100 mil. €): neutrální štítek – takové fondy emitenti častěji ruší nebo slučují.
+  // Malý fond (< 100 mil. €): neutrální štítek – takové fondy emitenti častěji ruší nebo slučují.
   const malyFond = etf.fund_size_numeric != null && Number(etf.fund_size_numeric) < 100;
   // Americké akcie ve fondu → W‑8BEN a smlouva Irska s USA dávají smysl (dřív FAQ i u dluhopisů a peněžního trhu).
   const usAkcie = maAmerickeAkcie(fondProIndex, countries.map((c) => ({ name: c.name, weight: c.weight })));
@@ -656,13 +656,13 @@ export default async function ETFDetailPreview(
     : typ === 'penezni' ? 'Akumulační fond peněžního trhu výnos připisuje do ceny podílu (na účet nic nechodí); distribuční ho vyplácí na účet.'
     : typ === 'dluhopisy' ? 'Akumulační fond úroky (kupóny) z dluhopisů reinvestuje uvnitř fondu (na účet nic nechodí); distribuční je vyplácí na účet.'
     : TIP_DIVIDENDY;
-  // Distribuční: kolik je to v korunách (kolo 6, Markéta: „Vyplácí 1,30 %“ jí nic neřeklo). Ze zdroje (dividend yield) k datu dat.
+  // Distribuční: kolik je to v korunách (kolo 6, Markéta: „Vyplácí 1,30 %“ jí nic neřeklo). Ze zdroje (dividend yield) k datu dat.
   const divZe100k = divYield != null && isDist ? Math.round(divYield * 100) * 10 : null;
   const divKcText = divZe100k != null ? `≈${NBSP}${divZe100k.toLocaleString('cs-CZ')}${NBSP}Kč ročně ze 100${NBSP}000${NBSP}Kč` : null;
   // Domicil: vysvětlivka podle země (dřív u všech „Irsko má výhodnou daňovou smlouvu s USA“, i u Lucemburska a Jersey).
   const domTip = etf.fund_domicile === 'Ireland'
     ? (usAkcie
-      ? `Země, kde fond právně sídlí. Irsko má s USA daňovou smlouvu – fond platí z amerických dividend srážkovou daň 15 % místo 30 %. Formulář ${W8BEN} neřešíte.`
+      ? `Země, kde fond právně sídlí. Irsko má s USA daňovou smlouvu – fond platí z amerických dividend srážkovou daň 15 % místo 30 %. Formulář ${W8BEN} neřešíte.`
       : 'Země, kde fond právně sídlí. Irsko je nejčastější sídlo ETF pro evropské investory (fondy UCITS).')
     : etf.fund_domicile === 'Luxembourg'
       ? `Země, kde fond právně sídlí. Lucembursko je po Irsku druhé nejčastější sídlo evropských fondů (UCITS).${usAkcie ? ' Z amerických dividend platí lucemburský fond obvykle vyšší srážkovou daň než irský – Irsko má s USA výhodnější smlouvu.' : ''}`
@@ -749,8 +749,8 @@ export default async function ETFDetailPreview(
       const co = typ === 'akcie' ? 'akcie' : 'dluhopisy';
       return {
         text: /unfunded/i.test(etf.replication ?? '')
-          ? <>Syntetický fond: {co}{indexLabel ? ` z indexu ${indexLabel}` : ' z indexu'} přímo nedrží. Drží koš jiných cenných papírů (zástavu) a výnos indexu mu dodává swap s bankou (protistranou). Riziko protistrany omezují pravidla UCITS (nejvýš 10 % hodnoty fondu).</>
-          : <>Syntetický fond: výnos indexu{indexLabel ? ` ${indexLabel}` : ''} získává přes swap s bankou (protistranou), {co} z indexu přímo nedrží. Riziko protistrany omezují pravidla UCITS (nejvýš 10 % hodnoty fondu).</>,
+          ? <>Syntetický fond: {co}{indexLabel ? ` z indexu ${indexLabel}` : ' z indexu'} přímo nedrží. Drží koš jiných cenných papírů (zástavu) a výnos indexu mu dodává swap s bankou (protistranou). Riziko protistrany omezují pravidla UCITS (nejvýš 10 % hodnoty fondu).</>
+          : <>Syntetický fond: výnos indexu{indexLabel ? ` ${indexLabel}` : ''} získává přes swap s bankou (protistranou), {co} z indexu přímo nedrží. Riziko protistrany omezují pravidla UCITS (nejvýš 10 % hodnoty fondu).</>,
       };
     }
     return null;
@@ -803,13 +803,13 @@ export default async function ETFDetailPreview(
             ? 'Ne. Je to akumulační fond – úroky (kupóny) z dluhopisů se automaticky reinvestují uvnitř fondu. Na účet vám nic nechodí, takže v ČR neřešíte výplaty v daňovém přiznání.'
             : 'Ne. Je to akumulační fond – dividendy se automaticky reinvestují uvnitř fondu. Na účet vám nic nechodí, takže v ČR neřešíte dividendy v daňovém přiznání.'
         : isDist
-        ? `Ano. Je to distribuční fond – ${vyplataDluhopisu ? 'výnos z úroků' : 'dividendy'} vyplácí na váš účet${divYield != null ? ` (aktuální výnos z výplat zhruba ${procenta(divYield, 2, false)}, tj. ${divKcText} před daní${dateStr ? `, data k ${dateStr}` : ''})` : ''}. V ČR se výplaty daní 15 % a uvádějí se v daňovém přiznání.`
+        ? `Ano. Je to distribuční fond – ${vyplataDluhopisu ? 'výnos z úroků' : 'dividendy'} vyplácí na váš účet${divYield != null ? ` (aktuální výnos z výplat zhruba ${procenta(divYield, 2, false)}, tj. ${divKcText} před daní${dateStr ? `, data k ${dateStr}` : ''})` : ''}. V ČR se výplaty daní 15 % a uvádějí se v daňovém přiznání.`
         : 'U tohoto fondu nemáme distribuční politiku spolehlivě ověřenou. Zkontrolujte si ji v dokumentu KID od emitenta – akumulační fondy výnos reinvestují, distribuční ho vyplácejí na účet.',
     },
     // W‑8BEN jen u fondů s americkými akciemi (kolo 6: dřív i u dluhopisů, peněžního trhu a komodit).
     ...(usAkcie ? [{
       q: `Musím jako Čech vyplňovat formulář ${W8BEN}?`,
-      a: `Ne. ${W8BEN} se týká amerických (US-domiciled) fondů a akcií. Tento fond sídlí ${etf.fund_domicile && DOMICILE_LOK[etf.fund_domicile] ? DOMICILE_LOK[etf.fund_domicile] : `v zemi ${domText}`}, takže srážkovou daň z amerických dividend řeší fond sám${etf.fund_domicile === 'Ireland' ? ' – díky smlouvě Irska s USA platí 15 % místo 30 %' : ''}.`,
+      a: `Ne. ${W8BEN} se týká amerických (US-domiciled) fondů a akcií. Tento fond sídlí ${etf.fund_domicile && DOMICILE_LOK[etf.fund_domicile] ? DOMICILE_LOK[etf.fund_domicile] : `v zemi ${domText}`}, takže srážkovou daň z amerických dividend řeší fond sám${etf.fund_domicile === 'Ireland' ? ' – díky smlouvě Irska s USA platí 15 % místo 30 %' : ''}.`,
     }] : []),
     {
       q: 'Proč ukazujete výnos v korunách?',
@@ -914,9 +914,9 @@ export default async function ETFDetailPreview(
                   <p className="mt-3 flex flex-wrap gap-1.5 text-xs">
                     {zamereni && <span className="rounded-full bg-white/10 px-2.5 py-1 text-slate-200">{zamereni}</span>}
                     {etf.total_holdings != null && etf.total_holdings > 1 && <span className="rounded-full bg-white/10 px-2.5 py-1 text-slate-200 tabular-nums">{etf.total_holdings.toLocaleString('cs-CZ')} {etf.total_holdings < 5 ? 'pozice' : 'pozic'} ve fondu</span>}
-                    {/* Kolo 6: měnové zajištění vidět hned (Martin u IBCF: USD záložka +30 % mátla). */}
+                    {/* Kolo 6: měnové zajištění vidět hned (Martin u IBCF: USD záložka +30 % mátla). */}
                     {isHedged && <span data-zajisteni className="rounded-full bg-sky-400/15 px-2.5 py-1 text-sky-100 ring-1 ring-sky-300/30">Zajištěno{menaZajisteni ? ` do ${menaZajisteni}` : ''}</span>}
-                    {malyFond && <span data-maly-fond title="Fondy pod 100 mil. € emitenti častěji ruší nebo slučují – podíly se pak vyplatí v hotovosti a peníze je třeba znovu investovat." className="rounded-full bg-white/10 px-2.5 py-1 text-slate-200">Malý fond – vyšší riziko ukončení</span>}
+                    {malyFond && <span data-maly-fond title="Fondy pod 100 mil. € emitenti častěji ruší nebo slučují – podíly se pak vyplatí v hotovosti a peníze je třeba znovu investovat." className="rounded-full bg-white/10 px-2.5 py-1 text-slate-200">Malý fond – vyšší riziko ukončení</span>}
                   </p>
                 )}
 
@@ -1009,7 +1009,7 @@ export default async function ETFDetailPreview(
           {trhOdlehly && (
             <p role="note" className="mb-3 flex items-start gap-2 rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600 leading-relaxed">
               <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-amber-600" aria-hidden="true" />
-              <span>Výnosy za období neukazujeme: výnos za 12 měsíců se u tohoto fondu lišil o víc než 1,5 p. b. od ostatních fondů na {trhOdlehly.trh.label} (medián {procenta(trhOdlehly.median, 1, false)} v Kč) – nejčastěji kvůli opožděné ceně u zdroje dat.{' '}
+              <span>Výnosy za období neukazujeme: výnos za 12 měsíců se u tohoto fondu lišil o víc než 1,5 p. b. od ostatních fondů na {trhOdlehly.trh.label} (medián {procenta(trhOdlehly.median, 1, false)} v Kč) – nejčastěji kvůli opožděné ceně u zdroje dat.{' '}
               <Link href={trhOdlehly.trh.href} className="font-medium text-teal-700 underline underline-offset-2">Fondy na stejný trh</Link></span>
             </p>
           )}
@@ -1019,7 +1019,7 @@ export default async function ETFDetailPreview(
               <span>{duvodB}{' '}<Link href="/metodika" className="font-medium text-teal-700 underline underline-offset-2">Jak data ověřujeme</Link></span>
             </p>
           )}
-          {/* Kolo 6: zajištěná třída – výnos v Kč/USD není „výnos indexu“ (Martin: IBCF v USD za 2025 +30,3 % mátl). */}
+          {/* Kolo 6: zajištěná třída – výnos v Kč/USD není „výnos indexu“ (Martin: IBCF v USD za 2025 +30,3 % mátl). */}
           {isHedged && (
             <p data-zajisteni-poznamka className="mb-3 flex items-start gap-2 rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-slate-700 leading-relaxed">
               <Info className="w-4 h-4 mt-0.5 shrink-0 text-sky-700" aria-hidden="true" />
@@ -1072,7 +1072,7 @@ export default async function ETFDetailPreview(
                 {/* Stroj času jen při PŘESNÉ shodě indexu s presetem (S&P 500). */}
                 {btCode === 'sp500' && (
                   <Link href="/stroj-casu?co=sp500&mesicne=3000&od=2010" className="inline-flex items-center gap-1 font-medium text-teal-700 hover:text-teal-800">
-                    3 000 Kč měsíčně od roku 2010 – kolik by to dnes bylo <ArrowRight className="w-4 h-4" />
+                    3 000 Kč měsíčně od roku 2010 – kolik by to dnes bylo <ArrowRight className="w-4 h-4" />
                   </Link>
                 )}
               </EtfReturns>
@@ -1221,9 +1221,9 @@ export default async function ETFDetailPreview(
                   <Link href="/menove-riziko-etf" className="font-medium text-teal-700 underline underline-offset-2">Jak měna mění výnos v Kč</Link>
                 </p>
               )}
-              {/* Práh 80 %: u VWCE (≈ 60 % USA) varování o koncentraci působilo absurdně (revize 18. 10. 2026). */}
+              {/* Práh 80 %: u VWCE (≈ 60 % USA) varování o koncentraci působilo absurdně (revize 18. 10. 2026). */}
               {countries[0] && (countries[0].weight ?? 0) >= 80 && (
-                <p className="text-xs text-slate-500">Zhruba {Math.round(countries[0].weight ?? 0)} % fondu míří do jediné země ({ceskaZeme(countries[0].name)}).</p>
+                <p className="text-xs text-slate-500">Zhruba {Math.round(countries[0].weight ?? 0)} % fondu míří do jediné země ({ceskaZeme(countries[0].name)}).</p>
               )}
             </div>
           </div>
@@ -1255,7 +1255,7 @@ export default async function ETFDetailPreview(
                 ? typ === 'penezni' ? 'Výnos se připisuje do ceny podílu – na účet nic nechodí a do prodeje nic nedaníte.'
                   : typ === 'dluhopisy' ? 'Fond úroky reinvestuje – na účet nic nechodí a do prodeje nic nedaníte.'
                   : 'Fond dividendy reinvestuje – na účet nic nechodí a do prodeje nic nedaníte.'
-                : <>Fond vyplácí {vyplataDluhopisu ? 'výnos z úroků' : 'dividendy'} na účet{divKcText ? <> – při současném výnosu {procenta(divYield, 2, false)} je to <strong className="font-semibold text-slate-900 whitespace-nowrap">{divKcText}</strong> (orientačně{dateStr ? `, data k ${dateStr}` : ''})</> : null}. V Česku je zdaníte 15 %.</>}{' '}
+                : <>Fond vyplácí {vyplataDluhopisu ? 'výnos z úroků' : 'dividendy'} na účet{divKcText ? <> – při současném výnosu {procenta(divYield, 2, false)} je to <strong className="font-semibold text-slate-900 whitespace-nowrap">{divKcText}</strong> (orientačně{dateStr ? `, data k ${dateStr}` : ''})</> : null}. V Česku je zdaníte 15 %.</>}{' '}
               <Link href="/akumulacni-vs-distribucni-etf" className="font-medium text-teal-700 underline underline-offset-2 hover:text-teal-800">Akumulační, nebo distribuční?</Link>
             </p>
           )}

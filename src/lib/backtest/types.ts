@@ -9,7 +9,7 @@ export interface PortfolioItem {
   /**
    * Pokročilé nastavení: jaký roční poplatek modelovat MÍSTO toho, který je zapečený v datech.
    * Data jsou NAV reálného fondu (poplatek zdroje už v ceně) → engine přepočítá na tento poplatek.
-   * undefined = data beze změny (výchozí). 0 = čistý index, co udělal trh. 0.005 = modeluj 0,5 %.
+   * undefined = data beze změny (výchozí). 0 = čistý index, co udělal trh. 0.005 = modeluj 0,5 %.
    */
   feeOverride?: number
 }
@@ -118,7 +118,7 @@ export interface BacktestRisk {
   maxDrawdown: DrawdownPeriod
   longestDrawdown: DrawdownPeriod
   deepestDrawdown: DrawdownPeriod
-  /** Parametrický VaR 95 % za rok z měsíčních výnosů (např. −0,204); null = méně než 12 měsíčních výnosů. */
+  /** Parametrický VaR 95 % za rok z měsíčních výnosů (např. −0,204); null = méně než 12 měsíčních výnosů. */
   valueAtRisk95: number | null
   /** Kolik klouzavých ročních oken v datech skončilo pod VaR (podíl 0–1) a z kolika oken. */
   podilPodVaR: { podil: number; oken: number } | null

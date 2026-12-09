@@ -61,7 +61,7 @@ export default function Mereni() {
     // Zobrazení odeslat hned (i když člověk hned odejde, víme o něm).
     const t0 = window.setTimeout(odeslat, 1500);
 
-    // Sekce, které se skutečně ukázaly (40 % plochy), každá jednou.
+    // Sekce, které se skutečně ukázaly (40 % plochy), každá jednou.
     const videne = new Set<string>();
     const io = new IntersectionObserver((zaznamy) => {
       for (const z of zaznamy) {
@@ -94,7 +94,7 @@ export default function Mereni() {
     };
     document.addEventListener('toggle', naToggle, { capture: true });
 
-    // Hloubka scrollu 25/50/75/100 %.
+    // Hloubka scrollu 25/50/75/100 %.
     const prahy = [25, 50, 75, 100];
     const dosazeno = new Set<number>();
     const naScroll = () => {

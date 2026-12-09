@@ -33,7 +33,7 @@ function krokOsy(rozsah: number): number {
 
 /** Sloupec se zaobleným koncem dat (4 px) a rovnou stranou u nulové osy. */
 function sloupec(x: number, w: number, y0: number, y1: number, nenulova = false): string {
-  // Nenulová hodnota blízko nuly (SXR8 2025: +0,1 %) musí být vidět aspoň jako 2px proužek – jinak vypadá jako „chybí“.
+  // Nenulová hodnota blízko nuly (SXR8 2025: +0,1 %) musí být vidět aspoň jako 2px proužek – jinak vypadá jako „chybí“.
   if (nenulova && Math.abs(y1 - y0) < 2) y1 = y1 <= y0 ? y0 - 2 : y0 + 2;
   const h = Math.abs(y1 - y0);
   const r = Math.min(4, w / 2, h);
@@ -74,7 +74,7 @@ export default function PorovnaniGraf({ fondy, rokDat }: { fondy: FondGrafu[]; r
   const ticks: number[] = [];
   for (let t = minY; t <= maxY + 1e-9; t += krok) ticks.push(t);
   // Levý okraj podle nejdelšího popisku osy (kolo 7, 22. 10. 2026): pevných 40 px uřízlo znaménko –
-  // „−100 %“ (BITC) se zobrazilo jako „100 %“, u 4 fondů zmizelo „+“. ~6,6 px na znak při fontSize 11.
+  // „−100 %“ (BITC) se zobrazilo jako „100 %“, u 4 fondů zmizelo „+“. ~6,6 px na znak při fontSize 11.
   const nejdelsiPopisek = Math.max(...ticks.map((t) => procenta(t, 0, true).length));
   const m = { l: Math.max(44, Math.ceil(nejdelsiPopisek * 6.6) + 10), r: 6, t: 10, b: 26 };
   const pw = sirka - m.l - m.r, ph = H - m.t - m.b;

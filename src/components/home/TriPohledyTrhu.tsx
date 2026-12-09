@@ -12,13 +12,13 @@ import { mer } from '@/lib/mereni';
    Všechny panely jsou ve HTML (server), JS jen přepíná záložky (WAI-ARIA tabs, šipky).
    Revize (art director + test s uživateli): krátké záložky, stejné pořadí trhů ve všech pohledech,
    hlavní číslo = údaj o vítězném fondu (ne „medián“), žádné odstavce pod tabulkou.
-   Odkaz pod tabulkou vede tam, kde data odpovídají pohledu (ne na srovnávač s chybným TER 0 %). */
+   Odkaz pod tabulkou vede tam, kde data odpovídají pohledu (ne na srovnávač s chybným TER 0 %). */
 
 type Pohled = 'ter' | 'size' | 'r1';
 const POHLEDY: { id: Pohled; label: string; sloupec: string; dalsi: { href: string; text: string } }[] = [
   { id: 'ter', label: 'Nejlevnější', sloupec: 'Poplatek (TER)', dalsi: { href: '/nejlepsi-etf/nejlevnejsi-etf', text: 'Žebříček nejlevnějších ETF' } },
   { id: 'size', label: 'Největší', sloupec: 'Velikost fondu', dalsi: { href: '/srovnani?sort=size&smer=desc', text: 'Všechny fondy podle velikosti' } },
-  // Revize kola 4: fondy na stejný index mají skoro stejný výnos (rozdíl desetiny p. b. = poplatek, třída, burza).
+  // Revize kola 4: fondy na stejný index mají skoro stejný výnos (rozdíl desetiny p. b. = poplatek, třída, burza).
   // Pohled zůstává (majitel chtěl tři), ale poctivě: výnos + rozdíl proti mediánu trhu.
   // Kolo 5: nadpis „…nejvýkonnější“, záložka „Nejvyšší výnos“ a na mobilu „Výnos“ → jedno slovo všude.
   { id: 'r1', label: 'Nejvýnosnější', sloupec: 'Výnos 12 měs. v Kč', dalsi: { href: '/srovnani?kat=Akcie&sort=r1&smer=desc', text: 'Všechny fondy podle výnosu' } },

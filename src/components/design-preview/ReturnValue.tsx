@@ -5,7 +5,7 @@ import { useCurrency, pickReturn, curLabel, type Currency } from '@/components/d
 const fmtPct = (v: number | null) => {
   if (v == null) return '—';
   const s = v.toLocaleString('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  return `${v > 0 ? '+' : ''}${s} %`;
+  return `${v > 0 ? '+' : ''}${s} %`;
 };
 
 /* Jedna výnosová hodnota ve zvolené měně (default CZK), barevná dle znaménka.

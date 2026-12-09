@@ -37,7 +37,7 @@ export function klicPredpoctu(t: TeloScenare): string {
   ])
 }
 
-/** Výchozí stav widgetu (100 % S&P 500 od 1/2005, 100 000 Kč + 5 000 Kč měsíčně). */
+/** Výchozí stav widgetu (100 % S&P 500 od 1/2005, 100 000 Kč + 5 000 Kč měsíčně). */
 export const TELO_VYCHOZI: TeloScenare = {
   portfolio: VYCHOZI_SCENAR.portfolio.map((p) => ({ ...p })),
   startDate: VYCHOZI_SCENAR.startDate,

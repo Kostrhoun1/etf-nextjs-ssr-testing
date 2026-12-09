@@ -2,18 +2,18 @@
  * TŘÍDY TÉHOŽ FONDU – kontrola rizikových ukazatelů zdroje (revize kola 4, 18. 10. 2026, pravidlo č. 1).
  *
  * Zdroj (justETF) má u některých tříd téhož fondu kolísavost/pokles, které nesedí s jinou třídou – např.
- * SPDR MSCI ACWI IMI: SPYI (Acc) kolísavost 10,4 %, pokles −6,9 %; SPSA (Dist) 21,1 % a −13,0 %.
- * Vanguard FTSE All-World High Dividend: VHYL 8,1 % vs VGWE 10,8 % (3 roky 10,0 vs 17,0 %).
+ * SPDR MSCI ACWI IMI: SPYI (Acc) kolísavost 10,4 %, pokles −6,9 %; SPSA (Dist) 21,1 % a −13,0 %.
+ * Vanguard FTSE All-World High Dividend: VHYL 8,1 % vs VGWE 10,8 % (3 roky 10,0 vs 17,0 %).
  * Třídy drží stejné portfolio, v eurech (v nich se riziko počítá) musí kolísat stejně – liší se jen měnově
  * ZAJIŠTĚNÉ třídy, ty se proto porovnávají jen mezi sebou.
- * Nezávislé ověření z denních cen Yahoo za rok (EUR, 18. 10. 2026): kolísavost SPYI.DE 10–11 %, SPSA.DE 12 %,
- * VHYL.AS 8–9 %, VGWE.DE 9–9,5 %; max. pokles SPYI.DE i SPSA.DE −6,4 % → chybné jsou údaje SPSA a VGWE.
+ * Nezávislé ověření z denních cen Yahoo za rok (EUR, 18. 10. 2026): kolísavost SPYI.DE 10–11 %, SPSA.DE 12 %,
+ * VHYL.AS 8–9 %, VGWE.DE 9–9,5 %; max. pokles SPYI.DE i SPSA.DE −6,4 % → chybné jsou údaje SPSA a VGWE.
  * Který z dvojice je špatně, ale ze zdroje samotného poznat nejde.
  *
  * Pravidlo: třída téhož fondu = stejný poskytovatel + stejný název před „UCITS ETF“ + stejný zbytek po
  * odečtení označení třídy (měna, Acc/Dist, 1C/1D…) + stejné měnové zajištění. Údaj „nesedí“, když se od
- * ostatních liší o víc než 30 % (relativně) A zároveň aspoň o 1 p. b. (u fondů peněžního trhu s kolísavostí
- * pod 1 % je relativní rozdíl šum). Dvě třídy, které nesedí → „—“ u obou (nevíme, která je správně).
+ * ostatních liší o víc než 30 % (relativně) A zároveň aspoň o 1 p. b. (u fondů peněžního trhu s kolísavostí
+ * pod 1 % je relativní rozdíl šum). Dvě třídy, které nesedí → „—“ u obou (nevíme, která je správně).
  * Tři a víc → „—“ u těch, které se liší od mediánu. Pokles od založení se NEporovnává (třídy mají různé stáří);
  * pokles za 5 let ano (zdroj ho u třídy mladší 5 let neuvádí).
  * Kontrola: scripts/check-fund-data.mjs (VAROVÁNÍ „volatilita tříd téhož fondu se liší“).
@@ -21,14 +21,14 @@
  * ZPŘESNĚNÍ (kolo 6b, 21. 10. 2026): „nevíme, která je správně“ přestává platit, když máme NEZÁVISLOU KOTVU – medián
  * téhož údaje u ostatních fondů na stejný široký index (jiní emitenti, src/lib/trhy.ts `kotvyRizika`). Třída, která
  * s kotvou sedí (stejné kritérium `nesedi`), se ze skupiny, která se rozchází, NEskrývá; skryje se jen ta, která
- * s kotvou nesedí. P500 (Invesco S&P 500 Acc): max. pokles 3 roky −22,61 % (ověřil Martin; kotva trhu S&P 500 ~−22 %)
- * vs. D500 (Dist) −31,41 % → dřív „—“ u obou, teď jen u D500. Bez kotvy (fond mimo ruční seznamy trhů) nebo když
+ * s kotvou nesedí. P500 (Invesco S&P 500 Acc): max. pokles 3 roky −22,61 % (ověřil Martin; kotva trhu S&P 500 ~−22 %)
+ * vs. D500 (Dist) −31,41 % → dřív „—“ u obou, teď jen u D500. Bez kotvy (fond mimo ruční seznamy trhů) nebo když
  * s kotvou nesedí ani jedna třída → původní pravidlo (obě „—“).
  */
 import { detectHedging } from '@/utils/hedgingDetection';
 
-// max_drawdown_5y od kola 6 (20. 10. 2026): VGWE −19,6 % vs VHYL −14,8 % (tentýž fond) kvůli vadnému bodu zdroje
-// 25. 12. 2024 (79,05 místo ~70,3; burzy zavřené). Nezávisle Yahoo Xetra: VGWE.DE −16,4 %, VHYL.AS −16,8 %.
+// max_drawdown_5y od kola 6 (20. 10. 2026): VGWE −19,6 % vs VHYL −14,8 % (tentýž fond) kvůli vadnému bodu zdroje
+// 25. 12. 2024 (79,05 místo ~70,3; burzy zavřené). Nezávisle Yahoo Xetra: VGWE.DE −16,4 %, VHYL.AS −16,8 %.
 export const RIZIKO_POLE = ['volatility_1y', 'volatility_3y', 'volatility_5y', 'max_drawdown_1y', 'max_drawdown_3y', 'max_drawdown_5y'] as const;
 export type RizikoPole = (typeof RIZIKO_POLE)[number];
 
@@ -52,8 +52,8 @@ export function klicTridy(name: string | null | undefined, provider: string | nu
 /**
  * OVĚŘENÁ TŘÍDA (kolo 8, 22. 10. 2026): třída, jejíž rizikové údaje jsme NEZÁVISLE ověřili, slouží jako kotva tam, kde
  * kotva trhu chybí (fond mimo ruční seznamy trhů). VHYL (IE00B8GKDB10, Vanguard FTSE All-World High Dividend Dist):
- * přepočet z denní řady zdroje i Yahoo VHYL.AS kolísavost 1R 8,72 %, 3R 10,72 % = údaj zdroje u VHYL; chybná je VGWE
- * (Acc, 10,8 / 17,0 %). Dřív „—“ u obou, teď jen u VGWE. Zapsáno v ZAMERNA-ROZHODNUTI.md (kolo 8).
+ * přepočet z denní řady zdroje i Yahoo VHYL.AS kolísavost 1R 8,72 %, 3R 10,72 % = údaj zdroje u VHYL; chybná je VGWE
+ * (Acc, 10,8 / 17,0 %). Dřív „—“ u obou, teď jen u VGWE. Zapsáno v ZAMERNA-ROZHODNUTI.md (kolo 8).
  */
 export const OVERENA_TRIDA: Readonly<Record<string, readonly RizikoPole[]>> = {
   IE00B8GKDB10: ['volatility_1y', 'volatility_3y', 'volatility_5y', 'max_drawdown_3y', 'max_drawdown_5y'],
@@ -112,16 +112,16 @@ export const RIZIKO_NESEDI_TEXT = 'Údaj zdroje nesedí s jinou třídou téhož
  *
  * Výnosy webu jsou S REINVESTICÍ DIVIDEND (etf-astro vynosy_z_rady.py, řada zdroje includeDividends=true) – akumulační
  * a distribuční třída téhož nezajištěného fondu proto musí ke STEJNÉMU dni (returns_as_of) vynést prakticky totéž
- * (rozdíl = TER a časování, desetiny p. b.). Rozdíl „≈ vyplacená dividenda“ proto NENÍ legitimní – je to dividenda,
+ * (rozdíl = TER a časování, desetiny p. b.). Rozdíl „≈ vyplacená dividenda“ proto NENÍ legitimní – je to dividenda,
  * kterou zdroj v řadě distribuční třídy nemá (stejně jako I50D/XISP v kole 7, ZAMERNA-ROZHODNUTI.md).
  * Nezávisle ověřeno 22. 10. 2026 (Yahoo adjclose = s dividendami, přepočet měny kurzem k týmž dnům):
- *   PRAR (Amundi Prime Euro Gov Acc) DB 1R −0,94 %, burza PRAR.DE −3,36 %; Dist PR1R DB −3,42 % / burza −3,45 % → chybná Acc;
- *   UBS SMI/SPI/Swiss Dividend/CHSRI „acc“ (nové třídy 2024–25) DB o 2–5 p. b. výš než burza, „dis“ sedí;
- *   QDVV, EYED, 36B1, JGHD, LCVB, LHKG (distribuční) o 1,5–14 p. b. níž než burza (chybí dividendy); QYLU/QYLE 3R obě vedle.
+ *   PRAR (Amundi Prime Euro Gov Acc) DB 1R −0,94 %, burza PRAR.DE −3,36 %; Dist PR1R DB −3,42 % / burza −3,45 % → chybná Acc;
+ *   UBS SMI/SPI/Swiss Dividend/CHSRI „acc“ (nové třídy 2024–25) DB o 2–5 p. b. výš než burza, „dis“ sedí;
+ *   QDVV, EYED, 36B1, JGHD, LCVB, LHKG (distribuční) o 1,5–14 p. b. níž než burza (chybí dividendy); QYLU/QYLE 3R obě vedle.
  * Rozdíl, který má i burza (ve skutečnosti jiná třída – skryté zajištění CHF, jiný produkt), je v ROZDIL_TRID_SKUTECNY.
  *
  * Pravidlo `vynosTridNesedi`: skupina = klicTridy (bez měnově zajištěných a pákových) + stejný returns_as_of; období
- * 1R/3R/5R; rozdíl = poměr růstu (1+a)/(1+b) − 1 nad PRAH_VYNOSU_TRID (1,5 / 3 / 5 %; poměr, ne p. b. – u +300 % jsou p. b. šum).
+ * 1R/3R/5R; rozdíl = poměr růstu (1+a)/(1+b) − 1 nad PRAH_VYNOSU_TRID (1,5 / 3 / 5 %; poměr, ne p. b. – u +300 % jsou p. b. šum).
  *   - 3+ tříd: chybná = ta, která se od mediánu liší nad práh;
  *   - 2 třídy: rozhodne OVERENY_VYNOS_TRIDY (ručně ověřená třída a období), jinak kotva indexu (medián ostatních fondů
  *     na stejný index_name ke stejnému dni, aspoň 3 jiné fondy) – sedí-li s kotvou právě jedna, chybná je druhá;
@@ -136,29 +136,29 @@ export type VynosTridPole = (typeof VYNOS_TRID_POLE)[number];
 export const PRAH_VYNOSU_TRID: Record<VynosTridPole, number> = { return_1y: 1.5, return_3y: 3, return_5y: 5 };
 
 /** Třída a období, které jsme NEZÁVISLE ověřili (burza Yahoo s dividendami, kurz k týmž dnům; 22. 10. 2026) – rozhoduje
- *  spor dvou tříd. Hodnota = období, ve kterých třída sedí s burzou (do 1,1 p. b.). */
+ *  spor dvou tříd. Hodnota = období, ve kterých třída sedí s burzou (do 1,1 p. b.). */
 export const OVERENY_VYNOS_TRIDY: Readonly<Record<string, readonly VynosTridPole[]>> = {
-  LU1109939865: ['return_1y'], // XHY1 Xtrackers Rolling Target Maturity 2027 EUR HY 1D (3. 12. 2026): DB +0,48 / +0,35 / +1,67 / +2,78 %, XHY1.DE +0,60 / +0,65 / +1,47 / +2,42 %; vadná je třída 1C XRTM (zamrzlá řada, NEOVERENE_VYNOSY)
-  LU1931975152: ['return_1y'], // PR1R Amundi Prime Euro Gov Dist: DB −3,42 %, ETFGOV.MI −3,45 % (PRAR Acc DB −0,94 %, PRAR.DE −3,36 %)
-  LU1931974775: ['return_1y'], // PR1J Amundi Prime Japan Dist: DB 24,26 %, ETFJAP.MI 23,41 % (PRAJ Acc DB 27,33 %)
-  CH0017142719: ['return_1y'], // SMICHA UBS SMI dis: DB 16,69 %, SMICHA.SW 16,31 % CHF = 16,09 % EUR (SMIA acc DB 18,86 %, burza 15,28 % EUR)
-  CH0131872431: ['return_1y'], // SPICHA UBS SPI dis: DB 16,28 %, burza 15,75 % EUR (SPIA acc DB 18,38 %, burza 14,99 % EUR)
-  CH1244681594: ['return_1y'], // CHDIV UBS MSCI Swiss Dividend dis: DB 14,48 %, burza 13,40 % EUR (CHDIVA acc DB 17,17 %, burza 11,97 %)
-  CH0368190739: ['return_1y', 'return_3y'], // CHSRI UBS MSCI Switzerland IMI SR dis: 1R DB 13,71 %, burza 13,75 % EUR; 3R DB 44,80 %, CHSRI.SW 41,16 % CHF = 44,53 % EUR (CHSRIA acc 1R DB 15,30 / burza 12,86 %, 3R DB 49,64 / burza 43,5 %)
-  IE00BF20LF40: ['return_1y'], // 2B72 iShares MSCI Europe Mid Cap Acc: DB 18,60 %, EUMD.L (EUR) 18,42 % (QDVV Dist DB 16,05 %, EMID.L 18,42 %)
-  IE00BMW42637: ['return_1y'], // ESIE iShares MSCI Europe Energy Acc: DB 68,49 %, ESIE.L 62,50 % GBP = 68,14 % EUR (EYED Dist DB 65,01 %, burza 68,24 %)
-  IE00BF553838: ['return_1y'], // SLME iShares JPM Adv. USD EM Bond Acc: DB 4,16 %, EMSA.MI 4,13 % (36B1 Dist DB 2,59 %, 36B1.DE 3,92 %)
-  IE00BKKCKJ46: ['return_3y'], // JGHY JPM Global HY Acc: DB 22,61 %, JGHY.L 29,77 % USD = 22,4 % EUR (JGHD Dist DB 18,52 %, burza 22,6 % EUR)
-  LU2300294316: ['return_5y'], // ECR1 Amundi Euro Corp 0-1Y ESG Acc: DB 11,07 %, ECR1.MI 11,13 % (LCVB Dist DB −0,14 %)
-  LU1900068914: ['return_5y'], // LCHI Amundi MSCI China ESG Sel. Extra Acc: DB −22,37 %, CINA.MI −22,27 % (LHKG Dist DB −8,42 %)
-  GB00B5840F36: ['return_5y'], // XGLD Xtrackers Physical Gold: DB 137,39 %, XAD5.MI (EUR) 137,23 % (XAD5 DB 104,23 %)
+  LU1109939865: ['return_1y'], // XHY1 Xtrackers Rolling Target Maturity 2027 EUR HY 1D (3. 12. 2026): DB +0,48 / +0,35 / +1,67 / +2,78 %, XHY1.DE +0,60 / +0,65 / +1,47 / +2,42 %; vadná je třída 1C XRTM (zamrzlá řada, NEOVERENE_VYNOSY)
+  LU1931975152: ['return_1y'], // PR1R Amundi Prime Euro Gov Dist: DB −3,42 %, ETFGOV.MI −3,45 % (PRAR Acc DB −0,94 %, PRAR.DE −3,36 %)
+  LU1931974775: ['return_1y'], // PR1J Amundi Prime Japan Dist: DB 24,26 %, ETFJAP.MI 23,41 % (PRAJ Acc DB 27,33 %)
+  CH0017142719: ['return_1y'], // SMICHA UBS SMI dis: DB 16,69 %, SMICHA.SW 16,31 % CHF = 16,09 % EUR (SMIA acc DB 18,86 %, burza 15,28 % EUR)
+  CH0131872431: ['return_1y'], // SPICHA UBS SPI dis: DB 16,28 %, burza 15,75 % EUR (SPIA acc DB 18,38 %, burza 14,99 % EUR)
+  CH1244681594: ['return_1y'], // CHDIV UBS MSCI Swiss Dividend dis: DB 14,48 %, burza 13,40 % EUR (CHDIVA acc DB 17,17 %, burza 11,97 %)
+  CH0368190739: ['return_1y', 'return_3y'], // CHSRI UBS MSCI Switzerland IMI SR dis: 1R DB 13,71 %, burza 13,75 % EUR; 3R DB 44,80 %, CHSRI.SW 41,16 % CHF = 44,53 % EUR (CHSRIA acc 1R DB 15,30 / burza 12,86 %, 3R DB 49,64 / burza 43,5 %)
+  IE00BF20LF40: ['return_1y'], // 2B72 iShares MSCI Europe Mid Cap Acc: DB 18,60 %, EUMD.L (EUR) 18,42 % (QDVV Dist DB 16,05 %, EMID.L 18,42 %)
+  IE00BMW42637: ['return_1y'], // ESIE iShares MSCI Europe Energy Acc: DB 68,49 %, ESIE.L 62,50 % GBP = 68,14 % EUR (EYED Dist DB 65,01 %, burza 68,24 %)
+  IE00BF553838: ['return_1y'], // SLME iShares JPM Adv. USD EM Bond Acc: DB 4,16 %, EMSA.MI 4,13 % (36B1 Dist DB 2,59 %, 36B1.DE 3,92 %)
+  IE00BKKCKJ46: ['return_3y'], // JGHY JPM Global HY Acc: DB 22,61 %, JGHY.L 29,77 % USD = 22,4 % EUR (JGHD Dist DB 18,52 %, burza 22,6 % EUR)
+  LU2300294316: ['return_5y'], // ECR1 Amundi Euro Corp 0-1Y ESG Acc: DB 11,07 %, ECR1.MI 11,13 % (LCVB Dist DB −0,14 %)
+  LU1900068914: ['return_5y'], // LCHI Amundi MSCI China ESG Sel. Extra Acc: DB −22,37 %, CINA.MI −22,27 % (LHKG Dist DB −8,42 %)
+  GB00B5840F36: ['return_5y'], // XGLD Xtrackers Physical Gold: DB 137,39 %, XAD5.MI (EUR) 137,23 % (XAD5 DB 104,23 %)
 };
 
 /** Skupiny, kde rozdíl mezi „třídami“ potvrdila i burza – ve skutečnosti nejde o stejné portfolio/měnu (22. 10. 2026). */
 export const ROZDIL_TRID_SKUTECNY: readonly (readonly string[])[] = [
-  ['LU1291109616', 'LU1547516291'], // BNP Easy Energy & Metals Enhanced Roll GSDE vs EMEH: GSCE.MI +39,33 %, EMEH.PA +31,14 % (DB 38,31 / 30,37)
+  ['LU1291109616', 'LU1547516291'], // BNP Easy Energy & Metals Enhanced Roll GSDE vs EMEH: GSCE.MI +39,33 %, EMEH.PA +31,14 % (DB 38,31 / 30,37)
   ['CH0109967858', 'CH0116015352'], // UBS CMCI Oil SF USD vs CHF (CHF třída zajištěná, název to neříká): poměr růstu burza 1,071 = DB 1,073
-  ['IE00B86MWN23', 'IE00BG13YK79'], // iShares Edge MSCI Europe Min Vol EUN0 vs IS0H: MVEU.MI +12,52 %, MVED.L cena +9,23 % + div. 0,86 % (DB 12,37 / 10,08)
+  ['IE00B86MWN23', 'IE00BG13YK79'], // iShares Edge MSCI Europe Min Vol EUN0 vs IS0H: MVEU.MI +12,52 %, MVED.L cena +9,23 % + div. 0,86 % (DB 12,37 / 10,08)
 ];
 
 /* ------------------------------------------------------------------------------------------------------
@@ -166,11 +166,11 @@ export const ROZDIL_TRID_SKUTECNY: readonly (readonly string[])[] = [
  *
  * Zdroj dat připisuje dividendy do řady „s dividendami“ se zpožděním (dny až týdny po ex-dni, někdy vůbec). Do té doby
  * je řada distribuční třídy od ex-dne níž o celou výplatu a s ní VŠECHNY výnosy za období. 2. 12. 2026: iShares Core
- * MSCI Europe Dist (IQQY, 10,8 mld. €) za rok +14,58 % EUR, akumulační EUNK +15,02 %; emitent +15,41 / +15,43 %; burza
- * (Yahoo, s dividendami) IQQY.DE +14,91 %, EUNK.DE +14,99 %. Výplatu s ex-dnem 19. 11. 2026 (0,1474 EUR = 0,37 %) burza
- * má, zdroj ne – poměr řad IQQY/EUNK u zdroje ten den spadl o 0,36 % a zůstal. Totéž ten den u desítek tříd iShares a
- * Vanguard (EUNX −2,1 %, SXRH −2,9 %, IS0R −1,7 %, VECP −0,35 %…): 68 z ~660 distribučních tříd s akumulačním dvojčetem.
- * Hrubé pravidlo výš (1,5 / 3 / 5 %) vidí jen ty největší (a skrývá pak obě třídy) a ruční seznam (vynosNeovereny.ts,
+ * MSCI Europe Dist (IQQY, 10,8 mld. €) za rok +14,58 % EUR, akumulační EUNK +15,02 %; emitent +15,41 / +15,43 %; burza
+ * (Yahoo, s dividendami) IQQY.DE +14,91 %, EUNK.DE +14,99 %. Výplatu s ex-dnem 19. 11. 2026 (0,1474 EUR = 0,37 %) burza
+ * má, zdroj ne – poměr řad IQQY/EUNK u zdroje ten den spadl o 0,36 % a zůstal. Totéž ten den u desítek tříd iShares a
+ * Vanguard (EUNX −2,1 %, SXRH −2,9 %, IS0R −1,7 %, VECP −0,35 %…): 68 z ~660 distribučních tříd s akumulačním dvojčetem.
+ * Hrubé pravidlo výš (1,5 / 3 / 5 %) vidí jen ty největší (a skrývá pak obě třídy) a ruční seznam (vynosNeovereny.ts,
  * druh 'dividenda') nestíhá.
  *
  * Pravidlo `vynosTridNesedi`, první průchod (před hrubým pravidlem): distribuční × akumulační třída téhož fondu
@@ -187,7 +187,7 @@ export const ROZDIL_TRID_SKUTECNY: readonly (readonly string[])[] = [
 export const DIVIDENDA_POLE = ['return_1m', 'return_3m', 'return_6m', 'return_1y'] as const;
 export type DividendaPole = (typeof DIVIDENDA_POLE)[number];
 /** Práh zaostání v % poměru růstu. Šum mezi třídami téhož fondu (2. 12. 2026, 673 dvojic, strana BEZ vlivu dividend –
- *  distribuční před akumulační): 95 % dvojic do 0,10 %, 99 % do 0,20 %. Nejmenší ověřené výplaty: 0,30–0,37 %. */
+ *  distribuční před akumulační): 95 % dvojic do 0,10 %, 99 % do 0,20 %. Nejmenší ověřené výplaty: 0,30–0,37 %. */
 export const PRAH_DIVIDENDY = 0.25;
 /** Delší období smí mít zaostání jiné nejvýš o tolik (v % poměru): max(pevná část, podíl ze zaostání). */
 const TOLERANCE_SCHODU = { pevna: 0.2, podil: 0.4 };
@@ -241,7 +241,7 @@ export function vynosTridNesedi(fondy: FondVynosTridy[]): Map<string, VynosTridN
     out.set(isin, z);
   };
   // ── Nejdřív: chybějící čerstvá dividenda distribuční třídy (jemný práh, popis nahoře u DIVIDENDA_POLE) ──
-  // Běží PŘED hrubým pravidlem: u pololetních výplat nad 1,5 % (dluhopisové fondy, 2. 12. 2026 EUNX −2,1 %, SXRH −2,9 %)
+  // Běží PŘED hrubým pravidlem: u pololetních výplat nad 1,5 % (dluhopisové fondy, 2. 12. 2026 EUNX −2,1 %, SXRH −2,9 %)
   // by hrubé pravidlo u dvou tříd skrylo OBĚ („nevíme, která je správně“). Vzor schodu říká, která – skryje se jen ta.
   // Skupina = klicTridy + den jako výš, ale VČETNĚ měnově zajištěných tříd se známou měnou (zajištěná distribuční ×
   // zajištěná akumulační téhož fondu drží totéž; klíč zajištění obsahuje). Pákové ne.
@@ -265,9 +265,9 @@ export function vynosTridNesedi(fondy: FondVynosTridy[]): Map<string, VynosTridN
       // Ověřená distribuční třída (UBS CH: zdroj nadsazuje akumulační) → „—“ dostane akumulační.
       if (OVERENY_VYNOS_TRIDY[d.isin]) { for (const x of schody) out.set(x.a.isin, { obdobi: [], proti: [d.isin] }); continue; }
       // Kotva indexu (≥ 3 jiné fondy na stejný index ke stejnému dni): sedí-li s ní distribuční třída líp než akumulační,
-      // nevíme, která je špatně → neskrývat nic (hlásí denní kontrola). Kotva má sama rozptyl desetin p. b. (swapové fondy
-      // na S&P 500 jsou trvale o 0,2–0,3 p. b. nad fyzickými), proto podle ní akumulační třídu NEskrýváme
-      // (2. 12. 2026: Amundi S&P 500 Swap EUR Acc, 3,1 mld. €, by zmizel kvůli třídě Dist s 5 mil. €).
+      // nevíme, která je špatně → neskrývat nic (hlásí denní kontrola). Kotva má sama rozptyl desetin p. b. (swapové fondy
+      // na S&P 500 jsou trvale o 0,2–0,3 p. b. nad fyzickými), proto podle ní akumulační třídu NEskrýváme
+      // (2. 12. 2026: Amundi S&P 500 Swap EUR Acc, 3,1 mld. €, by zmizel kvůli třídě Dist s 5 mil. €).
       if (!detectHedging(d.name).isHedged) {
         const kotva = kotvaIndexu(d, 'return_1y'), gd = rust(d.return_1y), ga = rust(a.return_1y);
         if (kotva != null && gd != null && ga != null && (Math.abs(ga / kotva - 1) - Math.abs(gd / kotva - 1)) * 100 > PRAH_DIVIDENDY / 2) continue;
@@ -321,8 +321,8 @@ const OBDOBI_TEXT: Record<VynosTridPole, string> = { return_1y: '1 rok', return_
 /** Vysvětlivka u „—“ (detail fondu): `proti` = zobrazované tickery tříd, se kterými výnos nesedí. */
 export function vynosTridText(z: VynosTridNesedi, proti: string[]): string {
   const tridy = proti.length ? ` (${proti.join(', ')})` : '';
-  // Zaostání nad MAX_DIVIDENDA_TEXT % není jedna výplata (pololetní dluhopisové fondy do ~3,5 %) → obecný text.
-  if (z.dividenda && Math.abs(z.dividenda.rozdil) <= MAX_DIVIDENDA_TEXT) return `Výnosy za období neukazujeme: distribuční třída vychází o ${Math.abs(z.dividenda.rozdil).toFixed(1).replace('.', ',')} % níž než akumulační třída téhož fondu${tridy} ke stejnému dni. Obě drží stejné portfolio a výnos počítáme s reinvesticí dividend, takže mají vycházet stejně – zdroj dat nejspíš ještě nezapočítal poslední vyplacenou dividendu. Jakmile ji doplní, výnosy se vrátí samy.`;
+  // Zaostání nad MAX_DIVIDENDA_TEXT % není jedna výplata (pololetní dluhopisové fondy do ~3,5 %) → obecný text.
+  if (z.dividenda && Math.abs(z.dividenda.rozdil) <= MAX_DIVIDENDA_TEXT) return `Výnosy za období neukazujeme: distribuční třída vychází o ${Math.abs(z.dividenda.rozdil).toFixed(1).replace('.', ',')} % níž než akumulační třída téhož fondu${tridy} ke stejnému dni. Obě drží stejné portfolio a výnos počítáme s reinvesticí dividend, takže mají vycházet stejně – zdroj dat nejspíš ještě nezapočítal poslední vyplacenou dividendu. Jakmile ji doplní, výnosy se vrátí samy.`;
   if (!z.obdobi.length) return `Výnosy za období neukazujeme: výnos od zdroje dat nesedí s jinou třídou téhož fondu${tridy}. Třídy drží stejné portfolio a výnos počítáme s reinvesticí dividend, takže musí vycházet stejně – rozdíl je chyba dat.`;
   return `Výnosy za období neukazujeme: výnos za ${z.obdobi.map((o) => OBDOBI_TEXT[o]).join(' a ')} od zdroje dat nesedí s jinou třídou téhož fondu${proti.length ? ` (${proti.join(', ')})` : ''}. Třídy drží stejné portfolio a výnos počítáme s reinvesticí dividend, takže musí vycházet stejně – rozdíl je chyba dat.`;
 }

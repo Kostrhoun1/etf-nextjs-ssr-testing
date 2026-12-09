@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 /* JEDNA sdílená responzivní tabulka článků (kolo 8, 22. 10. 2026). Testeři na mobilu (390 px) viděli uříznuté sloupce
-   („Cílová částka“ na /fire, „Pokles přes 20 %“ na /jak-dlouho-v-minusu, „Distribuční“, „Za 30 let“, vratka na /dip…),
+   („Cílová částka“ na /fire, „Pokles přes 20 %“ na /jak-dlouho-v-minusu, „Distribuční“, „Za 30 let“, vratka na /dip…),
    každá stránka to řešila jinak (overflow, skryté sloupce, min-w-[46rem]). Teď:
    - pod 640 px (sm) KARTY: první sloupec = titulek karty, ostatní sloupce jako „název: hodnota“ pod sebou,
    - od 640 px běžná tabulka (s vodorovným posunem jen jako pojistka).
@@ -23,7 +23,7 @@ export type RadekTabulky = {
   zvyraznit?: boolean;
 };
 
-/** Buňky řádku: `bunky: bunky(<a>…</a>, '12 %', …)`. Buňky se vykreslují uvnitř <td key>/<dt key>, klíče nepotřebují
+/** Buňky řádku: `bunky: bunky(<a>…</a>, '12 %', …)`. Buňky se vykreslují uvnitř <td key>/<dt key>, klíče nepotřebují
  *  (variadický helper místo literálu pole – jinak lint react/jsx-key žádá klíč u každé buňky). */
 export const bunky = (...b: ReactNode[]): ReactNode[] => b;
 

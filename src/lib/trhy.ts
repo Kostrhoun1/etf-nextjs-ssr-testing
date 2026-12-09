@@ -50,9 +50,9 @@ export interface RadekTrhu {
 
 /**
  * PRAVIDLO „NEJLEVNĚJŠÍ FOND“ – jedno pro homepage i žebříčky (revize kola 4, 18. 10. 2026).
- * Dřív homepage u S&P 500 ukazovala SPYL (Acc) a žebříček SPY5 (Dist) – oba TER 0,03 %.
+ * Dřív homepage u S&P 500 ukazovala SPYL (Acc) a žebříček SPY5 (Dist) – oba TER 0,03 %.
  *   1. kandidáti: čerstvá data (scraping_date ≤ CERSTVOST_DNI), TER > 0 (TER 0 = chyba zdroje),
- *      velikost ≥ MIN_VELIKOST_VITEZE (100 mil. €),
+ *      velikost ≥ MIN_VELIKOST_VITEZE (100 mil. €),
  *   2. nejnižší TER,
  *   3. při shodě TER akumulační třída (distribution_policy obsahuje „accum“) před distribuční,
  *   4. při shodě i v tom větší fond (fund_size_numeric).
@@ -79,7 +79,7 @@ export function spocitejTrh(trh: Trh, fondy: FondTrhu[], ted = Date.now()): Rade
   const cerstve = fondy.filter((f) => f.scrapingDate && ted - new Date(f.scrapingDate).getTime() < CERSTVOST_DNI * 864e5);
   // Medián, test odlehlé hodnoty i vítěz jen z fondů se STEJNÝM dnem výnosů jako většina (31. 10. 2026). Dřív se
   // vyřazovaly jen fondy > MAX_ZPOZDENI_PRAC_DNI pozadu; tři třídy UBS MSCI EM s řadou zdroje o 1–2 dny pozadu
-  // (returns_as_of 26./27. 10. vs. většina 28. 10., EM mezitím +2,6 %) pak měly legitimně o ~2,5 p. b. nižší výnos
+  // (returns_as_of 26./27. 10. vs. většina 28. 10., EM mezitím +2,6 %) pak měly legitimně o ~2,5 p. b. nižší výnos
   // 12 m a skončily jako „odlehlé“ (= neověřený výnos skrytý na celém webu), i když jsou ke svému dni správně.
   // Fond s jiným dnem jde do `pozadu`: ukáže se s vlastním datem, nevyhrává a není „neověřený“ (ZAMERNA-ROZHODNUTI.md).
   const sR1 = cerstve.filter((f) => f.r1 != null);
@@ -89,7 +89,7 @@ export function spocitejTrh(trh: Trh, fondy: FondTrhu[], ted = Date.now()): Rade
   const pozadu = vetsina == null ? [] : sR1.filter((f) => den(f) !== vetsina);
   const sVynosem = sR1.filter((f) => !pozadu.includes(f));
   // Medián jen z fondů na HLAVNÍ index trhu (2. 12. 2026): fond na příbuzný index s malými firmami (JINY_INDEX –
-  // MSCI EM IMI, ACWI IMI, FTSE Global All Cap) se od něj liší skutečně, ne chybou dat (IS3N −1,7 p. b. = emitent i burza).
+  // MSCI EM IMI, ACWI IMI, FTSE Global All Cap) se od něj liší skutečně, ne chybou dat (IS3N −1,7 p. b. = emitent i burza).
   // Do mediánu se nepočítá a odlehlý je až od ODLEHLA_PB_JINY_INDEX. Kdyby hlavních fondů bylo málo, medián ze všech.
   const hlavni = sVynosem.filter((f) => !JINY_INDEX[f.isin]);
   const med0 = median((hlavni.length >= MIN_FONDU ? hlavni : sVynosem).map((f) => f.r1!));
@@ -210,7 +210,7 @@ export function tridyZRadku(radky: Record<string, unknown>[]): Map<string, Trida
  * KOTVA RIZIKA (kolo 6b, 21. 10. 2026): medián kolísavosti/poklesu ostatních fondů na STEJNÝ trh (ruční seznamy
  * src/data/trhyDvojcata.ts – jen nezajištěné třídy širokého indexu), bez tříd téhož fondu (klicTridy). Slouží
  * pravidlu tříd (src/lib/tridyFondu.ts): když se dvě třídy téhož fondu rozcházejí, ta, která sedí s kotvou, se
- * NEskrývá (P500 max. pokles 3 roky −22,61 % ověřen nezávisle; D500 −31,41 % je chyba zdroje).
+ * NEskrývá (P500 max. pokles 3 roky −22,61 % ověřen nezávisle; D500 −31,41 % je chyba zdroje).
  * Kotva jen z čerstvých dat a z aspoň MIN_KOTVA fondů; jinak žádná (= původní pravidlo, obě třídy „—“).
  */
 const MIN_KOTVA = 5;

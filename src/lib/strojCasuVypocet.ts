@@ -18,7 +18,7 @@ export interface StrojPreset {
   /**
    * Od měsíce `od` (včetně) řada pokračuje výnosy JINÉHO složení (napojení řetězením měsíčních
    * výnosů). Použití: „celý svět“ = skutečný celosvětový fond Vanguard VT (index FTSE Global All Cap) od 7/2008; dřív, kdy
-   * VT neexistoval, aproximace 60 % S&P 500 + 40 % svět mimo USA. `start` = první den dat nového
+   * VT neexistoval, aproximace 60 % S&P 500 + 40 % svět mimo USA. `start` = první den dat nového
    * složení (potřebujeme konec měsíce PŘED `od`).
    */
   pozdeji?: { od: string; start: string; slozeni: { indexCode: string; weight: number }[] };
@@ -29,7 +29,7 @@ export interface StrojPreset {
 export const STROJ_PRESETY: StrojPreset[] = [
   {
     id: 'svet', nazev: 'Celý svět', nazev2p: 'akcií celého světa',
-    popis: 'Akcie celého světa: fond Vanguard VT (index FTSE Global All Cap – velké i malé firmy z vyspělých i rozvíjejících se trhů). Před červencem 2008, kdy fond ještě nebyl, přibližně 60 % USA (S&P 500) a 40 % ostatní svět.',
+    popis: 'Akcie celého světa: fond Vanguard VT (index FTSE Global All Cap – velké i malé firmy z vyspělých i rozvíjejících se trhů). Před červencem 2008, kdy fond ještě nebyl, přibližně 60 % USA (S&P 500) a 40 % ostatní svět.',
     slozeni: [{ indexCode: 'sp500', weight: 0.6 }, { indexCode: 'world_ex_us', weight: 0.4 }],
     pozdeji: { od: '2008-07', start: '2008-06-26', slozeni: [{ indexCode: 'ftse_all_world', weight: 1 }] },
     od: '2000-01',
@@ -43,7 +43,7 @@ export const STROJ_PRESETY: StrojPreset[] = [
   {
     id: 'vyvazene', nazev: 'Vyvážené 60/40', nazev2p: 'vyváženého portfolia 60/40',
     // Audit 22. 10. 2026 (S20): dluhopisy = AGG (americké), jiné 60/40 než modelové portfolio a FIRE kalkulačka (XGLE, eurozóna).
-    popis: '60 % akcie celého světa (fond VT, před 7/2008 aproximace), 40 % americké dluhopisy (fond AGG) – klidnější průběh za cenu nižšího výnosu.',
+    popis: '60 % akcie celého světa (fond VT, před 7/2008 aproximace), 40 % americké dluhopisy (fond AGG) – klidnější průběh za cenu nižšího výnosu.',
     slozeni: [
       { indexCode: 'sp500', weight: 0.36 }, { indexCode: 'world_ex_us', weight: 0.24 },
       { indexCode: 'us_aggregate_bond', weight: 0.4 },
@@ -68,7 +68,7 @@ export interface StrojRada {
   id: string;
   /** Měsíc prvního bodu řady (YYYY-MM). Bod i = konec měsíce od + i. */
   od: string;
-  /** Hodnota portfolia (1 Kč investovaná na konci měsíce před `od`) na konci každého měsíce. */
+  /** Hodnota portfolia (1 Kč investovaná na konci měsíce před `od`) na konci každého měsíce. */
   nav: number[];
   /** Datum posledního bodu (poslední obchodní den v datech). */
   posledniDen: string;

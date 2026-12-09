@@ -2,8 +2,8 @@
  * „Roční zhodnocení vašich vkladů“ (XIRR) – prezentační vrstva backtestu, NEmění výpočetní jádro.
  *
  * PROČ (test s uživatelkou 18. 10. 2026): při pravidelných vkladech ukazoval backtest jen CAGR (časově
- * vážený výnos portfolia, např. 8,8 %), kalkulačka se stálým výnosem 8 % dala 1,15 mil. Kč a backtest
- * 1,77 mil. Kč – vypadalo to jako rozpor. Číslo srovnatelné s kalkulačkou je vnitřní výnosové procento
+ * vážený výnos portfolia, např. 8,8 %), kalkulačka se stálým výnosem 8 % dala 1,15 mil. Kč a backtest
+ * 1,77 mil. Kč – vypadalo to jako rozpor. Číslo srovnatelné s kalkulačkou je vnitřní výnosové procento
  * peněžních toků: jaký STÁLÝ roční výnos by ze stejných vkladů ve stejných dnech udělal stejnou částku.
  *
  * Peněžní toky se rekonstruují ze stejného pravidla jako engine (combinePortfolio → shouldContribute):
@@ -43,7 +43,7 @@ const ROK_MS = 365.25 * 864e5;
 
 /**
  * XIRR: roční sazba r, při níž Σ vklad·(1+r)^((T−t)/rok) = konečná hodnota. Bisekce (monotónní funkce),
- * přesnost 1e-9. null, když řešení v rozumném rozsahu (−99 % až +1000 %) neexistuje.
+ * přesnost 1e-9. null, když řešení v rozumném rozsahu (−99 % až +1000 %) neexistuje.
  */
 export function xirr(toky: { t: number; castka: number }[], konecT: number, konecHodnota: number): number | null {
   if (!toky.length || !(konecHodnota > 0)) return null;

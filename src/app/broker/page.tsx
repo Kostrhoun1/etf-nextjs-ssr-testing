@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   // Skóre brokerů zrušeno rozhodnutím majitele 19. 10. 2026 (působilo jako doporučení) – ZAMERNA-ROZHODNUTI.md.
   title: `Recenze DEGIRO ${YEAR}: poplatky, daně a pro koho se hodí`,
   description:
-    `Nezávislá recenze DEGIRO ${YEAR} pro české investory. Poplatky za ETF (1 EUR Core), 35% daň z CZ dividend a vratka, vklady v Kč a poctivé pro koho ANO/NE.`,
+    `Nezávislá recenze DEGIRO ${YEAR} pro české investory. Poplatky za ETF (1 EUR Core), 35% daň z CZ dividend a vratka, vklady v Kč a poctivé pro koho ANO/NE.`,
   robots: { index: false, follow: false },
   alternates: { canonical: 'https://etfpruvodce.cz/recenze/degiro' },
 };
@@ -38,10 +38,10 @@ export default async function BrokerReviewPreview() {
           Poplatek za ETF
         </InfoTip>
       ),
-      value: '1 EUR Core / 3 EUR ostatní',
+      value: '1 EUR Core / 3 EUR ostatní',
     },
     { icon: Coins, label: 'Konverze CZK/EUR', value: 'Zdarma' },
-    { icon: Banknote, label: 'Minimální vklad', value: '0 EUR' },
+    { icon: Banknote, label: 'Minimální vklad', value: '0 EUR' },
     {
       icon: ShieldCheck,
       label: (
@@ -54,11 +54,11 @@ export default async function BrokerReviewPreview() {
     {
       icon: Landmark,
       label: (
-        <InfoTip label="Záruční systém, který vám vyplatí hotovost na účtu (do 100 000 EUR) i v případě úpadku banky.">
+        <InfoTip label="Záruční systém, který vám vyplatí hotovost na účtu (do 100 000 EUR) i v případě úpadku banky.">
           Ochrana hotovosti
         </InfoTip>
       ),
-      value: '100 000 EUR',
+      value: '100 000 EUR',
     },
     {
       icon: Layers,
@@ -72,7 +72,7 @@ export default async function BrokerReviewPreview() {
   ];
 
   /* ---------- Modelový výpočet nákladů (CZK) ---------- */
-  // 1 EUR ≈ 25 Kč; 3 EUR ≈ 75 Kč (ilustrativní kurz pro českého čtenáře)
+  // 1 EUR ≈ 25 Kč; 3 EUR ≈ 75 Kč (ilustrativní kurz pro českého čtenáře)
   const coreMonthlyCzk = 25;
   const otherMonthlyCzk = 75;
 
@@ -80,19 +80,19 @@ export default async function BrokerReviewPreview() {
   const faqs = [
     {
       q: 'Je DEGIRO bezpečné?',
-      a: 'Ano. DEGIRO je součástí banky flatexDEGIRO Bank AG regulované německým BaFin a nizozemským DNB/AFM. Hotovost na účtu kryje záruční systém do 100 000 EUR, investiční nástroje jsou drženy odděleně od majetku brokera. Z hlediska regulace a ochrany patří DEGIRO k bezpečným volbám.',
+      a: 'Ano. DEGIRO je součástí banky flatexDEGIRO Bank AG regulované německým BaFin a nizozemským DNB/AFM. Hotovost na účtu kryje záruční systém do 100 000 EUR, investiční nástroje jsou drženy odděleně od majetku brokera. Z hlediska regulace a ochrany patří DEGIRO k bezpečným volbám.',
     },
     {
       q: 'Jaké jsou poplatky DEGIRO za ETF?',
-      a: 'ETF ze seznamu ETF Selection (~200+ vybraných fondů, dříve „Core Selection“) stojí 1 EUR za pokyn, ostatní ETF 3 EUR. K tomu se přičítá roční poplatek 2,50 EUR za každou cizí burzu, kde v daném roce obchodujete. Vedení účtu je zdarma, vklady a výběry v korunách bez poplatku.',
+      a: 'ETF ze seznamu ETF Selection (~200+ vybraných fondů, dříve „Core Selection“) stojí 1 EUR za pokyn, ostatní ETF 3 EUR. K tomu se přičítá roční poplatek 2,50 EUR za každou cizí burzu, kde v daném roce obchodujete. Vedení účtu je zdarma, vklady a výběry v korunách bez poplatku.',
     },
     {
       q: 'Jak se daní zisky z DEGIRO v ČR?',
-      a: 'Zisk z prodeje ETF je osvobozen po 3 letech držby (časový test), případně pokud roční objem prodejů nepřesáhne 100 000 Kč (hodnotový test). Pod těmito limity se zisk daní sazbou 15 %. U dividend českých akcií DEGIRO sráží 35 %, část (20 %) lze získat zpět v daňovém přiznání. U amerických dividend uvnitř irských ETF (CSPX, VWCE…) je 15 % sraženo už na úrovni fondu díky daňové smlouvě Irsko–USA — jako český investor v irských ETF formulář W-8BEN nevyplňujete.',
+      a: 'Zisk z prodeje ETF je osvobozen po 3 letech držby (časový test), případně pokud roční objem prodejů nepřesáhne 100 000 Kč (hodnotový test). Pod těmito limity se zisk daní sazbou 15 %. U dividend českých akcií DEGIRO sráží 35 %, část (20 %) lze získat zpět v daňovém přiznání. U amerických dividend uvnitř irských ETF (CSPX, VWCE…) je 15 % sraženo už na úrovni fondu díky daňové smlouvě Irsko–USA — jako český investor v irských ETF formulář W-8BEN nevyplňujete.',
     },
     {
       q: 'Podporuje DEGIRO frakční ETF?',
-      a: 'Ne. U DEGIRO nakupujete vždy celé kusy ETF. Pokud chcete investovat menší pravidelné částky přesně (například 1 000 Kč měsíčně), zvažte brokera s frakčním investováním, jako je Trading 212 nebo XTB.',
+      a: 'Ne. U DEGIRO nakupujete vždy celé kusy ETF. Pokud chcete investovat menší pravidelné částky přesně (například 1 000 Kč měsíčně), zvažte brokera s frakčním investováním, jako je Trading 212 nebo XTB.',
     },
   ];
 
@@ -135,7 +135,7 @@ export default async function BrokerReviewPreview() {
     step: [
       { '@type': 'HowToStep', name: 'Registrace přes web', text: 'Vyplňte registrační formulář, připravte si občanku nebo pas a daňové identifikační číslo.' },
       { '@type': 'HowToStep', name: 'Ověření totožnosti', text: 'Doložte totožnost a projděte ověřením podle pravidel proti praní špinavých peněz.' },
-      { '@type': 'HowToStep', name: 'První vklad v korunách', text: 'Pošlete peníze bankovním převodem v Kč, minimální vklad je 0 EUR.' },
+      { '@type': 'HowToStep', name: 'První vklad v korunách', text: 'Pošlete peníze bankovním převodem v Kč, minimální vklad je 0 EUR.' },
       { '@type': 'HowToStep', name: 'Vyhledání ETF', text: 'Najděte fond podle ISIN a ověřte, zda patří do ETF Selection (nižší poplatek).' },
       { '@type': 'HowToStep', name: 'Zadání pokynu', text: 'Zadejte nákupní pokyn, zkontrolujte poplatek a potvrďte obchod.' },
     ],
@@ -256,11 +256,11 @@ export default async function BrokerReviewPreview() {
               <h3 className="font-semibold text-emerald-700 flex items-center gap-2"><Check className="w-4 h-4" /> Výhody</h3>
               <ul className="mt-3 space-y-2 text-sm text-slate-600">
                 {[
-                  'ETF ze seznamu ETF Selection za 1 EUR (~200+ zvýhodněných fondů)',
+                  'ETF ze seznamu ETF Selection za 1 EUR (~200+ zvýhodněných fondů)',
                   'Vklady a výběry v korunách zdarma, konverze CZK/EUR bez poplatku',
-                  'Banka flatexDEGIRO pod regulací BaFin a DNB/AFM, ochrana 100 000 EUR',
+                  'Banka flatexDEGIRO pod regulací BaFin a DNB/AFM, ochrana 100 000 EUR',
                   'Široká nabídka 3000+ UCITS ETF a přístup na 31 burz',
-                  'Minimální vklad 0 EUR – začnete s libovolnou částkou',
+                  'Minimální vklad 0 EUR – začnete s libovolnou částkou',
                 ].map((t) => (
                   <li key={t} className="flex items-start gap-2"><Check className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />{t}</li>
                 ))}
@@ -271,9 +271,9 @@ export default async function BrokerReviewPreview() {
               <ul className="mt-3 space-y-2 text-sm text-slate-600">
                 {[
                   'Nepodporuje frakční ETF – nakupujete vždy celé kusy',
-                  'Vyšší zdanění dividend českých akcií: 35 % (vratku 20 % řešíte v přiznání)',
+                  'Vyšší zdanění dividend českých akcií: 35 % (vratku 20 % řešíte v přiznání)',
                   'Česká podpora jen 9–17 v pracovní dny, ne 24/7',
-                  'Roční poplatek 2,50 EUR za každou cizí burzu, kde obchodujete',
+                  'Roční poplatek 2,50 EUR za každou cizí burzu, kde obchodujete',
                   'Některé US ETF nejsou dostupné kvůli chybějící KID dokumentaci (PRIIPS)',
                 ].map((t) => (
                   <li key={t} className="flex items-start gap-2"><X className="w-4 h-4 text-red-500 mt-0.5 shrink-0" />{t}</li>
@@ -307,17 +307,17 @@ export default async function BrokerReviewPreview() {
                   <div className="rounded-lg border border-teal-200 bg-teal-50/50 px-4 py-3">
                     <p className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
                       <Layers className="w-3.5 h-3.5 text-teal-700" />
-                      <InfoTip label="Seznam zhruba 200+ vybraných ETF (včetně fondů na S&P 500 nebo MSCI World) se zvýhodněným poplatkem 1 EUR za pokyn.">
+                      <InfoTip label="Seznam zhruba 200+ vybraných ETF (včetně fondů na S&P 500 nebo MSCI World) se zvýhodněným poplatkem 1 EUR za pokyn.">
                         ETF Selection
                       </InfoTip>
                     </p>
-                    <p className="mt-1 text-lg font-bold tabular-nums text-slate-900">1 EUR<span className="text-xs font-medium text-slate-400"> / pokyn</span></p>
+                    <p className="mt-1 text-lg font-bold tabular-nums text-slate-900">1 EUR<span className="text-xs font-medium text-slate-400"> / pokyn</span></p>
                   </div>
                   <div className="rounded-lg border border-slate-200 bg-white px-4 py-3">
                     <p className="flex items-center gap-1.5 text-xs font-medium text-slate-600">
                       <Layers className="w-3.5 h-3.5 text-slate-400" /> Mimo seznam
                     </p>
-                    <p className="mt-1 text-lg font-bold tabular-nums text-slate-900">3 EUR<span className="text-xs font-medium text-slate-400"> / pokyn</span></p>
+                    <p className="mt-1 text-lg font-bold tabular-nums text-slate-900">3 EUR<span className="text-xs font-medium text-slate-400"> / pokyn</span></p>
                   </div>
                 </div>
               </div>
@@ -325,8 +325,8 @@ export default async function BrokerReviewPreview() {
               <div className="flex items-start gap-2 rounded-lg bg-slate-50 px-4 py-2.5 text-xs text-slate-600">
                 <Landmark className="w-3.5 h-3.5 mt-0.5 text-slate-400 shrink-0" />
                 <span>
-                  K tomu <span className="font-medium text-slate-800 tabular-nums">2,50 EUR ročně</span> za každou cizí burzu, kde v daném roce obchodujete. Výše{' '}
-                  <InfoTip label="Pevný poplatek za zpracování jednoho pokynu, u DEGIRO 1 EUR (Core) nebo 3 EUR.">manipulačního poplatku</InfoTip>{' '}
+                  K tomu <span className="font-medium text-slate-800 tabular-nums">2,50 EUR ročně</span> za každou cizí burzu, kde v daném roce obchodujete. Výše{' '}
+                  <InfoTip label="Pevný poplatek za zpracování jednoho pokynu, u DEGIRO 1 EUR (Core) nebo 3 EUR.">manipulačního poplatku</InfoTip>{' '}
                   nezávisí na objemu obchodu.
                 </span>
               </div>
@@ -339,22 +339,22 @@ export default async function BrokerReviewPreview() {
           <div className="mt-4 rounded-lg border border-teal-200 bg-teal-50/50 p-5">
             <p className="text-sm font-semibold text-slate-900 flex items-center gap-2"><Calculator className="w-4 h-4 text-teal-700" /> Modelový výpočet nákladů v korunách</p>
             <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-              Pravidelný měsíční nákup jednoho ETF (ilustrativní kurz 1 EUR ≈ 25 Kč):
+              Pravidelný měsíční nákup jednoho ETF (ilustrativní kurz 1 EUR ≈ 25 Kč):
             </p>
             <div className="mt-3 grid sm:grid-cols-2 gap-3">
               <div className="rounded-lg bg-white border border-slate-200 p-4">
                 <p className="text-xs text-slate-500">Ze seznamu ETF Selection</p>
-                <p className="mt-0.5 text-xl font-bold tabular-nums text-slate-900">~{coreMonthlyCzk} Kč<span className="text-sm font-medium text-slate-400"> / měsíc</span></p>
-                <p className="text-xs text-slate-500 mt-1">≈ {coreMonthlyCzk * 12} Kč ročně za 12 nákupů</p>
+                <p className="mt-0.5 text-xl font-bold tabular-nums text-slate-900">~{coreMonthlyCzk} Kč<span className="text-sm font-medium text-slate-400"> / měsíc</span></p>
+                <p className="text-xs text-slate-500 mt-1">≈ {coreMonthlyCzk * 12} Kč ročně za 12 nákupů</p>
               </div>
               <div className="rounded-lg bg-white border border-slate-200 p-4">
                 <p className="text-xs text-slate-500">Mimo tento seznam</p>
-                <p className="mt-0.5 text-xl font-bold tabular-nums text-slate-900">~{otherMonthlyCzk} Kč<span className="text-sm font-medium text-slate-400"> / měsíc</span></p>
-                <p className="text-xs text-slate-500 mt-1">≈ {otherMonthlyCzk * 12} Kč ročně za 12 nákupů</p>
+                <p className="mt-0.5 text-xl font-bold tabular-nums text-slate-900">~{otherMonthlyCzk} Kč<span className="text-sm font-medium text-slate-400"> / měsíc</span></p>
+                <p className="text-xs text-slate-500 mt-1">≈ {otherMonthlyCzk * 12} Kč ročně za 12 nákupů</p>
               </div>
             </div>
             <p className="text-xs text-slate-500 mt-3 leading-relaxed">
-              Volbou fondu z ETF Selection ušetříte zhruba <span className="font-medium text-slate-700">{(otherMonthlyCzk - coreMonthlyCzk) * 12} Kč ročně</span>.
+              Volbou fondu z ETF Selection ušetříte zhruba <span className="font-medium text-slate-700">{(otherMonthlyCzk - coreMonthlyCzk) * 12} Kč ročně</span>.
               U dlouhodobého investování je to citelný rozdíl – proto u DEGIRO vyplatí preferovat ETF Selection.
             </p>
           </div>
@@ -372,11 +372,11 @@ export default async function BrokerReviewPreview() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-slate-700">
-                <tr><td className="py-3 px-4 font-medium text-slate-900">Prodej ETF po 3+ letech držby</td><td className="py-3 px-4">Osvobozeno (časový test) – 0 %</td></tr>
-                <tr><td className="py-3 px-4 font-medium text-slate-900">Prodej do 100 000 Kč / rok</td><td className="py-3 px-4">Osvobozeno (hodnotový test) – 0 %</td></tr>
-                <tr><td className="py-3 px-4 font-medium text-slate-900">Prodej do 3 let nad limit</td><td className="py-3 px-4">Daň 15 % ze zisku</td></tr>
-                <tr><td className="py-3 px-4 font-medium text-slate-900">Dividenda z české akcie</td><td className="py-3 px-4">35 % sraženo; možnost vratky 20 % v přiznání</td></tr>
-                <tr><td className="py-3 px-4 font-medium text-slate-900">Dividenda z americké akcie</td><td className="py-3 px-4">U irských (UCITS) ETF 15 % – sráží správce fondu díky smlouvě Irsko–USA, W-8BEN nevyplňujete</td></tr>
+                <tr><td className="py-3 px-4 font-medium text-slate-900">Prodej ETF po 3+ letech držby</td><td className="py-3 px-4">Osvobozeno (časový test) – 0 %</td></tr>
+                <tr><td className="py-3 px-4 font-medium text-slate-900">Prodej do 100 000 Kč / rok</td><td className="py-3 px-4">Osvobozeno (hodnotový test) – 0 %</td></tr>
+                <tr><td className="py-3 px-4 font-medium text-slate-900">Prodej do 3 let nad limit</td><td className="py-3 px-4">Daň 15 % ze zisku</td></tr>
+                <tr><td className="py-3 px-4 font-medium text-slate-900">Dividenda z české akcie</td><td className="py-3 px-4">35 % sraženo; možnost vratky 20 % v přiznání</td></tr>
+                <tr><td className="py-3 px-4 font-medium text-slate-900">Dividenda z americké akcie</td><td className="py-3 px-4">U irských (UCITS) ETF 15 % – sráží správce fondu díky smlouvě Irsko–USA, W-8BEN nevyplňujete</td></tr>
               </tbody>
             </table>
           </div>
@@ -451,7 +451,7 @@ export default async function BrokerReviewPreview() {
                 </li>
                 <li className="flex items-start gap-2">
                   <X className="w-4 h-4 text-red-500 mt-0.5 shrink-0" />
-                  <span>Investujete do CZ dividendových akcií (kvůli 35% srážce) → <Link href="/recenze/fio" className="text-teal-700 hover:underline">Fio e-Broker</Link> (15 %)</span>
+                  <span>Investujete do CZ dividendových akcií (kvůli 35% srážce) → <Link href="/recenze/fio" className="text-teal-700 hover:underline">Fio e-Broker</Link> (15 %)</span>
                 </li>
               </ul>
             </div>
@@ -465,7 +465,7 @@ export default async function BrokerReviewPreview() {
             {[
               ['1', 'Registrace přes web', 'Vyplňte formulář. Připravte si občanku nebo pas a daňové identifikační číslo (DIČ).'],
               ['2', 'Ověření totožnosti', 'Doložte totožnost a projděte ověřením podle pravidel proti praní špinavých peněz.'],
-              ['3', 'První vklad v korunách', 'Pošlete peníze bankovním převodem v Kč. Minimální vklad je 0 EUR.'],
+              ['3', 'První vklad v korunách', 'Pošlete peníze bankovním převodem v Kč. Minimální vklad je 0 EUR.'],
               ['4', 'Vyhledání ETF', 'Najděte fond podle ISIN a ověřte, zda patří do ETF Selection (nižší poplatek). Pozor: některé US ETF nejsou kvůli chybějící KID/PRIIPS dokumentaci dostupné.'],
               ['5', 'Zadání pokynu', 'Zadejte nákupní pokyn, zkontrolujte poplatek a potvrďte obchod.'],
             ].map(([n, t, d]) => (
@@ -496,7 +496,7 @@ export default async function BrokerReviewPreview() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {([
               [Percent, 'Poplatky', 'Za nákup ETF, vedení účtu a konverzi měn. U dlouhodobého investování rozhodují nejvíc.'],
-              [Scale, 'Daně', 'Zdanění dividend a kapitálových zisků v ČR – liší se brokera od brokera (např. CZ dividendy 15 % vs. 35 %).'],
+              [Scale, 'Daně', 'Zdanění dividend a kapitálových zisků v ČR – liší se brokera od brokera (např. CZ dividendy 15 % vs. 35 %).'],
               [ShieldCheck, 'Regulace a ochrana', 'Kdo brokera dozoruje a do jaké výše je krytá vaše hotovost.'],
               [User, 'Čeština a podpora', 'Jazyk platformy, dokumentace a dostupnost zákaznické podpory.'],
               [Layers, 'Frakce a DCA', 'Možnost kupovat zlomky ETF a automatizovat pravidelné investice.'],
@@ -520,7 +520,7 @@ export default async function BrokerReviewPreview() {
               <div className="text-sm text-slate-600 leading-relaxed space-y-2.5">
                 <p>
                   DEGIRO je <span className="font-medium text-slate-900">dobrá volba pro levné dlouhodobé ETF investování</span>.
-                  Kombinace nízkého poplatku za ETF ze seznamu ETF Selection (1 EUR), vkladů v korunách zdarma a banky pod evropskou
+                  Kombinace nízkého poplatku za ETF ze seznamu ETF Selection (1 EUR), vkladů v korunách zdarma a banky pod evropskou
                   regulací z něj dělá rozumný výchozí účet pro pasivní investory, kteří pravidelně nakupují celé kusy fondů.
                 </p>
                 <p>

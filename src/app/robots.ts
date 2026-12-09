@@ -27,22 +27,22 @@ const ZAKAZANO_VSEM = [
 ];
 
 // 15. 11. 2026 (majitel): archivační robot Národní knihovny (webarchiv.cz, `heritrix/3.7.0`) procházel
-// /srovnani/porovnani?isins=… s tisíci kombinací fondů – každá URL nová → CDN cache nepomohla (1,2 % z cache), hlavní
+// /srovnani/porovnani?isins=… s tisíci kombinací fondů – každá URL nová → CDN cache nepomohla (1,2 % z cache), hlavní
 // zbývající spotřebitel přenosu z originu (limit free tieru 10 GB / 30 dní). Stránka je noindex. Zákaz JEN pro tohoto
 // robota a JEN porovnání – zbytek webu archivovat smí. Robot s vlastní skupinou ignoruje skupinu „*“, proto i ZAKAZANO_VSEM.
 const ARCHIVACNI_ROBOTI = ['heritrix'];
 
 // 17. 11. 2026 (majitel, příprava návratu na free tier): robot Meta AI (`meta-externalagent`) byl největší jednotlivý
-// spotřebitel – ~460 požadavků/den, hlavně ~5 000 detailů fondů, z cache CDN jen 18 % → odhadem 20–25 % čtení ISR cache
-// (limit Hobby 1 mil. / 30 dní) i přenosu z originu (10 GB). Meta AI web dál zná (hlavní stránka, články, žebříčky,
+// spotřebitel – ~460 požadavků/den, hlavně ~5 000 detailů fondů, z cache CDN jen 18 % → odhadem 20–25 % čtení ISR cache
+// (limit Hobby 1 mil. / 30 dní) i přenosu z originu (10 GB). Meta AI web dál zná (hlavní stránka, články, žebříčky,
 // návody), jen neprochází dlouhý ocas detailů fondů a stránek srovnání. facebookexternalhit (náhledy odkazů) je jiný
 // robot a omezení se ho netýká. Vlastní skupina = i ZAKAZANO_VSEM. Kontrola: scripts/check-fund-data.mjs (blok robots).
 // 21. 11. 2026 (majitel: „prostřední varianta“): pravidlo rozšířeno na druhého robota Mety (`meta-webindexer`, staví
 // vyhledávací index Meta AI) a na `Amazonbot` a zároveň ZMÍRNĚNO – tihle tři roboti smějí na detaily „hlavy“ katalogu
 // (fondy ≥ HEAD_MIN_SIZE, ~330 největších, na které se lidé AI ptají; src/lib/etf-head.ts), jen ne na dlouhý ocas
-// ~4 900 malých fondů a na srovnání dvojic. Důvod: za klidný den 20.–21. 11. meta-webindexer ~490 požadavků (1,6 % z cache
-// CDN) a Amazonbot ~790 (53 % z cache) = odhadem 45 % čtení ISR cache klidného dne; bez omezení vychází ~83 % limitu
-// Hobby, s ním ~50 %. Z Meta AI ani Amazonu za 90 dní žádná návštěva (GA4). Majitel se bál ztráty budoucích návštěv
+// ~4 900 malých fondů a na srovnání dvojic. Důvod: za klidný den 20.–21. 11. meta-webindexer ~490 požadavků (1,6 % z cache
+// CDN) a Amazonbot ~790 (53 % z cache) = odhadem 45 % čtení ISR cache klidného dne; bez omezení vychází ~83 % limitu
+// Hobby, s ním ~50 %. Z Meta AI ani Amazonu za 90 dní žádná návštěva (GA4). Majitel se bál ztráty budoucích návštěv
 // z AI → proto výjimka pro velké fondy místo úplného zákazu detailů. Výjimky = řádky „Allow: /etf/<ISIN>“ (delší shoda
 // má přednost před „Disallow: /etf/“, RFC 9309; Allow jsou ve výpisu před Disallow i pro parsery „první shoda“).
 // ChatGPT, Perplexity, Claude, Bing, Google, Seznam, Apple: beze změny, vidí vše. Vrátit jde jedním nasazením.

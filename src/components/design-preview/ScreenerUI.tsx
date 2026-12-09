@@ -26,13 +26,13 @@ type SortDir = 'asc' | 'desc';
 const vynosovyKlic = (k: SortKey) => k === 'ytd' || k === 'r1' || k === 'r3' || k === 'r5';
 
 const num = (v: number | null | undefined) => (v == null || Number.isNaN(v) ? null : Number(v));
-/* Jednotné formáty (src/lib/formatSrovnavac.ts): „−“, nezlomitelná mezera před %, „139,4 mld. €“.
+/* Jednotné formáty (src/lib/formatSrovnavac.ts): „−“, nezlomitelná mezera před %, „139,4 mld. €“.
    Velikost fondu je z justETF VŽDY v EUR (i u USD tříd) → vždy €. Viz PorovnaniTable. */
 const ter = (v: number | null) => terText(v);
-/* TER 0 % (kolo 7): zdroj ho uvádí u ETC a krypto ETP (Xetra-Gold, EUWAX Gold, CoinShares Staked…) – náklady nesou jinak
-   (rozpětí cen, odměny ze stakingu). V řazení podle TER jde na konec a ukazuje se „0,00 %*“ s poznámkou – ne jako „zdarma“.
+/* TER 0 % (kolo 7): zdroj ho uvádí u ETC a krypto ETP (Xetra-Gold, EUWAX Gold, CoinShares Staked…) – náklady nesou jinak
+   (rozpětí cen, odměny ze stakingu). V řazení podle TER jde na konec a ukazuje se „0,00 %*“ s poznámkou – ne jako „zdarma“.
    U akcií a dluhopisů je TER 0 chyba zdroje a server ho posílá jako null („—“). */
-const TER_NULA_TEXT = 'TER 0 % neznamená, že je produkt zdarma – u ETC a krypto ETP platíte náklady mimo TER (např. v rozpětí nákupní a prodejní ceny nebo podílem z odměn ze stakingu). Podrobnosti uvádí emitent v dokumentu KID.';
+const TER_NULA_TEXT = 'TER 0 % neznamená, že je produkt zdarma – u ETC a krypto ETP platíte náklady mimo TER (např. v rozpětí nákupní a prodejní ceny nebo podílem z odměn ze stakingu). Podrobnosti uvádí emitent v dokumentu KID.';
 function TerBunka({ v }: { v: number | null }) {
   if (v === 0) return <span data-ter-nula title={TER_NULA_TEXT} className="cursor-help">{ter(0)}<sup className="text-slate-400">*</sup></span>;
   return <>{ter(v)}</>;
@@ -69,7 +69,7 @@ function Dividenda({ e }: { e: ScreenerRow }) {
 
 /* Výnosy fondu platí k jinému dni než „Data k …“ stránky (zpožděná řada u zdroje, src/lib/datumVynosu.ts) →
    u fondu jeho datum (pravidlo č. 1: každé číslo má datum). data-vynosy-k = značka pro kontrolu kolo6b.
-   Kolo 7 (22. 10. 2026): jantarová (varování) byla u 19 % řádků, přitom 807 fondů je pozadu jen o 2 pracovní dny →
+   Kolo 7 (22. 10. 2026): jantarová (varování) byla u 19 % řádků, přitom 807 fondů je pozadu jen o 2 pracovní dny →
    neutrální šedé malé „k 16. 10.“; jantarová jen u výrazně pozadu (> 3 pracovní dny, `_dvP`). Vysvětlení je
    v „Co znamenají čísla?“ a v hlavičce sloupce (title na dotyku nefunguje). */
 const bezLetosnihoRoku = (d: string) => d.replace(new RegExp(`\\s*${new Date().getFullYear()}$`), '');
@@ -113,10 +113,10 @@ const FACTORS: { value: string; label: string; match: string[]; exclude?: string
 /* Vysvětlivky sloupců – JEDEN zdroj pro tooltip v hlavičce tabulky (desktop) i legendu u karet (mobil).
    Dřív byly jen v atributu title → na dotyku nefungovaly (revize 18. 10. 2026). */
 const VYSVETLIVKY: Record<string, string> = {
-  ter: 'TER = roční poplatek za správu fondu. Strhává se automaticky z hodnoty fondu, nikam ho neplatíte. Čím nižší, tím lépe. „0,00 %*“ = u ETC a krypto ETP jsou náklady mimo TER, proto jsou v řazení podle TER na konci.',
+  ter: 'TER = roční poplatek za správu fondu. Strhává se automaticky z hodnoty fondu, nikam ho neplatíte. Čím nižší, tím lépe. „0,00 %*“ = u ETC a krypto ETP jsou náklady mimo TER, proto jsou v řazení podle TER na konci.',
   size: 'Kolik peněz fond spravuje (v eurech). Větší fond = obvykle nižší náklady na obchodování a menší riziko, že ho emitent zruší.',
   ytd: 'Výnos od 1. ledna letošního roku do data dat, přepočtený do zvolené měny.',
-  r1: 'Výnos za posledních 12 měsíců, přepočtený do zvolené měny (v korunách včetně vlivu kurzu). Podtržená „—“ = výnos fondu se o víc než 1,5 p. b. liší od ostatních fondů na stejný trh (nejčastěji opožděná cena u zdroje dat), proto ho neukazujeme. Šedé „k 16. 10.“ u fondu = jeho výnosy platí k tomuto dni; při řazení podle výnosu jsou takové fondy až na konci.',
+  r1: 'Výnos za posledních 12 měsíců, přepočtený do zvolené měny (v korunách včetně vlivu kurzu). Podtržená „—“ = výnos fondu se o víc než 1,5 p. b. liší od ostatních fondů na stejný trh (nejčastěji opožděná cena u zdroje dat), proto ho neukazujeme. Šedé „k 16. 10.“ u fondu = jeho výnosy platí k tomuto dni; při řazení podle výnosu jsou takové fondy až na konci.',
   r3: 'Výnos za poslední 3 roky celkem (ne za rok), přepočtený do zvolené měny.',
   r5: 'Výnos za posledních 5 let celkem (ne za rok), přepočtený do zvolené měny. Řekne o fondu víc než jeden rok.',
   vol: 'Kolísavost (volatilita) za poslední rok, počítaná v eurech (EUR). Vyšší číslo = divočejší průběh, ne nutně horší fond. „—“ = údaj chybí nebo nesedí s jinou třídou téhož fondu.',
@@ -147,7 +147,7 @@ const TIPY_FILTRU: Record<string, string> = {
   'Region / země': 'Kam fond investuje – do oblasti (Evropa, rozvíjející se trhy) nebo do jedné země.',
   'Typ výplaty': 'Akumulační fond dividendy reinvestuje uvnitř fondu, distribuční je vyplácí na váš účet.',
   'Investiční styl': 'Fondy, které vybírají akcie podle jednoho rysu: Value = levné vůči zisku, Growth = rychle rostoucí, Momentum = v poslední době rostoucí, Quality = ziskové s nízkým dluhem, Small cap = malé firmy.',
-  'Max. TER (%)': 'Nejvyšší roční poplatek fondu, který vám ještě nevadí – např. 0,20 %.',
+  'Max. TER (%)': 'Nejvyšší roční poplatek fondu, který vám ještě nevadí – např. 0,20 %.',
   'Velikost fondu': 'Kolik peněz fond spravuje – větší fondy mívají nižší náklady na obchodování a menší riziko, že je emitent zruší.',
   'Měnové zajištění': 'Zajištěná třída za malý poplatek tlumí výkyvy kurzu (např. dolaru vůči euru) – do koruny ale jen několik malých fondů (od roku 2026).',
   'Min. dividenda (%)': 'Jen fondy, které za rok vyplatí na dividendách aspoň tolik procent z ceny podílu.',
@@ -284,7 +284,7 @@ function IndexList({ options, vybrane, setVybrane, pocty, vcZajist, setVcZajist,
                 vč. měnově zajištěných
               </label>
             </div>
-            <p className="px-2 pb-1 text-[11px] leading-snug text-slate-400">Stejný výběr jako žebříčky: fondy od 100 mil. €, bez ESG, sektorových a jiných variant indexu.</p>
+            <p className="px-2 pb-1 text-[11px] leading-snug text-slate-400">Stejný výběr jako žebříčky: fondy od 100 mil. €, bez ESG, sektorových a jiných variant indexu.</p>
             {trhy.map((t) => <Polozka key={t.id} v={`trh:${t.id}`} label={t.label} note={t.popis} count={pocty.trh(t.id)} />)}
           </div>
         )}
@@ -671,7 +671,7 @@ export default function ScreenerUI({
     // Relevance hledání je stejná jako v našeptávači (src/lib/hledaniCz.ts) – „sp500“ dá CSPX/SXR8 nahoru.
     const list = filteredRows.map((r) => ({ r, s: term ? skoreHledani(term, termy, { isin: r.e.isin, name: r.e.name, tickers: r.e._tickers, index: r.e._index || null, zajisteno: r.e._hedge !== 'unhedged' }) : 0 }));
     // Kolo 7 (D1): při řazení podle výnosu fondy s výnosy k JINÉMU dni (`_dv`) až na konec, pod oddělovač – jinak by
-    // vedly fondy se starším dnem (S&P 500: WSPX, SPTG… k 16. 10.), ačkoli ve stejném okně je rozdíl ~1 p. b.
+    // vedly fondy se starším dnem (S&P 500: WSPX, SPTG… k 16. 10.), ačkoli ve stejném okně je rozdíl ~1 p. b.
     const jinyDen = vynosovyKlic(sortKey);
     list.sort((A, B) => {
       if (jinyDen && !!A.r.e._dv !== !!B.r.e._dv) return A.r.e._dv ? 1 : -1;
@@ -713,7 +713,7 @@ export default function ScreenerUI({
     ...(currency !== 'all' ? [{ k: 'mena', label: `Měna fondu ${currency}`, off: () => setCurrency('all') }] : []),
     ...(hedging !== 'all' && hedging !== 'auto' ? [{ k: 'hedge', label: hedging === 'unhedged' ? 'Bez měnového zajištění' : hedging === 'hedged' ? 'Měnově zajištěné' : `Zajištěno do ${hedging.split('_')[0].toUpperCase()}`, off: () => setHedging('auto') }] : []),
     ...(terMax !== '' ? [{ k: 'ter', label: `TER do ${terMax.replace('.', ',')}\u00A0%`, off: () => setTerMax('') }] : []),
-    ...(sizeMin !== '' ? [{ k: 'minvel', label: `Velikost od ${Number(sizeMin) >= 1000 ? `${(Number(sizeMin) / 1000).toLocaleString('cs-CZ')} mld.` : `${sizeMin} mil.`} €`, off: () => setSizeMin('') }] : []),
+    ...(sizeMin !== '' ? [{ k: 'minvel', label: `Velikost od ${Number(sizeMin) >= 1000 ? `${(Number(sizeMin) / 1000).toLocaleString('cs-CZ')} mld.` : `${sizeMin} mil.`} €`, off: () => setSizeMin('') }] : []),
     ...(divMin !== '' ? [{ k: 'div', label: `Dividenda od ${divMin.replace('.', ',')}\u00A0%`, off: () => setDivMin('') }] : []),
     ...(domicile !== 'all' ? [{ k: 'dom', label: `Domicil ${domicile}`, off: () => setDomicile('all') }] : []),
     ...(provider !== 'all' ? [{ k: 'prov', label: provider, off: () => setProvider('all') }] : []),
@@ -744,7 +744,7 @@ export default function ScreenerUI({
       `# Výnosy přepočtené do: ${curLabel[cur]} (prázdné = přepočet chybí)`,
       '',
     ];
-    const sloupce = ['Název','ISIN','Ticker','Poskytovatel','Kategorie','Region','Sledovaný index','Domicil','Rok vzniku','TER (%)','Velikost (mil. EUR)','Měna fondu','Typ výplaty','Replikace','Div. výnos (%)',`YTD (${curLabel[cur]}, %)`,`1 rok (${curLabel[cur]}, %)`,`3 roky (${curLabel[cur]}, %)`,`5 let (${curLabel[cur]}, %)`,'Výnosy k datu','Kolísavost 1r (EUR, %)','Páka'];
+    const sloupce = ['Název','ISIN','Ticker','Poskytovatel','Kategorie','Region','Sledovaný index','Domicil','Rok vzniku','TER (%)','Velikost (mil. EUR)','Měna fondu','Typ výplaty','Replikace','Div. výnos (%)',`YTD (${curLabel[cur]}, %)`,`1 rok (${curLabel[cur]}, %)`,`3 roky (${curLabel[cur]}, %)`,`5 let (${curLabel[cur]}, %)`,'Výnosy k datu','Kolísavost 1r (EUR, %)','Páka'];
     const radky = filtered.map(({ e }) => {
       const o = e as unknown as Record<string, unknown>;
       return [
@@ -1016,7 +1016,7 @@ export default function ScreenerUI({
         </button>
         {legenda && (
           <dl className="mb-2 rounded-lg border border-slate-200 bg-white p-3 text-xs leading-relaxed text-slate-600 space-y-1.5">
-            <div><dt className="inline font-semibold text-slate-800">1 rok, 5 let: </dt><dd className="inline">výnos celkem za dané období, přepočtený do {curLabel[cur] === 'Kč' ? 'korun (včetně vlivu kurzu)' : 'zvolené měny'}. Minulý výnos nezaručuje budoucí. Podtržená „—“ = výnos se o víc než 1,5 p. b. liší od ostatních fondů na stejný trh (nejčastěji opožděná cena u zdroje), proto ho neukazujeme.</dd></div>
+            <div><dt className="inline font-semibold text-slate-800">1 rok, 5 let: </dt><dd className="inline">výnos celkem za dané období, přepočtený do {curLabel[cur] === 'Kč' ? 'korun (včetně vlivu kurzu)' : 'zvolené měny'}. Minulý výnos nezaručuje budoucí. Podtržená „—“ = výnos se o víc než 1,5 p. b. liší od ostatních fondů na stejný trh (nejčastěji opožděná cena u zdroje), proto ho neukazujeme.</dd></div>
             <div><dt className="inline font-semibold text-slate-800">„k 16. 10.“ u fondu: </dt><dd className="inline">výnosy tohoto fondu platí k uvedenému dni, ne ke dni dat ostatních fondů (zdroj má jeho ceny posunuté); při řazení podle výnosu jsou proto až na konci.</dd></div>
             <div><dt className="inline font-semibold text-slate-800">TER: </dt><dd className="inline">{VYSVETLIVKY.ter}</dd></div>
             <div><dt className="inline font-semibold text-slate-800">Velikost: </dt><dd className="inline">{VYSVETLIVKY.size}</dd></div>
@@ -1052,9 +1052,9 @@ export default function ScreenerUI({
                   </div>
                   <CompareButton isin={e.isin} label={tk ?? e.name.slice(0, 8)} variant="row" />
                 </div>
-                {/* Kolo 5: poslední sloupec podle obsahu – „139,4 mld. €“ přetékalo čtvrtinu karty o ~5 px. */}
+                {/* Kolo 5: poslední sloupec podle obsahu – „139,4 mld. €“ přetékalo čtvrtinu karty o ~5 px. */}
                 <dl className="mt-2.5 grid grid-cols-[repeat(3,minmax(0,1fr))_auto] gap-1.5 text-xs">
-                  {/* Kolo 7: měna u výnosu přímo v kartě („1 rok +20,1 %“ bez měny – patička „Výnosy v Kč“ je až pod seznamem). */}
+                  {/* Kolo 7: měna u výnosu přímo v kartě („1 rok +20,1 %“ bez měny – patička „Výnosy v Kč“ je až pod seznamem). */}
                   <div>
                     <dt className="text-slate-500 whitespace-nowrap">1 rok v {curLabel[cur]}</dt>
                     <dd className={`tabular-nums text-sm font-semibold whitespace-nowrap ${barva(r1)}`}>{vyn(e, r1)}</dd>
@@ -1135,12 +1135,12 @@ export default function ScreenerUI({
                 <Field label="Velikost fondu">
                   <select aria-label="Minimální velikost fondu" value={sizeMin} onChange={bump(setSizeMin)} className={selCls}>
                     <option value="">Jakákoli</option>
-                    {!['', '50', '100', '500', '1000', '10000'].includes(sizeMin) && <option value={sizeMin}>od {sizeMin} mil. €</option>}
-                    <option value="50">od 50 mil. €</option>
-                    <option value="100">od 100 mil. €</option>
-                    <option value="500">od 500 mil. €</option>
-                    <option value="1000">od 1 mld. €</option>
-                    <option value="10000">od 10 mld. €</option>
+                    {!['', '50', '100', '500', '1000', '10000'].includes(sizeMin) && <option value={sizeMin}>od {sizeMin} mil. €</option>}
+                    <option value="50">od 50 mil. €</option>
+                    <option value="100">od 100 mil. €</option>
+                    <option value="500">od 500 mil. €</option>
+                    <option value="1000">od 1 mld. €</option>
+                    <option value="10000">od 10 mld. €</option>
                   </select>
                 </Field>
                 <Field label="Měnové zajištění">

@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 
 /**
  * VÝSLEDEK HNED PO OTEVŘENÍ (result-first; revize 18. 10. 2026, úkol 3.1 listopadu 2026).
- * Výchozí scénář (100 % S&P 500 od 1/2005, 100 000 Kč + 5 000 Kč měsíčně) a scénáře, na které vedou odkazy z FB
+ * Výchozí scénář (100 % S&P 500 od 1/2005, 100 000 Kč + 5 000 Kč měsíčně) a scénáře, na které vedou odkazy z FB
  * a Media (`SCENARE_Z_ODKAZU`, dnes Buffettovo 90/10), se spočítají při renderu stránky STEJNOU cestou jako
  * POST /api/backtest/simulate (pripravPozadavek → simulateAndSerialize) a vloží se do HTML zkrácené na to, co widget
  * kreslí (`zkratProWidget`). Prohlížeč pak API nevolá – až po změně vstupů.

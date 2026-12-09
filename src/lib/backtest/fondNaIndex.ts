@@ -83,8 +83,8 @@ export function prirazeniFondu(f: FondProPrirazeni): Prirazeni | null {
     return null;
   }
   // Eurové firemní dluhopisy – vráceno 8. 11. 2026: po úklidu indexů (18. 10.) má řada eur_corp_bond všech 4 465 bodů
-  // shodných s IEAC.L a roční výnosy 2022–2025 sedí s Xetrou (EUN5) a Amsterdamem do 0,3 p. b. (2022: −13,4 / −13,4 /
-  // −13,6 %). Dřívější „±0,7 p. b.“ byl rozdíl justETF proti burzám (2022 −14,1 %), ne vada řady. Jen široký index:
+  // shodných s IEAC.L a roční výnosy 2022–2025 sedí s Xetrou (EUN5) a Amsterdamem do 0,3 p. b. (2022: −13,4 / −13,4 /
+  // −13,6 %). Dřívější „±0,7 p. b.“ byl rozdíl justETF proti burzám (2022 −14,1 %), ne vada řady. Jen široký index:
   // krátké/dlouhé splatnosti, high yield a jen finanční / bez finančních firem mají jiný výnos i riziko.
   if (/(euro|eur|€) corp(orate)? bond/i.test(jmeno)) {
     if (/high yield|financial|\b(0-3|1-3|0-5|1-5|3-5|5-7|7-10|10\+|15\+)\s*(yr|y|year|years)?\b/i.test(jmeno)) return null;
@@ -103,8 +103,8 @@ export function prirazeniFondu(f: FondProPrirazeni): Prirazeni | null {
     return { indexCode: 'ftse_all_world', shoda: 'blizky', zdroj: 'celý svět – fond VT (FTSE Global All Cap, od 2008)' };
   }
   if (presne('MSCI Emerging Markets').test(jmeno)) return { indexCode: 'msci_em', shoda: 'stejny', zdroj: 'MSCI Emerging Markets (fond EEM)' };
-  // MSCI EM IMI / FTSE EM ZATÍM NE: proti datům EEM se roční výnosy liší až o 2,8 p. b. (EMIM 2025:
-  // 19,1 vs. 16,3 %) – na „podobný index“ moc. Čistý MSCI EM sedí ±1 p. b. (ověřeno 17. 10. 2026).
+  // MSCI EM IMI / FTSE EM ZATÍM NE: proti datům EEM se roční výnosy liší až o 2,8 p. b. (EMIM 2025:
+  // 19,1 vs. 16,3 %) – na „podobný index“ moc. Čistý MSCI EM sedí ±1 p. b. (ověřeno 17. 10. 2026).
   if (presne('FTSE Developed Europe').test(jmeno)) return { indexCode: 'ftse_europe', shoda: 'blizky', zdroj: 'FTSE Developed Europe All Cap (fond VGK)' };
   if (presne('(MSCI Europe|STOXX Europe 600)').test(jmeno)) return { indexCode: 'ftse_europe', shoda: 'blizky', zdroj: 'evropské akcie – FTSE Developed Europe (fond VGK)' };
   return null;

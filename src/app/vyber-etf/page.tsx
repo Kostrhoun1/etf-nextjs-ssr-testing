@@ -26,11 +26,11 @@ const UKAZKOVE_FONDY: Record<string, { acc: string; dist: string }> = {
   bonds: { acc: 'IE00B3VTMJ91', dist: 'IE00B14X4Q57' },     // iShares € Govt Bond 1-3yr Acc / Dist – krátký horizont
 };
 
-/* Max. propad z backtestu ke KAŽDÉMU výsledku (revize 19. 10. 2026: „Zvládnu střední výkyvy + USA“ → 100 % S&P 500
+/* Max. propad z backtestu ke KAŽDÉMU výsledku (revize 19. 10. 2026: „Zvládnu střední výkyvy + USA“ → 100 % S&P 500
    bez zmínky o propadu). Řada = index z manifestu, který kategorii odpovídá; kde v datech není (technologie, ESG),
    propad neuvádíme a ukážeme srovnání s nejbližším širokým trhem – viditelně jako „pro srovnání“.
    SPOLEČNÝ START (audit nástrojů 22. 10. 2026, K1 – kritická): dřív měl každý typ vlastní start (svět 6/2008, USA 1/2000,
-   Evropa 3/2005, dividendy 11/2006) → kvíz srovnával −32,1 % světa s −71,7 % USA, přitom S&P 500 od 6/2008 má −32,0 %.
+   Evropa 3/2005, dividendy 11/2006) → kvíz srovnával −32,1 % světa s −71,7 % USA, přitom S&P 500 od 6/2008 má −32,0 %.
    Teď všechny kategorie počítají od NEJPOZDĚJŠÍHO začátku dat (= první den fondu VT, 26. 6. 2008), stejně jako modelová
    portfolia. Delší historii (dot-com 2000–2002) ukazujeme zvlášť a s vlastním obdobím jen jako fakt o délce propadu. */
 const PROPAD_KATEGORIE: Record<string, { kod: string; nazev: string; jenSrovnani?: string }> = {
@@ -51,7 +51,7 @@ const FAQ = [
   },
   {
     q: 'Je lepší celosvětový ETF, nebo S&P 500?',
-    a: 'Celosvětový ETF (např. FTSE All-World) dává nejširší rozložení bez nutnosti hádat region. S&P 500 je koncentrovaná sázka na 500 největších amerických firem, obvykle s nižšími poplatky, ale 100 % v USA. Celosvětový fond rozkládá riziko do více zemí.',
+    a: 'Celosvětový ETF (např. FTSE All-World) dává nejširší rozložení bez nutnosti hádat region. S&P 500 je koncentrovaná sázka na 500 největších amerických firem, obvykle s nižšími poplatky, ale 100 % v USA. Celosvětový fond rozkládá riziko do více zemí.',
   },
 ] as const;
 
@@ -77,7 +77,7 @@ export default async function VyberEtfPage() {
     }
   }
 
-  // Max. propad každé kategorie – stejné jádro jako /backtest (předpočet, Kč, 100 000 Kč, bez vkladů).
+  // Max. propad každé kategorie – stejné jádro jako /backtest (předpočet, Kč, 100 000 Kč, bez vkladů).
   const kody = [...new Set(Object.values(PROPAD_KATEGORIE).map((x) => x.kod))];
   // K1: JEDEN start pro všechny = nejpozdější začátek dat (nejdřív 1/2000, od té doby máme kurzy koruny).
   const spolecnyStart = kody.map((kod) => INDEX_BY_CODE[kod]?.since ?? '2000-01-03').reduce((a, b) => (a > b ? a : b), '2000-01-03');
@@ -95,7 +95,7 @@ export default async function VyberEtfPage() {
     }));
   }
   const propadKodu = Object.fromEntries(kody.map((kod, i) => [kod, vypocty[i]]));
-  /* Délka propadu na DELŠÍ historii (V15, audit 22. 10. 2026): „3–10 let + USA“ ukazovalo 100 % akcie bez varování,
+  /* Délka propadu na DELŠÍ historii (V15, audit 22. 10. 2026): „3–10 let + USA“ ukazovalo 100 % akcie bez varování,
      že S&P 500 se v korunách po roce 2000 vracel na vrchol přes 13 let. Fakt s VLASTNÍM obdobím (od 1/2000), ne do
      srovnání kategorií. Konec = společný konec ostatních výsledků. */
   const dlouha = await predpocitejPortfolio([{ indexCode: 'sp500', weight: 1, ter: 0 }], '2000-01-03', 'CZK', spolecnyKonec ?? undefined);

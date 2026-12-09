@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from '@/lib/supabase-config';
 
 /* Stará adresa /etf/ticker/<TICKER> → 301 na detail /etf/<ISIN>. Dřív v middlewaru, který běžel u každého požadavku
-   na /etf/… (zrušen 7. 11. 2026 – 37 % výpočetního času free tieru); teď funkce poběží jen u téhle vzácné adresy. */
+   na /etf/… (zrušen 7. 11. 2026 – 37 % výpočetního času free tieru); teď funkce poběží jen u téhle vzácné adresy. */
 export async function GET(request: Request, { params }: { params: Promise<{ ticker: string }> }) {
   const { ticker } = await params;
   if (/^[A-Za-z0-9.]{1,12}$/.test(ticker)) {

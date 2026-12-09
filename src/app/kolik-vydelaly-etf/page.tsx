@@ -21,7 +21,7 @@ import { titulek } from '@/lib/seoTitulek';
 /*
  * SEO audit 6b (21. 10. 2026): VŠECHNA čísla stránky se počítají z dat (src/lib/clanky/kolikVydelaly.ts) – stejný
  * engine a start (začátek července 2008, Kč) jako ověřený /sp500-nebo-cely-svet. Dřív byla napevno a z doby před opravou kurzové
- * vrstvy: „čtyřnásobek, 8–9 % ročně, propad −50 %“, roční výnosy ve skutečnosti v dolarech (2017 +24 % místo +3 % v Kč).
+ * vrstvy: „čtyřnásobek, 8–9 % ročně, propad −50 %“, roční výnosy ve skutečnosti v dolarech (2017 +24 % místo +3 % v Kč).
  * Chybí-li data, stránka vyhodí výjimku – ISR ponechá poslední dobrou verzi (ZAMERNA-ROZHODNUTI.md, články z dat).
  */
 export const revalidate = 86400;
@@ -96,7 +96,7 @@ function GrafHodnoty({ d, mobil = false }: { d: KolikVydelaly; mobil?: boolean }
   });
   const konec = body[body.length - 1];
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="block w-full h-auto" role="img" aria-label={`Vývoj hodnoty 100 000 Kč v akciích celého světa (fond VT) v korunách od července 2008 do ${denText(d.posledniDen)}: ${kc(d.svet.konec)}.`}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="block w-full h-auto" role="img" aria-label={`Vývoj hodnoty 100 000 Kč v akciích celého světa (fond VT) v korunách od července 2008 do ${denText(d.posledniDen)}: ${kc(d.svet.konec)}.`}>
       <defs>
         <linearGradient id={mobil ? 'eqFillM' : 'eqFill'} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#0d9488" stopOpacity="0.18" />
@@ -113,7 +113,7 @@ function GrafHodnoty({ d, mobil = false }: { d: KolikVydelaly; mobil?: boolean }
         );
       })}
       <line x1={padL} y1={py(100000)} x2={W - padR} y2={py(100000)} stroke="#cbd5e1" strokeWidth="1" strokeDasharray="4 4" />
-      <text x={padL + 2} y={py(100000) - 4} fontSize={mobil ? 11.5 : 10.5} fill="#94a3b8">vklad 100 000 Kč</text>
+      <text x={padL + 2} y={py(100000) - 4} fontSize={mobil ? 11.5 : 10.5} fill="#94a3b8">vklad 100 000 Kč</text>
       <path d={area} fill={`url(#${mobil ? 'eqFillM' : 'eqFill'})`} />
       <path d={line} fill="none" stroke="#0d9488" strokeWidth="2" strokeLinejoin="round" />
       {dna.map((t) => (
@@ -227,7 +227,7 @@ export default async function KolikVydelalyEtf() {
   const faqs = [
     {
       q: `Kolik vydělaly světové akcie za posledních zhruba ${roky} let?`,
-      a: `Podle našich historických dat zhodnotil fond VT (index FTSE Global All Cap, akcie celého světa) od ${start} do ${datum} v korunách ${pctBez(d.svet.cagr)} ročně – ze 100 000 Kč se stalo zhruba ${kc(d.svet.konec)}, tedy ${nasobekText(d.svet.nasobek)} vkladu. Výpočet je po poplatcích fondu, před daní, z minulých dat – není to příslib budoucnosti.`,
+      a: `Podle našich historických dat zhodnotil fond VT (index FTSE Global All Cap, akcie celého světa) od ${start} do ${datum} v korunách ${pctBez(d.svet.cagr)} ročně – ze 100 000 Kč se stalo zhruba ${kc(d.svet.konec)}, tedy ${nasobekText(d.svet.nasobek)} vkladu. Výpočet je po poplatcích fondu, před daní, z minulých dat – není to příslib budoucnosti.`,
     },
     {
       q: 'Znamená to, že investování do širokých akciových ETF je bez rizika?',
@@ -239,7 +239,7 @@ export default async function KolikVydelalyEtf() {
     }] : []),
     ...(o1 && o10 ? [{
       q: 'Proč se říká, že čas snižuje riziko?',
-      a: `V našich datech skončilo na horizontu jednoho roku v plusu ${cz(o1.vPlusu * 100)} % období, na horizontu deseti let ${cz(o10.vPlusu * 100)} % a nejhorší desetiletka vydělala ${pctBez(o10.nejhorsi)} ročně. Data ale pokrývají jen zhruba ${roky} let, takže desetiletých období je omezený počet – berte to jako ilustraci, ne záruku.`,
+      a: `V našich datech skončilo na horizontu jednoho roku v plusu ${cz(o1.vPlusu * 100)} % období, na horizontu deseti let ${cz(o10.vPlusu * 100)} % a nejhorší desetiletka vydělala ${pctBez(o10.nejhorsi)} ročně. Data ale pokrývají jen zhruba ${roky} let, takže desetiletých období je omezený počet – berte to jako ilustraci, ne záruku.`,
     }] : []),
     {
       q: 'Jak si to můžu spočítat pro své vlastní portfolio?',
@@ -293,8 +293,8 @@ export default async function KolikVydelalyEtf() {
               Kolik reálně vydělaly ETF a světové akcie v korunách
             </h1>
             <p className="mt-3 text-slate-600 text-[15px] md:text-base leading-relaxed max-w-2xl">
-              Ze <strong className="text-slate-900">100 000 Kč zhruba {kc(d.svet.konec)}</strong> za {roky}{NB}let ({nasobekText(d.svet.nasobek)} vkladu,
-              {' '}{pctBez(d.svet.cagr)} ročně). Cesta k tomu ale vedla přes {hlubokych > 1 ? `${hlubokych} propadů hlubších než 20 %` : 'hluboké propady'} – a právě ony
+              Ze <strong className="text-slate-900">100 000 Kč zhruba {kc(d.svet.konec)}</strong> za {roky}{NB}let ({nasobekText(d.svet.nasobek)} vkladu,
+              {' '}{pctBez(d.svet.cagr)} ročně). Cesta k tomu ale vedla přes {hlubokych > 1 ? `${hlubokych} propadů hlubších než 20 %` : 'hluboké propady'} – a právě ony
               rozhodly, kdo výnos nakonec dostal. Akcie celého světa (fond VT) v číslech: kolik vydělaly, o kolik cestou spadly
               a co z toho plyne pro váš horizont.
             </p>
@@ -313,10 +313,10 @@ export default async function KolikVydelalyEtf() {
             </div>
 
             {/* Klíčová čísla v hero */}
-            {/* Mobil 2 + 1 (kolo 7: ve třech sloupcích „688 000 Kč“ přetékalo do sousední dlaždice). */}
+            {/* Mobil 2 + 1 (kolo 7: ve třech sloupcích „688 000 Kč“ přetékalo do sousední dlaždice). */}
             <div className="mt-6 grid grid-cols-2 sm:grid-cols-3 gap-2.5 max-w-2xl">
               <div className="rounded-lg bg-white border border-slate-200 px-3 py-3">
-                <span className="flex items-center gap-1.5 text-xs text-slate-500"><Sprout className="w-3.5 h-3.5" /> Ze 100 000 Kč</span>
+                <span className="flex items-center gap-1.5 text-xs text-slate-500"><Sprout className="w-3.5 h-3.5" /> Ze 100 000 Kč</span>
                 <p className="mt-1 text-lg md:text-xl font-bold tabular-nums text-emerald-700">{kc(d.svet.konec)}</p>
                 <p className="text-xs text-slate-500 mt-0.5">za {roky} let ({pctBez(d.svet.cagr)} ročně)</p>
               </div>
@@ -327,7 +327,7 @@ export default async function KolikVydelalyEtf() {
               </div>
               <div className="col-span-2 sm:col-span-1 rounded-lg bg-white border border-slate-200 px-3 py-3">
                 <span className="flex items-center gap-1.5 text-xs text-slate-500"><Timer className="w-3.5 h-3.5" /> Na horizontu 10 let</span>
-                <p className="mt-1 text-lg md:text-xl font-bold tabular-nums text-slate-900">{o10 ? `${cz(o10.vPlusu * 100)} %` : '—'}</p>
+                <p className="mt-1 text-lg md:text-xl font-bold tabular-nums text-slate-900">{o10 ? `${cz(o10.vPlusu * 100)} %` : '—'}</p>
                 <p className="text-xs text-slate-500 mt-0.5">období skončilo v plusu</p>
               </div>
             </div>
@@ -339,9 +339,9 @@ export default async function KolikVydelalyEtf() {
           datum={datum}
           radky={[
             { co: `Akcie celého světa (fond VT) – roční zhodnocení od ${start}`, hodnota: pctBez(d.svet.cagr), pozn: 'v Kč, po poplatcích fondu, před daní' },
-            { co: `100 000 Kč vložených ${start}`, hodnota: kc(d.svet.konec), pozn: `${nasobekText(d.svet.nasobek)} vkladu` },
+            { co: `100 000 Kč vložených ${start}`, hodnota: kc(d.svet.konec), pozn: `${nasobekText(d.svet.nasobek)} vkladu` },
             { co: 'Nejhlubší propad v korunách', hodnota: pctBez(d.svet.maxPokles), pozn: `${mesRok(prvniPropad.od)} → ${mesRok(prvniPropad.dno)}` },
-            { co: `5 000 Kč měsíčně (${vkladu} vkladů od ${odVkladu})`, hodnota: kc(d.dca.hodnota), pozn: `vloženo ${kc(d.dca.vlozeno)}` },
+            { co: `5 000 Kč měsíčně (${vkladu} vkladů od ${odVkladu})`, hodnota: kc(d.dca.hodnota), pozn: `vloženo ${kc(d.dca.vlozeno)}` },
             { co: `S&P 500 (USA) – roční zhodnocení od ${start}`, hodnota: pctBez(sp.cagr), pozn: 'v Kč, fond SPY' },
           ]}
           zdroje={[
@@ -366,14 +366,14 @@ export default async function KolikVydelalyEtf() {
 
         {/* 1. KOLIK VYDĚLALO 100k */}
         <section className="pb-10">
-          <SectionHead title={`Ze 100 000 Kč zhruba ${kc(d.svet.konec)}`} desc={`Kdo v červenci 2008 vložil 100 000 Kč do akcií celého světa a nechal je být, měl by k ${datum} ${nasobekText(d.svet.nasobek)} vkladu.`} />
+          <SectionHead title={`Ze 100 000 Kč zhruba ${kc(d.svet.konec)}`} desc={`Kdo v červenci 2008 vložil 100 000 Kč do akcií celého světa a nechal je být, měl by k ${datum} ${nasobekText(d.svet.nasobek)} vkladu.`} />
           <div className="rounded-xl border border-slate-200 bg-white p-5 md:p-6">
             <div className="flex items-start gap-3">
               <span className="flex items-center justify-center w-11 h-11 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-100 shrink-0"><Sprout className="w-5 h-5" /></span>
               <div className="text-[15px] text-slate-600 leading-relaxed space-y-3">
                 <p>
                   Fond VT sleduje index FTSE Global All Cap – tisíce velkých, středních i malých firem z vyspělých
-                  i rozvíjejících se trhů. Kdo do něj vložil <strong className="text-slate-900">100 000 Kč</strong> {start},
+                  i rozvíjejících se trhů. Kdo do něj vložil <strong className="text-slate-900">100 000 Kč</strong> {start},
                   měl by k {datum} v korunách <strong className="text-emerald-700">zhruba {kc(d.svet.konec)}</strong>. To odpovídá
                   průměrnému zhodnocení <strong className="text-slate-900">{pctBez(d.svet.cagr)} ročně</strong>.
                 </p>
@@ -391,7 +391,7 @@ export default async function KolikVydelalyEtf() {
         <section className="pb-10">
           <SectionHead title="Cesta ale zdaleka nebyla klidná" desc="Zhodnocení nevzniklo v přímé linii. Investor cestou zažil několik hlubokých propadů – a právě ty rozhodují, kdo výnos nakonec dostane." />
           <div className="mb-3 rounded-xl border border-slate-200 bg-white p-4 md:p-5">
-            <p className="text-sm font-medium text-slate-900 mb-2">Hodnota 100 000 Kč v akciích celého světa (7/2008 – {datum}, v Kč)</p>
+            <p className="text-sm font-medium text-slate-900 mb-2">Hodnota 100 000 Kč v akciích celého světa (7/2008 – {datum}, v Kč)</p>
             <div className="hidden sm:block"><GrafHodnoty d={d} /></div>
             <div className="sm:hidden"><GrafHodnoty d={d} mobil /></div>
             <p className="mt-2 text-xs text-slate-500 leading-relaxed">Fond Vanguard VT (index FTSE Global All Cap) přepočtený do korun, hodnoty ke konci měsíců; červeně tři nejhlubší propady v korunách (hloubka z denních cen, proto je bod na křivce mělčí). Minulé výnosy nezaručují ty budoucí.</p>
@@ -413,7 +413,7 @@ export default async function KolikVydelalyEtf() {
               <div className="rounded-lg border border-slate-200 bg-white p-5">
                 <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-amber-50 text-amber-600 border border-amber-100 mb-3"><Clock className="w-5 h-5" /></span>
                 <p className="font-semibold text-slate-900">Na horizontu 1 roku</p>
-                <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{cz(o1.vPlusu * 100)} %<span className="text-base font-medium text-slate-500"> období v plusu</span></p>
+                <p className="mt-1 text-2xl font-bold tabular-nums text-slate-900">{cz(o1.vPlusu * 100)} %<span className="text-base font-medium text-slate-500"> období v plusu</span></p>
                 <p className="text-sm text-slate-600 mt-1 leading-relaxed">
                   Jednotlivý rok skončil kdekoli mezi {pct(o1.nejhorsi, 0)} a {pct(o1.nejlepsi, 0)}. Na krátký horizont akcie nepatří.
                 </p>
@@ -421,7 +421,7 @@ export default async function KolikVydelalyEtf() {
               <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-5">
                 <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-emerald-100 text-emerald-700 border border-emerald-200 mb-3"><CheckCircle2 className="w-5 h-5" /></span>
                 <p className="font-semibold text-slate-900">Na horizontu 10 let</p>
-                <p className="mt-1 text-2xl font-bold tabular-nums text-emerald-700">{cz(o10.vPlusu * 100)} %<span className="text-base font-medium text-emerald-600/70"> období v plusu</span></p>
+                <p className="mt-1 text-2xl font-bold tabular-nums text-emerald-700">{cz(o10.vPlusu * 100)} %<span className="text-base font-medium text-emerald-600/70"> období v plusu</span></p>
                 <p className="text-sm text-slate-600 mt-1 leading-relaxed">
                   Nejhorší desetileté období v datech vydělalo {pctBez(o10.nejhorsi)} ročně, nejlepší {pctBez(o10.nejlepsi)}.
                 </p>
@@ -443,7 +443,7 @@ export default async function KolikVydelalyEtf() {
             <div className="sm:hidden"><GrafRokuMobil d={d} /></div>
             <p className="mt-2 text-xs text-slate-500 leading-relaxed">Roční zhodnocení fondu Vanguard VT (index FTSE Global All Cap) v korunách, po poplatcích. * = neúplný rok ({d.rocne[0].rok} od {start}, {d.rocne[d.rocne.length - 1].rok} do {datum}).</p>
           </div>
-          <p className="mt-3 text-sm text-slate-500 leading-relaxed">Z {plneRoky.length} celých kalendářních let bylo <strong className="text-slate-700">{kladne} {sklon(kladne, 'kladný', 'kladné', 'kladných')} a {plneRoky.length - kladne} {sklon(plneRoky.length - kladne, 'ztrátový', 'ztrátové', 'ztrátových')}</strong>. Výnos v korunách ovlivňuje i kurz koruny: v roce 2017 vydělal fond v dolarech přes 20 %, v korunách jen pár procent, protože koruna výrazně posílila. Silné a slabé roky se střídaly nepravidelně – a přesně proto se nedá &bdquo;počkat si na ten správný rok&ldquo;.</p>
+          <p className="mt-3 text-sm text-slate-500 leading-relaxed">Z {plneRoky.length} celých kalendářních let bylo <strong className="text-slate-700">{kladne} {sklon(kladne, 'kladný', 'kladné', 'kladných')} a {plneRoky.length - kladne} {sklon(plneRoky.length - kladne, 'ztrátový', 'ztrátové', 'ztrátových')}</strong>. Výnos v korunách ovlivňuje i kurz koruny: v roce 2017 vydělal fond v dolarech přes 20 %, v korunách jen pár procent, protože koruna výrazně posílila. Silné a slabé roky se střídaly nepravidelně – a přesně proto se nedá &bdquo;počkat si na ten správný rok&ldquo;.</p>
         </section>
 
         {/* ROLLING – tabulka oken */}
@@ -481,7 +481,7 @@ export default async function KolikVydelalyEtf() {
                     <td className={`px-4 py-3 text-right tabular-nums font-semibold ${r.nejhorsi < 0 ? 'text-rose-600' : 'text-slate-700'}`}>{pct(r.nejhorsi)}</td>
                     <td className="px-4 py-3 text-right tabular-nums text-slate-700">{pct(r.nejlepsi)}</td>
                     <td className="px-4 py-3 text-right tabular-nums text-slate-700">{pct(r.prumer)}</td>
-                    <td className={`px-4 py-3 text-right tabular-nums font-semibold ${r.vPlusu === 1 ? 'text-emerald-600' : 'text-slate-700'}`}>{cz(r.vPlusu * 100)} %</td>
+                    <td className={`px-4 py-3 text-right tabular-nums font-semibold ${r.vPlusu === 1 ? 'text-emerald-600' : 'text-slate-700'}`}>{cz(r.vPlusu * 100)} %</td>
                   </tr>
                 ))}
               </tbody>
@@ -539,7 +539,7 @@ export default async function KolikVydelalyEtf() {
           <div className="rounded-xl border border-slate-200 bg-white p-5 md:p-6 flex items-start gap-3">
             <span className="flex items-center justify-center w-11 h-11 rounded-lg bg-teal-50 text-teal-700 border border-slate-200 shrink-0"><Target className="w-5 h-5" /></span>
             <div className="text-[15px] text-slate-600 leading-relaxed space-y-3">
-              <p>Kdo vložil 100 000 Kč právě tehdy, viděl je během krize spadnout o <strong className="text-rose-600">{pctBez(Math.abs(prvniPropad.hloubka), 0)}</strong> od vrcholu. A přesto – kdo vydržel – měl k {datum} <strong className="text-emerald-700">{nasobekText(d.svet.nasobek)} vkladu</strong>.</p>
+              <p>Kdo vložil 100 000 Kč právě tehdy, viděl je během krize spadnout o <strong className="text-rose-600">{pctBez(Math.abs(prvniPropad.hloubka), 0)}</strong> od vrcholu. A přesto – kdo vydržel – měl k {datum} <strong className="text-emerald-700">{nasobekText(d.svet.nasobek)} vkladu</strong>.</p>
               <p>I špatný vstup nakonec fungoval, pokud investor nepanikařil. Ne proto, že by na trhu neexistovalo riziko – ale proto, že dost dlouhý horizont ho historicky přebil. Delší historie amerických akcií níže ukazuje, že to může trvat i přes deset let.</p>
             </div>
           </div>
@@ -547,13 +547,13 @@ export default async function KolikVydelalyEtf() {
 
         {/* DCA – pravidelně vs jednorázově */}
         <section className="pb-10">
-          <SectionHead title="Pravidelně, nebo jednorázově?" desc="Většina lidí nemá statisíce na hromadě. Co když místo toho posíláte 5 000 Kč měsíčně? Spočítali jsme i to." />
+          <SectionHead title="Pravidelně, nebo jednorázově?" desc="Většina lidí nemá statisíce na hromadě. Co když místo toho posíláte 5 000 Kč měsíčně? Spočítali jsme i to." />
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="rounded-lg border border-slate-200 bg-white p-5">
               <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-teal-50 text-teal-700 border border-slate-200 mb-3"><Repeat className="w-5 h-5" /></span>
               <p className="text-xs uppercase tracking-wide text-slate-500">Celkem vloženo</p>
               <p className="mt-1 text-xl font-bold tabular-nums text-slate-900">{kc(d.dca.vlozeno)}</p>
-              <p className="text-sm text-slate-500 mt-0.5">{vkladu}× 5 000 Kč, měsíčně od {odVkladu}</p>
+              <p className="text-sm text-slate-500 mt-0.5">{vkladu}× 5 000 Kč, měsíčně od {odVkladu}</p>
             </div>
             <div className="rounded-lg border border-emerald-200 bg-emerald-50/50 p-5">
               <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-emerald-100 text-emerald-700 border border-emerald-200 mb-3"><Sprout className="w-5 h-5" /></span>
@@ -593,14 +593,14 @@ export default async function KolikVydelalyEtf() {
 
         {/* SVĚT vs USA vs REGIONY */}
         <section className="pb-10">
-          <SectionHead title="Svět, USA, nebo rozvíjející se trhy?" desc="Stejných 100 000 Kč, stejné období (od začátku července 2008) – ale jiný region. Rozdíly jsou velké a hodně napoví o riziku koncentrace." />
+          <SectionHead title="Svět, USA, nebo rozvíjející se trhy?" desc="Stejných 100 000 Kč, stejné období (od začátku července 2008) – ale jiný region. Rozdíly jsou velké a hodně napoví o riziku koncentrace." />
           <ul className="sm:hidden divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
             {d.regiony.map((r) => (
               <li key={r.id} className={`px-4 py-3 ${r.id === 'svet' ? 'bg-teal-50/40' : ''}`}>
                 <p className="font-medium text-slate-900">{r.nazev}</p>
                 <dl className="mt-1 grid grid-cols-3 gap-2 text-sm">
                   <div><dt className="text-xs text-slate-500">Zhodnocení p.a.</dt><dd className="tabular-nums font-semibold text-slate-800">{pctBez(r.cagr)}</dd></div>
-                  <div><dt className="text-xs text-slate-500">Ze 100 000 Kč</dt><dd className="tabular-nums text-slate-700">{kc(r.konec)}</dd></div>
+                  <div><dt className="text-xs text-slate-500">Ze 100 000 Kč</dt><dd className="tabular-nums text-slate-700">{kc(r.konec)}</dd></div>
                   <div><dt className="text-xs text-slate-500">Nejhlubší propad</dt><dd className="tabular-nums text-rose-600">{pct(r.maxPokles)}</dd></div>
                 </dl>
               </li>
@@ -612,7 +612,7 @@ export default async function KolikVydelalyEtf() {
                 <tr className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
                   <th className="px-4 py-3 font-medium">Trh</th>
                   <th className="px-4 py-3 font-medium text-right">Zhodnocení p.a.</th>
-                  <th className="px-4 py-3 font-medium text-right">Ze 100 000 Kč</th>
+                  <th className="px-4 py-3 font-medium text-right">Ze 100 000 Kč</th>
                   <th className="px-4 py-3 font-medium text-right">Nejhlubší propad</th>
                 </tr>
               </thead>
@@ -628,7 +628,7 @@ export default async function KolikVydelalyEtf() {
               </tbody>
             </table>
           </div>
-          <p className="mt-3 text-sm text-slate-500 leading-relaxed">V korunách, po poplatcích fondů (SPY, VT, EFA, EEM), k {datum}. Za toto období nejvíc vydělal trh {vitez.nazev} – ze 100 000 Kč {kc(vitez.konec)}, nejméně {posledni.nazev}. Pozor ale: <strong className="text-slate-700">minulý vítěz nemusí být ten budoucí</strong>. Sázka na jediný region je koncentrace rizika; celý svět drží kus všeho. Podrobně: <Link href="/sp500-nebo-cely-svet" className={odkaz}>S&amp;P 500, nebo celý svět?</Link></p>
+          <p className="mt-3 text-sm text-slate-500 leading-relaxed">V korunách, po poplatcích fondů (SPY, VT, EFA, EEM), k {datum}. Za toto období nejvíc vydělal trh {vitez.nazev} – ze 100 000 Kč {kc(vitez.konec)}, nejméně {posledni.nazev}. Pozor ale: <strong className="text-slate-700">minulý vítěz nemusí být ten budoucí</strong>. Sázka na jediný region je koncentrace rizika; celý svět drží kus všeho. Podrobně: <Link href="/sp500-nebo-cely-svet" className={odkaz}>S&amp;P 500, nebo celý svět?</Link></p>
         </section>
 
         {/* DELŠÍ POHLED – S&P 500 od roku 2000 */}
@@ -639,7 +639,7 @@ export default async function KolikVydelalyEtf() {
               <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-emerald-100 text-emerald-700 border border-emerald-200 mb-3"><Sprout className="w-5 h-5" /></span>
               <p className="text-xs uppercase tracking-wide text-emerald-700/80">Leden 2000 → {datum}</p>
               <p className="mt-1 text-2xl font-bold tabular-nums text-emerald-700">{kc(d.sp2000.konec)}</p>
-              <p className="text-sm text-slate-600 mt-0.5">ze 100 000 Kč, {pctBez(d.sp2000.cagr)} ročně</p>
+              <p className="text-sm text-slate-600 mt-0.5">ze 100 000 Kč, {pctBez(d.sp2000.cagr)} ročně</p>
             </div>
             <div className="rounded-lg border border-slate-200 bg-white p-5">
               <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-rose-50 text-rose-600 border border-rose-100 mb-3"><TrendingDown className="w-5 h-5" /></span>

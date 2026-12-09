@@ -39,7 +39,7 @@ function Head() {
   );
 }
 
-/* Prázdné porovnání (kolo 5, 19. 10. 2026): 80 % plochy bylo prázdných. Hotové dvojice = VŠECHNY hlavní kurátorské
+/* Prázdné porovnání (kolo 5, 19. 10. 2026): 80 % plochy bylo prázdných. Hotové dvojice = VŠECHNY hlavní kurátorské
    dvojice ze sitemapy (src/lib/pairs.ts, SEO audit 20. 10. 2026 – dřív 6 ze 14 a zbytek bez interního odkazu). */
 const HOTOVE_DVOJICE: { slug: string; otazka: string }[] = HLAVNI_DVOJICE.map((slug) => ({ slug, otazka: POPISKY_DVOJIC[slug] ?? '' }));
 /** Nejčastěji porovnávané fondy (VWCE, SXR8, EUNL, VUAA, SPYL, EIMI). */

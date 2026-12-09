@@ -11,8 +11,8 @@ export function hodnotaVkladu(mesicne: number, let_: number, rocne: number): num
 }
 
 /** Roční výnos PO poplatku fondu: TER se strhává z hodnoty fondu, ne z výnosu → (1 + r) × (1 − TER) − 1.
- *  Stejně jako /kalkulacka (FeeCalculatorWidget). Audit nástrojů 22. 10. 2026 (V4): dřív r − TER → u 7 % a TER 1,8 %
- *  5,2 % místo 5,074 % a rozdíl levný/drahý fond 813 000 místo 862 465 Kč. */
+ *  Stejně jako /kalkulacka (FeeCalculatorWidget). Audit nástrojů 22. 10. 2026 (V4): dřív r − TER → u 7 % a TER 1,8 %
+ *  5,2 % místo 5,074 % a rozdíl levný/drahý fond 813 000 místo 862 465 Kč. */
 export function vynosPoPoplatku(hrubyVynos: number, ter: number): number {
   return (1 + hrubyVynos) * (1 - ter) - 1;
 }

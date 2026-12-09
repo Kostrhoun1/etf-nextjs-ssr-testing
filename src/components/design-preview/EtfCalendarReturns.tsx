@@ -9,7 +9,7 @@ type YearVals = Record<Currency, number | null>;
 /** Jeden sloupec grafu: kalendářní rok, nebo letošní (YTD) rok. */
 export type CalCol = { year: number; vals: YearVals; ytd?: boolean };
 
-// Jednotný formát (kolo 5): „−15,9 %“ s minusem a nezlomitelnou mezerou – src/lib/formatyCisel.ts.
+// Jednotný formát (kolo 5): „−15,9 %“ s minusem a nezlomitelnou mezerou – src/lib/formatyCisel.ts.
 const pct = (v: number | null) => procenta(v);
 
 /* Roční (kalendářní) výnosy fondu + letošní rok (YTD), reaktivní na přepínač měny.

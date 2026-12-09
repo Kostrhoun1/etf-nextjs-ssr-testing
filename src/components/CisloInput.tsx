@@ -10,7 +10,7 @@ import { ChevronUp, ChevronDown } from 'lucide-react';
  * `onChange={e => set(Number(e.target.value))}` a okamžitým ořezem na min/max. Pole pak nešlo
  * vyprázdnit: smazání „2“ udělalo z pole 0/1/18, další napsaná číslice se přilepila („10“ osob,
  * „022000“ Kč, věk „1831“ → ořez na 80) a kalkulačka ukázala ŠPATNÉ číslo (nouzová rezerva
- * 105 600 Kč místo 66 000 Kč). Nalezeno testerkou na iPhonu.
+ * 105 600 Kč místo 66 000 Kč). Nalezeno testerkou na iPhonu.
  *
  * JAK TO FUNGUJE:
  *  - pole drží vlastní TEXT; během psaní dovolí prázdné pole i mezistavy („“, „-“, „1,“),
@@ -33,7 +33,7 @@ const MEZERY = /[\s  ]/g;
 export type CisloChyba = 'necele' | 'nejasne' | 'neplatne';
 
 /**
- * Text → číslo (audit nástrojů 22. 10. 2026, V1: „15.000“ se četlo jako 15 Kč, „1.000.000“ jako prázdné).
+ * Text → číslo (audit nástrojů 22. 10. 2026, V1: „15.000“ se četlo jako 15 Kč, „1.000.000“ jako prázdné).
  *
  * PRAVIDLA (ZAMERNA-ROZHODNUTI.md, „Audit nástrojů – kalkulačky“):
  *  - mezery se ignorují („22 000“),

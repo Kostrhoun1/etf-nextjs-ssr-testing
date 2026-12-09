@@ -33,7 +33,7 @@ const den = (iso: string) => new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleD
 
 const TEXT_KRATKY = 'Na horizont kratší než 3 roky jsou akciové ETF riskantní – trh může být zrovna dole, až budete peníze potřebovat. I dluhopisy kolísají – v korunách i kvůli kurzu eura (viz propad výše); jistotu dává spíš spořicí účet.';
 const TEXT_TECH = 'Technologie jsou volatilnější než celý trh – obvykle doplněk k širokému základu, ne jediný fond.';
-const TEXT_PRIJEM = 'Zvolili jste pravidelný příjem i reinvestování dividend – to si odporuje: akumulační (Acc) fond dividendy nevyplácí, příjem z něj vznikne jen prodejem podílů. Výplaty dividend na účet dávají distribuční (Dist) třídy (daň 15 %).';
+const TEXT_PRIJEM = 'Zvolili jste pravidelný příjem i reinvestování dividend – to si odporuje: akumulační (Acc) fond dividendy nevyplácí, příjem z něj vznikne jen prodejem podílů. Výplaty dividend na účet dávají distribuční (Dist) třídy (daň 15 %).';
 /** Délka propadu z delší historie (vlastní období) – fakt, ne předpověď. */
 function textStredniHorizont(p: PropadKategorie | null | undefined, portfoliaVidet: boolean): string {
   const zaklad = 'Horizont 3–10 let je na akcie krátký, hlavně když je blíž 3 než 10 letům: po velkém propadu trval návrat na předchozí vrchol i déle.';
@@ -52,13 +52,13 @@ function textStredniHorizont(p: PropadKategorie | null | undefined, portfoliaVid
   return `${zaklad} Příklad z historie: ${p.nazev} v korunách (data od ${mesRok(p.od)}) spadl o ${pct(p.maxPokles * 100)} a ${kdy}. Kdo by peníze potřeboval uprostřed, prodával by se ztrátou. ${portfoliaVidet ? 'Portfolia s dluhopisy výše klesala méně, ale také kolísala.' : 'Mírnější propady měla v historii portfolia s dluhopisy (modelová portfolia).'}`;
 }
 
-/* Daně (ověřeno 2026, paměť dane-etf-fakta): dividendy z distribučních fondů 15 %; zisk z prodeje osvobozen po 3 letech
-   držení (časový test) nebo při příjmech z prodeje cenných papírů do 100 000 Kč za rok (hodnotový test). */
-const PRODEJ = 'Daní se až zisk při prodeji, a ten je osvobozený, pokud fond držíte déle než 3 roky, nebo pokud příjmy z prodeje cenných papírů za rok nepřesáhnou 100 000 Kč.';
+/* Daně (ověřeno 2026, paměť dane-etf-fakta): dividendy z distribučních fondů 15 %; zisk z prodeje osvobozen po 3 letech
+   držení (časový test) nebo při příjmech z prodeje cenných papírů do 100 000 Kč za rok (hodnotový test). */
+const PRODEJ = 'Daní se až zisk při prodeji, a ten je osvobozený, pokud fond držíte déle než 3 roky, nebo pokud příjmy z prodeje cenných papírů za rok nepřesáhnou 100 000 Kč.';
 function payoutNote(payout?: string): string {
-  if (payout === 'dist') return `Příklad je distribuční (Dist) fond – dividendy vyplácí na účet a ty se daní 15 %. ${PRODEJ}`;
+  if (payout === 'dist') return `Příklad je distribuční (Dist) fond – dividendy vyplácí na účet a ty se daní 15 %. ${PRODEJ}`;
   if (payout === 'acc') return `Příklad je akumulační (Acc) fond – dividendy reinvestuje uvnitř fondu, průběžně tedy nic nedaníte. ${PRODEJ}`;
-  return `Akumulační (Acc) fond dividendy reinvestuje uvnitř fondu – průběžně nic nedaníte. ${PRODEJ} Distribuční (Dist) fond dividendy vyplácí na účet (daň 15 %).`;
+  return `Akumulační (Acc) fond dividendy reinvestuje uvnitř fondu – průběžně nic nedaníte. ${PRODEJ} Distribuční (Dist) fond dividendy vyplácí na účet (daň 15 %).`;
 }
 /** Třída příkladu podle odpovědi: „Vyplácet na účet“ = Dist, jinak Acc. */
 const trida = (payout?: string): 'acc' | 'dist' => (payout === 'dist' ? 'dist' : 'acc');
@@ -99,7 +99,7 @@ export default function EtfSelector({ fondy = {}, portfoliaKlid = [], portfoliaU
   fondy?: Record<string, { acc?: UkazkaFondu; dist?: UkazkaFondu }>; portfoliaKlid?: PortfolioKlid[];
   /** Umírněná modelová portfolia (60/40, Nobelovo) – výsledek pro „Zvládnu střední výkyvy“. */
   portfoliaUmirnena?: PortfolioKlid[];
-  /** 100 % akcie celého světa (VT) ve stejném backtestu – pro srovnání propadu. */
+  /** 100 % akcie celého světa (VT) ve stejném backtestu – pro srovnání propadu. */
   akcie?: { cagr: number; maxPokles: number } | null;
   propady?: Record<string, PropadKategorie | null>;
   /** Největší propad S&P 500 v Kč na delší historii (od 1/2000) – fakt pro horizont 3–10 let. */

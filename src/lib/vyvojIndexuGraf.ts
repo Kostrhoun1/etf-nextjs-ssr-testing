@@ -65,7 +65,7 @@ export function poziceX(den: string, prvni: string, posledni: string): number {
 
 /**
  * Atribut `d` čáry pro SVG s viewBox 0 0 `sirka` `vyska` (Y dolů). Kompaktně kvůli velikosti HTML (detail je předgenerovaný
- * a čára je v HTML i v datech RSC): celočíselné souřadnice (1 jednotka = 0,1 % šířky / 0,3 % výšky – pod rozlišením
+ * a čára je v HTML i v datech RSC): celočíselné souřadnice (1 jednotka = 0,1 % šířky / 0,3 % výšky – pod rozlišením
  * grafu) a relativní úseky „l dx dy“ mezi ZAOKROUHLENÝMI body (chyba se nesčítá). ~320 bodů ≈ 1,7 kB.
  * Rozsah Y = osa (od–do), ne min/max dat, ať čára sedí na mřížce.
  */

@@ -10,7 +10,7 @@ import { getComparisonETFData, type ComparisonETF, getDataDatum } from '@/lib/et
 import { TrendingUp, ArrowRight, Database, Globe2, Landmark, Info } from 'lucide-react';
 import { terFmt, procenta, velikostFondu } from '@/lib/formatyCisel';
 
-// Jednotné formáty (kolo 5): „0,07 %“, „−15,9 %“, „139,4 mld. €“ – src/lib/formatyCisel.ts.
+// Jednotné formáty (kolo 5): „0,07 %“, „−15,9 %“, „139,4 mld. €“ – src/lib/formatyCisel.ts.
 const ter = (v: number | null) => terFmt(v);
 const pct = (v: number | null) => procenta(v);
 const money = (v: number | null, _cur?: string | null) => velikostFondu(v);
@@ -102,7 +102,7 @@ export default async function SrovnaniPreview() {
     name: e.name,
     identifier: e.isin,
     category: 'ETF',
-    feesAndCommissionsSpecification: e.ter_numeric != null ? `${e.ter_numeric} % TER ročně` : undefined,
+    feesAndCommissionsSpecification: e.ter_numeric != null ? `${e.ter_numeric} % TER ročně` : undefined,
   });
   const faqs = [
     {
@@ -119,7 +119,7 @@ export default async function SrovnaniPreview() {
     },
     {
       q: 'Jak se tyto ETF daní v Česku?',
-      a: 'Zisk z prodeje je osvobozen, pokud fond držíte déle než 3 roky (časový test, od roku 2026 bez horního limitu), nebo když úhrn vašich prodejů za rok nepřekročí 100 000 Kč (hodnotový test – hrubé příjmy, ne zisk). Jinak se zisk daní 15 % (u vysokých příjmů 23 %). Oba fondy jsou irské, takže W-8BEN nevyplňujete.',
+      a: 'Zisk z prodeje je osvobozen, pokud fond držíte déle než 3 roky (časový test, od roku 2026 bez horního limitu), nebo když úhrn vašich prodejů za rok nepřekročí 100 000 Kč (hodnotový test – hrubé příjmy, ne zisk). Jinak se zisk daní 15 % (u vysokých příjmů 23 %). Oba fondy jsou irské, takže W-8BEN nevyplňujete.',
     },
     {
       q: `Má smysl držet ${t1} i ${t2} zároveň?`,
@@ -324,7 +324,7 @@ export default async function SrovnaniPreview() {
               <p className="font-semibold text-slate-900">Daně – u obou stejné</p>
               <ul className="mt-2 space-y-1.5">
                 <li><strong className="text-slate-800">Po 3 letech držení</strong> je zisk z prodeje osvobozen (od 2026 bez limitu).</li>
-                <li><strong className="text-slate-800">Do 3 let</strong> daň 15 % ze zisku, pokud prodeje za rok přesáhnou 100 000 Kč.</li>
+                <li><strong className="text-slate-800">Do 3 let</strong> daň 15 % ze zisku, pokud prodeje za rok přesáhnou 100 000 Kč.</li>
                 <li>Akumulační fondy – dividendy v přiznání neřešíte. Irský domicil – W-8BEN nevyplňujete.</li>
               </ul>
             </div>

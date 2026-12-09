@@ -25,9 +25,9 @@ import { KURZ_KOLISAVOST } from '@/lib/kurzovaKolisavost';
  *
  * Výpočetní logika je převzata z původní utility currencyImpactCalculations.ts (soubor už v repu není)
  * (funkce calculateCurrencyImpact). Audit nástrojů 22. 10. 2026 (V7, N16): kolísavost kurzů a korelace
- * už nejsou natvrdo (USD 12 %, EUR 8 %, 0,6 bez zdroje), ale z kurzů ČNB (src/lib/kurzovaKolisavost.ts);
+ * už nejsou natvrdo (USD 12 %, EUR 8 %, 0,6 bez zdroje), ale z kurzů ČNB (src/lib/kurzovaKolisavost.ts);
  * nepoužité vstupy (dnešní kurzy 23,5 / 25,2, horizont 10 let) a nepoužité metriky bez zdroje
- * (maxDrawdown = 2,2 × kolísavost, „průměrný dopad“ 8 %) odstraněny.
+ * (maxDrawdown = 2,2 × kolísavost, „průměrný dopad“ 8 %) odstraněny.
  */
 
 const fmtCZK = (amount: number) =>
@@ -40,7 +40,7 @@ const fmtCZK = (amount: number) =>
 
 const MINUS = '\u2212'; // typografické minus „−“ (ne spojovník „-“)
 const NB = '\u00a0';
-/* Popisky osy odchylek: se znaménkem a nezlomitelnou mezerou („+120 tis.“, „−80 tis.“). */
+/* Popisky osy odchylek: se znaménkem a nezlomitelnou mezerou („+120 tis.“, „−80 tis.“). */
 const fmtOsa = (v: number) => {
   const abs = Math.abs(v);
   const z = v > 0 ? '+' : v < 0 ? MINUS : '';
@@ -48,13 +48,13 @@ const fmtOsa = (v: number) => {
   if (abs >= 1_000) return `${z}${Math.round(abs / 1000).toLocaleString('cs-CZ')}${NB}tis.`;
   return `${z}${Math.round(abs)}`;
 };
-/** České procento se znaménkem: „+12,0 %“, „−8,0 %“, „0,0 %“ (dřív „-8,00 %“). */
+/** České procento se znaménkem: „+12,0 %“, „−8,0 %“, „0,0 %“ (dřív „-8,00 %“). */
 const fmtPct = (value: number) => {
   const r = Math.round(value * 10) / 10;
   const z = r > 0 ? '+' : r < 0 ? MINUS : '';
   return `${z}${Math.abs(r).toLocaleString('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}${NB}%`;
 };
-/** České procento bez znaménka („60,0 %“ místo „60.0 %“). */
+/** České procento bez znaménka („60,0 %“ místo „60.0 %“). */
 const fmtP1 = (value: number) => `${value.toLocaleString('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}${NB}%`;
 const fmtDelta = (v: number) => (Math.round(v) === 0 ? fmtCZK(0) : `${v > 0 ? '+' : MINUS}${fmtCZK(Math.abs(v))}`);
 
@@ -103,13 +103,13 @@ function calculateCurrencyImpact(params: CurrencyImpactParams): CurrencyImpactDa
   const unhedgedUsd = usdValue;
   const unhedgedEur = eurValue;
 
-  // Ilustrační scénáře „co kdyby“ – NE předpověď. Dřív u nich byly pravděpodobnosti 20/15/20/15/30 %
+  // Ilustrační scénáře „co kdyby“ – NE předpověď. Dřív u nich byly pravděpodobnosti 20/15/20/15/30 %
   // natvrdo bez zdroje (revize AD 22. 10. 2026) → odstraněny; nikde je nepublikujeme.
   // Scénář = jednorázová změna kurzu oproti dnešku, BEZ časového horizontu (N16) – to stránka píše u grafu.
   const scenarios: CurrencyScenario[] = [
     {
       name: 'Oslabení koruny',
-      description: 'Koruna oslabí vůči dolaru o 12 %, vůči euru o 8 % (ekonomická nejistota).',
+      description: 'Koruna oslabí vůči dolaru o 12 %, vůči euru o 8 % (ekonomická nejistota).',
       usdCzkChange: 12,
       eurCzkChange: 8,
       portfolioImpact: 0,
@@ -117,7 +117,7 @@ function calculateCurrencyImpact(params: CurrencyImpactParams): CurrencyImpactDa
     },
     {
       name: 'Posílení koruny',
-      description: 'Koruna posílí vůči dolaru o 8 %, vůči euru o 5 % (zásah ČNB).',
+      description: 'Koruna posílí vůči dolaru o 8 %, vůči euru o 5 % (zásah ČNB).',
       usdCzkChange: -8,
       eurCzkChange: -5,
       portfolioImpact: 0,
@@ -125,7 +125,7 @@ function calculateCurrencyImpact(params: CurrencyImpactParams): CurrencyImpactDa
     },
     {
       name: 'Silný dolar',
-      description: 'Dolar posílí o 15 %, euro oslabí o 3 % (přísnější Fed).',
+      description: 'Dolar posílí o 15 %, euro oslabí o 3 % (přísnější Fed).',
       usdCzkChange: 15,
       eurCzkChange: -3,
       portfolioImpact: 0,
@@ -133,7 +133,7 @@ function calculateCurrencyImpact(params: CurrencyImpactParams): CurrencyImpactDa
     },
     {
       name: 'Slabý dolar',
-      description: 'Dolar oslabí o 10 %, euro posílí o 4 % (uvolněnější Fed).',
+      description: 'Dolar oslabí o 10 %, euro posílí o 4 % (uvolněnější Fed).',
       usdCzkChange: -10,
       eurCzkChange: 4,
       portfolioImpact: 0,
@@ -178,7 +178,7 @@ function calculateCurrencyImpact(params: CurrencyImpactParams): CurrencyImpactDa
   );
 
   // Kolísavost portfolia ZPŮSOBENÁ KURZEM (v % hodnoty celého portfolia). Dřív se míchala s akciovou
-  // volatilitou přiřazenou jen korunové části → nesmyslné číslo („celková kolísavost“ 10,5 %).
+  // volatilitou přiřazenou jen korunové části → nesmyslné číslo („celková kolísavost“ 10,5 %).
   const portfolioVolatility = currencyVolatility * currencyExposure * 100;
 
   // VaR jen z části vystavené kurzu (dřív z celého portfolia včetně korunové části).
@@ -186,10 +186,10 @@ function calculateCurrencyImpact(params: CurrencyImpactParams): CurrencyImpactDa
 
   const currentUnhedgedExposure = unhedgedUsd + unhedgedEur;
   // Skutečné pohyby kurzu podle ČNB (17. 10. 2026 opraveno – scénáře byly OBRÁCENĚ: březen 2020
-  // byl veden jako ztráta −17,7 %, ačkoli koruna oslabila a zahraniční aktiva v Kč vydělala; rok
-  // 2017 jako zisk +14,4 %, ačkoli koruna po konci intervencí posílila a investor ztratil).
-  //   2017:     USD/CZK 25,819 (2. 1.) → 21,291 (29. 12.) = −17,5 %; EUR/CZK 27,020 → 25,540 = −5,5 %
-  //   III/2020: USD/CZK 22,952 (2. 3.) → 24,943 (31. 3.)  = +8,7 %;  EUR/CZK 25,525 → 27,325 = +7,1 %
+  // byl veden jako ztráta −17,7 %, ačkoli koruna oslabila a zahraniční aktiva v Kč vydělala; rok
+  // 2017 jako zisk +14,4 %, ačkoli koruna po konci intervencí posílila a investor ztratil).
+  //   2017:     USD/CZK 25,819 (2. 1.) → 21,291 (29. 12.) = −17,5 %; EUR/CZK 27,020 → 25,540 = −5,5 %
+  //   III/2020: USD/CZK 22,952 (2. 3.) → 24,943 (31. 3.)  = +8,7 %;  EUR/CZK 25,525 → 27,325 = +7,1 %
   const HIST = {
     r2017: { usd: 21.291 / 25.819 - 1, eur: 25.540 / 27.020 - 1 },
     r2020: { usd: 24.943 / 22.952 - 1, eur: 27.325 / 25.525 - 1 },
@@ -261,7 +261,7 @@ function ChartTooltip({
 
 export default function KurzovyDopadWidget() {
   // Výchozí hodnoty 1:1 z původní komponenty CurrencyImpactAnalyzer.tsx
-  // null = prázdné / nedopsané pole → výsledek „—“. „60,5“ = 60,5 % (dřív 605 → ořez na 100 %).
+  // null = prázdné / nedopsané pole → výsledek „—“. „60,5“ = 60,5 % (dřív 605 → ořez na 100 %).
   const [portfolioValueV, setPortfolioValue] = useState<number | null>(1_000_000);
   const [usdAllocationV, setUsdAllocation] = useState<number | null>(60);
   const [eurAllocationV, setEurAllocation] = useState<number | null>(30);
@@ -274,7 +274,7 @@ export default function KurzovyDopadWidget() {
   const isAllocationValid = Math.abs(totalAllocation - 100) < 0.1;
 
   const results = useMemo<CurrencyImpactData>(() => {
-    // Normalizace alokace na 100 % – 1:1 z handleCalculate v původní komponentě
+    // Normalizace alokace na 100 % – 1:1 z handleCalculate v původní komponentě
     const total = usdAllocation + eurAllocation + czkAllocation || 1;
     const normalizedUsd = (usdAllocation / total) * 100;
     const normalizedEur = (eurAllocation / total) * 100;
@@ -324,14 +324,14 @@ export default function KurzovyDopadWidget() {
     exposurePct / 100 > 0.7
       ? `Vysoká kurzová expozice: korunová hodnota většiny portfolia se mění s kurzem dolaru a eura. ${pravidelne}`
       : exposurePct / 100 > 0.3
-        ? `Střední kurzová expozice: s kurzem se mění korunová hodnota zhruba ${Math.round(exposurePct)} % portfolia. ${pravidelne}`
+        ? `Střední kurzová expozice: s kurzem se mění korunová hodnota zhruba ${Math.round(exposurePct)} % portfolia. ${pravidelne}`
         : 'Nízká kurzová expozice: kurz ovlivňuje jen menší část portfolia.';
 
   return (
     <div className="space-y-4">
       {/* 3.2: výsledek nahoře na mobilu (shrnutí rizika je pod vstupy, grafem a scénáři) */}
       {hasValue && (
-        <MobilniVysledek cil="kurz-vysledek" stitek="Možná roční ztráta jen z kurzu (95 %)" hodnota={fmtCZK(results.riskMetrics.valueAtRisk)}
+        <MobilniVysledek cil="kurz-vysledek" stitek="Možná roční ztráta jen z kurzu (95 %)" hodnota={fmtCZK(results.riskMetrics.valueAtRisk)}
           doplnek={`kolísavost z kurzu ${fmtP1(results.riskMetrics.portfolioVolatility)} ročně · kurzová expozice ${fmtP1(exposurePct)}`} />
       )}
       {/* Vstupní parametry */}
@@ -408,7 +408,7 @@ export default function KurzovyDopadWidget() {
         </div>
         {!isAllocationValid && (
           <p className="mt-1.5 text-xs text-slate-500">
-            Součet by měl být 100 %. Pro výpočet se podíly automaticky přepočítají na 100 %.
+            Součet by měl být 100 %. Pro výpočet se podíly automaticky přepočítají na 100 %.
           </p>
         )}
       </div>
@@ -475,7 +475,7 @@ export default function KurzovyDopadWidget() {
           <div className="w-full h-72 md:h-80">
             <ResponsiveContainer width="100%" height="100%">
               {/* Vodorovné sloupce (jména scénářů čitelně vlevo i na mobilu – dřív se popisky osy X překrývaly)
-                  a kulaté kroky osy přes nulu (dřív „+57 tis. / +17 tis. / −23 tis.“). */}
+                  a kulaté kroky osy přes nulu (dřív „+57 tis. / +17 tis. / −23 tis.“). */}
               <BarChart data={chartData} layout="vertical" margin={{ top: 4, right: 12, left: 0, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" horizontal={false} />
                 <XAxis
@@ -596,8 +596,8 @@ export default function KurzovyDopadWidget() {
             </div>
             <div className="sm:border-l sm:border-white/15 sm:pl-5">
               <p className="text-sm text-teal-100">
-                <InfoTip label="Value at Risk: částka, kterou s 95% jistotou nepřekročí roční ztráta z kurzu. V 5 % případů může být ztráta vyšší.">
-                  Hodnota v riziku (95 %)
+                <InfoTip label="Value at Risk: částka, kterou s 95% jistotou nepřekročí roční ztráta z kurzu. V 5 % případů může být ztráta vyšší.">
+                  Hodnota v riziku (95 %)
                 </InfoTip>
               </p>
               <p className="text-2xl md:text-3xl font-bold tabular-nums mt-1" data-qa="kurz-var">

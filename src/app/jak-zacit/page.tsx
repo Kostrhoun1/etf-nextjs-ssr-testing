@@ -153,8 +153,8 @@ export default async function HowToStartPreview() {
       lead: (
         <>
           Tohle je nejtěžší krok – a zároveň ten, který rozhoduje o výsledku. Propady jsou normální součást
-          cesty. Široký index má v dobrém roce klidně +20 %, jindy ho ale čeká i −40 % propad (úzké trhy
-          výjimečně zvládnou i +200 %, ale počítat s tím nelze). Kdo prodá ve strachu, ztrátu si zafixuje.
+          cesty. Široký index má v dobrém roce klidně +20 %, jindy ho ale čeká i −40 % propad (úzké trhy
+          výjimečně zvládnou i +200 %, ale počítat s tím nelze). Kdo prodá ve strachu, ztrátu si zafixuje.
         </>
       ),
       items: [
@@ -181,8 +181,8 @@ export default async function HowToStartPreview() {
       q: 'Kolik peněz potřebuju na start?',
       a: (
         <>
-          U brokerů, kteří prodávají i zlomky podílu (Trading 212 od 1 €, XTB, Interactive Brokers), se dá začít
-          i s několika stovkami korun; robo-poradce Portu má minimální vklad 500 Kč. Kde se kupují jen celé podíly,
+          U brokerů, kteří prodávají i zlomky podílu (Trading 212 od 1 €, XTB, Interactive Brokers), se dá začít
+          i s několika stovkami korun; robo-poradce Portu má minimální vklad 500 Kč. Kde se kupují jen celé podíly,
           potřebujete aspoň cenu jednoho podílu – u velkých akciových ETF od desítek po stovky eur. Důležitější než
           velikost první částky je <strong>pravidelnost</strong> a dlouhý horizont. Investujte jen peníze, které
           několik let nebudete potřebovat.
@@ -537,7 +537,7 @@ function stepPlainText(title: string): string {
 function faqPlainText(q: string): string {
   const map: Record<string, string> = {
     'Kolik peněz potřebuju na start?':
-      'U brokerů, kteří prodávají i zlomky podílu (Trading 212 od 1 €, XTB, Interactive Brokers), se dá začít i s několika stovkami korun; robo-poradce Portu má minimální vklad 500 Kč. Kde se kupují jen celé podíly, potřebujete aspoň cenu jednoho podílu – u velkých akciových ETF od desítek po stovky eur. Důležitější než velikost první částky je pravidelnost a dlouhý horizont. Investujte jen peníze, které několik let nebudete potřebovat.',
+      'U brokerů, kteří prodávají i zlomky podílu (Trading 212 od 1 €, XTB, Interactive Brokers), se dá začít i s několika stovkami korun; robo-poradce Portu má minimální vklad 500 Kč. Kde se kupují jen celé podíly, potřebujete aspoň cenu jednoho podílu – u velkých akciových ETF od desítek po stovky eur. Důležitější než velikost první částky je pravidelnost a dlouhý horizont. Investujte jen peníze, které několik let nebudete potřebovat.',
     'Jak často mám investovat?':
       'Pro většinu lidí se osvědčí pravidelná měsíční investice stejné částky, ideálně po výplatě. Nakupujete tak za různé ceny a nemusíte řešit, jestli je zrovna dobrá doba.',
     'Stačí jeden fond, nebo jich mám mít víc?':

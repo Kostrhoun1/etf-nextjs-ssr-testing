@@ -29,7 +29,7 @@ export const DATA_CLANKU: Record<string, { publikovano: string; upraveno: string
   // Modelová portfolia: šablona portfolio-strategie/[slug] (první verze 3. 7. 2026, poslední úprava 19. 10. 2026).
   '/portfolio-strategie': { publikovano: '2025-10-01', upraveno: '2026-10-22' },
   '/portfolio-strategie/*': { publikovano: '2026-07-03', upraveno: '2026-10-22' },
-  '/kde-koupit': { publikovano: '2026-07-03', upraveno: '2026-10-20' }, // 20. 10.: odpověď nahoře (nejlevnější nákup za 2 000 Kč)
+  '/kde-koupit': { publikovano: '2026-07-03', upraveno: '2026-10-20' }, // 20. 10.: odpověď nahoře (nejlevnější nákup za 2 000 Kč)
   // Ceníky ověřeny 18. 10. 2026 (CENIKY_OVERENY v brokerData.ts), poslední věcná změna textu 19. 10. (zrušené skóre).
   '/srovnani-brokeru': { publikovano: '2025-10-01', upraveno: '2026-10-22' },
   '/srovnani/vwce-vs-cspx': { publikovano: '2026-07-03', upraveno: '2026-10-20' },

@@ -40,7 +40,7 @@ export default async function UverovaKalkulackaPreview() {
     },
     {
       q: 'Mohu úvěr předčasně splatit?',
-      a: 'Ano. U spotřebitelského úvěru máte ze zákona právo na předčasné splacení. Banka může účtovat náhradu nákladů nejvýše 1 % z předčasně splacené částky (při zbývající době nad 1 rok), resp. 0,5 % (do 1 roku). Mimořádné splátky snižují jistinu, a tím i celkový přeplatek na úrocích.',
+      a: 'Ano. U spotřebitelského úvěru máte ze zákona právo na předčasné splacení. Banka může účtovat náhradu nákladů nejvýše 1 % z předčasně splacené částky (při zbývající době nad 1 rok), resp. 0,5 % (do 1 roku). Mimořádné splátky snižují jistinu, a tím i celkový přeplatek na úrocích.',
     },
     {
       q: 'Vyplatí se vzít si úvěr, nebo si raději naspořit?',

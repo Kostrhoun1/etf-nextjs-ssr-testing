@@ -121,7 +121,7 @@ const tvarIndexu = (s: string) => bezDiakritiky(s).replace(/&/g, '').replace(/[^
 
 /**
  * Relevance fondu pro hledaný výraz – JEDNA logika pro našeptávač (/api/etf/search) i srovnávač.
- * Revize kola 4 (18. 10. 2026): „All-World“ dávalo VWCE (55 mld. €) na 43. místo ze 70 – nahoře byly UBS ACWI
+ * Revize kola 4 (18. 10. 2026): „All-World“ dávalo VWCE (55 mld. €) na 43. místo ze 70 – nahoře byly UBS ACWI
  * třídy, protože shoda přes český slovník (ACWI) měla víc bodů než přímá shoda názvu; „gold“ vracel Goldman Sachs.
  *   4    = přesná shoda ISIN/tickeru
  *   3    = začátek tickeru (u obecného výrazu jen 0,9 – jinak by „sp500“ vyhrály švýcarské tickery SP500S/E/H)
@@ -149,7 +149,7 @@ export function skoreHledani(
     const i = termyL.findIndex((t) => celaSlova(name, t));
     // Slovníkový výraz jako celé slovo = stejně silná shoda jako dotaz sám (21. 10. 2026): „ACWI“ ↔ „All Country
     // World“ je totéž – dřív 1,4 < 1,6 a malé fondy se zkratkou v názvu (UBS, Invesco) vytlačily z 8 výsledků
-    // největší IUSQ (31 mld. €). Při shodě skóre rozhoduje velikost fondu. Přesně 1,6 (31. 10. 2026): dřívější
+    // největší IUSQ (31 mld. €). Při shodě skóre rozhoduje velikost fondu. Přesně 1,6 (31. 10. 2026): dřívější
     // „1,6 − pořadí výrazu / 1000“ dalo IUSQ 1,595 < 1,6 a fondy se „ACWI“ v názvu ho z 8 výsledků vytlačily znovu.
     if (i >= 0) s = 1.6;
     else if (name.startsWith(term)) s = 0.8;

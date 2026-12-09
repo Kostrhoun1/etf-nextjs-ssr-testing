@@ -1,14 +1,14 @@
 /**
  * Čísla pro článek „Kolik vydělaly ETF a akcie“ (/kolik-vydelaly-etf) – SEO audit 6b, 21. 10. 2026.
  *
- * PROČ: stránka měla ~30 čísel NAPEVNO z doby před opravou kurzové vrstvy (11. 7. 2026): „ze 100 000 Kč čtyřnásobek,
- * 8–9 % ročně, propad −50 %“. Roční výnosy v grafu odpovídaly výnosům VT v DOLARECH (2017 +24 % – v Kč jen ~+6 %),
- * propad −50 % je dolarový (v Kč −32 %) a /sp500-nebo-cely-svet (ověřený) ukazoval pro tentýž fond a období 11,1 % ročně
- * a 684 tis. Kč. Teď se vše počítá při ISR renderu STEJNÝM enginem a se STEJNÝM startem (1. 7. 2008, CZK, kurzy ČNB/ECB,
+ * PROČ: stránka měla ~30 čísel NAPEVNO z doby před opravou kurzové vrstvy (11. 7. 2026): „ze 100 000 Kč čtyřnásobek,
+ * 8–9 % ročně, propad −50 %“. Roční výnosy v grafu odpovídaly výnosům VT v DOLARECH (2017 +24 % – v Kč jen ~+6 %),
+ * propad −50 % je dolarový (v Kč −32 %) a /sp500-nebo-cely-svet (ověřený) ukazoval pro tentýž fond a období 11,1 % ročně
+ * a 684 tis. Kč. Teď se vše počítá při ISR renderu STEJNÝM enginem a se STEJNÝM startem (1. 7. 2008, CZK, kurzy ČNB/ECB,
  * data = ETF po poplatcích) jako ověřený článek S&P 500 vs. svět. Nic napevno.
  *
- * Nezávislé ověření (pravidlo č. 1): ZAMERNA-ROZHODNUTI.md – 100 % VT 26. 6. 2008 → 16. 10. 2026 přepočet mimo kód
- * (Yahoo adj. close × denní kurzy ČNB) 10,82 % ročně; sp500NeboSvet.ts – roční výnosy VT vs. publikované ±0,1 p. b.
+ * Nezávislé ověření (pravidlo č. 1): ZAMERNA-ROZHODNUTI.md – 100 % VT 26. 6. 2008 → 16. 10. 2026 přepočet mimo kód
+ * (Yahoo adj. close × denní kurzy ČNB) 10,82 % ročně; sp500NeboSvet.ts – roční výnosy VT vs. publikované ±0,1 p. b.
  * Kontrola: scripts/check-fund-data.mjs (blok kolo6b seo obsah) – CAGR a konečná hodnota se musí shodovat se
  * /sp500-nebo-cely-svet a roční výnosy v Kč nesmí odpovídat dolarovým.
  */
@@ -23,7 +23,7 @@ const VKLAD = 100000;
 async function nav(kod: string, od: string, doD: Date, mesicniVklad?: number) {
   return runBacktest({
     portfolio: [{ isin: kod, name: kod, weight: 1, ter: 0, indexCode: kod }],
-    // Pravidelné vklady: bez počátečního vkladu (jen 5 000 Kč měsíčně), jinak 100 000 Kč jednorázově.
+    // Pravidelné vklady: bez počátečního vkladu (jen 5 000 Kč měsíčně), jinak 100 000 Kč jednorázově.
     startDate: new Date(od), endDate: doD, initialAmount: mesicniVklad ? 0 : VKLAD, rebalancingStrategy: 'yearly', currency: 'CZK',
     ...(mesicniVklad ? { contributions: { amount: mesicniVklad, frequency: 'monthly' as const } } : {}),
   });
@@ -36,18 +36,18 @@ export interface KolikVydelaly {
   posledniDen: string;
   /** Skutečný první den řady (nezávislé ověření 21. 10. 2026: engine začíná 2. 7. 2008, ne 1. 7.). */
   prvniDen: string;
-  /** Celý svět (VT) od 1. 7. 2008 v Kč: roční zhodnocení, konečná hodnota 100 000 Kč, nejhlubší pokles. */
+  /** Celý svět (VT) od 1. 7. 2008 v Kč: roční zhodnocení, konečná hodnota 100 000 Kč, nejhlubší pokles. */
   svet: { cagr: number; konec: number; nasobek: number; maxPokles: number; roky: number };
   /** Roční výnosy v Kč (první a poslední rok neúplné). */
   rocne: { rok: number; vynos: number; neuplny: boolean }[];
   okna: Okno[];
   propady: Propad[];
-  /** 5 000 Kč měsíčně od 7/2008. */
+  /** 5 000 Kč měsíčně od 7/2008. */
   dca: { vlozeno: number; hodnota: number };
   regiony: { id: string; nazev: string; cagr: number; konec: number; maxPokles: number }[];
   /** S&P 500 v Kč od ledna 2000 (kurzy koruny v datech máme od roku 2000). */
   sp2000: { cagr: number; konec: number; maxPokles: number; posledniMesicPodVkladem: string | null; mesicuPodVkladem: number };
-  /** Graf: měsíční hodnoty 100 000 Kč (VT, Kč). */
+  /** Graf: měsíční hodnoty 100 000 Kč (VT, Kč). */
   graf: { datum: string; hodnota: number }[];
 }
 

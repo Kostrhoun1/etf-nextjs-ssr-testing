@@ -14,17 +14,17 @@ import KlicovaCisla from '@/components/design-preview/KlicovaCisla';
 export const revalidate = 86400;
 export const metadata: Metadata = {
   title: 'Daně z ETF v Česku: kdy platíte a kdy ne (2026)',
-  // SEO audit kola 6: popisek ≤ 160 znaků s ověřenými fakty ze stránky (časový test, hodnotový test, dividendy 15 %,
-  // oznámení nad 5 mil. Kč). Zrušený strop 40 mil. Kč v popisku NENÍ – platí jen jako změna od 2026 (sekce „Další pravidla“).
+  // SEO audit kola 6: popisek ≤ 160 znaků s ověřenými fakty ze stránky (časový test, hodnotový test, dividendy 15 %,
+  // oznámení nad 5 mil. Kč). Zrušený strop 40 mil. Kč v popisku NENÍ – platí jen jako změna od 2026 (sekce „Další pravidla“).
   description:
-    'Daně z ETF 2026: zisk po 3 letech držby bez daně (časový test), prodeje do 100 000 Kč ročně osvobozené, dividendy 15 %, oznámení příjmů nad 5 mil. Kč.',
+    'Daně z ETF 2026: zisk po 3 letech držby bez daně (časový test), prodeje do 100 000 Kč ročně osvobozené, dividendy 15 %, oznámení příjmů nad 5 mil. Kč.',
   alternates: { canonical: '/dane-z-etf' },
   openGraph: {
     title: 'Daně z ETF v Česku: kdy platíte a kdy ne (2026)',
     description:
-      'Časový test 3 roky, hodnotový test 100 000 Kč, zisk při prodeji do 3 let 15 %, dividendy 15 % a oznámení nad 5 mil. Kč – s příkladem v korunách.',
+      'Časový test 3 roky, hodnotový test 100 000 Kč, zisk při prodeji do 3 let 15 %, dividendy 15 % a oznámení nad 5 mil. Kč – s příkladem v korunách.',
     url: 'https://etfpruvodce.cz/dane-z-etf',
-    images: [ogImage({ title: 'Daně z ETF v Česku: kdy platíte a kdy ne (2026)', eyebrow: 'Daně · 2026', stat: '0 Kč', statLabel: 'daň při prodeji po 3 letech' })],
+    images: [ogImage({ title: 'Daně z ETF v Česku: kdy platíte a kdy ne (2026)', eyebrow: 'Daně · 2026', stat: '0 Kč', statLabel: 'daň při prodeji po 3 letech' })],
     type: 'article',
   },
 };
@@ -37,13 +37,13 @@ export default async function DaneZEtf() {
   const PRIKLAD = { nakup: 200_000, prodej: 260_000, sazba: 0.15 };
   const zisk = PRIKLAD.prodej - PRIKLAD.nakup;
   const danDo3Let = zisk * PRIKLAD.sazba;
-  /** 23 % platí pro část základu daně nad 36násobek průměrné mzdy (pro rok 2026: 36 × 48 967 Kč, NV 365/2025 Sb.). */
+  /** 23 % platí pro část základu daně nad 36násobek průměrné mzdy (pro rok 2026: 36 × 48 967 Kč, NV 365/2025 Sb.). */
   const HRANICE_23 = 36 * 48_967;
 
   const faqs = [
     {
       q: 'Musím danit zisk z prodeje ETF?',
-      a: 'Záleží na době držby a objemu. Pokud podíly držíte déle než 3 roky (časový test), je zisk z prodeje za splnění zákonných podmínek osvobozen. Osvobozeny jsou také drobné prodeje do 100 000 Kč příjmu za rok (hodnotový test). Jinak se zisk daní 15 % (část základu daně nad 36násobek průměrné mzdy 23 %). Od roku 2026 osvobození po časovém testu neomezuje žádný horní limit (strop 40 mil. Kč z roku 2025 byl pro cenné papíry zrušen). Jde o obecné shrnutí – konkrétní situaci ověřte u daňového poradce.',
+      a: 'Záleží na době držby a objemu. Pokud podíly držíte déle než 3 roky (časový test), je zisk z prodeje za splnění zákonných podmínek osvobozen. Osvobozeny jsou také drobné prodeje do 100 000 Kč příjmu za rok (hodnotový test). Jinak se zisk daní 15 % (část základu daně nad 36násobek průměrné mzdy 23 %). Od roku 2026 osvobození po časovém testu neomezuje žádný horní limit (strop 40 mil. Kč z roku 2025 byl pro cenné papíry zrušen). Jde o obecné shrnutí – konkrétní situaci ověřte u daňového poradce.',
     },
     {
       q: 'Jak funguje časový test u ETF?',
@@ -51,19 +51,19 @@ export default async function DaneZEtf() {
     },
     {
       q: 'Kolik je daň z dividend u ETF?',
-      a: 'Vyplácené dividendy podléhají dani 15 %. U zahraničních fondů se řeší v daňovém přiznání s ohledem na smlouvy o zamezení dvojího zdanění. Akumulační fondy dividendy reinvestují uvnitř fondu, takže je investor neřeší v přiznání každý rok – to je pro dlouhodobé zhodnocení daňově jednodušší.',
+      a: 'Vyplácené dividendy podléhají dani 15 %. U zahraničních fondů se řeší v daňovém přiznání s ohledem na smlouvy o zamezení dvojího zdanění. Akumulační fondy dividendy reinvestují uvnitř fondu, takže je investor neřeší v přiznání každý rok – to je pro dlouhodobé zhodnocení daňově jednodušší.',
     },
     {
-      q: 'Co je hodnotový test do 100 000 Kč?',
-      a: 'Pokud je váš celkový příjem (ne zisk) z prodeje cenných papírů za kalendářní rok do 100 000 Kč, je osvobozen bez ohledu na dobu držby. Hodí se pro drobné prodeje. Pozor: jde o příjem (tržbu), nikoli jen o zisk.',
+      q: 'Co je hodnotový test do 100 000 Kč?',
+      a: 'Pokud je váš celkový příjem (ne zisk) z prodeje cenných papírů za kalendářní rok do 100 000 Kč, je osvobozen bez ohledu na dobu držby. Hodí se pro drobné prodeje. Pozor: jde o příjem (tržbu), nikoli jen o zisk.',
     },
     {
       q: 'Co je DIP a jak snižuje daně?',
-      a: 'DIP (dlouhodobý investiční produkt) je od roku 2024 režim, ve kterém si příspěvky můžete odečíst od základu daně – až 48 000 Kč ročně (společný limit s penzijním spořením, životním pojištěním a pojištěním dlouhodobé péče). Podmínkou je, že DIP trvá nejméně 120 měsíců a peníze vyberete nejdříve v roce, kdy vám bude 60 let; při předčasném výběru se odečtené částky dodaňují. Konkrétní podmínky a nabídku DIP ověřte u svého poskytovatele a daňového poradce.',
+      a: 'DIP (dlouhodobý investiční produkt) je od roku 2024 režim, ve kterém si příspěvky můžete odečíst od základu daně – až 48 000 Kč ročně (společný limit s penzijním spořením, životním pojištěním a pojištěním dlouhodobé péče). Podmínkou je, že DIP trvá nejméně 120 měsíců a peníze vyberete nejdříve v roce, kdy vám bude 60 let; při předčasném výběru se odečtené částky dodaňují. Konkrétní podmínky a nabídku DIP ověřte u svého poskytovatele a daňového poradce.',
     },
     {
       q: 'Musím hlásit velký osvobozený příjem?',
-      a: 'Ano, pokud osvobozený příjem (například z prodeje ETF po 3 letech) přesáhne 5 000 000 Kč. Oznámení se podává finančnímu úřadu do konce lhůty pro podání daňového přiznání za daný rok (§ 38v zákona o daních z příjmů). Za neoznámení hrozí pokuta 0,1 až 15 % z neoznámené částky (§ 38w).',
+      a: 'Ano, pokud osvobozený příjem (například z prodeje ETF po 3 letech) přesáhne 5 000 000 Kč. Oznámení se podává finančnímu úřadu do konce lhůty pro podání daňového přiznání za daný rok (§ 38v zákona o daních z příjmů). Za neoznámení hrozí pokuta 0,1 až 15 % z neoznámené částky (§ 38w).',
     },
     {
       q: 'Můžu si odečíst ztrátu z prodeje ETF?',
@@ -149,7 +149,7 @@ export default async function DaneZEtf() {
               <span className="inline-flex items-center gap-1.5"><Database className="w-3.5 h-3.5" /> Aktualizováno {upraveno}</span>
             </div>
 
-            {/* Klíčová čísla – tři pravidla, která rozhodují o dani. Mobil: řádky (kolo 6: „100 000 Kč“ se ve třetině
+            {/* Klíčová čísla – tři pravidla, která rozhodují o dani. Mobil: řádky (kolo 6: „100 000 Kč“ se ve třetině
                 šířky lámalo a ikona u „Hodnotový test“ se smrskla). */}
             <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-2.5 max-w-2xl">
               {([
@@ -176,11 +176,11 @@ export default async function DaneZEtf() {
           datum={denCesky(datumUpravy('/dane-z-etf'))}
           radky={[
             { co: 'Časový test – zisk z prodeje bez daně', hodnota: 'po 3 letech', pozn: '§ 4 odst. 1 písm. u) ZDP' },
-            { co: 'Hodnotový test – roční příjem z prodeje cenných papírů bez daně', hodnota: 'do 100 000 Kč', pozn: '§ 4 odst. 1 písm. t) ZDP' },
-            { co: 'Daň ze zisku jinak', hodnota: '15 % / 23 %', pozn: '23 % z části základu nad 36násobek průměrné mzdy' },
-            { co: 'Vyplacené dividendy (distribuční ETF)', hodnota: '15 %', pozn: 'uvádějí se v daňovém přiznání' },
-            { co: 'Oznámení osvobozených příjmů finančnímu úřadu', hodnota: 'nad 5 mil. Kč', pozn: '§ 38v ZDP' },
-            { co: 'Odpočet vkladů do DIP (společný limit)', hodnota: 'až 48 000 Kč ročně', pozn: '§ 15 odst. 6 ZDP' },
+            { co: 'Hodnotový test – roční příjem z prodeje cenných papírů bez daně', hodnota: 'do 100 000 Kč', pozn: '§ 4 odst. 1 písm. t) ZDP' },
+            { co: 'Daň ze zisku jinak', hodnota: '15 % / 23 %', pozn: '23 % z části základu nad 36násobek průměrné mzdy' },
+            { co: 'Vyplacené dividendy (distribuční ETF)', hodnota: '15 %', pozn: 'uvádějí se v daňovém přiznání' },
+            { co: 'Oznámení osvobozených příjmů finančnímu úřadu', hodnota: 'nad 5 mil. Kč', pozn: '§ 38v ZDP' },
+            { co: 'Odpočet vkladů do DIP (společný limit)', hodnota: 'až 48 000 Kč ročně', pozn: '§ 15 odst. 6 ZDP' },
           ]}
           zdroje={[
             { href: 'https://www.zakonyprolidi.cz/cs/1992-586#p4-1-t', text: 'ZDP § 4 odst. 1 písm. t)' },
@@ -207,7 +207,7 @@ export default async function DaneZEtf() {
           <div className="grid gap-3 sm:grid-cols-2">
             {([
               [Coins, 'Prodej podílů (kapitálový zisk)', 'Když ETF prodáte se ziskem. Tady rozhoduje doba držby a objem – a právě sem míří časový i hodnotový test.'],
-              [PiggyBank, 'Výplata dividend', 'Když fond vyplácí dividendy v hotovosti. Ty se daní 15 %. Akumulační fondy je řeší za vás uvnitř fondu.'],
+              [PiggyBank, 'Výplata dividend', 'Když fond vyplácí dividendy v hotovosti. Ty se daní 15 %. Akumulační fondy je řeší za vás uvnitř fondu.'],
             ] as [typeof Coins, string, string][]).map(([Icon, t, d]) => (
               <div key={t} className="rounded-lg border border-slate-200 bg-white p-5">
                 <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-teal-50 text-teal-700 border border-slate-200 mb-3"><Icon className="w-5 h-5" /></span>
@@ -288,11 +288,11 @@ export default async function DaneZEtf() {
 
         {/* 5. DIVIDENDY */}
         <section className="pb-10">
-          <SectionHead title="Dividendy: 15 % a proč je akumulace jednodušší" desc="Druhá situace, kdy se daň objeví. Volba mezi akumulačním a distribučním fondem tu má přímý daňový dopad." />
+          <SectionHead title="Dividendy: 15 % a proč je akumulace jednodušší" desc="Druhá situace, kdy se daň objeví. Volba mezi akumulačním a distribučním fondem tu má přímý daňový dopad." />
           <div className="grid gap-3 sm:grid-cols-2">
             {([
               [CheckCircle2, 'Akumulační fond (Acc)', 'Dividendy reinvestuje uvnitř fondu. Neřešíte je v přiznání každý rok a celý výnos se schová pod tříletý časový test. Pro dlouhodobé zhodnocení daňově čistší.', 'text-emerald-600 bg-emerald-50 border-emerald-100'],
-              [Percent, 'Distribuční fond (Dist)', 'Vyplácí dividendy v hotovosti na účet. Ty se daní 15 %; u zahraničních fondů se řeší v přiznání s ohledem na smlouvy o zamezení dvojího zdanění.', 'text-teal-700 bg-teal-50 border-slate-200'],
+              [Percent, 'Distribuční fond (Dist)', 'Vyplácí dividendy v hotovosti na účet. Ty se daní 15 %; u zahraničních fondů se řeší v přiznání s ohledem na smlouvy o zamezení dvojího zdanění.', 'text-teal-700 bg-teal-50 border-slate-200'],
             ] as [typeof CheckCircle2, string, string, string][]).map(([Icon, t, d, cls]) => (
               <div key={t} className="rounded-lg border border-slate-200 bg-white p-5">
                 <span className={`flex items-center justify-center w-10 h-10 rounded-lg border mb-3 ${cls}`}><Icon className="w-5 h-5" /></span>
@@ -308,15 +308,15 @@ export default async function DaneZEtf() {
 
         {/* 6. DIP */}
         <section className="pb-10">
-          <SectionHead title="DIP: daňový odečet až 48 000 Kč ročně" desc="Od roku 2024 lze do ETF investovat i v režimu dlouhodobého investičního produktu se státní daňovou podporou." />
+          <SectionHead title="DIP: daňový odečet až 48 000 Kč ročně" desc="Od roku 2024 lze do ETF investovat i v režimu dlouhodobého investičního produktu se státní daňovou podporou." />
           <div className="rounded-xl border border-slate-200 bg-white p-5 md:p-6">
             <div className="flex items-start gap-3">
               <span className="flex items-center justify-center w-11 h-11 rounded-lg bg-teal-50 text-teal-700 border border-slate-200 shrink-0"><Landmark className="w-5 h-5" /></span>
               <div className="text-[15px] text-slate-600 leading-relaxed space-y-3">
                 <p>
                   <strong className="text-slate-900">DIP (dlouhodobý investiční produkt)</strong> umožňuje odečíst
-                  příspěvky od základu daně – až <strong className="text-slate-900">48 000 Kč ročně</strong> (společný
-                  limit s penzijním spořením, životním pojištěním a pojištěním dlouhodobé péče). Při 15% dani to znamená až 7 200 Kč zpět ročně.
+                  příspěvky od základu daně – až <strong className="text-slate-900">48 000 Kč ročně</strong> (společný
+                  limit s penzijním spořením, životním pojištěním a pojištěním dlouhodobé péče). Při 15% dani to znamená až 7 200 Kč zpět ročně.
                 </p>
                 <p>
                   Podmínkou je, že DIP trvá <strong className="text-slate-900">nejméně 120 měsíců</strong> a peníze vyberete
@@ -333,15 +333,15 @@ export default async function DaneZEtf() {
           </div>
         </section>
 
-        {/* DALŠÍ PRAVIDLA – kurz, ztráty, oznámení, strop 40 mil. jen jako změna */}
+        {/* DALŠÍ PRAVIDLA – kurz, ztráty, oznámení, strop 40 mil. jen jako změna */}
         <section className="pb-10">
           <SectionHead title="Další pravidla, která se hodí znát" desc="Přepočet měn, ztráty, povinné oznámení velkých příjmů a jedna změna od roku 2026." />
           <div className="grid gap-3 sm:grid-cols-2">
             {([
               [Coins, 'Přepočet z eur a dolarů', 'Příjmy i nákupní cenu v cizí měně přepočítáte na koruny buď denním kurzem ČNB ke dni obchodu, nebo jednotným (ročním) kurzem, který vyhlašuje Finanční správa. Za celý rok jedním způsobem – metody se nekombinují (§ 38 zákona o daních z příjmů).'],
               [Scale, 'Ztráty a zisky v jednom roce', 'Ztrátu z prodeje cenného papíru, který nesplnil časový test, lze započíst proti zdanitelnému zisku z prodeje jiných cenných papírů v tomtéž roce. Do dalších let se nepřevádí a proti mzdě ji odečíst nejde.'],
-              [AlertTriangle, 'Osvobozený příjem nad 5 mil. Kč se musí oznámit', 'I osvobozený příjem (třeba z prodeje po 3 letech) nad 5\u00a0000\u00a0000\u00a0Kč musíte oznámit finančnímu úřadu do konce lhůty pro podání přiznání (§ 38v). Za neoznámení hrozí pokuta 0,1–15\u00a0% z částky (§ 38w); 15\u00a0% když nereagujete ani na výzvu.'],
-              [CheckCircle2, 'Změna od 2026: strop 40 mil. Kč zrušen', 'V roce 2025 platil roční strop 40 milionů Kč na osvobozené příjmy z prodeje cenných papírů. Od 1. 1. 2026 byl pro cenné papíry a podíly zrušen – osvobození po časovém testu u ETF opět neomezuje horní limit.'],
+              [AlertTriangle, 'Osvobozený příjem nad 5 mil. Kč se musí oznámit', 'I osvobozený příjem (třeba z prodeje po 3 letech) nad 5\u00a0000\u00a0000\u00a0Kč musíte oznámit finančnímu úřadu do konce lhůty pro podání přiznání (§ 38v). Za neoznámení hrozí pokuta 0,1–15\u00a0% z částky (§ 38w); 15\u00a0% když nereagujete ani na výzvu.'],
+              [CheckCircle2, 'Změna od 2026: strop 40 mil. Kč zrušen', 'V roce 2025 platil roční strop 40 milionů Kč na osvobozené příjmy z prodeje cenných papírů. Od 1. 1. 2026 byl pro cenné papíry a podíly zrušen – osvobození po časovém testu u ETF opět neomezuje horní limit.'],
             ] as [typeof Coins, string, string][]).map(([Icon, t, d]) => (
               <div key={t} className="rounded-lg border border-slate-200 bg-white p-5">
                 <span className="flex items-center justify-center w-10 h-10 rounded-lg bg-teal-50 text-teal-700 border border-slate-200 mb-3"><Icon className="w-5 h-5" /></span>

@@ -95,7 +95,7 @@ const cfg: FactorConfig = {
     },
     {
       q: 'Kolik quality do portfolia?',
-      a: 'Kvůli velkému překryvu s indexem dává smysl buď vůbec (index stačí), nebo jako větší stabilní jádro (20–30 % akciové složky) doplněné menším podílem divočejšího faktoru. Malý 5% podíl nic nezmění – jen přidá poplatek.',
+      a: 'Kvůli velkému překryvu s indexem dává smysl buď vůbec (index stačí), nebo jako větší stabilní jádro (20–30 % akciové složky) doplněné menším podílem divočejšího faktoru. Malý 5% podíl nic nezmění – jen přidá poplatek.',
     },
     {
       q: 'Jak quality koupím v Česku?',

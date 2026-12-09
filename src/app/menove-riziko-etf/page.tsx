@@ -45,7 +45,7 @@ export default async function MenoveRizikoEtf() {
     },
     {
       q: 'Zajistí mě EUR hedged ETF proti pohybu koruny?',
-      a: 'Ne. „EUR hedged“ znamená zajištění do eura, ne do koruny. Jako český investor pořád nesete riziko kurzu EUR/CZK. Fondy zajištěné přímo do koruny jsou výjimka (několik malých fondů od roku 2026, s poplatkem 0,40–0,50 % ročně), takže Čech typicky drží nezajištěný globální fond a měnový pohyb bere jako součást hry.',
+      a: 'Ne. „EUR hedged“ znamená zajištění do eura, ne do koruny. Jako český investor pořád nesete riziko kurzu EUR/CZK. Fondy zajištěné přímo do koruny jsou výjimka (několik malých fondů od roku 2026, s poplatkem 0,40–0,50 % ročně), takže Čech typicky drží nezajištěný globální fond a měnový pohyb bere jako součást hry.',
     },
     {
       q: 'Kolik zajištění stojí?',
@@ -192,9 +192,9 @@ export default async function MenoveRizikoEtf() {
             {([
               // Kolo 8 (22. 10. 2026): dřív „měna se přes čas vyrovnává … do velké míry vyruší“ – data to nepotvrzují (koruna
               // dlouhodobě posilovala). Čísla: Yahoo SPY adj. close × kurz ČNB, nezávisle ověřeno proti backtestu webu (shoda
-              // ×4,231/×3,681 a ×8,143/×7,832): 21. 10. 2016 → 21. 10. 2026 USD 15,52 %/r, CZK 13,92 %/r, kurz 24,820 → 21,593;
-              // 20. 10. 2006 → 21. 10. 2026 USD 11,05 %/r, CZK 10,84 %/r, kurz 22,454 → 21,593 Kč/USD.
-              [TrendingUp, 'Měna se nevyruší sama', 'S&P 500 za 10 let do 21. 10. 2026 vydělal 15,5 % ročně v dolarech, ale 13,9 % v korunách – dolar mezitím zlevnil z 24,82 na 21,59 Kč. Za 20 let byl rozdíl menší (11,1 proti 10,8 % ročně), protože kurz skončil blízko výchozího.'],
+              // ×4,231/×3,681 a ×8,143/×7,832): 21. 10. 2016 → 21. 10. 2026 USD 15,52 %/r, CZK 13,92 %/r, kurz 24,820 → 21,593;
+              // 20. 10. 2006 → 21. 10. 2026 USD 11,05 %/r, CZK 10,84 %/r, kurz 22,454 → 21,593 Kč/USD.
+              [TrendingUp, 'Měna se nevyruší sama', 'S&P 500 za 10 let do 21. 10. 2026 vydělal 15,5 % ročně v dolarech, ale 13,9 % v korunách – dolar mezitím zlevnil z 24,82 na 21,59 Kč. Za 20 let byl rozdíl menší (11,1 proti 10,8 % ročně), protože kurz skončil blízko výchozího.'],
               [Coins, 'Zajištění stojí peníze', 'Náklady na hedging (podle rozdílu úrokových sazeb) ukrajují z výnosu každý rok – navíc k poplatku TER.'],
               [Landmark, 'Do korun se zajišťuje jen výjimečně', 'Fondy se zajišťují hlavně do EUR nebo USD, do CZK jen několik malých fondů (od roku 2026). „EUR hedged“ vás před pohybem koruny neochrání.'],
             ] as [typeof TrendingUp, string, string][]).map(([Icon, t, d]) => (
