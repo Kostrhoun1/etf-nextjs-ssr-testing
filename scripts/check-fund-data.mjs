@@ -213,7 +213,20 @@ async function kontrolaDoplnkovychFondu(fondy, poplach, varovani) {
   // (src/components/design-preview/categoryContent.ts: americké, ESG, akumulační, distribuční, indické, průmyslové, vládní dluhopisy).
   const velke = Object.entries(DOPLNKOVE_FONDY).filter(([i]) => Number(podleIsin.get(i)?.fund_size_numeric) >= 10).map(([i, k]) => `${i} ${k.ticker}: ${podleIsin.get(i).fund_size_numeric} mil. €`);
   if (velke.length) varovani.push({ co: `Korunově zajištěný fond má ≥ 10 mil. € – může se objevit v žebříčcích; ověřit věty „třídy zajištěné do koruny v přehledu nejsou“ v categoryContent.ts`, ukazka: velke });
-  if (stare.length) poplach.push({ co: `${stare.length} korunově zajištěných fondů má data starší ${DOPLNKOVE_MAX_STARI_DNI} dní – job doplnkove_fondy ve scrape.yml neběží nebo emitent nezveřejnil NAV`, ukazka: stare });
+  // 9. 12. 2026: job doplnkove_fondy zatím NENÍ v main scraperu (jen návrh na lokální větvi etf-astro data/czk-zajistene-fondy,
+  // data jsou z jednoho ručního zápisu 4. 12.) → stárnutí je známý stav, ne výpadek. Web ukazuje den dat a u starých dat
+  // varování, takže nic nevydává za dnešní. Dokud job v main scrape.yml chybí: varování; po 21 dnech přesto poplach (rozhodnout:
+  // zapnout job, nebo fondy z webu stáhnout). Jakmile job v main je, platí původní mez 5 dní → poplach.
+  if (stare.length) {
+    let jobVMain = true; // při nedostupném GitHubu radši přísně
+    try {
+      const r = await fetch('https://raw.githubusercontent.com/Kostrhoun1/etf-astro/main/.github/workflows/scrape.yml');
+      if (r.ok) jobVMain = /doplnkove_fondy/.test(await r.text());
+    } catch { /* přísně */ }
+    const velmiStare = stare.filter((x) => (Date.now() - new Date(x.match(/data z (\S+)/)?.[1] ?? 0)) / 864e5 > 21);
+    if (jobVMain || velmiStare.length) poplach.push({ co: `${stare.length} korunově zajištěných fondů má data starší ${jobVMain ? DOPLNKOVE_MAX_STARI_DNI : 21} dní – job doplnkove_fondy ve scrape.yml neběží nebo emitent nezveřejnil NAV`, ukazka: stare });
+    else varovani.push({ co: `${stare.length} korunově zajištěných fondů má data starší ${DOPLNKOVE_MAX_STARI_DNI} dní – job doplnkove_fondy ještě není v main scrape.yml (etf-astro, větev data/czk-zajistene-fondy); web ukazuje den dat, po 21 dnech poplach`, ukazka: stare });
+  }
   if (nuly.length) poplach.push({ co: `Korunově zajištěné fondy mají výnos/volatilitu přesně 0 – nejspíš DEFAULT 0 při vložení, web ukazuje „0 %“ místo „—“`, ukazka: nuly });
   if (spatne.length) poplach.push({ co: `Korunově zajištěné fondy: nemožný TER nebo velikost`, ukazka: spatne });
   if (webNepozna.length) poplach.push({ co: `Korunově zajištěné fondy: název bez „CZK Hedged“ nebo měna ≠ CZK – web zajištění nepozná`, ukazka: webNepozna });
@@ -4103,15 +4116,22 @@ const main = async () => {
     if (rd.length) {
       const db = await fetch(`${URL_DB}?select=isin,current_dividend_yield_numeric,dividends_12m_numeric&isin=in.(${rd.map((r) => r.isin).join(',')})`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } }).then((x) => x.json());
       const podle = new Map((Array.isArray(db) ? db : []).map((f) => [f.isin, f]));
-      const chyby = [];
+      const chyby = [], cache9d = [];
       for (const r of rd) {
         const f = podle.get(r.isin);
         const v = f?.current_dividend_yield_numeric == null ? null : Number(f.current_dividend_yield_numeric);
         if (r.div != null && (r.div <= 0 || r.div > 15)) chyby.push(`${r.isin} ${r.ticker ?? ''}: dividendový výnos ${r.div} % mimo rozsah 0–15 %`);
-        if ((r.div ?? null) !== null && v !== null && Math.abs(r.div - v) > 0.006) chyby.push(`${r.isin} ${r.ticker ?? ''}: stránka ${r.div} %, databáze ${v} %`);
+        // 9. 12. 2026: 44 fondů „stránka 2,4 × DB 2,42 %“ – žebříček z ISR cache (data z předchozího stažení), DB už dnešní;
+        // dividendový výnos = výplaty ÷ cena, takže se s cenou mění denně o jednotky procent. Do 5 % relativně (a 0,1 p. b.)
+        // = varování (cache), víc = poplach (nová výplata, chyba převodu).
+        if ((r.div ?? null) !== null && v !== null && Math.abs(r.div - v) > 0.006) {
+          const msg = `${r.isin} ${r.ticker ?? ''}: stránka ${r.div} %, databáze ${v} %`;
+          (Math.abs(r.div - v) <= Math.max(0.1, 0.05 * Math.abs(v)) ? cache9d : chyby).push(msg);
+        }
         if (r.div != null && v === null) chyby.push(`${r.isin} ${r.ticker ?? ''}: stránka ukazuje ${r.div} %, databáze výnos nemá`);
       }
       if (chyby.length) poplach.push({ co: `Dividendový žebříček: dividendový výnos nesedí s databází nebo je mimo rozsah (${chyby.length})`, ukazka: chyby.slice(0, 8) });
+      if (cache9d.length) varovani.push({ co: `Dividendový žebříček z cache: dividendový výnos se od dnešní databáze liší do 5 % (pohyb ceny od posledního stažení; srovná se při obnově stránky): ${cache9d.length}`, ukazka: cache9d.slice(0, 5) });
       // Kalibrace 3. 12. 2026 (Markéta): častý dotaz tvrdil „dividendový výnos zde neuvádíme jako pevné číslo“, seznam ho přitom ukazuje.
       if (/neuvádíme jako pevné číslo/.test(h9d)) (new Date() >= new Date('2026-12-13') ? poplach : varovani).push({ co: 'Dividendový žebříček: častý dotaz tvrdí, že dividendový výnos neuvádíme, seznam ho přitom ukazuje', ukazka: [] });
     }

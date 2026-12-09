@@ -42,6 +42,9 @@ export const VYNOS_OBDOBI = /^(?:return_(?:1m|3m|6m|ytd|1y|3y|5y|10y|inception)(
 export const VYNOS_NEOVERENY_TEXT =
   'Výnosy za období neukazujeme: nesedí s ostatními fondy na stejný trh, s jinou třídou téhož fondu nebo s cenou na burze – nejčastěji kvůli opožděné nebo chybné ceně u zdroje dat.';
 
+/** Dividendový výnos za 12 měsíců – skrývá se jen u druhu 'dividenda' (zdroj nemá poslední výplatu). */
+export const DIVIDENDOVY_VYNOS = /^current_dividend_yield(?:_numeric)?$/;
+
 export type DruhNeovereni = 'skok' | 'sum' | 'dividenda' | 'burza';
 export interface NeoverenyVynos {
   /** Ticker jen pro čtení seznamu (zdroj pravdy je ISIN). */
@@ -62,20 +65,14 @@ export interface NeoverenyVynos {
 export const NEOVERENE_VYNOSY: Readonly<Record<string, NeoverenyVynos>> = {
   'DE000EWG2LD7': { ticker: 'EWG2', druh: 'sum', overeno: '2026-10-22', dukaz: 'zdroj vs. Stuttgart EWG2: sd denní odchylky 1,3–1,6 % (Xetra-Gold 0–0,4 %); 1R zdroj +1,01 %, burza 20. 10. 2025→2026 122,51 → 120,50 € −1,64 %, 4GLD −1,33 %; 1M zdroj −0,96 %, burza −3,12 %' },
   'DE000TMG0LD6': { ticker: 'TMGD', druh: 'sum', overeno: '2026-10-22', dukaz: 'vlastní šum řady proti skupině fyzického zlata 1,14 % (60 dní; medián skupiny 0,44 %); 1R +1,07 % a 1M −0,89 % vs. medián zlata −0,44 % / −3,08 % ke stejnému dni' },
+  'GB00BQ991Q22': { ticker: '1VBT', druh: 'sum', overeno: '2026-12-09', dukaz: '1Valour Bitcoin Physical Carbon Neutral (velikost 0 mil. €): vlastní šum řady proti skupině bitcoinu 1,30 % (×3,9 mediánu, kontrola kolo7 B 9. 12. 2026); burzovní kotva není (Yahoo 1VBT.DE/.F nic); k 7. 12. zdroj 1M −35,71 % / 1R −43,86 % / 3R +2,77 % vs. BITC/BTCW −35,45 % / −44,30 % / +6,55 %; BTC-USD 8. 12. 2025 → 7. 12. 2026 −47,7 %' },
   'DE000A28M8D0': { ticker: 'VBTC', druh: 'sum', overeno: '2026-11-08', dukaz: 'vlastní šum řady proti skupině bitcoinu 1,26 % (×3,7 mediánu); k 4. 11. 2026 zdroj 1M −9,87 % / 1R −23,50 %, Xetra VBTC.DE 39,88 → 37,68 € −5,53 % / 47,37 → 37,68 € −20,46 %, Paris −5,55 / −20,50 %, BTC-EUR −6,85 / −19,08 %' },
+  'LU1812092168': { ticker: 'SELD', druh: 'dividenda', den: '2026-12-08', overeno: '2026-12-09', dukaz: 'Amundi Stoxx Europe Select Dividend 30 Dist: Yahoo SELD.DE i SEL.PA ex 8. 12. 2026 1,57 € (≈ 6,3 %), cena 7. → 8. 12. 24,87 → 23,27 €; zdroj má jen výplatu 9. 12. 2025 1,33 € → dividendový výnos v DB 5,73 % (1,33 ÷ cena po ex-dni) a výnosy od 8. 12. bez výplaty; třída nemá akumulační dvojče' },
   'IE000FO05UG4': { ticker: 'XISP', druh: 'dividenda', den: '2026-08-19', overeno: '2026-10-22', dukaz: 'Yahoo XISP.DE ex 19. 8. 2026 0,1905 € (≈ 0,51 %), zdroj ji nemá – v ex-den cena −0,52 %, řada s dividendami také −0,52 %; 1R 19,52 % vs. X500 20,19 %' },
   'IE00B9M6RS56': { ticker: 'IS3C', druh: 'dividenda', den: '2026-11-19', overeno: '2026-12-02', dukaz: 'Yahoo EMBE.MI ex 19. 11. 2026 0,3371 € (≈ 0,53 %), seznam výplat zdroje končí 15. 10. 2026 (výplatu z 15. 10. doplnil až po 22. 10.)' },
   // Revize žebříčků 2. 12. 2026: výplaty iShares s ex-dnem 19. 11. 2026, které zdroj 13 dní poté nemá. Jen třídy BEZ
   // akumulačního dvojčete ke stejnému dni (ty s dvojčetem skrývá pravidlo tříd samo, src/lib/tridyFondu.ts). Ověřeno
   // burzou (Yahoo, události výplat) proti seznamu výplat zdroje (features=DIVIDENDS); podíl = výplata / poslední cena.
-  'IE00B1FZSB30': { ticker: '2B7M', druh: 'dividenda', den: '2026-11-19', overeno: '2026-12-02', dukaz: 'iShares Core UK Gilts (4,0 mld. €): Yahoo IGLT.MI ex 19. 11. 2026 0,2639 € (≈ 2,32 %), seznam zdroje končí 21. 5. 2026' },
-  'IE00B1FZS798': { ticker: 'IUSM', druh: 'dividenda', den: '2026-11-19', overeno: '2026-12-02', dukaz: 'iShares USD Treasury Bond 7-10yr Dist (3,6 mld. €): Yahoo IBTM.MI ex 19. 11. 2026 3,3662 € (≈ 2,23 %), seznam zdroje končí 21. 5. 2026; akumulační třídy (CBU0, IB7A) mají výnosy k jinému dni' },
-  'IE00B1FZS681': { ticker: 'IBCN', druh: 'dividenda', den: '2026-11-19', overeno: '2026-12-02', dukaz: 'iShares Euro Government Bond 3-5yr (2,0 mld. €): Yahoo IBGX.MI ex 19. 11. 2026 1,994 € (≈ 1,28 %), seznam zdroje končí 21. 5. 2026' },
-  'IE00B27YCK28': { ticker: 'IUSC', druh: 'dividenda', den: '2026-11-19', overeno: '2026-12-02', dukaz: 'iShares MSCI EM Latin America Dist (1,7 mld. €): Yahoo LTAM.MI ex 19. 11. 2026 0,2710 € (≈ 1,55 %), seznam zdroje končí 21. 5. 2026; akumulační třída LAMT má výnosy k jinému dni' },
-  'IE00BDZVHB89': { ticker: 'TI5G', druh: 'dividenda', den: '2026-11-19', overeno: '2026-12-02', dukaz: 'iShares USD TIPS 0-5 GBP Hedged Dist (1,2 mld. €): Yahoo TI5G.L ex 19. 11. 2026 0,1394 GBP (≈ 3,07 %), seznam zdroje končí 21. 5. 2026' },
-  'IE00B1TXK627': { ticker: 'IQQQ', druh: 'dividenda', den: '2026-11-19', overeno: '2026-12-02', dukaz: 'iShares Global Water Dist (2,0 mld. €): Yahoo IH2O.MI ex 19. 11. 2026 0,4063 € (≈ 0,57 %), seznam zdroje končí 21. 5. 2026; akumulační třída H2OA má výnosy k jinému dni' },
-  'IE00BYYHSQ67': { ticker: 'QDVW', druh: 'dividenda', den: '2026-11-19', overeno: '2026-12-02', dukaz: 'iShares MSCI World Quality Dividend Advanced (1,6 mld. €): Yahoo QDVW.DE ex 19. 11. 2026 0,0369 € (≈ 0,42 %), seznam zdroje končí 20. 8. 2026; 1R zdroj +24,70 %' },
-  'IE00B27YCN58': { ticker: 'IUSD', druh: 'dividenda', den: '2026-11-19', overeno: '2026-12-02', dukaz: 'iShares MSCI World Islamic (1,5 mld. €): Yahoo ISWD.L ex 19. 11. 2026 24,0957 GBp (≈ 0,49 %), seznam zdroje končí 21. 5. 2026' },
   'CH0019852802': { ticker: 'CSSMIM', druh: 'dividenda', den: '2026-04-02', overeno: '2026-12-02', dukaz: 'iShares SMIM (CH) (1,4 mld. €): Yahoo CSSMIM.SW výplaty 2. 4. 2026 0,92 CHF a 13. 4. 2026 1,22 CHF (≈ 0,27 + 0,36 %) zdroj nevede – jeho seznam za rok 2026 má jen 21. 4., 27. 5. a 21. 7.' },
   // Kolo 8 (22. 10. 2026): výnos nesedí s cenou na burze a s jinou třídou téhož fondu, třídy mají výnosy k RŮZNÝM dnům
   // (pravidlo tříd v src/lib/tridyFondu.ts je proto nechytí) nebo fond nemá sourozence se stejným dnem.
@@ -88,6 +85,7 @@ export const NEOVERENE_VYNOSY: Readonly<Record<string, NeoverenyVynos>> = {
   'DE000A1E0HS6': { ticker: 'XAD6', druh: 'burza', overeno: '2026-10-22', dukaz: 'Xtrackers Physical Silver ETC (EUR): zdroj 5R +108,3 %, burza XAD6.MI 20. 10. 2021→2026 +142,0 %; medián stříbra (4 fondy) +144,6 %' },
   'FR0011122233': { ticker: '', druh: 'burza', overeno: '2026-11-12', dukaz: 'Amundi CAC 40 UCITS ETF J (třída bez tickeru, velikost 0): zdroj k 6. 11. 2026 1R +2,30 % / 3R +42,44 %; burza CAC.PA (třída Dist, Yahoo adjclose) k 6. 11. +5,48 % / +26,75 %; třídy LYY 3R +28,5 %, VOOP +26,6 %' },
   'IE000Y36NRJ2': { ticker: 'EBUD', druh: 'burza', overeno: '2026-11-19', dukaz: 'CO Eurizon SLJ EM Bond Strategic Income Dist: zdroj u této třídy nepočítá výplaty – seznam dividend prázdný, řada „s dividendami“ = bez nich, čtvrtletní schody proti Acc EBUA; od vzniku 11. 3. 2025 do 17. 11. 2026 Dist −2,99 % vs. Acc +5,64 %; 1R k 16. 11. zdroj +0,61 % vs. Acc +6,41 %; burza na Yahoo není' },
+  'IE000UMV0L21': { ticker: 'XZMD', druh: 'burza', overeno: '2026-12-09', dukaz: 'Xtrackers MSCI USA ESG 1D (255 mil. €): zdroj 1M k 7. 12. 2026 −1,37 % (k 2. 12. +0,29 %) vs třída 1C XZMU −1,88 % (k 2. 12. −0,96 %); burza Xetra 6. 11. → 7. 12.: XZMU.DE 72,30 → 70,74 = −2,16 %, XZMD.DE 11,55 → 11,27 = −2,42 % + dividenda 0,0229 € (ex 18. 11.) ≈ −2,22 %. 3M/1R obou tříd se liší jen o 0,05 p. b. → vadný bod zdroje u XZMD na začátku 1M okna (začátek listopadu); smazat, až ho kontrola nahlásí jako neplatný' },
 };
 export const NEOVERENE_ISINY: ReadonlySet<string> = new Set(Object.keys(NEOVERENE_VYNOSY));
 
@@ -194,7 +192,10 @@ export const rizikoSkokem = (isin: string | null | undefined) => !!isin && NEOVE
 export function bezVynosuObdobi<T extends object>(radek: T): T & { _vynosNeovereny: true } {
   const out: Record<string, unknown> = { ...(radek as Record<string, unknown>), _vynosNeovereny: true };
   const skok = rizikoSkokem(out.isin as string | undefined);
-  for (const k of Object.keys(out)) if (VYNOS_OBDOBI.test(k) || (skok && RIZIKO_ZE_SKOKU.test(k))) out[k] = null;
+  // 9. 12. 2026 (SELD ex 8. 12. 1,57 €, zdroj ji nemá): chybí-li zdroji poslední výplata, je špatně i dividendový výnos
+  // (staré výplaty ÷ cena už po ex-dni: DB 5,73 %, správně ≈ 6,7 %) → „—“ stejně jako výnosy za období.
+  const div = NEOVERENE_VYNOSY[out.isin as string]?.druh === 'dividenda';
+  for (const k of Object.keys(out)) if (VYNOS_OBDOBI.test(k) || (skok && RIZIKO_ZE_SKOKU.test(k)) || (div && DIVIDENDOVY_VYNOS.test(k))) out[k] = null;
   return out as T & { _vynosNeovereny: true };
 }
 
