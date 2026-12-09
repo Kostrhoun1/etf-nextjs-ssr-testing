@@ -364,6 +364,11 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
   žebříček dividend SELD `div: null`, kontrola proti produkci **bez poplachu**. Detail SELD ale dál ukazoval dividendový výnos 5,73 %
   (bere ho mimo bezVynosuObdobi) → oprava `dividendaChybi()` v detailu + kontrola (žebříček nesmí ukázat výnos fondu 'dividenda')
   a **druhé nasazení 9. 12.** (oprava dat; obě dnešní = 2 za 7 dní spolu s 4. 12. → 3).
+  ⚠ Druhý push do main přibral i commit souběžné relace **3cff1ee „Homepage mobil: srovnané popisky“** (jen třídy CSS / rozložení
+  na mobilu, žádná čísla), který mezitím vznikl ve sdíleném worktree → je na produkci (build 17:45 UTC). Nevraceno – vrácení by bylo
+  3. nasazení za den. Poučení: před pushem do main `git log origin/main..HEAD` a pushnout jen vlastní commity.
+  Po nasazení vracel Vercel této IP 403 „Security Checkpoint“ (4 místní běhy kontroly za hodinu) – smoke test z GitHubu 22× OK,
+  detail SELD přes Vercel „—“ ✓. Kontrola teď výzvu pozná předem (exit 2, žádné falešné poplachy); plná kontrola puštěna z GitHubu.
   **BlueSphere** (BSUC/BSWC/BEEC/BSTC): data z ručního zápisu 4. 12., job `doplnkove_fondy` v main scrape.yml NENÍ (jen lokální větev
   etf-astro `data/czk-zajistene-fondy`, nepushnutá, 3 commity před starým mainem). Zkušební běh skriptu dnes: velikosti k 8. 12. ano,
   ale **výnosy None** – zápis by smazal výnosy, které web teď ukazuje (k 3. 12.) → nezapisováno. Kontrola stárnutí: dokud job

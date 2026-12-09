@@ -4702,6 +4702,19 @@ const main = async () => {
   if (poplach.length) process.exit(1);
 };
 
+// 9. 12. 2026: po 4 místních bězích za hodinu Vercel začal této IP vracet 403 „Security Checkpoint“ (x-vercel-mitigated:
+// challenge) → 20 falešných poplachů („stránka se nenačetla“). Web přitom běžel (smoke test z GitHubu 22× OK). Výzvu
+// poznat předem a skončit jednou srozumitelnou chybou místo hromady poplachů.
+async function vyzvaVercelu() {
+  try {
+    const r = await fetch(`${WEB_URL}/`, { method: 'GET' });
+    return r.status === 403 && /challenge/.test(r.headers.get('x-vercel-mitigated') ?? '');
+  } catch { return false; }
+}
+if (await vyzvaVercelu()) {
+  console.error(`❌ ${WEB_URL} vrací této IP 403 „Vercel Security Checkpoint“ (ochrana proti robotům po mnoha bězích kontroly) – výsledky by byly falešné. Ověřit web z jiného místa (gh workflow run "Prod smoke test") a kontrolu zopakovat později.`);
+  process.exit(2);
+}
 main().catch((e) => { console.error('❌', e.message); process.exit(1); });
 
 // --- kolo7 mobil --- (22. 10. 2026; pravidlo č. 1, bod 4 – každá oprava má kontrolu)
