@@ -155,6 +155,15 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
 
 ## Dočasný stav (aktualizovat)
 
+- **⚠ 9. 12. 2026 ~18:45 UTC: main obsahuje 3 NENASAZENÉ commity webu souběžné relace** (8ff89dd homepage mobil, fa944af pojmy s ⓘ,
+  3558da3 ETF vs akcie mobil) – do main se dostaly omylem s pushem denní kontroly (f312590); ostrý build zrušen po 10 s, produkce
+  zůstává na c7388f8 (build 9. 12. 17:45 UTC). `vercel-ignore.sh` porovnává s posledním NASAZENÝM commitem → **každý další push
+  do main, i jen `*.md`/`scripts/`, je nasadí.** Dnešní 2 nasazení (9. 12.) + 4. 12. = 3 za 7 dní. Proto: denní kontrola do main
+  nepushuje (commity jen na větev lokálně), dokud nerozhodne majitel nebo nenastane plánované nasazení; sobotní přestavba 12. 12.
+  se sama přeskočí (produkce < 6 dní). Pravidlo pro push: před `git push origin vylepseni-stranek:main` vždy
+  `git log --oneline origin/main..HEAD` a `git diff --stat <nasazený SHA> HEAD -- src` – při cizích commitech webu NEpushovat.
+  Tento bod smazat, až budou commity venku.
+
 - **19. 11. 2026: Supabase free tier – překročen egress (5 GB / měsíc; e-mail Supabase, odklad do 19. 12. 2026, pak omezení
   databáze = web bez dat).** Příčina z edge logů (Supabase MCP `query_logs`, source `edge_logs`): dotaz tříd fondů
   (`select=isin,name,fund_provider,primary_ticker,returns_as_of,index_name,is_leveraged,return_1y,return_3y,return_5y`)
