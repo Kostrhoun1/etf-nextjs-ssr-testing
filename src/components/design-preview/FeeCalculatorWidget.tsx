@@ -256,13 +256,13 @@ export default function FeeCalculatorWidget() {
             </div>
             <CisloPole id="etf-ter" label="Roční poplatek (TER)" value={etfTERV} step="0.01" min={0} max={5} onChange={setEtfTER} suffix="%" />
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <div className="flex flex-col rounded-lg bg-white border border-slate-200 px-3 py-2">
+              <div className="flex flex-col min-w-0 rounded-lg bg-white border border-slate-200 px-2.5 sm:px-3 py-2">
                 <p className="text-xs text-slate-500">Konečná hodnota</p>
-                <p className="mt-auto font-bold text-slate-900 tabular-nums">{K(etfFinalValue)}</p>
+                <p className="mt-auto text-sm sm:text-base font-bold text-slate-900 tabular-nums">{K(etfFinalValue)}</p>
               </div>
-              <div className="flex flex-col rounded-lg bg-white border border-slate-200 px-3 py-2">
+              <div className="flex flex-col min-w-0 rounded-lg bg-white border border-slate-200 px-2.5 sm:px-3 py-2">
                 <p className="text-xs text-slate-500">Zaplacené poplatky</p>
-                <p className="mt-auto font-semibold text-slate-900 tabular-nums">{K(etfTotalFees)}</p>
+                <p className="mt-auto text-sm sm:text-base font-semibold text-slate-900 tabular-nums">{K(etfTotalFees)}</p>
               </div>
             </div>
           </div>
@@ -277,13 +277,13 @@ export default function FeeCalculatorWidget() {
             </div>
             <CisloPole id="active-ter" label="Roční poplatek (TER)" value={activeTERV} step="0.01" min={0} max={5} onChange={setActiveTER} suffix="%" />
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <div className="flex flex-col rounded-lg bg-white border border-slate-200 px-3 py-2">
+              <div className="flex flex-col min-w-0 rounded-lg bg-white border border-slate-200 px-2.5 sm:px-3 py-2">
                 <p className="text-xs text-slate-500">Konečná hodnota</p>
-                <p className="mt-auto font-bold text-slate-900 tabular-nums">{K(activeFinalValue)}</p>
+                <p className="mt-auto text-sm sm:text-base font-bold text-slate-900 tabular-nums">{K(activeFinalValue)}</p>
               </div>
-              <div className="flex flex-col rounded-lg bg-white border border-slate-200 px-3 py-2">
+              <div className="flex flex-col min-w-0 rounded-lg bg-white border border-slate-200 px-2.5 sm:px-3 py-2">
                 <p className="text-xs text-slate-500">Zaplacené poplatky</p>
-                <p className="mt-auto font-semibold text-slate-900 tabular-nums">{K(activeTotalFees)}</p>
+                <p className="mt-auto text-sm sm:text-base font-semibold text-slate-900 tabular-nums">{K(activeTotalFees)}</p>
               </div>
             </div>
           </div>

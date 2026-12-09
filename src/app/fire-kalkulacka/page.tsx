@@ -135,19 +135,19 @@ export default async function FireKalkulackaPreview() {
 
               {/* Mini vysvětlení pravidla 4 % */}
               <div className="mt-6 md:mt-0 md:w-72 shrink-0 grid grid-cols-3 md:grid-cols-1 gap-2.5">
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Cílová částka</p>
-                  <p className="text-lg font-bold tabular-nums">25×</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums">25×</p>
                   <p className="text-xs text-slate-400">ročních výdajů</p>
                 </div>
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Obvyklý výběr</p>
-                  <p className="text-lg font-bold tabular-nums text-teal-300">~4 %</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums text-teal-300">~4 %</p>
                   <p className="text-xs text-slate-400">ročně z portfolia</p>
                 </div>
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Příklad cíle</p>
-                  <p className="text-lg font-bold tabular-nums text-teal-300">9 mil. Kč</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums text-teal-300">9 mil. Kč</p>
                   <p className="text-xs text-slate-400">při výdajích 30 tis./měs</p>
                 </div>
               </div>

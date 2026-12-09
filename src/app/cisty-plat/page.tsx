@@ -129,17 +129,17 @@ export default async function CistyPlatPreview() {
               <div className="mt-6 md:mt-0 md:w-72 shrink-0 grid grid-cols-3 md:grid-cols-1 gap-2.5">
                 <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Pojistné zaměstnance</p>
-                  <p className="text-lg font-bold tabular-nums">11,6 %</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums">11,6 %</p>
                   <p className="text-xs text-slate-400">sociální 7,1 % + zdravotní 4,5 %</p>
                 </div>
                 <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Daň z příjmů</p>
-                  <p className="text-lg font-bold tabular-nums whitespace-nowrap">15/23 %</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums whitespace-nowrap">15/23 %</p>
                   <p className="text-xs text-slate-400">vyšší sazba nad limit</p>
                 </div>
                 <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Sleva na poplatníka</p>
-                  <p className="text-lg font-bold tabular-nums text-emerald-400">2 570 Kč</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums text-emerald-400">2 570 Kč</p>
                   <p className="text-xs text-slate-400">měsíčně</p>
                 </div>
               </div>

@@ -141,19 +141,19 @@ export default async function HypotecniKalkulackaPreview() {
 
               {/* Mini-přehled, co kalkulačka dělá */}
               <div className="mt-6 md:mt-0 md:w-72 shrink-0 hidden md:grid md:grid-cols-1 gap-2.5">
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Zadáte</p>
-                  <p className="text-lg font-bold tabular-nums">Cena + úvěr</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums">Cena + úvěr</p>
                   <p className="text-xs text-slate-400">sazba a splatnost</p>
                 </div>
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Spočítáte</p>
-                  <p className="text-lg font-bold tabular-nums text-teal-300">Měsíční splátku</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums text-teal-300">Měsíční splátku</p>
                   <p className="text-xs text-slate-400">anuita po celou fixaci</p>
                 </div>
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Vidíte</p>
-                  <p className="text-lg font-bold tabular-nums">Přeplacení</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums">Přeplacení</p>
                   <p className="text-xs text-slate-400">graf + hodnoty v Kč</p>
                 </div>
               </div>

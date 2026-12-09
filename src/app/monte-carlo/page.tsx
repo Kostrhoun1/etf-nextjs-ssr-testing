@@ -129,19 +129,19 @@ export default async function MonteCarloPreview() {
 
               {/* Co dostanete – ikonové karty, BEZ šipek */}
               <div className="mt-6 md:mt-0 md:w-72 shrink-0 hidden md:grid md:grid-cols-1 gap-2.5">
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Vstupujete</p>
-                  <p className="text-lg font-bold tabular-nums">Vklady + výnos</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums">Vklady + výnos</p>
                   <p className="text-xs text-slate-400">a kolísavost trhu</p>
                 </div>
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Pracuje pro vás</p>
-                  <p className="text-lg font-bold tabular-nums text-teal-300">Stovky scénářů</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums text-teal-300">Stovky scénářů</p>
                   <p className="text-xs text-slate-400">náhodný vývoj trhu</p>
                 </div>
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Vidíte</p>
-                  <p className="text-lg font-bold tabular-nums">Rozsah, ne číslo</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums">Rozsah, ne číslo</p>
                   <p className="text-xs text-slate-400">pásma + šance na cíl</p>
                 </div>
               </div>

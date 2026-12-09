@@ -127,19 +127,19 @@ export default async function KurzovyDopadPreview() {
 
               {/* Mini-přehled – samostatné karty, BEZ šipek a vzorců */}
               <div className="mt-6 md:mt-0 md:w-72 shrink-0 hidden md:grid md:grid-cols-1 gap-2.5">
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Zadáte</p>
-                  <p className="text-lg font-bold tabular-nums">Měnová expozice</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums">Měnová expozice</p>
                   <p className="text-xs text-slate-400">USD / EUR / CZK podíl</p>
                 </div>
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Spočítáme</p>
-                  <p className="text-lg font-bold tabular-nums text-emerald-400">Dopad kurzu</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums text-emerald-400">Dopad kurzu</p>
                   <p className="text-xs text-slate-400">na korunovou hodnotu</p>
                 </div>
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Uvidíte</p>
-                  <p className="text-lg font-bold tabular-nums">Scénáře v Kč</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums">Scénáře v Kč</p>
                   <p className="text-xs text-slate-400">graf + hodnoty v korunách</p>
                 </div>
               </div>

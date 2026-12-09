@@ -364,9 +364,9 @@ export default async function DesignPreviewV2() {
                     )}
                     <dl className="mt-3 pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-xs text-slate-500">
                       {/* Mobil: „Ø ročně 5 let v Kč“ se láme na 2 řádky → hodnoty dolů (flex + mt-auto), ať jsou všechny tři na jedné lince. */}
-                      <div className="flex flex-col"><dt className="leading-snug">Poplatek</dt><dd className="mt-auto pt-0.5 text-base font-semibold text-slate-900 tabular-nums">{ter(etf.ter_numeric)}</dd></div>
-                      <div className="flex flex-col"><dt className="leading-snug">Ø ročně 5 let v Kč</dt><dd className={`mt-auto pt-0.5 text-base font-semibold tabular-nums ${r5 == null ? 'text-slate-500' : r5 >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>{pct(r5)}</dd></div>
-                      <div className="flex flex-col"><dt className="leading-snug">Velikost</dt><dd className="mt-auto pt-0.5 text-base font-semibold text-slate-900 tabular-nums">{money(etf.fund_size_numeric, etf.fund_currency)}</dd></div>
+                      <div className="flex flex-col"><dt className="leading-snug">Poplatek</dt><dd className="mt-auto pt-0.5 text-[15px] min-[360px]:text-base font-semibold text-slate-900 tabular-nums">{ter(etf.ter_numeric)}</dd></div>
+                      <div className="flex flex-col"><dt className="leading-snug">Ø ročně 5 let v Kč</dt><dd className={`mt-auto pt-0.5 text-[15px] min-[360px]:text-base font-semibold tabular-nums ${r5 == null ? 'text-slate-500' : r5 >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>{pct(r5)}</dd></div>
+                      <div className="flex flex-col"><dt className="leading-snug">Velikost</dt><dd className="mt-auto pt-0.5 text-[15px] min-[360px]:text-base font-semibold text-slate-900 tabular-nums">{money(etf.fund_size_numeric, etf.fund_currency)}</dd></div>
                     </dl>
                     {dv && (
                       <Link href={dv.href} className="mt-2 inline-flex items-center gap-1 min-h-10 text-sm font-medium text-teal-700 hover:text-teal-800">

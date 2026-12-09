@@ -125,19 +125,19 @@ export default async function NouzovaRezervaPreview() {
 
               {/* Mini-vysvětlení tří doporučených velikostí */}
               <div className="mt-6 md:mt-0 md:w-72 shrink-0 grid grid-cols-3 md:grid-cols-1 gap-2.5">
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Zaměstnanec</p>
-                  <p className="text-lg font-bold tabular-nums">3–6 měsíců</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums">3–6 měsíců</p>
                   <p className="text-xs text-slate-400">podle rizik</p>
                 </div>
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Rodina se splátkami</p>
-                  <p className="text-lg font-bold tabular-nums">aspoň 6 měsíců</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums">aspoň 6 měsíců</p>
                   <p className="text-xs text-slate-400">vyšší závazky</p>
                 </div>
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">OSVČ, dohody</p>
-                  <p className="text-lg font-bold tabular-nums text-emerald-400">6–12 měsíců</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums text-emerald-400">6–12 měsíců</p>
                   <p className="text-xs text-slate-400">vyšší rezerva</p>
                 </div>
               </div>
