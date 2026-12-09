@@ -1504,3 +1504,16 @@ $ Treasury Bond 7-10yr EUR Hedged Dist × iShares USD Treasury Bond 7-10yr EUR H
   záměr – produkt s jiným časem ocenění se mezi obdobími liší o desetiny (BNPP Gold ETC −0,63 / −0,51 / −0,51 / −0,61)
   a hlásit se nemá. Běží denně pro zlato, stříbro, platinu a palladium (blok kolo7 B2), jen varování.
   Test `scripts/posunKonceRady.test.mjs`.
+
+## Video na stránkách: fasáda bez YouTube do kliknutí, náhledy a délka 7:00 (9. 12. 2026)
+
+- **/jaky-sp500-etf a /sp500-nebo-cely-svet mají sekci „Raději video?“** (schváleno majitelem, vydání s přestavbou 12. 12.).
+  Stránka načte jen lokální náhled z `public/videa/`; přehrávač z `youtube-nocookie.com` se vloží **až po kliknutí**
+  (`src/components/VideoFasada.tsx`, údaje videí `src/lib/videa.ts`). Důvod: web je bez cookie lišty a bez nástrojů
+  vyžadujících souhlas. **Neměnit na iframe/obrázek z `i.ytimg.com` při načtení** – hlídá `scripts/prod-smoke.mjs`
+  („VIDEO fasáda“: žádný požadavek na youtube/ytimg/googlevideo před kliknutím, po kliknutí iframe youtube-nocookie).
+- **Náhledy na webu nejsou ty z YouTube A/B testu.** Díl 1 = „čistý“ náhled C (bez šokovaného obličeje), díl 2 =
+  „S&P 500 vs celý svět – 125 let dat“ (B-souboj; bez obličeje a bez čísla, které na stránce nemá kontext). Na datovém
+  webu nemá náhled působit jako clickbait; na YouTube může běžet jiný.
+- **Díl 1 má délku 7:00 (`PT7M`), ne 7:01.** Soubor má 420,5 s a přehrávač YouTube ukazuje 7:00 (ověřeno v embedu 9. 12.).
+  Díl 2: 529,4 s = 8:49 (`PT8M49S`). Při novém videu brát délku z přehrávače YouTube.

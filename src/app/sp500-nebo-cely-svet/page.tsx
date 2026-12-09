@@ -15,6 +15,8 @@ import { ceskySektor } from '@/lib/preklady';
 import { titulek } from '@/lib/seoTitulek';
 import KlicovaCisla from '@/components/design-preview/KlicovaCisla';
 import { getDataDatum } from '@/lib/etf-data';
+import VideoFasada from '@/components/VideoFasada';
+import { VIDEA, videoSchema } from '@/lib/videa';
 
 /* Vlna 7 – obsah z dat v korunách. Česky hledaná otázka („s&p 500 nebo msci world“, našeptávač
    17. 10. 2026). Čísla se počítají při ISR (1× denně) stejným enginem jako backtest a jsou ověřená
@@ -159,6 +161,7 @@ export default async function Sp500NeboSvet() {
     <div className="min-h-screen bg-slate-50 text-slate-900 antialiased">
       {faqs.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(drobeckySchema([['Co říkají data', '/co-rikaji-data'], ['S&P 500, nebo celý svět?', '/sp500-nebo-cely-svet']])) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(videoSchema(VIDEA.sp500NeboSvet)) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(clanekSchema({ cesta: '/sp500-nebo-cely-svet', nadpis: 'S&P 500, nebo celý svět? Co vydělalo víc v korunách', denDat: d?.posledniDen ?? null })) }} />
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
         <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
@@ -478,6 +481,15 @@ export default async function Sp500NeboSvet() {
                 (S&amp;P 500 proti celému světu od libovolného roku) nebo v{' '}
                 <Link href="/backtest" className="font-medium text-teal-700 hover:underline">backtestu</Link>.
               </p>
+            </section>
+
+            {/* Video – fasáda: do kliknutí jen lokální náhled, žádný požadavek na YouTube (src/components/VideoFasada.tsx) */}
+            <section className="mt-10" data-sekce="video">
+              <h2 className="text-xl font-bold tracking-tight">Raději video?</h2>
+              <p className="mt-1.5 text-sm text-slate-600">Totéž za 9 minut – s čísly v korunách.</p>
+              <div className="mt-3">
+                <VideoFasada video={VIDEA.sp500NeboSvet} />
+              </div>
             </section>
 
             <section className="mt-8 grid gap-3 sm:grid-cols-2">

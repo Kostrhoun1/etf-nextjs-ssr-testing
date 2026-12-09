@@ -113,6 +113,48 @@ async function checkMobilniHledani(browserType, engine) {
   }
 }
 
+// Video fasáda (12. 12. 2026, src/components/VideoFasada.tsx): stránky s naším videem NESMÍ při načtení kontaktovat
+// YouTube ani Google (web je bez cookie lišty – přehrávač YouTube by bez souhlasu ukládal data). Přehrávač
+// z youtube-nocookie.com se smí vložit až po kliknutí na ▶. Požadavky na YouTube se tu ruší (CI nestahuje přehrávač),
+// zaznamenají se ale – ověřuje se, KDY se objevily.
+const YOUTUBE = /(^|\.)(youtube\.com|youtube-nocookie\.com|ytimg\.com|googlevideo\.com|ggpht\.com)$/i;
+const STRANKY_S_VIDEEM = ['/jaky-sp500-etf', '/sp500-nebo-cely-svet'];
+
+async function checkVideoFasada(browser) {
+  for (const path of STRANKY_S_VIDEEM) {
+    const name = `VIDEO fasáda ${path}`;
+    const ctx = await browser.newContext();
+    try {
+      await ctx.route(BEZ_MERENI, (r) => r.abort());
+      await R.hlidejKontext(ctx);
+      const yt = [];
+      await ctx.route((url) => YOUTUBE.test(url.hostname), (r) => { yt.push(r.request().url()); return r.abort(); });
+      const page = await ctx.newPage();
+      page.setDefaultTimeout(30000);
+      await page.goto(BASE + path, { waitUntil: 'load', timeout: 30000 });
+      // Doscrollovat k sekci videa: i náhled pod ohybem (lazy) se načte – ani pak nesmí jít nic na YouTube.
+      const sekce = page.locator('[data-sekce="video"]').first();
+      if (await sekce.count()) await sekce.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(1500);
+      if (yt.length) { fail(name, `požadavek na YouTube PŘED kliknutím: ${yt[0].slice(0, 100)}`); continue; }
+      const tlacitko = page.locator('button[data-video]').first();
+      if (!(await tlacitko.count())) { fail(name, 'na stránce chybí tlačítko videa (button[data-video])'); continue; }
+      const nahled = await tlacitko.locator('img').evaluate((img) => ({ src: img.currentSrc || img.src, ok: img.complete && img.naturalWidth > 0 }));
+      if (!nahled.ok || !new URL(nahled.src).pathname.startsWith('/videa/')) { fail(name, `lokální náhled se nenačetl (${nahled.src})`); continue; }
+      await tlacitko.click();
+      const iframe = page.locator('iframe[src^="https://www.youtube-nocookie.com/embed/"]');
+      try { await iframe.waitFor({ timeout: 10000 }); } catch { fail(name, 'po kliknutí se nevložil přehrávač youtube-nocookie.com'); continue; }
+      await page.waitForTimeout(1000);
+      if (!yt.some((u) => u.startsWith('https://www.youtube-nocookie.com/embed/'))) { fail(name, 'po kliknutí žádný požadavek na youtube-nocookie.com'); continue; }
+      ok(name);
+    } catch (e) {
+      fail(name, String(e).slice(0, 140));
+    } finally {
+      await ctx.close();
+    }
+  }
+}
+
 (async () => {
   const browser = await chromium.launch();
   const kontext = await browser.newContext();
@@ -124,6 +166,7 @@ async function checkMobilniHledani(browserType, engine) {
     await checkPage(page, p);
   }
   await checkBacktest(page);
+  await checkVideoFasada(browser);
   await browser.close();
   await checkMobilniHledani(chromium, 'chromium');
   await checkMobilniHledani(webkit, 'webkit');
