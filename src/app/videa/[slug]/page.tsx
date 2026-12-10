@@ -67,7 +67,7 @@ export default async function StrankaVidea({ params }: { params: Promise<{ slug:
           <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-2.5 py-0.5 text-teal-800"><PlayCircle className="h-3.5 w-3.5" aria-hidden="true" /> Video · díl {v.dil}</span>
           <span>Zveřejněno <time dateTime={v.zverejneno}>{datum(v.zverejneno)}</time></span>
           <span aria-hidden="true">·</span>
-          <span>{v.delkaText} min</span>
+          <span>délka {v.delkaText}</span>
         </p>
         <h1 className="mt-2 text-2xl md:text-4xl font-bold tracking-tight text-balance">{v.nazev}</h1>
 
@@ -155,7 +155,7 @@ export default async function StrankaVidea({ params }: { params: Promise<{ slug:
                     {/* eslint-disable-next-line @next/next/no-img-element -- předem zmenšený WebP; bez optimalizace obrázků Vercelu (free tier) */}
                     <img src={x.nahled} alt="" width={1280} height={720} loading="lazy" decoding="async" className="aspect-video w-full object-cover" />
                     <span className="block px-4 py-3">
-                      <span className="block text-xs text-slate-500">Díl {x.dil} · {x.delkaText} min</span>
+                      <span className="block text-xs text-slate-500">Díl {x.dil} · délka {x.delkaText}</span>
                       <span className="mt-0.5 block text-sm font-semibold text-slate-900 group-hover:text-teal-800">{x.nazev}</span>
                     </span>
                   </Link>
