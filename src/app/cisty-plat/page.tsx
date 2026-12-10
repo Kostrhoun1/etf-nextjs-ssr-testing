@@ -3,14 +3,14 @@ import Link from 'next/link';
 import HeaderSearch from '@/components/design-preview/HeaderSearch';
 import MobileMenu from '@/components/design-preview/MobileMenu';
 import SiteNav from '@/components/design-preview/SiteNav';
-import { TrendingUp, User, CalendarDays, Database, Info, Calculator, Wallet, Receipt, BadgePercent, HelpCircle, BookOpen, Scale, ChevronDown } from 'lucide-react';
+import { TrendingUp, User, CalendarDays, CheckCircle2, Database, Info, Calculator, Wallet, Receipt, BadgePercent, HelpCircle, BookOpen, Scale, ChevronDown } from 'lucide-react';
 import { SectionHead } from '@/components/design-preview/CategoryUI';
 import CistyPlatWidget from '@/components/design-preview/CistyPlatWidget';
 import InfoTip from '@/components/design-preview/InfoTip';
 import InvestmentDisclaimer from '@/components/SEO/InvestmentDisclaimer';
 import { editorialCheckDateIso, editorialCheckDateStr } from '@/lib/editorial-check';
 import { titulek } from '@/lib/seoTitulek';
-import { PARAMETRY_MZDY, ROKY_MZDY, vychoziRokMzdy, odvozene } from '@/lib/mzdaParametry';
+import { PARAMETRY_MZDY, ROKY_MZDY, vychoziRokMzdy, odvozene, NEJNOVEJSI_ROK_MZDY } from '@/lib/mzdaParametry';
 
 /* Rok stránky = rok buildu (týdenní přestavba); když je ověřený i příští rok (prosinec), nabízí se oba. */
 const ROK = vychoziRokMzdy();
@@ -18,6 +18,8 @@ const DALSI = ROKY_MZDY.find((r) => r === ROK + 1) ?? null;
 const ROKY_TEXT = DALSI ? `${ROK} a ${DALSI}` : `${ROK}`;
 const P = PARAMETRY_MZDY[ROK];
 const O = odvozene(P);
+const NOVY = PARAMETRY_MZDY[NEJNOVEJSI_ROK_MZDY];
+const OVERENO_DNE = new Date(NOVY.overenoDne + 'T12:00:00Z').toLocaleDateString('cs-CZ', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Prague' });
 const kc = (n: number) => `${Math.round(n).toLocaleString('cs-CZ')}\u00a0Kč`;
 
 export const revalidate = 86400;
@@ -113,7 +115,11 @@ export default async function CistyPlatPreview() {
           <div className="rounded-2xl bg-slate-900 text-white px-6 py-7 md:px-9 md:py-8">
             <div className="md:flex md:items-center md:justify-between gap-8">
               <div className="max-w-xl">
-                <h1 className="text-2xl md:text-3xl font-bold tracking-tight leading-tight">Kalkulačka čisté mzdy {ROKY_TEXT}</h1>
+                {/* Majitel 10. 12. 2026: uvést, že kalkulačka je už nastavená na nový rok. */}
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-400/15 border border-emerald-300/30 px-3 py-1 text-xs font-medium text-emerald-200" data-qa="nastaveno-rok">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Už nastavená pro rok {NEJNOVEJSI_ROK_MZDY}
+                </span>
+                <h1 className="mt-3 text-2xl md:text-3xl font-bold tracking-tight leading-tight">Kalkulačka čisté mzdy {ROKY_TEXT}</h1>
                 <p className="mt-2 text-slate-300 text-sm md:text-base leading-relaxed">
                   Spočítejte si, kolik vám z hrubé mzdy reálně zůstane na účet – podle pravidel
                   pro rok {ROKY_TEXT}. Včetně{' '}
@@ -124,7 +130,7 @@ export default async function CistyPlatPreview() {
                   <span className="inline-flex items-center gap-1.5"><User className="w-3.5 h-3.5" />
                     <Link href="/o-nas" className="text-slate-200 hover:text-white">Tomáš Kostrhoun</Link>
                   </span>
-                  <span className="inline-flex items-center gap-1.5"><CalendarDays className="w-3.5 h-3.5" /> Sazby ověřeny {editorialCheckDateStr}</span>
+                  <span className="inline-flex items-center gap-1.5"><CalendarDays className="w-3.5 h-3.5" /> Sazby {NEJNOVEJSI_ROK_MZDY} ověřeny {OVERENO_DNE}</span>
                   <span className="inline-flex items-center gap-1.5"><Wallet className="w-3.5 h-3.5" /> Sazby a slevy pro rok {ROKY_TEXT}</span>
                 </div>
                 {/* 3.2: na mobilu bez tlačítek – kalkulačka je hned pod úvodem */}

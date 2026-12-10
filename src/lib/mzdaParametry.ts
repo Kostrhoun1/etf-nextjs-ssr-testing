@@ -44,6 +44,8 @@ export interface ParametryMzdy {
   minBonus: number;
   /** Kdy a proti čemu ověřeno (zobrazuje se u kalkulačky). */
   zdroj: string;
+  /** Den ověření parametrů roku (ISO) – zobrazuje se v hlavičce kalkulačky. */
+  overenoDne: string;
   /** Předpisy pro průměrnou a minimální mzdu (patička kalkulačky). */
   predpisy: string;
 }
@@ -65,6 +67,7 @@ export const PARAMETRY_MZDY: Record<RokMzdy, ParametryMzdy> = {
     invalidita12: 210,
     slevaStudent: null,
     minBonus: 50,
+    overenoDne: '2026-10-22',
     zdroj: 'ověřeno 22. 10. 2026 (ZDP, ČSSZ – Přehled údajů pro sociální zabezpečení 2026, VZP)',
     predpisy: 'průměrná mzda dle nařízení vlády č. 365/2025 Sb., minimální mzda dle sdělení MPSV č. 356/2025 Sb.',
   },
@@ -86,6 +89,7 @@ export const PARAMETRY_MZDY: Record<RokMzdy, ParametryMzdy> = {
     invalidita12: 210,
     slevaStudent: 335, // nový § 35bc ZDP (zák. 180/2026 Sb., § 30 bod 18): 4 020 Kč ročně, do 26 let (doktorandi do 28)
     minBonus: 50,
+    overenoDne: '2026-12-10',
     zdroj: 'ověřeno 10. 12. 2026 v textech Sbírky zákonů (NV 177/2026, sdělení MPSV 171/2026, zák. 180/2026; ZDP a zák. 589/1992 ve znění od 1. 1. 2027)',
     predpisy: 'průměrná mzda dle nařízení vlády č. 177/2026 Sb., minimální mzda dle sdělení MPSV č. 171/2026 Sb., sleva na studenta dle zákona č. 180/2026 Sb.',
   },
@@ -102,6 +106,9 @@ export function vychoziRokMzdy(d: Date = new Date()): RokMzdy {
   const kandidati = ROKY_MZDY.filter((r) => r <= rok);
   return kandidati.length ? kandidati[kandidati.length - 1] : ROKY_MZDY[0];
 }
+
+/** Nejnovější ověřený rok (kalkulačka je na něj „už nastavená“). */
+export const NEJNOVEJSI_ROK_MZDY: RokMzdy = ROKY_MZDY[ROKY_MZDY.length - 1];
 
 /** Odvozené měsíční částky. */
 export function odvozene(p: ParametryMzdy) {
