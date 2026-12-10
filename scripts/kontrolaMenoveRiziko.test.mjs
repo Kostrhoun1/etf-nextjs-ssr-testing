@@ -8,7 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { kontrolaMenoveRiziko } from './kontrola-menove-riziko.mjs';
+import { kontrolaMenoveRiziko, kontrolaStranky } from './kontrola-menove-riziko.mjs';
 
 const DNES = new Date('2026-12-10T12:00:00Z');
 
@@ -51,4 +51,14 @@ test('cena zajištění starší než ~6 měsíců = upozornění', () => {
   const html = '<section data-cena-zajisteni-k="2026-12-10"><p>K 10. 12. 2026 −0,65 % ročně.</p></section>';
   assert.equal(kontrolaMenoveRiziko({ html, dnes: new Date('2027-07-01T12:00:00Z') }).upozorneni.length, 1);
   assert.equal(kontrolaMenoveRiziko({ html, dnes: new Date('2027-05-01T12:00:00Z') }).upozorneni.length, 0);
+});
+
+test('/kurzovy-dopad: současný zdroj projde, stará verze FAQ (KBC, „několik malých ETF“) ne', () => {
+  const zdroj = readFileSync(new URL('../src/app/kurzovy-dopad/page.tsx', import.meta.url), 'utf8');
+  const r = kontrolaStranky({ cesta: '/kurzovy-dopad', zdroj, dnes: DNES });
+  assert.deepEqual(r.chyby, []);
+  const stara = `<section data-cena-zajisteni-k="2026-12-10">Jen výjimečně. Od roku 2026 mají několik malých ETF (BlueSphere od KBC Asset Management)
+    třídu zajištěnou do korun. Zajištění navíc něco stojí. Měnově zajištěné fondy proti koruně reálně neexistují.</section>`;
+  const s = kontrolaStranky({ cesta: '/kurzovy-dopad', zdroj: stara, html: stara, dnes: DNES });
+  assert.ok(s.chyby.length >= 8, s.chyby.join('\n')); // 4 věty ve zdroji + 4 na webu + chybějící cena 0,65 %
 });

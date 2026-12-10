@@ -26,36 +26,55 @@ const OKNO = 220; // znaků před i za cenou – datum musí být ve stejné vě
 export const textZHtml = (h) => h.replace(/<!-- -->/g, '').replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ')
   .replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;|\u00a0|\u202f|\u2060/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/\s+/g, ' ');
 
+/** Stránky s cenou zajištění: článek a kalkulačka kurzového dopadu (FAQ „Existuje ETF zajištěné proti koruně?“, 10. 12. 2026). */
+export const STRANKY = {
+  '/menove-riziko-etf': { soubor: 'src/app/menove-riziko-etf/page.tsx', vyvracene: VYVRACENE },
+  '/kurzovy-dopad': {
+    soubor: 'src/app/kurzovy-dopad/page.tsx',
+    vyvracene: [
+      ...VYVRACENE,
+      [/několik malých ETF/i, '„několik malých ETF“ – ETF zajištěná do Kč existují od 2026 (4 třídy), podílové fondy s Kč třídou déle'],
+      [/reálně neexistují/i, '„fondy zajištěné proti koruně reálně neexistují“ – ETF zajištěná do Kč existují od 2026'],
+      [/zajištění navíc něco stojí/i, '„zajištění navíc něco stojí“ – cena dle úrokového rozdílu, u eura do Kč zajištění vynáší'],
+      [/\bKBC\b/, 'jméno bankovní skupiny (KBC) – redakční hranice: bankovní skupiny nejmenujeme'],
+    ],
+  },
+};
+
 /**
- * @param {{ zdroj?: string, html?: string, dnes?: Date }} vstup  zdroj = src/app/menove-riziko-etf/page.tsx, html = stránka z webu
- * @returns {{ chyby: string[], upozorneni: string[], nasazeno: boolean }}  nasazeno = web už má opravený článek (značka data-cena-zajisteni-k)
+ * @param {{ cesta?: string, zdroj?: string, html?: string, dnes?: Date }} vstup  zdroj = page.tsx stránky, html = stránka z webu
+ * @returns {{ chyby: string[], upozorneni: string[], nasazeno: boolean }}  nasazeno = web už má opravu (značka data-cena-zajisteni-k)
  */
-export function kontrolaMenoveRiziko({ zdroj = '', html = '', dnes = new Date() } = {}) {
+export function kontrolaStranky({ cesta = '/menove-riziko-etf', zdroj = '', html = '', dnes = new Date() } = {}) {
+  const { soubor, vyvracene } = STRANKY[cesta];
   const chyby = [], upozorneni = [];
   const nasazeno = /data-cena-zajisteni-k="/.test(html);
 
   // 1) Zdroj v repu – vyvrácené věty nesmí být zpět, značka data ceny musí být.
   if (zdroj) {
-    for (const [re, proc] of VYVRACENE) if (re.test(zdroj)) chyby.push(`src/app/menove-riziko-etf/page.tsx: ${proc}`);
-    if (!/data-cena-zajisteni-k="\d{4}-\d{2}-\d{2}"/.test(zdroj)) chyby.push('src/app/menove-riziko-etf/page.tsx: chybí data-cena-zajisteni-k (den, ke kterému platí cena zajištění)');
+    for (const [re, proc] of vyvracene) if (re.test(zdroj)) chyby.push(`${soubor}: ${proc}`);
+    if (!/data-cena-zajisteni-k="\d{4}-\d{2}-\d{2}"/.test(zdroj)) chyby.push(`${soubor}: chybí data-cena-zajisteni-k (den, ke kterému platí cena zajištění)`);
   }
 
   // 2) Stránka na webu (jen po nasazení opravy – do té doby produkce staré věty ještě má).
   if (html && nasazeno) {
     const t = textZHtml(html);
-    for (const [re, proc] of VYVRACENE) if (re.test(t)) chyby.push(`/menove-riziko-etf: ${proc}`);
+    for (const [re, proc] of vyvracene) if (re.test(t)) chyby.push(`${cesta}: ${proc}`);
     for (const m of t.matchAll(CENA)) {
       const okoli = t.slice(Math.max(0, m.index - OKNO), m.index + m[0].length + OKNO);
-      if (!DATUM.test(okoli)) chyby.push(`/menove-riziko-etf: cena zajištění „${m[0]}“ bez data – „…${t.slice(Math.max(0, m.index - 60), m.index + 40).trim()}…“`);
+      if (!DATUM.test(okoli)) chyby.push(`${cesta}: cena zajištění „${m[0]}“ bez data – „…${t.slice(Math.max(0, m.index - 60), m.index + 40).trim()}…“`);
     }
-    if (!/0,65 %/.test(t)) chyby.push('/menove-riziko-etf: chybí cena zajištění dolaru (0,65 % k datu forwardových bodů ČNB)');
+    if (!/0,65 %/.test(t)) chyby.push(`${cesta}: chybí cena zajištění dolaru (0,65 % k datu forwardových bodů ČNB)`);
   }
 
   // 3) Stáří ceny zajištění (zdroj i web): forwardové body se mění → po ~6 měsících aktualizovat z ČNB.
   const k = (html.match(/data-cena-zajisteni-k="(\d{4}-\d{2}-\d{2})"/) ?? zdroj.match(/data-cena-zajisteni-k="(\d{4}-\d{2}-\d{2})"/))?.[1];
   if (k) {
     const dni = Math.floor((dnes.getTime() - Date.parse(`${k}T12:00:00Z`)) / 864e5);
-    if (dni > 183) upozorneni.push(`/menove-riziko-etf: cena zajištění k ${k} je ${dni} dní stará – přepočítat z forwardových bodů ČNB (USD/CZK, EUR/CZK 3M) a upravit text i data-cena-zajisteni-k`);
+    if (dni > 183) upozorneni.push(`${cesta}: cena zajištění k ${k} je ${dni} dní stará – přepočítat z forwardových bodů ČNB (USD/CZK, EUR/CZK 3M) a upravit text i data-cena-zajisteni-k`);
   }
   return { chyby, upozorneni, nasazeno };
 }
+
+/** Článek /menove-riziko-etf (zpětně kompatibilní název). */
+export const kontrolaMenoveRiziko = (vstup = {}) => kontrolaStranky({ ...vstup, cesta: '/menove-riziko-etf' });
