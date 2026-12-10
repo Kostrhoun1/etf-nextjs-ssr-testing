@@ -10,15 +10,24 @@ import InfoTip from '@/components/design-preview/InfoTip';
 import InvestmentDisclaimer from '@/components/SEO/InvestmentDisclaimer';
 import { editorialCheckDateIso, editorialCheckDateStr } from '@/lib/editorial-check';
 import { titulek } from '@/lib/seoTitulek';
+import { PARAMETRY_MZDY, ROKY_MZDY, vychoziRokMzdy, odvozene } from '@/lib/mzdaParametry';
+
+/* Rok stránky = rok buildu (týdenní přestavba); když je ověřený i příští rok (prosinec), nabízí se oba. */
+const ROK = vychoziRokMzdy();
+const DALSI = ROKY_MZDY.find((r) => r === ROK + 1) ?? null;
+const ROKY_TEXT = DALSI ? `${ROK} a ${DALSI}` : `${ROK}`;
+const P = PARAMETRY_MZDY[ROK];
+const O = odvozene(P);
+const kc = (n: number) => `${Math.round(n).toLocaleString('cs-CZ')}\u00a0Kč`;
 
 export const revalidate = 86400;
 export const metadata: Metadata = {
   // Self-canonical: na stránku vedou odkazy s parametry (FB, presety, přesměrování) – ty
   // nemají být samostatné URL ve vyhledávači (deep dive 17. 10. 2026).
   alternates: { canonical: '/cisty-plat' },
-  title: titulek('Kalkulačka čisté mzdy 2026: výpočet čistého platu z hrubého'),
+  title: titulek(`Kalkulačka čisté mzdy ${ROKY_TEXT}: výpočet čistého platu z hrubého`),
   description:
-    'Spočítejte si čistou mzdu z hrubé podle pravidel pro rok 2026 – pojistné, daň 15/23 %, sleva na poplatníka i na děti. Včetně nákladů zaměstnavatele.',
+    `Spočítejte si čistou mzdu z hrubé podle pravidel pro rok ${ROKY_TEXT} – pojistné, daň 15/23 %, sleva na poplatníka i na děti. Včetně nákladů zaměstnavatele.`,
 };
 
 export default async function CistyPlatPreview() {
@@ -26,20 +35,20 @@ export default async function CistyPlatPreview() {
   /* ---------- FAQ + JSON-LD ---------- */
   const faqs = [
     {
-      q: 'Jak se počítá čistá mzda v roce 2026?',
-      a: 'Z hrubé mzdy se nejdřív strhne pojistné zaměstnance – sociální 7,1 % a zdravotní 4,5 % (dohromady 11,6 %). Z hrubé mzdy se dále spočítá daň z příjmů sazbou 15 % (u vysokých příjmů 23 % nad limit). Od daně se odečtou slevy, hlavně sleva na poplatníka 2 570 Kč měsíčně. Čistá mzda = hrubá mzda − pojistné − daň po slevách.',
+      q: `Jak se počítá čistá mzda v roce ${ROK}?`,
+      a: 'Z hrubé mzdy se nejdřív strhne pojistné zaměstnance – sociální 7,1 % a zdravotní 4,5 % (dohromady 11,6 %). Z hrubé mzdy se dále spočítá daň z příjmů sazbou 15 % (u vysokých příjmů 23 % nad limit). Od daně se odečtou slevy, hlavně sleva na poplatníka ' + kc(P.slevaPoplatnik) + ' měsíčně. Čistá mzda = hrubá mzda − pojistné − daň po slevách.',
     },
     {
-      q: 'Jaké jsou sazby pojistného a daně pro rok 2026?',
-      a: 'Zaměstnanec odvádí sociální pojištění 7,1 % (6,5 % důchodové + 0,6 % nemocenské) a zdravotní pojištění 4,5 %. Daň z příjmů je 15 %, u části příjmu nad 146 901 Kč měsíčně (36násobek průměrné mzdy ročně) je sazba 23 %. Základní sleva na poplatníka je 2 570 Kč měsíčně, tedy 30 840 Kč ročně.',
+      q: `Jaké jsou sazby pojistného a daně pro rok ${ROKY_TEXT}?`,
+      a: 'Zaměstnanec odvádí sociální pojištění 7,1 % (6,5 % důchodové + 0,6 % nemocenské) a zdravotní pojištění 4,5 %. Daň z příjmů je 15 %, u části příjmu nad ' + kc(O.hraniceVysokeSazby) + ' měsíčně v roce ' + ROK + ' (36násobek průměrné mzdy ročně)' + (DALSI ? ', v roce ' + DALSI + ' nad ' + kc(odvozene(PARAMETRY_MZDY[DALSI]).hraniceVysokeSazby) : '') + ', je sazba 23 %. Základní sleva na poplatníka je ' + kc(P.slevaPoplatnik) + ' měsíčně, tedy ' + kc(P.slevaPoplatnik * 12) + ' ročně.',
     },
     {
       q: 'Co je sleva na poplatníka a jak funguje?',
-      a: 'Sleva na poplatníka je 2 570 Kč měsíčně (30 840 Kč ročně) a náleží každému zaměstnanci. Odečítá se přímo z vypočtené daně, ne ze základu daně. Pokud je sleva vyšší než daň, daň vyjde nula – peníze se ale nevracejí zpět nad rámec daně.',
+      a: 'Sleva na poplatníka je ' + kc(P.slevaPoplatnik) + ' měsíčně (' + kc(P.slevaPoplatnik * 12) + ' ročně) a náleží každému zaměstnanci. Odečítá se přímo z vypočtené daně, ne ze základu daně. Pokud je sleva vyšší než daň, daň vyjde nula – peníze se ale nevracejí zpět nad rámec daně.',
     },
     {
-      q: 'Jak velké jsou slevy na děti v roce 2026?',
-      a: 'Daňové zvýhodnění na děti je progresivní podle pořadí dítěte: 1 267 Kč měsíčně na 1. dítě, 1 860 Kč na 2. dítě a 2 320 Kč na 3. a každé další dítě. Tyto částky se odečítají od daně a mohou daň snížit i pod nulu (vzniká daňový bonus).',
+      q: `Jak velké jsou slevy na děti v roce ${ROK}?`,
+      a: 'Daňové zvýhodnění na děti je progresivní podle pořadí dítěte: ' + kc(P.deti[0]) + ' měsíčně na 1. dítě, ' + kc(P.deti[1]) + ' na 2. dítě a ' + kc(P.deti[2]) + ' na 3. a každé další dítě. Tyto částky se odečítají od daně a mohou daň snížit i pod nulu (vzniká daňový bonus).',
     },
     {
       q: 'Kolik stojí moje pracovní místo zaměstnavatele?',
@@ -65,7 +74,7 @@ export default async function CistyPlatPreview() {
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Domů', item: 'https://etfpruvodce.cz/' },
       { '@type': 'ListItem', position: 2, name: 'Kalkulačky', item: 'https://etfpruvodce.cz/kalkulacky' },
-      { '@type': 'ListItem', position: 3, name: 'Kalkulačka čisté mzdy 2026', item: 'https://etfpruvodce.cz/cisty-plat' },
+      { '@type': 'ListItem', position: 3, name: `Kalkulačka čisté mzdy ${ROKY_TEXT}`, item: 'https://etfpruvodce.cz/cisty-plat' },
     ],
   };
 
@@ -96,7 +105,7 @@ export default async function CistyPlatPreview() {
           <span>/</span>
           <Link href="/kalkulacky" className="hover:text-slate-600">Kalkulačky</Link>
           <span>/</span>
-          <span className="text-slate-600">Kalkulačka čisté mzdy 2026</span>
+          <span className="text-slate-600">Kalkulačka čisté mzdy {ROKY_TEXT}</span>
         </nav>
 
         {/* HERO */}
@@ -104,10 +113,10 @@ export default async function CistyPlatPreview() {
           <div className="rounded-2xl bg-slate-900 text-white px-6 py-7 md:px-9 md:py-8">
             <div className="md:flex md:items-center md:justify-between gap-8">
               <div className="max-w-xl">
-                <h1 className="text-2xl md:text-3xl font-bold tracking-tight leading-tight">Kalkulačka čisté mzdy 2026</h1>
+                <h1 className="text-2xl md:text-3xl font-bold tracking-tight leading-tight">Kalkulačka čisté mzdy {ROKY_TEXT}</h1>
                 <p className="mt-2 text-slate-300 text-sm md:text-base leading-relaxed">
                   Spočítejte si, kolik vám z hrubé mzdy reálně zůstane na účet – podle pravidel
-                  pro rok 2026. Včetně{' '}
+                  pro rok {ROKY_TEXT}. Včetně{' '}
                   <InfoTip label="Povinné platby z hrubé mzdy: sociální a zdravotní pojištění zaměstnance.">odvodů</InfoTip>
                   {' '}na pojistné, daně a slev.
                 </p>
@@ -116,7 +125,7 @@ export default async function CistyPlatPreview() {
                     <Link href="/o-nas" className="text-slate-200 hover:text-white">Tomáš Kostrhoun</Link>
                   </span>
                   <span className="inline-flex items-center gap-1.5"><CalendarDays className="w-3.5 h-3.5" /> Sazby ověřeny {editorialCheckDateStr}</span>
-                  <span className="inline-flex items-center gap-1.5"><Wallet className="w-3.5 h-3.5" /> Sazby a slevy pro rok 2026</span>
+                  <span className="inline-flex items-center gap-1.5"><Wallet className="w-3.5 h-3.5" /> Sazby a slevy pro rok {ROKY_TEXT}</span>
                 </div>
                 {/* 3.2: na mobilu bez tlačítek – kalkulačka je hned pod úvodem */}
                 <div className="mt-5 hidden md:flex flex-wrap gap-2.5">
@@ -139,7 +148,7 @@ export default async function CistyPlatPreview() {
                 </div>
                 <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Sleva na poplatníka</p>
-                  <p className="text-base sm:text-lg font-bold tabular-nums text-emerald-400">2 570 Kč</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums text-emerald-400">{kc(P.slevaPoplatnik)}</p>
                   <p className="text-xs text-slate-400">měsíčně</p>
                 </div>
               </div>
@@ -150,7 +159,7 @@ export default async function CistyPlatPreview() {
         {/* KALKULAČKA */}
         <section id="kalkulacka" className="pb-10 scroll-mt-16">
           <SectionHead title="Spočítejte si čistou mzdu" desc="Zadejte hrubou mzdu a případné slevy. Výsledek se přepočítá hned." />
-          <CistyPlatWidget />
+          <CistyPlatWidget rokZBuildu={ROK} />
         </section>
 
         {/* JAK SE POČÍTÁ ČISTÁ MZDA – edukace POD kalkulačkou (3.2, 11. 11. 2026: dřív nad ní – výsledek byl na mobilu ~2 000 px dolů) */}
@@ -191,7 +200,7 @@ export default async function CistyPlatPreview() {
               {([
                 [Receipt, 'Sociální pojištění (7,1 %)', 'Důchodové (6,5 %) a nemocenské (0,6 %) pojištění. Z něj se platí starobní důchody a nemocenská.'],
                 [Receipt, 'Zdravotní pojištění (4,5 %)', 'Platba do veřejného zdravotního pojištění. Pokrývá vaši zdravotní péči.'],
-                [BadgePercent, 'Sleva na poplatníka', 'Základní sleva 2 570 Kč měsíčně, kterou má každý zaměstnanec. Odečítá se přímo z daně.'],
+                [BadgePercent, 'Sleva na poplatníka', 'Základní sleva ' + kc(P.slevaPoplatnik) + ' měsíčně, kterou má každý zaměstnanec. Odečítá se přímo z daně.'],
                 [BadgePercent, 'Daňové zvýhodnění na děti', 'Progresivní sleva podle pořadí dítěte: 1 267 / 1 860 / 2 320 Kč měsíčně. Sníží daň, případně vznikne bonus.'],
               ] as [typeof Receipt, string, string][]).map(([Icon, t, d]) => (
                 <div key={t} className="rounded-lg bg-slate-50 p-4">
@@ -265,13 +274,13 @@ export default async function CistyPlatPreview() {
               <div>
                 <p className="font-semibold text-slate-900">Tomáš Kostrhoun</p>
                 <p className="text-sm text-slate-600 mt-1 leading-relaxed">
-                  Autor ETF průvodce.cz s více než 12 lety praxe v českém bankovnictví. Kalkulačka vychází z platných sazeb pojistného a daně pro rok 2026.{' '}
+                  Autor ETF průvodce.cz s více než 12 lety praxe v českém bankovnictví. Kalkulačka vychází z platných sazeb pojistného a daně pro rok {ROKY_TEXT}.{' '}
                   <Link href="/o-nas" className="text-teal-700 hover:underline">O autorovi</Link>
                 </p>
               </div>
             </div>
             <div className="mt-4 pt-4 border-t border-slate-100 text-xs text-slate-400 space-y-1">
-              <p className="flex items-center gap-1.5"><Database className="w-3.5 h-3.5" /> Zdroje: zákon o daních z příjmů, sazby pojistného ČSSZ a zdravotních pojišťoven pro rok 2026, průměrná mzda dle nařízení vlády č. 365/2025 Sb., minimální mzda dle sdělení MPSV č. 356/2025 Sb. Všechny sazby, slevy a limity ve výpočtu jsme naposledy ručně ověřili <time dateTime={editorialCheckDateIso}>{editorialCheckDateStr}</time> a od té doby se nezměnily.</p>
+              <p className="flex items-center gap-1.5"><Database className="w-3.5 h-3.5" /> Zdroje: zákon o daních z příjmů, sazby pojistného ČSSZ a zdravotních pojišťoven pro rok {ROKY_TEXT}; {ROK}: {P.predpisy}{DALSI ? ` ${DALSI}: ${PARAMETRY_MZDY[DALSI].predpisy}` : ''} Všechny sazby, slevy a limity ve výpočtu jsme naposledy ručně ověřili <time dateTime={editorialCheckDateIso}>{editorialCheckDateStr}</time> a od té doby se nezměnily.</p>
               <p className="flex items-start gap-1.5"><Info className="w-3.5 h-3.5 mt-0.5 shrink-0" /> Kalkulačka má orientační a vzdělávací charakter. Nezahrnuje benefity, stravenky, nadlimitní příjmy ani zvláštní situace. Pro závazný výpočet se obraťte na mzdovou účtárnu.</p>
             </div>
           </div>

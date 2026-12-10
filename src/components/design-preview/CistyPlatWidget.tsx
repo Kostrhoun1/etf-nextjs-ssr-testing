@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Wallet, TrendingDown, Receipt, BadgePercent, Building2, AlertTriangle } from 'lucide-react';
 import InfoTip from './InfoTip';
 import { CisloPole, VysledekChybi } from '@/components/CisloInput';
 import MobilniVysledek from '@/components/design-preview/MobilniVysledek';
+import { PARAMETRY_MZDY, ROKY_MZDY, vychoziRokMzdy, odvozene, type ParametryMzdy, type RokMzdy } from '@/lib/mzdaParametry';
 
 /**
  * Interaktivní jádro kalkulačky čisté mzdy 2026 (design systém teal/slate).
@@ -28,38 +29,9 @@ import MobilniVysledek from '@/components/design-preview/MobilniVysledek';
  *    nespadá do výjimky (např. státní pojištěnec – student, poživatel důchodu, rodič na rodičovské; osoba ZTP/P).
  */
 
-/* ===== KONSTANTY 2026 ===== */
-const SOCIAL_INSURANCE_RATE = 0.071; // 7,1 % (6,5 % důchodové + 0,6 % nemocenské)
-// Pracující starobní důchodce: sleva na pojistném 6,5 % (důchodová část) → platí jen 0,6 % nemocenské.
-// Dřív 0 % (audit výpočtů 17. 10. 2026; ověřeno MPSV/ČSSZ: 7,1 % = 6,5 % důchodové + 0,6 % nemocenské).
-const PENSIONER_SOCIAL_DISCOUNT = 0.065;
-// Daňový bonus na děti: jen při měsíčním příjmu ≥ ½ minimální mzdy (2026: 22 400 / 2 = 11 200 Kč).
-const CHILD_BONUS_MIN_INCOME = 11200;
-
-const INCOME_TAX_RATE_BASIC = 0.15; // 15 %
-const INCOME_TAX_RATE_HIGH = 0.23; // 23 %
-const AVERAGE_SALARY_2026 = 48967; // Kč (průměrná mzda pro daňové účely 2026)
-const HIGH_TAX_THRESHOLD_MONTHLY = AVERAGE_SALARY_2026 * 36 / 12; // 146 901 Kč měsíčně
-
-const MONTHLY_TAX_CREDIT = 2570; // Kč
-const MIN_WAGE_2026 = 22400; // Kč – minimální mzda 2026 = minimální vyměřovací základ zdravotního pojištění
-const HEALTH_TOTAL_RATE = 0.135; // 13,5 % zdravotní celkem (zaměstnanec ⅓, zaměstnavatel ⅔)
-const MIN_TAX_BONUS = 50; // Kč – měsíční daňový bonus pod 50 Kč se nevyplácí (§ 35d odst. 4 ZDP)
+/* ===== PARAMETRY PO LETECH – src/lib/mzdaParametry.ts (jen ověřené roky) ===== */
 /** Zaokrouhlení na celé koruny nahoru (s tolerancí plovoucí čárky: 0,135 × 20 000 = 2 700,0000000000005). */
 const nahoru = (x: number) => Math.ceil(x - 1e-9);
-const CHILD_TAX_CREDIT_FIRST = 1267; // Kč za 1. dítě
-const CHILD_TAX_CREDIT_SECOND = 1860; // Kč za 2. dítě
-const CHILD_TAX_CREDIT_THIRD_PLUS = 2320; // Kč za 3. a další dítě
-const DISABILITY_TAX_CREDIT_1_2_MONTHLY = 210; // Kč pro invaliditu 1./2. stupeň
-
-const EMPLOYER_SOCIAL_INSURANCE_RATE = 0.248; // 24,8 %
-// STROP sociálního pojištění (zaměstnanec i zaměstnavatel): maximální vyměřovací základ = 48× průměrná mzda
-// = 48 × 48 967 = 2 350 416 Kč ročně (ČSSZ, Přehled nejdůležitějších údajů pro sociální zabezpečení v roce 2026).
-// Nad strop se sociální pojištění neplatí; zdravotní pojištění strop od 2013 nemá. Dřív chyběl → nad
-// ~195 868 Kč měsíčně byla čistá mzda podhodnocená (revize 22. 10. 2026). Měsíčně počítáme PRŮMĚR za rok
-// (ve skutečnosti se platí plně, dokud roční úhrn nedosáhne stropu, pak nic).
-const MAX_SOCIAL_BASE_ANNUAL_2026 = 48 * AVERAGE_SALARY_2026; // 2 350 416 Kč
-const MAX_SOCIAL_BASE_MONTHLY = MAX_SOCIAL_BASE_ANNUAL_2026 / 12; // 195 868 Kč
 
 interface NetSalaryParams {
   grossSalary: number;
@@ -103,8 +75,15 @@ interface NetSalaryData {
   };
 }
 
-function calculateNetSalary(params: NetSalaryParams): NetSalaryData {
+function calculateNetSalary(params: NetSalaryParams, p: ParametryMzdy): NetSalaryData {
   const { grossSalary, isPensioner, hasChildren, numberOfChildren, hasDisability, minZakladVyjimka } = params;
+  const o = odvozene(p);
+  const SOCIAL_INSURANCE_RATE = p.socialniZamestnanec, PENSIONER_SOCIAL_DISCOUNT = p.slevaDuchodce;
+  const HEALTH_TOTAL_RATE = p.zdravotniCelkem, MIN_WAGE = p.minimalniMzda;
+  const INCOME_TAX_RATE_BASIC = p.sazbaZakladni, INCOME_TAX_RATE_HIGH = p.sazbaVysoka;
+  const HIGH_TAX_THRESHOLD_MONTHLY = o.hraniceVysokeSazby, MAX_SOCIAL_BASE_MONTHLY = o.stropSocialniMesicne;
+  const CHILD_BONUS_MIN_INCOME = o.bonusMinPrijem, MIN_TAX_BONUS = p.minBonus;
+  const [CHILD_TAX_CREDIT_FIRST, CHILD_TAX_CREDIT_SECOND, CHILD_TAX_CREDIT_THIRD_PLUS] = p.deti;
 
   // Sociální pojištění – jen do stropu (maximální vyměřovací základ, měsíčně průměr za rok), na koruny nahoru.
   const socialBase = Math.min(grossSalary, MAX_SOCIAL_BASE_MONTHLY);
@@ -117,8 +96,8 @@ function calculateNetSalary(params: NetSalaryParams): NetSalaryData {
   const employerHealthInsurance = zdravotniCelkem - zdravotniZamestnanec;
   // Pod minimální mzdou: zaměstnanec doplácí 13,5 % z rozdílu do minimálního základu (pokud nemá výjimku;
   // poživatel důchodu je státní pojištěnec → výjimka automaticky).
-  const doplatekZdravotni = !minZakladVyjimka && !isPensioner && grossSalary < MIN_WAGE_2026
-    ? nahoru(MIN_WAGE_2026 * HEALTH_TOTAL_RATE) - zdravotniCelkem
+  const doplatekZdravotni = !minZakladVyjimka && !isPensioner && grossSalary < MIN_WAGE
+    ? nahoru(MIN_WAGE * HEALTH_TOTAL_RATE) - zdravotniCelkem
     : 0;
   const healthInsurance = zdravotniZamestnanec + doplatekZdravotni;
 
@@ -133,7 +112,7 @@ function calculateNetSalary(params: NetSalaryParams): NetSalaryData {
   const taxRate = zakladZalohy > HIGH_TAX_THRESHOLD_MONTHLY ? INCOME_TAX_RATE_HIGH : INCOME_TAX_RATE_BASIC;
 
   // Slevy na dani
-  const monthlyTaxCredit = MONTHLY_TAX_CREDIT;
+  const monthlyTaxCredit = p.slevaPoplatnik;
   let childTaxCredit = 0;
   if (hasChildren && numberOfChildren > 0) {
     for (let i = 1; i <= numberOfChildren; i++) {
@@ -142,7 +121,7 @@ function calculateNetSalary(params: NetSalaryParams): NetSalaryData {
       else childTaxCredit += CHILD_TAX_CREDIT_THIRD_PLUS;
     }
   }
-  const disabilityTaxCredit = hasDisability ? DISABILITY_TAX_CREDIT_1_2_MONTHLY : 0;
+  const disabilityTaxCredit = hasDisability ? p.invalidita12 : 0;
   const totalTaxCredits = monthlyTaxCredit + childTaxCredit + disabilityTaxCredit;
 
   // Pořadí podle zákona: sleva na poplatníka a invaliditu sníží daň nejvýš na nulu; zvýhodnění na děti
@@ -158,7 +137,7 @@ function calculateNetSalary(params: NetSalaryParams): NetSalaryData {
   const netSalary = grossSalary - totalInsurance - netTax + taxBonus;
 
   // Náklady zaměstnavatele
-  const employerSocialInsurance = nahoru(socialBase * EMPLOYER_SOCIAL_INSURANCE_RATE);
+  const employerSocialInsurance = nahoru(socialBase * p.socialniZamestnavatel);
   const employerCosts = grossSalary + employerSocialInsurance + employerHealthInsurance;
 
   // Podíl pojistného a daně na hrubé mzdě – BEZ bonusu (stejný základ jako částka „pojistné + daň“, S23).
@@ -221,7 +200,15 @@ function Breakdown({ data }: { data: NetSalaryData }) {
   );
 }
 
-export default function CistyPlatWidget() {
+export default function CistyPlatWidget({ rokZBuildu }: { rokZBuildu?: RokMzdy }) {
+  // Rok výpočtu: výchozí podle dnešního data (Praha), na přelomu roku jde přepnout (jen ověřené roky).
+  // Server (stránka se staví předem) i prohlížeč začnou stejným rokem z buildu; skutečné dnešní datum se použije
+  // až po načtení – jinak by v lednu před přestavbou nesouhlasil server s prohlížečem (chyba hydratace).
+  const [rok, setRok] = useState<RokMzdy>(rokZBuildu ?? ROKY_MZDY[0]);
+  useEffect(() => { setRok(vychoziRokMzdy()); }, []);
+  const p = PARAMETRY_MZDY[rok];
+  const o = odvozene(p);
+  const czk = (n: number) => Math.round(n).toLocaleString('cs-CZ');
   const [grossSalary, setGrossSalary] = useState<number | null>(45000);
   const [isPensioner, setIsPensioner] = useState<boolean>(false);
   const [hasChildren, setHasChildren] = useState<boolean>(false);
@@ -240,12 +227,12 @@ export default function CistyPlatWidget() {
         numberOfChildren: hasChildren ? numberOfChildren ?? 0 : 0,
         hasDisability,
         minZakladVyjimka,
-      }),
-    [vstupyOk, grossSalary, isPensioner, hasChildren, numberOfChildren, hasDisability, minZakladVyjimka],
+      }, p),
+    [vstupyOk, grossSalary, isPensioner, hasChildren, numberOfChildren, hasDisability, minZakladVyjimka, p],
   );
 
   const netShare = data && data.grossSalary > 0 ? (data.netSalary / data.grossSalary) * 100 : 0;
-  const belowMinWage = grossSalary != null && grossSalary > 0 && grossSalary < MIN_WAGE_2026;
+  const belowMinWage = grossSalary != null && grossSalary > 0 && grossSalary < p.minimalniMzda;
 
   return (
     <div className="space-y-4">
@@ -256,9 +243,23 @@ export default function CistyPlatWidget() {
       )}
       {/* Vstupy */}
       <div className="rounded-lg border border-slate-200 bg-white p-5 md:p-6">
-        <p className="text-xs font-medium uppercase tracking-wide text-slate-500 mb-4">
-          Vaše údaje
-        </p>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+            Vaše údaje
+          </p>
+          {/* Přepínač roku (od 10. 12. 2026): na přelomu roku chtějí lidé vidět i výplatu v novém roce. Jen ověřené roky. */}
+          {ROKY_MZDY.length > 1 && (
+            <div role="radiogroup" aria-label="Rok výplaty" className="inline-flex rounded-lg bg-slate-100 p-0.5 text-sm">
+              {ROKY_MZDY.map((r) => (
+                <button key={r} type="button" role="radio" aria-checked={rok === r} data-qa={`rok-${r}`}
+                  onClick={() => setRok(r)}
+                  className={`min-h-9 rounded-md px-3 font-semibold tabular-nums transition-colors ${rok === r ? 'bg-white text-teal-800 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`}>
+                  {r}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <CisloPole
             id="gross"
@@ -328,8 +329,8 @@ export default function CistyPlatWidget() {
               <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
               <div className="text-sm text-amber-900/80">
                 <p>
-                  Hrubá mzda je pod minimální mzdou 2026 (22 400 Kč). Zdravotní pojištění se pak platí aspoň z minimální
-                  mzdy: rozdíl 13,5 % z (22 400 Kč − hrubá mzda) doplácí zaměstnanec, pokud nespadá do výjimky.
+                  Hrubá mzda je pod minimální mzdou {rok} ({czk(p.minimalniMzda)} Kč). Zdravotní pojištění se pak platí aspoň z minimální
+                  mzdy: rozdíl 13,5 % z ({czk(p.minimalniMzda)} Kč − hrubá mzda) doplácí zaměstnanec, pokud nespadá do výjimky.
                   {isPensioner && ' Pracující důchodce výjimku má (je státní pojištěnec).'}
                 </p>
                 {!isPensioner && (
@@ -387,8 +388,8 @@ export default function CistyPlatWidget() {
         </div>
         {data.socialCapped && (
           <p className="mt-4 text-xs text-teal-100 leading-relaxed border-t border-white/15 pt-3">
-            Hrubá mzda je nad stropem sociálního pojištění (maximální vyměřovací základ 2 350 416 Kč ročně = 48× průměrná mzda,
-            ČSSZ 2026). Sociální pojištění se platí, dokud roční příjem strop nepřekročí, pak už ne – měsíční částky proto ukazujeme jako průměr za rok.
+            Hrubá mzda je nad stropem sociálního pojištění (maximální vyměřovací základ {czk(o.stropSocialniRocne)} Kč ročně = 48× průměrná mzda,
+            ČSSZ {rok}). Sociální pojištění se platí, dokud roční příjem strop nepřekročí, pak už ne – měsíční částky proto ukazujeme jako průměr za rok.
           </p>
         )}
       </div>
@@ -452,12 +453,12 @@ export default function CistyPlatWidget() {
           <dl className="space-y-2.5 text-sm">
             <div className="flex justify-between gap-3">
               <dt className="text-slate-600">
-                <InfoTip label="Záloha na daň: 15 % ze základu do 3násobku průměrné mzdy (146 901 Kč měsíčně v roce 2026), 23 % z části nad ním. Základ se zaokrouhluje na celé stokoruny nahoru, záloha na celé koruny nahoru (§ 38h zákona o daních z příjmů).">
+                <InfoTip label={`Záloha na daň: 15 % ze základu do 3násobku průměrné mzdy (${czk(o.hraniceVysokeSazby)} Kč měsíčně v roce ${rok}), 23 % z části nad ním. Základ se zaokrouhluje na celé stokoruny nahoru, záloha na celé koruny nahoru (§ 38h zákona o daních z příjmů).`}>
                   Sazba daně
                 </InfoTip>
               </dt>
               <dd className="font-semibold text-slate-900 tabular-nums text-right" data-qa="sazba">
-                {data.taxRate > INCOME_TAX_RATE_BASIC ? '15 % + 23 % nad 146 901 Kč' : '15 %'}
+                {data.taxRate > p.sazbaZakladni ? `15 % + 23 % nad ${czk(o.hraniceVysokeSazby)} Kč` : '15 %'}
               </dd>
             </div>
             <div className="flex justify-between gap-3">
@@ -470,7 +471,7 @@ export default function CistyPlatWidget() {
             </div>
             <div className="flex justify-between gap-3">
               <dt className="text-slate-600">
-                <InfoTip label="Sleva na poplatníka 2 570 Kč/měsíc náleží každému zaměstnanci. Odečítá se přímo z vypočtené daně. Připočítávají se slevy na děti a na invaliditu.">
+                <InfoTip label={`Sleva na poplatníka ${czk(p.slevaPoplatnik)} Kč/měsíc náleží každému zaměstnanci. Odečítá se přímo z vypočtené daně. Připočítávají se slevy na děti a na invaliditu.`}>
                   Slevy na dani
                 </InfoTip>
               </dt>
@@ -507,7 +508,7 @@ export default function CistyPlatWidget() {
         <dl className="space-y-2.5 text-sm">
           <div className="flex justify-between gap-3">
             <dt className="text-slate-600">
-              <InfoTip label="Základní sleva, kterou má každý zaměstnanec: 2 570 Kč měsíčně (30 840 Kč ročně). Odečítá se přímo z daně.">
+              <InfoTip label={`Základní sleva, kterou má každý zaměstnanec: ${czk(p.slevaPoplatnik)} Kč měsíčně (${czk(p.slevaPoplatnik * 12)} Kč ročně). Odečítá se přímo z daně.`}>
                 Sleva na poplatníka
               </InfoTip>
             </dt>
