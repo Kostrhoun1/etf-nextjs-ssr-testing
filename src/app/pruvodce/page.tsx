@@ -48,7 +48,7 @@ export default async function GuidePreview() {
   const countLabel = totalCount > 0 ? `${(Math.floor(totalCount / 100) * 100).toLocaleString('cs-CZ')}+` : '—';
   // Nejnižší TER = STEJNÉ PRAVIDLO jako žebříček a homepage (porovnejNejlevnejsi, src/lib/trhy.ts): TER > 0,
   // fond ≥ 100 mil. €, bez měnového zajištění, při shodě akumulační, pak větší. Kolo 6: dřív první řádek dotazu (XD9D).
-  const proPravidlo = (e: ETFBasicInfo) => ({ ter: e.ter_numeric, acc: distKind(e.distribution_policy) === 'acc', velikost: e.fund_size_numeric });
+  const proPravidlo = (e: ETFBasicInfo) => ({ ter: e.ter_numeric, acc: distKind(e.distribution_policy) === 'acc', velikost: e.fund_size_numeric, r1: e.return_1y });
   const levne = featured.lowCost
     .filter((e) => e.ter_numeric != null && e.ter_numeric > 0 && (e.fund_size_numeric ?? 0) >= 100 && !detectHedging(e.name).isHedged)
     .sort((a, b) => porovnejNejlevnejsi(proPravidlo(a), proPravidlo(b)));

@@ -1691,11 +1691,12 @@ const main = async () => {
     //    (tam dřív XD9D – první řádek dotazu – místo SPYL).
     try {
       const od = new Date(Date.now() - 14 * 864e5).toISOString();
-      const r = await fetch(`${URL_DB}?select=isin,name,ter_numeric,fund_size_numeric,distribution_policy,primary_ticker&ter_numeric=gt.0&fund_size_numeric=gte.100&scraping_date=gte.${od}&is_leveraged=not.is.true&name=not.is.null&order=ter_numeric.asc&limit=200`, hlav).then((x) => x.json());
+      const r = await fetch(`${URL_DB}?select=isin,name,ter_numeric,fund_size_numeric,distribution_policy,primary_ticker,return_1y&ter_numeric=gt.0&fund_size_numeric=gte.100&scraping_date=gte.${od}&is_leveraged=not.is.true&name=not.is.null&order=ter_numeric.asc&limit=200`, hlav).then((x) => x.json());
       const zaj = (n) => ZAJ.test(n) && !/unhedged|not hedged/i.test(n); // „USD Unhedged (Acc)“ = nezajištěná (SPYL)
       const bez = r.filter((f) => !zaj(f.name));
       const kand = bez.filter((f) => f.ter_numeric === bez[0]?.ter_numeric);
-      kand.sort((a, b) => Number(/^acc/i.test(b.distribution_policy ?? '')) - Number(/^acc/i.test(a.distribution_policy ?? '')) || b.fund_size_numeric - a.fund_size_numeric);
+      // 5. 12. 2026: při shodě TER nejdřív fond s výnosem za 12 měsíců (porovnejNejlevnejsi, kritérium 3).
+      kand.sort((a, b) => Number(b.return_1y != null) - Number(a.return_1y != null) || Number(/^acc/i.test(b.distribution_policy ?? '')) - Number(/^acc/i.test(a.distribution_policy ?? '')) || b.fund_size_numeric - a.fund_size_numeric);
       const vitez = kand[0];
       const chyby = [];
       const v = sekce(stranky.get('nejlepsi-etf-2026'), 'vybrane');
@@ -1710,6 +1711,23 @@ const main = async () => {
       if (chyby.length) poplach.push({ co: 'Nejlevnější fond nesedí s jednotným pravidlem (porovnejNejlevnejsi)', ukazka: chyby });
     } catch (e) {
       varovani.push({ co: `Kontrolu nejlevnějšího fondu (kolo6) se nepodařilo provést: ${e.message}`, ukazka: [] });
+    }
+
+    // 3b) HOMEPAGE „Nejlevnější“ (5. 12. 2026): vítěz trhu nesmí mít „—“ ve sloupci 12 měs. v Kč, když stejné TER
+    //     mají i další fondy („a N další fondy za …“) – pravidlo dává přednost fondu s roční historií.
+    //     Dřív: Celý svět = Vanguard FTSE Global All-Cap (VALL, bez roční historie) a „—“, přestože 4 další za 0,07 %.
+    try {
+      const hp = await html('/');
+      const panel = hp.split('id="panel-ter"')[1]?.split('id="panel-size"')[0] ?? '';
+      const chyby = [];
+      for (const li of panel.split('<li ').slice(2)) {
+        const t = li.slice(li.indexOf('>') + 1).replace(/<[^>]+>/g, ' ').replace(/&nbsp;|\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+        if (/další(ch)? fond/.test(t) && /—\s*$/.test(t)) chyby.push(t.slice(0, 90));
+      }
+      if (!panel) varovani.push({ co: 'Homepage: panel „Nejlevnější“ nenalezen (kontrola 3b)', ukazka: [] });
+      if (chyby.length) poplach.push({ co: 'Homepage „Nejlevnější“: vítěz bez výnosu za 12 měsíců, i když stejné TER mají další fondy', ukazka: chyby });
+    } catch (e) {
+      varovani.push({ co: `Kontrolu homepage „Nejlevnější“ (3b) se nepodařilo provést: ${e.message}`, ukazka: [] });
     }
 
     // 4) TICKER V ŽEBŘÍČKU JEDNOZNAČNÝ: „GOLD“ měly Amundi Physical Gold i EUWAX Gold. Stejný ticker u dvou ISIN = ukázat burzu.

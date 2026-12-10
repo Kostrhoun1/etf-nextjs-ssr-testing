@@ -401,7 +401,7 @@ const nactiZebricek = reactCache(async (slug: string) => {
   // Nejnižší poplatek = PRAVIDLO HOMEPAGE (porovnejNejlevnejsi v src/lib/trhy.ts): nejnižší TER > 0, při shodě
   // akumulační třída, pak větší fond; jen fondy nad 100 mil. € a bez měnového zajištění.
   const jeZajistKategorie = /zajist|hedg/i.test(slug);
-  const proPravidlo = (e: ETFBasicInfo) => ({ ter: e.ter_numeric, acc: distKind(e.distribution_policy) === 'acc', velikost: e.fund_size_numeric });
+  const proPravidlo = (e: ETFBasicInfo) => ({ ter: e.ter_numeric, acc: distKind(e.distribution_policy) === 'acc', velikost: e.fund_size_numeric, r1: e.return_1y });
   const byTer = zdrojLevne
     .filter((e) => e.ter_numeric != null && e.ter_numeric > 0 && (e.fund_size_numeric ?? 0) >= PRAH_KARET && (jeZajistKategorie || !zajisteni(e.name)))
     .sort((a, b) => porovnejNejlevnejsi(proPravidlo(a), proPravidlo(b)));
@@ -766,7 +766,7 @@ export default async function CategoryDetailPreview(
 
   // Strukturovaná data = výchozí pohled tabulky (revize 2. 12. 2026): bez měnově zajištěných tříd a ve stejném pořadí.
   // U žebříčku nejlevnějších dřív začínala největším fondem (SXR8), tabulka nejlevnějším (SPYL). Hlídá kontrola-cisty-index.mjs.
-  const proTer = (e: ETFBasicInfo) => ({ ter: e.ter_numeric, acc: distKind(e.distribution_policy) === 'acc', velikost: e.fund_size_numeric });
+  const proTer = (e: ETFBasicInfo) => ({ ter: e.ter_numeric, acc: distKind(e.distribution_policy) === 'acc', velikost: e.fund_size_numeric, r1: e.return_1y });
   const vychoziPoradi = (cfg.sortBy === 'ter_numeric'
     ? etfs.filter((e) => e.ter_numeric != null && e.ter_numeric > 0).sort((a, b) => porovnejNejlevnejsi(proTer(a), proTer(b)))
     : bySize).filter((e) => !zajisteni(e.name));

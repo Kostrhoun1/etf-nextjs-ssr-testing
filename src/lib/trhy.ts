@@ -54,16 +54,21 @@ export interface RadekTrhu {
  *   1. kandidáti: čerstvá data (scraping_date ≤ CERSTVOST_DNI), TER > 0 (TER 0 = chyba zdroje),
  *      velikost ≥ MIN_VELIKOST_VITEZE (100 mil. €),
  *   2. nejnižší TER,
- *   3. při shodě TER akumulační třída (distribution_policy obsahuje „accum“) před distribuční,
- *   4. při shodě i v tom větší fond (fund_size_numeric).
+ *   3. při shodě TER fond s výnosem za 12 měsíců před fondem bez roční historie (majitel 5. 12. 2026: homepage
+ *      ukazovala u „Celý svět“ nový fond VALL s „—“ ve sloupci výnosu, přestože 4 další fondy mají stejné TER),
+ *   4. při shodě akumulační třída (distribution_policy obsahuje „accum“) před distribuční,
+ *   5. při shodě i v tom větší fond (fund_size_numeric).
  * Žebříčky mají převzít `porovnejNejlevnejsi` + `jeAkumulacni` (stejné pořadí kritérií).
  */
 export const jeAkumulacni = (distributionPolicy: unknown) => /accum/i.test(String(distributionPolicy ?? ''));
 export function porovnejNejlevnejsi(
-  a: { ter: number | null; acc: boolean; velikost: number | null },
-  b: { ter: number | null; acc: boolean; velikost: number | null },
+  a: { ter: number | null; acc: boolean; velikost: number | null; r1?: number | null },
+  b: { ter: number | null; acc: boolean; velikost: number | null; r1?: number | null },
 ) {
-  return (a.ter ?? Infinity) - (b.ter ?? Infinity) || Number(b.acc) - Number(a.acc) || (b.velikost ?? 0) - (a.velikost ?? 0);
+  return (a.ter ?? Infinity) - (b.ter ?? Infinity)
+    || Number(b.r1 != null) - Number(a.r1 != null)
+    || Number(b.acc) - Number(a.acc)
+    || (b.velikost ?? 0) - (a.velikost ?? 0);
 }
 
 const kratky = (n: string) => n.replace(/\s+UCITS\b.*$/i, '').replace(/\s+\(.*?\)\s*$/, '').trim();
