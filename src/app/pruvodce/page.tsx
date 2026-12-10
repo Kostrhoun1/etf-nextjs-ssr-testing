@@ -20,6 +20,9 @@ import { distKind } from '@/utils/distribution';
 
 import { hodnotaVkladu, vynosPoPoplatku, PRIKLAD_POPLATKU } from '@/lib/prikladPoplatku';
 import { titulek } from '@/lib/seoTitulek';
+import VideoFasada from '@/components/VideoFasada';
+import VideoOdkaz from '@/components/VideoOdkaz';
+import { VIDEA, jeZverejneno } from '@/lib/videa';
 import { upravenoDlouze, clanekSchema, ogObrazek } from '@/lib/redakce';
 import SouvisejiciZebricky from '@/components/design-preview/SouvisejiciZebricky';
 
@@ -780,6 +783,18 @@ export default async function GuidePreview() {
             </Link>
           </div>
         </GuideSection>
+
+        {/* Video díl 3 (10 mýtů o ETF) – fasáda: YouTube až po kliknutí. VideoObject má jen stránka videa /videa/<slug>
+            (tam je hlavním obsahem); tady jen náhled a odkaz. Díl zveřejněný po buildu se neukáže (src/lib/videa.ts). */}
+        {jeZverejneno(VIDEA.mytyOEtf) && (
+          <section className="pb-10" data-sekce="video">
+            <SectionHead title="Raději video?" desc="10 mýtů o ETF, kterým věří začátečníci i zkušení investoři – a co k nim říkají data." />
+            <div className="max-w-3xl">
+              <VideoFasada video={VIDEA.mytyOEtf} />
+              <VideoOdkaz video={VIDEA.mytyOEtf} />
+            </div>
+          </section>
+        )}
 
         {/* 10. FAQ */}
         <GuideSection id="faq">

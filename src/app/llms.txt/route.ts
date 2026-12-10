@@ -33,6 +33,7 @@ export async function GET() {
 - Where to buy ETFs in the Czech Republic (broker fees for a given amount): ${B}/kde-koupit
 - Broker comparison table: ${B}/srovnani-brokeru
 - ETF basics guide: ${B}/pruvodce
+- Videos in Czech (choosing ETFs, long-term data, CZK view) with chapters and full transcripts: ${B}/videa
 - How to start investing: ${B}/jak-zacit
 - Taxes on ETFs in the Czech Republic (time test, value test, dividends): ${B}/dane-z-etf
 - Methodology – data sources, CZK conversion, update frequency, error policy: ${B}/metodika

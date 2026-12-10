@@ -11,6 +11,9 @@ import { CPI_LAST_MONTH } from '@/lib/backtest/inflation';
 import { ogImage } from '@/lib/ogImage';
 import { spoctiCtyriProcenta, type CtyriProcentaPreset, type VysledekVyberu } from '@/lib/clanky/ctyriProcenta';
 import { titulek } from '@/lib/seoTitulek';
+import VideoFasada from '@/components/VideoFasada';
+import VideoOdkaz from '@/components/VideoOdkaz';
+import { VIDEA, jeZverejneno } from '@/lib/videa';
 
 /* Vlna 7 / 7.2 – pravidlo 4 % na českých datech. Čísla se počítají při ISR (1× denně) z řad
    Korunového stroje času + inflace ČSÚ; ověřeno nezávislým ročním přepočtem (S&P DJI, ČNB, ČSÚ) –
@@ -424,6 +427,19 @@ export default async function PravidloCtyriProcenta() {
               <p><strong>Pružnost pomáhá.</strong> Kdo ve špatném roce vybere méně, dává portfoliu šanci se vzpamatovat. Pevné pravidlo s inflací to neumí.</p>
               <p className="text-sm text-slate-500">Jde o vzdělávací rozbor historických dat, ne o investiční doporučení.</p>
             </section>
+
+            {/* Video díl 4 (akcie, nebo dluhopisy v důchodu) – fasáda: YouTube až po kliknutí. VideoObject má jen stránka videa
+                /videa/<slug> (tam je hlavním obsahem); tady jen náhled a odkaz. Díl zveřejněný po buildu se neukáže. */}
+            {jeZverejneno(VIDEA.akcieVDuchodu) && (
+              <section className="mt-10" data-sekce="video">
+                <h2 className="text-xl font-bold tracking-tight">Video: akcie, nebo dluhopisy v důchodu?</h2>
+                <p className="mt-1.5 text-sm text-slate-600">Co ukázala studie z 39 zemí o rozložení úspor na celý život – a co na ni říkají kritici.</p>
+                <div className="mt-3">
+                  <VideoFasada video={VIDEA.akcieVDuchodu} />
+                  <VideoOdkaz video={VIDEA.akcieVDuchodu} />
+                </div>
+              </section>
+            )}
 
             <section className="mt-8 grid gap-3 sm:grid-cols-2">
               {[

@@ -16,7 +16,8 @@ import { clanekSchema } from '@/lib/redakce';
 import SouvisejiciZebricky from '@/components/design-preview/SouvisejiciZebricky';
 import KlicovaCisla from '@/components/design-preview/KlicovaCisla';
 import VideoFasada from '@/components/VideoFasada';
-import { VIDEA, videoSchema } from '@/lib/videa';
+import { VIDEA, videoSchema, jeZverejneno, proClanek } from '@/lib/videa';
+import VideoOdkaz from '@/components/VideoOdkaz';
 
 export const revalidate = 86400;
 /* SEO audit kola 6 – kanibalizace s /nejlepsi-etf/nejlepsi-sp500-etf: žebříček = srovnání VŠECH S&P 500 ETF
@@ -160,7 +161,7 @@ export default async function JakySp500Etf() {
     <div className="min-h-screen bg-slate-50 text-slate-900 antialiased">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(videoSchema(VIDEA.jakVybratSp500)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(videoSchema(proClanek(VIDEA.jakVybratSp500))) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(clanekSchema({ cesta: '/jaky-sp500-etf', nadpis: 'Jaký S&P 500 ETF vybrat: CSPX, VUAA, SPYL, nebo VUSA?', obrazek: ogImage({ title: TITULEK, eyebrow: 'Průvodce výběrem' }).url })) }} />
 
       {/* Header */}
@@ -380,7 +381,8 @@ export default async function JakySp500Etf() {
         <section className="pb-10" data-sekce="video">
           <SectionHead title="Raději video?" desc="Totéž za 7 minut – s čísly v korunách." />
           <div className="max-w-3xl">
-            <VideoFasada video={VIDEA.jakVybratSp500} />
+            <VideoFasada video={proClanek(VIDEA.jakVybratSp500)} />
+            {jeZverejneno(VIDEA.jakVybratSp500) && <VideoOdkaz video={VIDEA.jakVybratSp500} />}
           </div>
         </section>
 

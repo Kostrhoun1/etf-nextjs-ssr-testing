@@ -2,28 +2,40 @@
 
 /* Video fasáda: na stránce jen lokální náhled (z /public/videa) a tlačítko ▶. Přehrávač z youtube-nocookie.com
    se vloží až po kliknutí – do té doby stránka nekontaktuje YouTube, ytimg ani Google (bez cookie lišty, CLAUDE.md).
-   Údaje videí: src/lib/videa.ts. Kontrola „žádný YouTube požadavek před kliknutím“: scripts/prod-smoke.mjs. */
+   Údaje videí: src/lib/videa.ts. Kontrola „žádný YouTube požadavek před kliknutím“: scripts/prod-smoke.mjs.
+   Stránka videa (/videa/<slug>) ji řídí zvenku – kapitoly spustí přehrávání od daného času (VideoSKapitolami). */
 
 import { useEffect, useRef, useState } from 'react';
 import { Play } from 'lucide-react';
-import { embedUrl, type Video } from '@/lib/videa';
+import { embedUrl, type VideoZaklad } from '@/lib/videaEmbed';
 
-export default function VideoFasada({ video }: { video: Video }) {
-  const [prehrat, setPrehrat] = useState(false);
+const casText = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+export default function VideoFasada({ video, start = 0, prehratZvenku, onPrehrat }: {
+  video: VideoZaklad;
+  /** Začátek přehrávání v sekundách (kapitola). */
+  start?: number;
+  /** Řízení zvenku: přehrává se? (bez něj si fasáda stav drží sama) */
+  prehratZvenku?: boolean;
+  onPrehrat?: () => void;
+}) {
+  const [prehratVlastni, setPrehratVlastni] = useState(false);
+  const prehrat = prehratZvenku ?? prehratVlastni;
   const iframe = useRef<HTMLIFrameElement>(null);
 
   // Po kliknutí přesunout fokus do přehrávače – uživatel klávesnice pokračuje tam, kde video běží.
   useEffect(() => {
     if (prehrat) iframe.current?.focus();
-  }, [prehrat]);
+  }, [prehrat, start]);
 
+  const s = Math.max(0, Math.floor(start));
   return (
     <figure className="m-0">
       <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-900">
         {prehrat ? (
           <iframe
             ref={iframe}
-            src={`${embedUrl(video.id)}?autoplay=1&rel=0`}
+            src={`${embedUrl(video.id)}?autoplay=1&rel=0${s ? `&start=${s}` : ''}`}
             title={`Video: ${video.nazev}`}
             allow="autoplay; encrypted-media; picture-in-picture"
             allowFullScreen
@@ -34,8 +46,8 @@ export default function VideoFasada({ video }: { video: Video }) {
         ) : (
           <button
             type="button"
-            onClick={() => setPrehrat(true)}
-            aria-label={`Přehrát video: ${video.nazev} (${video.delkaText}, YouTube)`}
+            onClick={() => (onPrehrat ? onPrehrat() : setPrehratVlastni(true))}
+            aria-label={`Přehrát video: ${video.nazev} (${video.delkaText}, YouTube)${s ? `, od ${casText(s)}` : ''}`}
             data-video={video.id}
             className="group absolute inset-0 h-full w-full cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-50"
           >
@@ -57,7 +69,7 @@ export default function VideoFasada({ video }: { video: Video }) {
               <Play className="ml-1 h-7 w-7 fill-current md:h-8 md:w-8" />
             </span>
             <span className="absolute bottom-2 right-2 rounded bg-slate-900/85 px-1.5 py-0.5 text-xs font-medium tabular-nums text-white" aria-hidden="true">
-              {video.delkaText}
+              {s ? `od ${casText(s)} · ` : ''}{video.delkaText}
             </span>
           </button>
         )}

@@ -155,6 +155,55 @@ async function checkVideoFasada(browser) {
   }
 }
 
+// Stránka videa (19. 12. 2026, src/app/videa/[slug]/page.tsx): Google ukáže video ve výsledcích jen ze stránky, kde je
+// video hlavním obsahem – hlídá se, že stránka žije, má platný VideoObject s kapitolami (klíčové momenty), přepis,
+// do kliknutí nekontaktuje YouTube a kapitola spustí přehrávač od svého času. Jedna pevná stránka (statická, bez ISR).
+const STRANKA_VIDEA = { cesta: '/videa/jak-vybrat-etf-sp500', id: '5nuchgqEWZQ' };
+
+async function checkVideoStranka(browser) {
+  const name = `VIDEO stránka ${STRANKA_VIDEA.cesta}`;
+  const ctx = await browser.newContext();
+  try {
+    await ctx.route(BEZ_MERENI, (r) => r.abort());
+    await R.hlidejKontext(ctx);
+    const yt = [];
+    await ctx.route((url) => YOUTUBE.test(url.hostname), (r) => { yt.push(r.request().url()); return r.abort(); });
+    const page = await ctx.newPage();
+    page.setDefaultTimeout(30000);
+    const resp = await page.goto(BASE + STRANKA_VIDEA.cesta, { waitUntil: 'load', timeout: 30000 });
+    if (!resp || resp.status() !== 200) return fail(name, `HTTP ${resp ? resp.status() : 0}`);
+    const ld = await page.$$eval('script[type="application/ld+json"]', (s) => s.map((x) => x.textContent));
+    const vo = ld.map((t) => { try { return JSON.parse(t); } catch { return null; } }).find((x) => x?.['@type'] === 'VideoObject');
+    if (!vo) return fail(name, 'chybí JSON-LD VideoObject');
+    const chybi = ['name', 'description', 'thumbnailUrl', 'uploadDate', 'duration', 'embedUrl', 'contentUrl'].filter((k) => !vo[k] || (Array.isArray(vo[k]) && !vo[k].length));
+    if (chybi.length) return fail(name, `VideoObject bez ${chybi.join(', ')}`);
+    if (!/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?[+-]\d\d:\d\d$/.test(vo.uploadDate)) return fail(name, `uploadDate bez časové zóny: ${vo.uploadDate}`);
+    if (!/^PT(\d+M)?(\d+S)?$/.test(vo.duration)) return fail(name, `neplatná duration: ${vo.duration}`);
+    if (!String(vo.contentUrl).includes(STRANKA_VIDEA.id)) return fail(name, `contentUrl jiného videa: ${vo.contentUrl}`);
+    const klipy = Array.isArray(vo.hasPart) ? vo.hasPart.filter((c) => c['@type'] === 'Clip' && Number.isFinite(c.startOffset) && c.url) : [];
+    if (klipy.length < 3) return fail(name, `málo kapitol (Clip) v VideoObject: ${klipy.length}`);
+    const nahled = await fetch(vo.thumbnailUrl[0].replace('https://etfpruvodce.cz', BASE)).then((r) => r.status).catch(() => 0);
+    if (nahled !== 200) return fail(name, `náhled z JSON-LD vrací HTTP ${nahled}`);
+    const h1 = (await page.locator('h1').first().innerText()).trim();
+    if (h1 !== vo.name) return fail(name, `H1 „${h1.slice(0, 60)}“ ≠ název videa`);
+    const odstavce = await page.locator('[data-sekce="prepis"] p').count();
+    if (odstavce < 10) return fail(name, `přepis videa chybí nebo je krátký (${odstavce} odstavců)`);
+    await page.waitForTimeout(1500);
+    if (yt.length) return fail(name, `požadavek na YouTube PŘED kliknutím: ${yt[0].slice(0, 100)}`);
+    // Druhá kapitola → přehrávač youtube-nocookie od jejího času.
+    await page.locator('[data-kapitoly] a').nth(1).click();
+    const iframe = page.locator('iframe[src^="https://www.youtube-nocookie.com/embed/"]');
+    try { await iframe.waitFor({ timeout: 10000 }); } catch { return fail(name, 'kapitola nevložila přehrávač youtube-nocookie.com'); }
+    const src = await iframe.getAttribute('src');
+    if (!src?.includes(`start=${klipy[1].startOffset}`)) return fail(name, `kapitola nespustila video od ${klipy[1].startOffset} s (src ${src})`);
+    ok(name);
+  } catch (e) {
+    fail(name, String(e).slice(0, 140));
+  } finally {
+    await ctx.close();
+  }
+}
+
 (async () => {
   const browser = await chromium.launch();
   const kontext = await browser.newContext();
@@ -167,6 +216,7 @@ async function checkVideoFasada(browser) {
   }
   await checkBacktest(page);
   await checkVideoFasada(browser);
+  await checkVideoStranka(browser);
   await browser.close();
   await checkMobilniHledani(chromium, 'chromium');
   await checkMobilniHledani(webkit, 'webkit');

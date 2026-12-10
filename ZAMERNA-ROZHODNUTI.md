@@ -1518,6 +1518,28 @@ $ Treasury Bond 7-10yr EUR Hedged Dist × iShares USD Treasury Bond 7-10yr EUR H
 - **Díl 1 má délku 7:00 (`PT7M`), ne 7:01.** Soubor má 420,5 s a přehrávač YouTube ukazuje 7:00 (ověřeno v embedu 9. 12.).
   Díl 2: 529,4 s = 8:49 (`PT8M49S`). Při novém videu brát délku z přehrávače YouTube.
 
+## Stránky videí /videa a /videa/<slug> (12. 2026, nasazení s přestavbou 19. 12.)
+
+- **Každé video má vlastní stránku, kde je HLAVNÍM obsahem** (video nahoře, H1 = název, kapitoly, celý přepis, zdroje).
+  Google ukazuje video ve výsledcích (náhled, „klíčové momenty“) jen u takové stránky. VideoObject s klipy (`hasPart`
+  Clip) je jen tam; sekce na /pruvodce (díl 3) a /pravidlo-4-procent (díl 4) mají jen fasádu a odkaz, **bez druhého
+  VideoObject**. /jaky-sp500-etf a /sp500-nebo-cely-svet si VideoObject z 12. 12. ponechaly (bez klipů).
+- **Díl s datem zveřejnění po buildu se na webu nikde neukáže** (stránka 404, rozcestník, sitemapa, sekce). Rozhoduje
+  ČAS BUILDU (`BUILD_TIME`), ne „teď“ – stránky videí jsou jen předgenerované (bez ISR), kdežto /pruvodce se přes ISR
+  přegeneruje i později; s „teď“ by ukázal odkaz na stránku, která v nasazení není. Nový díl se objeví s první
+  (týdenní) přestavbou po zveřejnění. `VIDEA_K_DATU` jen pro lokální ověření.
+- **Klip (kapitola) v JSON-LD odkazuje na NAŠI stránku s `?t=<sekundy>`**, ne na YouTube. Stránka podle `?t=` nastaví
+  začátek přehrávání, YouTube ale ani tak nenačte bez kliknutí (bez cookie lišty).
+- **Na stránkách videí jsou náhledy z YouTube** (`public/videa/<slug>-yt.webp`, zadání 10. 12. 2026 – stejný obrázek
+  jako ve výsledcích YouTube). Sekce „Raději video?“ na /jaky-sp500-etf a /sp500-nebo-cely-svet dál používají „čisté“
+  náhledy z 9. 12. (`nahledClanek`, viz bod výš). Díly 3 a 4 čistý náhled nemají → i v sekcích náhled z YouTube.
+- **Díl 3 má délku 10:27 (`PT10M27S`), i když podklady videa uvádějí 10:28.** Soubor má 627,8 s; přehrávač YouTube
+  délku zaokrouhluje dolů (díl 1: 420,5 s → 7:00; díl 2: 529,4 s → 8:49). Díl 4: 803,2 s = 13:23. Hlídá
+  `scripts/videa.test.mjs`. Po zveřejnění dílu 3 ověřit v přehrávači a případně opravit.
+- **Přepis je doslovně z titulků** (`src/data/videa/<slug>.json` ze SRT skriptem `scripts/videa-prepis.mjs`), jen
+  rozdělený do odstavců podle kapitol; „letos/loni“ platí k datu zveřejnění (uvedeno nad přepisem). Neopravovat
+  text přepisu ručně – musí odpovídat videu. Test hlídá, že se při skládání nic neztratí ani nepřibude.
+
 ## Dataset na /srovnani bez pole `license` – varování Search Console ignorovat (9. 12. 2026)
 
 - Search Console 7. 12. 2026 hlásí u strukturovaných dat „Datové sady“ **nekritický** problém „Chybí pole license“.
