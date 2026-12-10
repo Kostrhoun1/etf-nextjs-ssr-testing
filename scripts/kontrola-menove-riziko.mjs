@@ -22,9 +22,9 @@ const CENA = /(?<![\d,])[−+-]?0,(65|90) %/g;
 const DATUM = /\b\d{1,2}\. ?\d{1,2}\. ?20\d\d\b/;
 const OKNO = 220; // znaků před i za cenou – datum musí být ve stejné větě / odstavci
 
-/** Text stránky z HTML (bez skriptů a značek). */
+/** Text stránky z HTML (bez skriptů a značek); nezalomitelné mezery (číslo + jednotka, od 12/2026 v celém webu) → mezera. */
 export const textZHtml = (h) => h.replace(/<!-- -->/g, '').replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<style[\s\S]*?<\/style>/g, ' ')
-  .replace(/<[^>]+>/g, ' ').replace(/&nbsp;| |⁠/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/\s+/g, ' ');
+  .replace(/<[^>]+>/g, ' ').replace(/&nbsp;|&#160;|\u00a0|\u202f|\u2060/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#x27;/g, "'").replace(/\s+/g, ' ');
 
 /**
  * @param {{ zdroj?: string, html?: string, dnes?: Date }} vstup  zdroj = src/app/menove-riziko-etf/page.tsx, html = stránka z webu

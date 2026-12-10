@@ -34,6 +34,9 @@ test('web: cena zajištění bez data = chyba, s datem v okolí projde', () => {
   assert.equal(bez.chyby.length, 1);
   const s_datem = kontrolaMenoveRiziko({ html: `${s}<p>K 10. 12. 2026 vycházelo zajištění dolaru na −0,65 % ročně, eura na +0,90 % ročně.</p></section>`, dnes: DNES });
   assert.deepEqual(s_datem.chyby, []);
+  // nezalomitelná mezera mezi číslem a jednotkou (web od 12/2026) se čte jako mezera
+  assert.deepEqual(kontrolaMenoveRiziko({ html: `${s}<p>K 10.\u00a012.\u00a02026 vycházelo zajištění dolaru na −0,65\u00a0% ročně.</p></section>`, dnes: DNES }).chyby, []);
+  assert.equal(kontrolaMenoveRiziko({ html: `${s}<p>Zajištění dolaru stojí −0,65\u00a0% ročně.</p></section>`, dnes: DNES }).chyby.length, 1);
   // „10,65 %“ není cena zajištění
   assert.deepEqual(kontrolaMenoveRiziko({ html: `${s}<p>Výnos 10,65 % ročně a 0,65 % k 10. 12. 2026.</p></section>`, dnes: DNES }).chyby, []);
 });
