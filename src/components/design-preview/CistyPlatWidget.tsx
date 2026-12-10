@@ -39,6 +39,8 @@ interface NetSalaryParams {
   hasChildren: boolean;
   numberOfChildren: number;
   hasDisability: boolean;
+  /** Sleva na studenta (§ 35bc ZDP, od 2027); student je zároveň státní pojištěnec (výjimka z min. základu). */
+  isStudent: boolean;
   /** Na minimální vyměřovací základ zdravotního pojištění se vztahuje výjimka (student, důchodce, ZTP/P…). */
   minZakladVyjimka: boolean;
 }
@@ -71,12 +73,14 @@ interface NetSalaryData {
     monthlyTaxCredit: number;
     childTaxCredit: number;
     disabilityTaxCredit: number;
+    studentTaxCredit: number;
     totalTaxCredits: number;
   };
 }
 
 function calculateNetSalary(params: NetSalaryParams, p: ParametryMzdy): NetSalaryData {
   const { grossSalary, isPensioner, hasChildren, numberOfChildren, hasDisability, minZakladVyjimka } = params;
+  const isStudent = params.isStudent && p.slevaStudent != null;
   const o = odvozene(p);
   const SOCIAL_INSURANCE_RATE = p.socialniZamestnanec, PENSIONER_SOCIAL_DISCOUNT = p.slevaDuchodce;
   const HEALTH_TOTAL_RATE = p.zdravotniCelkem, MIN_WAGE = p.minimalniMzda;
@@ -96,7 +100,7 @@ function calculateNetSalary(params: NetSalaryParams, p: ParametryMzdy): NetSalar
   const employerHealthInsurance = zdravotniCelkem - zdravotniZamestnanec;
   // Pod minimální mzdou: zaměstnanec doplácí 13,5 % z rozdílu do minimálního základu (pokud nemá výjimku;
   // poživatel důchodu je státní pojištěnec → výjimka automaticky).
-  const doplatekZdravotni = !minZakladVyjimka && !isPensioner && grossSalary < MIN_WAGE
+  const doplatekZdravotni = !minZakladVyjimka && !isPensioner && !isStudent && grossSalary < MIN_WAGE
     ? nahoru(MIN_WAGE * HEALTH_TOTAL_RATE) - zdravotniCelkem
     : 0;
   const healthInsurance = zdravotniZamestnanec + doplatekZdravotni;
@@ -122,12 +126,13 @@ function calculateNetSalary(params: NetSalaryParams, p: ParametryMzdy): NetSalar
     }
   }
   const disabilityTaxCredit = hasDisability ? p.invalidita12 : 0;
-  const totalTaxCredits = monthlyTaxCredit + childTaxCredit + disabilityTaxCredit;
+  const studentTaxCredit = isStudent ? p.slevaStudent ?? 0 : 0;
+  const totalTaxCredits = monthlyTaxCredit + childTaxCredit + disabilityTaxCredit + studentTaxCredit;
 
   // Pořadí podle zákona: sleva na poplatníka a invaliditu sníží daň nejvýš na nulu; zvýhodnění na děti
   // se odečte potom a co přebývá, je DAŇOVÝ BONUS – vyplatí se při příjmu ≥ ½ minimální mzdy a jen
   // když činí aspoň 50 Kč (§ 35d odst. 4 ZDP; dřív se vyplácelo i 12 Kč – N13).
-  const danPoSlevach = Math.max(0, incomeTax - monthlyTaxCredit - disabilityTaxCredit);
+  const danPoSlevach = Math.max(0, incomeTax - monthlyTaxCredit - disabilityTaxCredit - studentTaxCredit);
   const poDetech = danPoSlevach - childTaxCredit;
   const netTax = Math.max(0, poDetech);
   const naBonus = poDetech < 0 && grossSalary >= CHILD_BONUS_MIN_INCOME ? -poDetech : 0;
@@ -150,7 +155,7 @@ function calculateNetSalary(params: NetSalaryParams, p: ParametryMzdy): NetSalar
     socialCapped: grossSalary > MAX_SOCIAL_BASE_MONTHLY,
     doplatekZdravotni, zakladZalohy, bonusPodMinimem,
     taxEffectiveRate,
-    breakdown: { monthlyTaxCredit, childTaxCredit, disabilityTaxCredit, totalTaxCredits },
+    breakdown: { monthlyTaxCredit, childTaxCredit, disabilityTaxCredit, studentTaxCredit, totalTaxCredits },
   };
 }
 /* ===== KONEC převzaté logiky ===== */
@@ -214,6 +219,7 @@ export default function CistyPlatWidget({ rokZBuildu }: { rokZBuildu?: RokMzdy }
   const [hasChildren, setHasChildren] = useState<boolean>(false);
   const [numberOfChildren, setNumberOfChildren] = useState<number | null>(1);
   const [hasDisability, setHasDisability] = useState<boolean>(false);
+  const [isStudent, setIsStudent] = useState<boolean>(false);
   const [minZakladVyjimka, setMinZakladVyjimka] = useState<boolean>(false);
 
   // Výsledek jen z vyplněných polí – prázdná hrubá mzda = „—“, ne čistá mzda 0 Kč.
@@ -226,9 +232,10 @@ export default function CistyPlatWidget({ rokZBuildu }: { rokZBuildu?: RokMzdy }
         hasChildren,
         numberOfChildren: hasChildren ? numberOfChildren ?? 0 : 0,
         hasDisability,
+        isStudent,
         minZakladVyjimka,
       }, p),
-    [vstupyOk, grossSalary, isPensioner, hasChildren, numberOfChildren, hasDisability, minZakladVyjimka, p],
+    [vstupyOk, grossSalary, isPensioner, hasChildren, numberOfChildren, hasDisability, isStudent, minZakladVyjimka, p],
   );
 
   const netShare = data && data.grossSalary > 0 ? (data.netSalary / data.grossSalary) * 100 : 0;
@@ -305,6 +312,22 @@ export default function CistyPlatWidget({ rokZBuildu }: { rokZBuildu?: RokMzdy }
               />
               Sleva na invaliditu (1./2. stupeň)
             </label>
+            {p.slevaStudent != null && (
+              <label className="flex items-center gap-2.5 text-sm text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isStudent}
+                  onChange={(e) => setIsStudent(e.target.checked)}
+                  className="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-200"
+                />
+                <span className="inline-flex items-center gap-0.5">
+                  Sleva na
+                  <InfoTip label={`Od roku 2027 se vrací sleva na studenta: ${p.slevaStudent}\u00a0Kč měsíčně (4\u00a0020\u00a0Kč ročně) do 26 let, u prezenčního doktorského studia do 28 let (§ 35bc zákona o daních z příjmů). Student je zároveň státní pojištěnec, takže nedoplácí zdravotní pojištění do minimální mzdy.`}>
+                    studenta
+                  </InfoTip>
+                </span>
+              </label>
+            )}
           </div>
         </div>
 
@@ -524,6 +547,12 @@ export default function CistyPlatWidget({ rokZBuildu }: { rokZBuildu?: RokMzdy }
             <div className="flex justify-between gap-3">
               <dt className="text-slate-600">Sleva na invaliditu (1./2. stupeň)</dt>
               <dd className="font-semibold text-emerald-600 tabular-nums">{fmtCZK(data.breakdown.disabilityTaxCredit)}</dd>
+            </div>
+          )}
+          {data.breakdown.studentTaxCredit > 0 && (
+            <div className="flex justify-between gap-3">
+              <dt className="text-slate-600">Sleva na studenta</dt>
+              <dd className="font-semibold text-emerald-600 tabular-nums" data-qa="sleva-student">{fmtCZK(data.breakdown.studentTaxCredit)}</dd>
             </div>
           )}
           <div className="flex justify-between gap-3 border-t border-slate-100 pt-2.5">

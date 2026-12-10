@@ -38,6 +38,8 @@ export interface ParametryMzdy {
   deti: [number, number, number];
   /** Sleva na invaliditu 1./2. stupně (Kč měsíčně). */
   invalidita12: number;
+  /** Sleva na studenta (Kč měsíčně), null = v daném roce neexistuje (zrušena 2024, od 2027 zpět – § 35bc ZDP). */
+  slevaStudent: number | null;
   /** Měsíční daňový bonus pod touto částkou se nevyplácí (§ 35d odst. 4 ZDP). */
   minBonus: number;
   /** Kdy a proti čemu ověřeno (zobrazuje se u kalkulačky). */
@@ -61,27 +63,31 @@ export const PARAMETRY_MZDY: Record<RokMzdy, ParametryMzdy> = {
     slevaPoplatnik: 2570,
     deti: [1267, 1860, 2320],
     invalidita12: 210,
+    slevaStudent: null,
     minBonus: 50,
     zdroj: 'ověřeno 22. 10. 2026 (ZDP, ČSSZ – Přehled údajů pro sociální zabezpečení 2026, VZP)',
     predpisy: 'průměrná mzda dle nařízení vlády č. 365/2025 Sb., minimální mzda dle sdělení MPSV č. 356/2025 Sb.',
   },
   2027: {
     rok: 2027,
-    overeno: false, // DOPLNIT po ověření proti oficiálním zdrojům (9.–10. 12. 2026 probíhá)
+    overeno: true, // 10. 12. 2026 ověřeno v textech Sbírky (viz zdroj), nezávislý přepočet v scripts/qa-kalkulacky.mjs
+    // NV 177/2026 Sb.: všeobecný vyměřovací základ 2025 = 48 900 Kč × koeficient 1,0565 = 51 662,85 → 51 663 Kč
+    // (§ 15a odst. 3 zák. 589/1992, pro daně § 21g odst. 2 ZDP).
     prumernaMzda: 51663,
-    minimalniMzda: 24900,
-    socialniZamestnanec: 0.071,
-    slevaDuchodce: 0.065,
-    zdravotniCelkem: 0.135,
+    minimalniMzda: 24900, // sdělení MPSV 171/2026 Sb. (koeficient 0,446 podle NV 164/2026 Sb.)
+    socialniZamestnanec: 0.071, // § 7 odst. 1 písm. d) zák. 589/1992 ve znění od 1. 1. 2027 – beze změny
+    slevaDuchodce: 0.065, // § 7d–7e zák. 589/1992 – beze změny
+    zdravotniCelkem: 0.135, // § 2 odst. 1 zák. 592/1992 – beze změny
     socialniZamestnavatel: 0.248,
     sazbaZakladni: 0.15,
     sazbaVysoka: 0.23,
-    slevaPoplatnik: 2570,
-    deti: [1267, 1860, 2320],
+    slevaPoplatnik: 2570, // § 35ba odst. 1 písm. a) ZDP – 30 840 Kč ročně, beze změny
+    deti: [1267, 1860, 2320], // § 35c odst. 1 ZDP – beze změny
     invalidita12: 210,
+    slevaStudent: 335, // nový § 35bc ZDP (zák. 180/2026 Sb., § 30 bod 18): 4 020 Kč ročně, do 26 let (doktorandi do 28)
     minBonus: 50,
-    zdroj: '',
-    predpisy: '',
+    zdroj: 'ověřeno 10. 12. 2026 v textech Sbírky zákonů (NV 177/2026, sdělení MPSV 171/2026, zák. 180/2026; ZDP a zák. 589/1992 ve znění od 1. 1. 2027)',
+    predpisy: 'průměrná mzda dle nařízení vlády č. 177/2026 Sb., minimální mzda dle sdělení MPSV č. 171/2026 Sb., sleva na studenta dle zákona č. 180/2026 Sb.',
   },
 };
 
