@@ -164,6 +164,10 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
   se sama přeskočí (produkce < 6 dní). Pravidlo pro push: před `git push origin vylepseni-stranek:main` vždy
   `git log --oneline origin/main..HEAD` a `git diff --stat <nasazený SHA> HEAD -- src` – při cizích commitech webu NEpushovat.
   Tento bod smazat, až budou commity venku.
+- **Majitel 10. 12. 2026: „nasaď to všechno společně v plánovaném sobotním balíku“.** Celá větev `vylepseni-stranek` (výše
+  uvedené 3 commity + mobilní opravy, nezalomitelné mezery, kalkulačka mzdy 2027, Daně z ETF / DIP a sloučený PR 78 – 96b6d75)
+  jde ven JEDNÍM nasazením v sobotu 12. 12. ráno úlohou `nasazeni-2026-12-12` (push HEAD:main z kopie). **Do té doby do main
+  nepushovat vůbec** (ani scripts/*.md – nasadilo by to balík dřív). Commity denní kontroly jen lokálně na větev, vyjdou se sobotou.
 
 - **19. 11. 2026: Supabase free tier – překročen egress (5 GB / měsíc; e-mail Supabase, odklad do 19. 12. 2026, pak omezení
   databáze = web bez dat).** Příčina z edge logů (Supabase MCP `query_logs`, source `edge_logs`): dotaz tříd fondů
