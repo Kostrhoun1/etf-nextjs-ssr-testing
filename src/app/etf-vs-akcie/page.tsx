@@ -364,7 +364,7 @@ export default async function EtfVsAkciePage() {
           <p className="mt-3 text-sm text-slate-500 leading-relaxed max-w-3xl">
             <Info className="inline w-4 h-4 text-slate-400 mr-1 -mt-0.5" />
             Pravidla zdanění jsou pro ETF i akcie v Česku shodná – rozebírá je{' '}
-            <Link href="/dane-z-etf" className="text-teal-700 hover:underline">Daně z ETF (2026)</Link>.
+            <Link href="/dane-z-etf" className="text-teal-700 hover:underline">Daně z ETF</Link>.
             Kolik vás sní roční poplatek za 30 let, spočítá{' '}
             <Link href="/kalkulacka" className="text-teal-700 hover:underline">kalkulačka poplatků</Link>.
           </p>
@@ -417,7 +417,7 @@ export default async function EtfVsAkciePage() {
               ['/kalkulacka', 'Kalkulačka poplatků', 'Kolik vás stojí TER za 30 let', PieChart],
               ['/portfolio-strategie', 'Modelová portfolia', 'Jak poskládat jádro portfolia', Layers],
               ['/svetove-etf-indexy', 'Který světový ETF', 'MSCI World vs FTSE All-World', Globe],
-              ['/dane-z-etf', 'Daně z ETF', 'Kdy platíte a kdy ne (2026)', Landmark],
+              ['/dane-z-etf', 'Daně z ETF', 'Kdy platíte a kdy ne', Landmark],
             ] as [string, string, string, typeof Wallet][]).map(([href, label, desc, Icon]) => (
               <Link key={href} href={href} className="group flex items-start gap-3 rounded-lg border border-slate-200 bg-white p-4 hover:border-teal-300 hover:shadow-sm transition-all">
                 <span className="flex items-center justify-center w-9 h-9 rounded-lg bg-teal-50 text-teal-700 shrink-0 group-hover:bg-teal-100 transition-colors"><Icon className="w-4 h-4" /></span>

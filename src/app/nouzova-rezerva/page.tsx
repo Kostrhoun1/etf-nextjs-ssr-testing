@@ -240,7 +240,7 @@ export default async function NouzovaRezervaPreview() {
           {/* SEO audit kola 7: rezerva se počítá z čistých výdajů/příjmu → kalkulačka čisté mzdy (měla 2 příchozí odkazy). */}
           <p className="mt-2 text-sm text-slate-600">
             Nevíte přesně, kolik vám z hrubé mzdy zbude? Spočítá to{' '}
-            <Link href="/cisty-plat" className="font-medium text-teal-700 hover:underline">kalkulačka čisté mzdy 2026</Link>.
+            <Link href="/cisty-plat" className="font-medium text-teal-700 hover:underline">kalkulačka čisté mzdy</Link>.
           </p>
         </section>
 

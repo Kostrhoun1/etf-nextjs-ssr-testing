@@ -1,4 +1,5 @@
 import { Metadata } from 'next';
+import { ROKY_MZDY, vychoziRokMzdy, type RokMzdy } from '@/lib/mzdaParametry';
 import { ogImage } from '@/lib/ogImage';
 import Link from 'next/link';
 import HeaderSearch from '@/components/design-preview/HeaderSearch';
@@ -16,10 +17,15 @@ import SouvisejiciZebricky from '@/components/design-preview/SouvisejiciZebricky
 
 export const revalidate = 86400;
 
+/* Limity DIP (odpočet 48 000 Kč, příspěvek zaměstnavatele 50 000 Kč) se od 1. 1. 2027 nemění (§ 15 a § 6 odst. 9 ZDP
+   ve znění od 1. 1. 2027, ověřeno 10. 12. 2026) → rok v popisku podle buildu, v prosinci i příští ověřený rok. */
+const DIP_ROK = vychoziRokMzdy();
+const DIP_ROKY = ROKY_MZDY.includes((DIP_ROK + 1) as RokMzdy) ? `${DIP_ROK} a ${DIP_ROK + 1}` : `${DIP_ROK}`;
+
 export const metadata: Metadata = {
   title: titulek('DIP: vyplatí se dlouhodobý investiční produkt? (daně, ETF)'),
   description:
-    'DIP 2026 srozumitelně: kolik vám stát vrátí na dani v korunách, pravidlo 120/60, příspěvek zaměstnavatele, sankce za předčasný výběr a srovnání s účtem s ETF.',
+    `DIP ${DIP_ROKY} srozumitelně: kolik vám stát vrátí na dani v korunách, pravidlo 120/60, příspěvek zaměstnavatele, sankce za předčasný výběr a srovnání s účtem s ETF.`,
   alternates: { canonical: '/dip' },
   openGraph: {
     title: 'DIP: vyplatí se dlouhodobý investiční produkt? (daně, ETF)',
@@ -382,7 +388,7 @@ export default async function DipPage() {
             Klíčový bod, který se v reklamách ztrácí: <strong className="text-slate-700">zisk z ETF je na běžném účtu
             po třech letech držby stejně osvobozený od daně</strong> (časový test, 3 roky). DIP tedy nepřidává „daň
             z osvobozeného“ – přidává odpočet vkladů a příspěvek zaměstnavatele, a bere za to likviditu. Pravidla daní
-            rozebírá <Link href="/dane-z-etf" className="text-teal-700 hover:underline">Daně z ETF (2026)</Link>.
+            rozebírá <Link href="/dane-z-etf" className="text-teal-700 hover:underline">Daně z ETF</Link>.
           </p>
         </section>
 
@@ -435,7 +441,7 @@ export default async function DipPage() {
             {([
               ['/investicni-kalkulacka', 'Investiční kalkulačka', 'Váš vklad, výnos, horizont – v Kč', Calculator],
               ['/fire-kalkulacka', 'FIRE kalkulačka', 'Kdy dosáhnete nezávislosti', PiggyBank],
-              ['/dane-z-etf', 'Daně z ETF', 'Kdy platíte a kdy ne (2026)', Landmark],
+              ['/dane-z-etf', 'Daně z ETF', 'Kdy platíte a kdy ne', Landmark],
               ['/portfolio-strategie', 'Modelová portfolia', 'Co do DIP vlastně poslat', Scale],
               ['/svetove-etf-indexy', 'Který světový ETF', 'MSCI World vs FTSE All-World', Globe],
               ['/investovani-pro-deti', 'Investování pro děti', 'Proč dítěti DIP nezakládat', LineChart],

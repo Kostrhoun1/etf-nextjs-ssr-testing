@@ -10,21 +10,29 @@ import InvestmentDisclaimer from '@/components/SEO/InvestmentDisclaimer';
 import { upravenoDlouze, clanekSchema, ogObrazek, denCesky, datumUpravy } from '@/lib/redakce';
 import SouvisejiciZebricky from '@/components/design-preview/SouvisejiciZebricky';
 import KlicovaCisla from '@/components/design-preview/KlicovaCisla';
+import { PARAMETRY_MZDY, ROKY_MZDY, vychoziRokMzdy } from '@/lib/mzdaParametry';
+
+/* Rok článku = rok buildu; v prosinci, když je ověřený i příští rok, „2026 a 2027“. Pravidla pro ETF
+   (časový test 3 roky, 100 000 Kč, dividendy 15 %, oznámení nad 5 mil.) se od 1. 1. 2027 nemění (ZDP ve znění
+   od 1. 1. 2027 – změny jen zák. 360/2025 a 180/2026, ověřeno 10. 12. 2026); mění se jen hranice 23 % (36× průměrná mzda). */
+const ROK = vychoziRokMzdy();
+const DALSI = ROKY_MZDY.find((r) => r === ROK + 1) ?? null;
+const ROKY_TEXT = DALSI ? `${ROK} a ${DALSI}` : `${ROK}`;
 
 export const revalidate = 86400;
 export const metadata: Metadata = {
-  title: 'Daně z ETF v Česku: kdy platíte a kdy ne (2026)',
+  title: `Daně z ETF v Česku: kdy platíte a kdy ne (${ROKY_TEXT})`,
   // SEO audit kola 6: popisek ≤ 160 znaků s ověřenými fakty ze stránky (časový test, hodnotový test, dividendy 15 %,
   // oznámení nad 5 mil. Kč). Zrušený strop 40 mil. Kč v popisku NENÍ – platí jen jako změna od 2026 (sekce „Další pravidla“).
   description:
-    'Daně z ETF 2026: zisk po 3 letech držby bez daně (časový test), prodeje do 100 000 Kč ročně osvobozené, dividendy 15 %, oznámení příjmů nad 5 mil. Kč.',
+    `Daně z ETF ${ROKY_TEXT}: zisk po 3 letech držby bez daně (časový test), prodeje do 100 000 Kč ročně osvobozené, dividendy 15 %, oznámení příjmů nad 5 mil. Kč.`,
   alternates: { canonical: '/dane-z-etf' },
   openGraph: {
-    title: 'Daně z ETF v Česku: kdy platíte a kdy ne (2026)',
+    title: `Daně z ETF v Česku: kdy platíte a kdy ne (${ROKY_TEXT})`,
     description:
       'Časový test 3 roky, hodnotový test 100 000 Kč, zisk při prodeji do 3 let 15 %, dividendy 15 % a oznámení nad 5 mil. Kč – s příkladem v korunách.',
     url: 'https://etfpruvodce.cz/dane-z-etf',
-    images: [ogImage({ title: 'Daně z ETF v Česku: kdy platíte a kdy ne (2026)', eyebrow: 'Daně · 2026', stat: '0 Kč', statLabel: 'daň při prodeji po 3 letech' })],
+    images: [ogImage({ title: `Daně z ETF v Česku: kdy platíte a kdy ne (${ROKY_TEXT})`, eyebrow: `Daně · ${ROKY_TEXT}`, stat: '0 Kč', statLabel: 'daň při prodeji po 3 letech' })],
     type: 'article',
   },
 };
@@ -38,7 +46,8 @@ export default async function DaneZEtf() {
   const zisk = PRIKLAD.prodej - PRIKLAD.nakup;
   const danDo3Let = zisk * PRIKLAD.sazba;
   /** 23 % platí pro část základu daně nad 36násobek průměrné mzdy (pro rok 2026: 36 × 48 967 Kč, NV 365/2025 Sb.). */
-  const HRANICE_23 = 36 * 48_967;
+  const HRANICE_23 = 36 * PARAMETRY_MZDY[ROK].prumernaMzda;
+  const HRANICE_23_DALSI = DALSI ? 36 * PARAMETRY_MZDY[DALSI].prumernaMzda : null;
 
   const faqs = [
     {
@@ -123,7 +132,7 @@ export default async function DaneZEtf() {
         <section className="pb-7">
           <div className="rounded-2xl bg-slate-900 text-white px-6 py-8 md:px-9 md:py-10">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1 text-xs font-medium text-teal-200">
-              <Receipt className="w-3.5 h-3.5" /> Vzdělávací pilíř · aktuální pro rok 2026
+              <Receipt className="w-3.5 h-3.5" /> Vzdělávací pilíř · aktuální pro rok {ROKY_TEXT}
             </span>
             <h1 className="mt-3 text-2xl md:text-4xl font-bold tracking-tight leading-tight max-w-3xl">
               Daně z ETF v Česku: kdy platíte a kdy ne
@@ -259,7 +268,7 @@ export default async function DaneZEtf() {
               <p className="text-sm text-slate-600 mt-1 leading-relaxed">
                 Nesplníte-li ani jeden test, zisk (příjem minus nákupní cena a poplatky) se daní jako ostatní příjem
                 sazbou <strong className="text-slate-800">15{'\u00a0'}%</strong>. Sazbou <strong className="text-slate-800">23{'\u00a0'}%</strong> se
-                daní jen část celkového základu daně nad 36násobek průměrné mzdy – pro rok 2026 nad {kc(HRANICE_23)}.
+                daní jen část celkového základu daně nad 36násobek průměrné mzdy – pro rok {ROK} nad {kc(HRANICE_23)}{HRANICE_23_DALSI ? <>, pro rok {DALSI} nad {kc(HRANICE_23_DALSI)}</> : null}.
               </p>
             </div>
           </div>
