@@ -264,7 +264,7 @@ export default async function MenoveRizikoEtf() {
             ]}
             radky={[
               { key: 'krize', bunky: bunky(<>Finanční krize <span className="text-slate-400 font-normal">(10/2007 → 2/2009)</span></>, '−53,6 %', '−44,7 %', 'o 8,9 bodu méně') },
-              { key: 'covid', bunky: bunky(<>Covid <span className="text-slate-400 font-normal">(1/2020 → 3/2020)</span></>, '−20,9 %', '−13,5 %', 'o 7,4 bodu méně') },
+              { key: 'covid', bunky: bunky(<>Covid <span className="text-slate-400 font-normal">(12/2019 → 3/2020)</span></>, '−21,8 %', '−13,7 %', 'o 8,1 bodu méně') },
               { key: '2022', bunky: bunky(<>Rok 2022 <span className="text-slate-400 font-normal">(12/2021 → 9/2022)</span></>, '−25,5 %', '−14,5 %', 'o 11,0 bodu méně') },
               { key: 'bublina', zvyraznit: true, bunky: bunky(<>Internetová bublina <span className="text-slate-400 font-normal">(3/2000 → 3/2003)</span></>, '−43,4 %', '−55,4 %', 'o 12,0 bodu více') },
             ]}
