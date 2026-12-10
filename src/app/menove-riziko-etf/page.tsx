@@ -329,8 +329,9 @@ export default async function MenoveRizikoEtf() {
               <li className="flex items-start gap-2.5">
                 <CheckCircle2 className="w-4 h-4 mt-1 text-teal-700 shrink-0" />
                 <span>
-                  <strong className="text-slate-900">U eura vychází počet opačně:</strong> zajištění do korun při ceně k 10. 12. 2026
-                  vynáší, tam bychom ho zvážili.
+                  <strong className="text-slate-900">Investice v eurech jsou dnes opačný případ:</strong> u dluhopisů eurozóny nebo
+                  fondů evropských akcií zajištění do korun při ceně k 10. 12. 2026 nestojí, ale vynáší. Zvážili bychom ho hlavně
+                  u dluhopisů v eurech; jak u eura vychází krize, jsme nepočítali.
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
