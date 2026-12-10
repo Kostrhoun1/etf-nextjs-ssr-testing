@@ -13,7 +13,7 @@ import { spoctiCtyriProcenta, type CtyriProcentaPreset, type VysledekVyberu } fr
 import { titulek } from '@/lib/seoTitulek';
 import VideoFasada from '@/components/VideoFasada';
 import VideoOdkaz from '@/components/VideoOdkaz';
-import { VIDEA, jeZverejneno } from '@/lib/videa';
+import { VIDEA, jeZverejneno, proClanek } from '@/lib/videa';
 
 /* Vlna 7 / 7.2 – pravidlo 4 % na českých datech. Čísla se počítají při ISR (1× denně) z řad
    Korunového stroje času + inflace ČSÚ; ověřeno nezávislým ročním přepočtem (S&P DJI, ČNB, ČSÚ) –
@@ -435,7 +435,7 @@ export default async function PravidloCtyriProcenta() {
                 <h2 className="text-xl font-bold tracking-tight">Video: akcie, nebo dluhopisy v důchodu?</h2>
                 <p className="mt-1.5 text-sm text-slate-600">Co ukázala studie z 39 zemí o rozložení úspor na celý život – a co na ni říkají kritici.</p>
                 <div className="mt-3">
-                  <VideoFasada video={VIDEA.akcieVDuchodu} />
+                  <VideoFasada video={proClanek(VIDEA.akcieVDuchodu)} />
                   <VideoOdkaz video={VIDEA.akcieVDuchodu} />
                 </div>
               </section>

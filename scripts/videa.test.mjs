@@ -36,7 +36,7 @@ test('údaje videí: délka, kapitoly, datum, náhled, SEO délky', () => {
   const ocekavane = { // délka v s (přehrávač YouTube = soubor zaokrouhlený dolů) a datum zveřejnění
     'jak-vybrat-etf-sp500': [420, 'PT7M', '7:00', '2026-12-07'],
     'sp500-nebo-cely-svet': [529, 'PT8M49S', '8:49', '2026-12-10'],
-    '10-mytu-o-etf': [627, 'PT10M27S', '10:27', '2026-12-14'],
+    '10-mytu-o-etf': [628, 'PT10M28S', '10:28', '2026-12-14'],
     'akcie-nebo-dluhopisy-v-duchodu': [803, 'PT13M23S', '13:23', '2026-12-17'],
   };
   assert.deepEqual(VSECHNA_VIDEA.map((v) => v.slug), Object.keys(ocekavane));
@@ -48,6 +48,7 @@ test('údaje videí: délka, kapitoly, datum, náhled, SEO délky', () => {
     assert.match(v.zverejneno, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d[+-]\d\d:\d\d$/, `${v.slug}: datum bez časové zóny`);
     assert.ok(v.zverejneno.startsWith(den), v.slug);
     assert.ok(existsSync(verejne(v.nahled)), `${v.slug}: chybí náhled ${v.nahled}`);
+    assert.ok(v.nahledClanek && existsSync(verejne(v.nahledClanek)), `${v.slug}: chybí čistý náhled pro obsahové stránky`);
     assert.equal(v.kapitoly[0].cas, 0, v.slug);
     v.kapitoly.forEach((k, i) => i && assert.ok(k.cas > v.kapitoly[i - 1].cas, `${v.slug}: kapitoly nejdou po sobě`));
     assert.ok(v.kapitoly.at(-1).cas < v.delkaS, v.slug);
@@ -83,6 +84,14 @@ test('věty a časy', () => {
   assert.equal(casText(803), '13:23');
 });
 
+test('VideoObject jen na stránce videa (každé video jediný)', () => {
+  const kod = (p) => readFileSync(fileURLToPath(new URL(`../src/app/${p}`, import.meta.url)), 'utf8');
+  for (const p of ['jaky-sp500-etf/page.tsx', 'sp500-nebo-cely-svet/page.tsx', 'pruvodce/page.tsx', 'pravidlo-4-procent/page.tsx']) {
+    assert.ok(!kod(p).includes('videoSchema'), `${p}: VideoObject patří jen na /videa/<slug>`);
+  }
+  assert.ok(kod('videa/[slug]/page.tsx').includes('videoSchema(v, true)'));
+});
+
 test('JSON-LD VideoObject stránky videa', () => {
   const v = VSECHNA_VIDEA[0];
   const s = videoSchema(v, true);
@@ -93,6 +102,6 @@ test('JSON-LD VideoObject stránky videa', () => {
   assert.equal(s.hasPart.length, v.kapitoly.length);
   assert.deepEqual(s.hasPart[1], { '@type': 'Clip', name: '1. Poplatek', startOffset: 39, endOffset: 74, url: 'https://etfpruvodce.cz/videa/jak-vybrat-etf-sp500?t=39' });
   assert.equal(s.hasPart.at(-1).endOffset, 420);
-  // Tematické stránky (bez kapitol) nemají klipy ani url stránky videa.
+  // Bez kapitol (sKapitolami = false) žádné klipy ani url stránky videa.
   assert.equal(videoSchema(v).hasPart, undefined);
 });

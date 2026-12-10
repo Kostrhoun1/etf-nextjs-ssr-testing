@@ -34,7 +34,7 @@ export type Video = VideoZaklad & {
   /** Zveřejnění na YouTube, ISO 8601 s časovou zónou. */
   zverejneno: string;
   /** Náhled na tematických stránkách (sekce „Raději video?“), když se liší od náhledu z YouTube (`nahled`) –
-      ZAMERNA-ROZHODNUTI.md „Video na stránkách“: na datových stránkách bez clickbaitového obličeje. */
+      ZAMERNA-ROZHODNUTI.md „Video na stránkách“: na obsahových stránkách „čistý“ datový snímek bez obličeje. */
   nahledClanek?: string;
   /** Délka v celých sekundách, jak ji ukazuje přehrávač YouTube (= délka souboru zaokrouhlená dolů). */
   delkaS: number;
@@ -174,10 +174,12 @@ export const VIDEA = {
       'Na ETF potřebujete hodně peněz? Víc fondů znamená líp rozložené riziko? A je investování do akcií jako kasino? Projdeme 10 mýtů, které o ETF uslyšíte u piva, v práci i v komentářích. U každého ukážeme, co říkají data. Od nejmenšího po ten, kterému věří i zkušení investoři.',
     ],
     nahled: '/videa/10-mytu-o-etf-yt.webp',
+    // Snímek z videa v 5:37 (graf S&P 1871–2025, „1 z 1 620“, se zdrojem), kreslená postava zakrytá pozadím.
+    nahledClanek: '/videa/10-mytu-o-etf.webp',
     // Naplánováno na YouTube na po 14. 12. 2026 7:00 (GMT+1) – 05-nazev-popis-stitky.md.
     zverejneno: '2026-12-14T07:00:00+01:00',
-    // Soubor má 627,8 s → přehrávač 10:27 (zaokrouhlení dolů jako u dílů 1 a 2).
-    delkaS: 627,
+    // Soubor má 627,8 s → 10:28 (podklady videa; rozhodnutí 10. 12. 2026 – po zveřejnění ověřit v přehrávači).
+    delkaS: 628,
     kapitoly: [
       { cas: 0, nazev: '10 mýtů o ETF' },
       { cas: 24, nazev: '10. Na investování potřebuju hodně peněz' },
@@ -228,6 +230,8 @@ export const VIDEA = {
       'Čím starší, tím víc dluhopisů – poučka, kterou slyší skoro každý. Studie s daty z 39 zemí od roku 1890 (včetně Česka a Československa) ji prověřila milionem simulovaných životů. Ukážeme, co vyšlo, co na to říkají kritici – a co z toho plyne pro českého investora: koruna, inflace podle ČSÚ, protiinflační Dluhopis Republiky, daně z ETF a státní důchod.',
     ],
     nahled: '/videa/akcie-nebo-dluhopisy-v-duchodu-yt.webp',
+    // Snímek z videa ve 4:48,6 (výsledky studie „Kolika párům ze 100 došly úspory“, se zdrojem).
+    nahledClanek: '/videa/akcie-nebo-dluhopisy-v-duchodu.webp',
     // Naplánováno na YouTube na čt 17. 12. 2026 7:00 (GMT+1) – 05-nazev-popis-stitky.md.
     zverejneno: '2026-12-17T07:00:00+01:00',
     // Soubor má 803,2 s = 13:23.
@@ -297,12 +301,13 @@ export const jeZverejneno = (v: Video, ted = okamzikZverejneni()) => Date.parse(
 export const zverejnenaVidea = (ted = okamzikZverejneni()) => VSECHNA_VIDEA.filter((v) => jeZverejneno(v, ted));
 
 export const cestaVidea = (v: Video) => `/videa/${v.slug}`;
-/** Video pro sekci na tematické stránce: s náhledem `nahledClanek`, pokud ho má (fasáda i JSON-LD té stránky). */
+/** Video pro sekci na tematické stránce: s náhledem `nahledClanek`, pokud ho má. */
 export const proClanek = (v: Video): Video => (v.nahledClanek ? { ...v, nahled: v.nahledClanek } : v);
 export const watchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 
 /**
- * JSON-LD VideoObject (schema.org). `sKapitolami` = stránka videa /videa/<slug> (hlavní obsah = video):
+ * JSON-LD VideoObject (schema.org) – JEN na stránce videa /videa/<slug> (hlavní obsah = video); tematické stránky
+ * s fasádou VideoObject nemají (každé video jediný VideoObject, rozhodnutí 10. 12. 2026). `sKapitolami`:
  * přidá klipy (hasPart Clip) pro „klíčové momenty“ – odkaz klipu = stránka videa s ?t=<sekundy>
  * (stránka podle ?t= nastaví začátek přehrávání, src/components/VideoSKapitolami.tsx).
  */

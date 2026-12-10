@@ -16,7 +16,7 @@ import { titulek } from '@/lib/seoTitulek';
 import KlicovaCisla from '@/components/design-preview/KlicovaCisla';
 import { getDataDatum } from '@/lib/etf-data';
 import VideoFasada from '@/components/VideoFasada';
-import { VIDEA, videoSchema, jeZverejneno, proClanek } from '@/lib/videa';
+import { VIDEA, jeZverejneno, proClanek } from '@/lib/videa';
 import VideoOdkaz from '@/components/VideoOdkaz';
 
 /* Vlna 7 – obsah z dat v korunách. Česky hledaná otázka („s&p 500 nebo msci world“, našeptávač
@@ -162,7 +162,6 @@ export default async function Sp500NeboSvet() {
     <div className="min-h-screen bg-slate-50 text-slate-900 antialiased">
       {faqs.length > 0 && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(drobeckySchema([['Co říkají data', '/co-rikaji-data'], ['S&P 500, nebo celý svět?', '/sp500-nebo-cely-svet']])) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(videoSchema(proClanek(VIDEA.sp500NeboSvet))) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(clanekSchema({ cesta: '/sp500-nebo-cely-svet', nadpis: 'S&P 500, nebo celý svět? Co vydělalo víc v korunách', denDat: d?.posledniDen ?? null })) }} />
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
         <div className="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">

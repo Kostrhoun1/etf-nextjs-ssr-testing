@@ -22,7 +22,7 @@ import { hodnotaVkladu, vynosPoPoplatku, PRIKLAD_POPLATKU } from '@/lib/prikladP
 import { titulek } from '@/lib/seoTitulek';
 import VideoFasada from '@/components/VideoFasada';
 import VideoOdkaz from '@/components/VideoOdkaz';
-import { VIDEA, jeZverejneno } from '@/lib/videa';
+import { VIDEA, jeZverejneno, proClanek } from '@/lib/videa';
 import { upravenoDlouze, clanekSchema, ogObrazek } from '@/lib/redakce';
 import SouvisejiciZebricky from '@/components/design-preview/SouvisejiciZebricky';
 
@@ -790,7 +790,7 @@ export default async function GuidePreview() {
           <section className="pb-10" data-sekce="video">
             <SectionHead title="Raději video?" desc="10 mýtů o ETF, kterým věří začátečníci i zkušení investoři – a co k nim říkají data." />
             <div className="max-w-3xl">
-              <VideoFasada video={VIDEA.mytyOEtf} />
+              <VideoFasada video={proClanek(VIDEA.mytyOEtf)} />
               <VideoOdkaz video={VIDEA.mytyOEtf} />
             </div>
           </section>

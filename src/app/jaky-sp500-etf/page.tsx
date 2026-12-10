@@ -16,7 +16,7 @@ import { clanekSchema } from '@/lib/redakce';
 import SouvisejiciZebricky from '@/components/design-preview/SouvisejiciZebricky';
 import KlicovaCisla from '@/components/design-preview/KlicovaCisla';
 import VideoFasada from '@/components/VideoFasada';
-import { VIDEA, videoSchema, jeZverejneno, proClanek } from '@/lib/videa';
+import { VIDEA, jeZverejneno, proClanek } from '@/lib/videa';
 import VideoOdkaz from '@/components/VideoOdkaz';
 
 export const revalidate = 86400;
@@ -161,7 +161,6 @@ export default async function JakySp500Etf() {
     <div className="min-h-screen bg-slate-50 text-slate-900 antialiased">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(videoSchema(proClanek(VIDEA.jakVybratSp500))) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(clanekSchema({ cesta: '/jaky-sp500-etf', nadpis: 'Jaký S&P 500 ETF vybrat: CSPX, VUAA, SPYL, nebo VUSA?', obrazek: ogImage({ title: TITULEK, eyebrow: 'Průvodce výběrem' }).url })) }} />
 
       {/* Header */}
