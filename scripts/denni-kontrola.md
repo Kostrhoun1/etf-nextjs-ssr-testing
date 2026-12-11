@@ -578,3 +578,4 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
   **⚠ Nasazení 11. 12. 08:13 UTC:** push řádku kontroly Vercelu (eb42c33) do main nasadil 3 čekající mobilní commity o den dřív
   (4. produkční nasazení za 7 dní) – úloha `vercel-limit-kontrola` má `git push origin HEAD:main` přímo v zadání. Bod o 3
   nenasazených commitech výše tím už neplatí; zákaz pushe do main platí dál do sobotního balíku.
+  Supabase 11. 12.: dotaz tříd fondů (GET) 532 / 24 h – těsně nad cílem 500 (dřív ~325–424; dnes 2 nasazení buildu), sledovat.
