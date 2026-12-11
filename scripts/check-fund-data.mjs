@@ -2044,6 +2044,47 @@ const main = async () => {
   }
   // --- konec kolo6 seo zebricky ---
 
+  // --- slozeni ai --- (11. 12. 2026; src/lib/slozeniTematu.ts) Blok „Co v AI ETF doopravdy je“: podíl 10 největších pozic
+  // a shoda s Nasdaq-100 se přepočítají NEZÁVISLE ze surové DB (REST, mimo kód webu). Stránka je jedna → proti produkci smí.
+  {
+    try {
+      const r = await fetch(`${WEB_URL}/nejlepsi-etf/nejlepsi-ai-etf`);
+      const t = r.ok ? await r.text() : '';
+      const radky = [...t.matchAll(/data-slozeni-isin="([A-Z0-9]{12})" data-top10="([\d.]*)" data-shoda="(\d*)" data-slozeni-k="([\d-]*)"/g)].map((m) => ({ isin: m[1], top10: m[2] ? Number(m[2]) : null, shoda: m[3] ? Number(m[3]) : null, k: m[4] || null }));
+      const nasazeno = /data-sekce="slozeni-tematu"/.test(t);
+      if (!t) varovani.push({ co: 'Kontrola složení AI ETF: stránka se nenačetla', ukazka: [] });
+      else if (nasazeno && radky.length < 3) poplach.push({ co: 'AI žebříček: blok „Co v AI ETF doopravdy je“ má méně než 3 fondy', ukazka: [] });
+      else if (radky.length) {
+        const pole = ['isin', 'holdings_as_of', ...Array.from({ length: 10 }, (_, i) => [`holding_${i + 1}_name`, `holding_${i + 1}_weight`]).flat()].join(',');
+        const isiny = [...radky.map((x) => x.isin), 'IE00B53SZB19'];
+        const odp = await fetch(`${URL_DB}?select=${pole}&isin=in.(${isiny.join(',')})`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } });
+        if (!odp.ok) throw new Error(`Supabase HTTP ${odp.status}`);
+        const db = new Map((await odp.json()).map((f) => [f.isin, f]));
+        const top = (f) => Array.from({ length: 10 }, (_, i) => ({ n: String(f?.[`holding_${i + 1}_name`] ?? '').trim().toLowerCase(), w: Number(f?.[`holding_${i + 1}_weight`] ?? 0) })).filter((h) => h.n && h.w > 0);
+        const nq = db.get('IE00B53SZB19');
+        const nqJmena = new Set(top(nq).map((h) => h.n));
+        const chyby = [];
+        for (const x of radky) {
+          const f = db.get(x.isin), h = top(f);
+          // Emitent mezitím zveřejnil nové složení a stránka je z ISR cache (1 den) → nesrovnávat, ne poplach.
+          if (!x.k || String(f?.holdings_as_of ?? '').slice(0, 10) !== x.k) continue;
+          const top10 = h.length === 10 ? h.reduce((s, p) => s + p.w, 0) : null;
+          if ((top10 == null) !== (x.top10 == null) || (top10 != null && Math.abs(top10 - x.top10) > 0.06)) chyby.push(`${x.isin}: 10 největších na webu ${x.top10 ?? '—'} %, z DB ${top10?.toFixed(2) ?? '—'} %`);
+          if (x.shoda != null) {
+            const dnu = Math.abs(Date.parse(f?.holdings_as_of) - Date.parse(nq?.holdings_as_of)) / 864e5;
+            const shoda = h.filter((p) => nqJmena.has(p.n)).length;
+            if (!(dnu <= 14)) chyby.push(`${x.isin}: shoda s Nasdaq-100 ukázaná, ale složení dělí ${Number.isFinite(dnu) ? Math.round(dnu) : '?'} dní`);
+            else if (shoda !== x.shoda) chyby.push(`${x.isin}: shoda na webu ${x.shoda} z 10, z DB ${shoda} z 10 (stránka z ISR cache se staršími daty?)`);
+          }
+        }
+        if (chyby.length) poplach.push({ co: `AI žebříček: „Co v AI ETF doopravdy je“ nesedí se surovými daty (${chyby.length}) – src/lib/slozeniTematu.ts`, ukazka: chyby.slice(0, 6) });
+      }
+    } catch (e) {
+      varovani.push({ co: `Kontrolu složení AI ETF se nepodařilo provést: ${e.message}`, ukazka: [] });
+    }
+  }
+  // --- konec slozeni ai ---
+
   // --- middleware a indexace (20. 10. 2026) ---
   // Middleware běží jen na /etf/*, /srovnani/*, /srovnani-etf (šetří CPU free tieru); noindex pro jiné domény
   // než etfpruvodce.cz je v next.config.ts (headers, missing host). Hlídáme obě strany: ostrá doména NESMÍ mít

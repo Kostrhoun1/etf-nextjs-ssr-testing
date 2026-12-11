@@ -35,6 +35,7 @@ import { zobrazovanyTicker } from '@/lib/ticker';
 import { detectHedging } from '@/utils/hedgingDetection';
 import { tridaFondu, tridaText, jeSvycarskyFond } from '@/lib/nazevFondu';
 import { distKind } from '@/utils/distribution';
+import { SLOZENI_TEMATU, radekSlozeni, vetySlozeni, type SlozeniFondu, type RadekSlozeniTematu } from '@/lib/slozeniTematu';
 
 export const revalidate = 86400;
 export const dynamicParams = true;
@@ -48,6 +49,50 @@ const MAX_V_TABULCE = 300;
  *  Plná tabulka by u nich byla +0,4–0,5 MB HTML (měřeno 11. 11.: 300 řádků = 71 kB dat). Počet se zjistí dotazem count
  *  (getCategoryCount) PŘED výpisem – stejné dva dotazy jako dřív, jen za sebou; CPU za běhu se nemění (čekání na DB). */
 const PLNA_DO = 500;
+
+const NB_ = '\u00a0';
+const datumIso = (d: string) => (([y, m, dd]) => `${+dd}.${NB_}${+m}.${NB_}${y}`)(d.split('-'));
+const pct1 = (v: number) => `${v.toLocaleString('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}${NB_}%`;
+
+/** „Co v AI ETF doopravdy je“ – složení největších fondů tématu (src/lib/slozeniTematu.ts). */
+function SlozeniTematu({ nadpis, radky, vety, popis, srovnaniK, srovnaniNazev }: { nadpis: string; radky: RadekSlozeniTematu[]; vety: string[]; popis: string; srovnaniK: string | null; srovnaniNazev: string | null }) {
+  const dnySlozeni = [...new Set(radky.map((r) => r.slozeniK).filter((d): d is string => !!d))].sort();
+  const obdobi = dnySlozeni.length ? (dnySlozeni.length === 1 ? datumIso(dnySlozeni[0]) : `${datumIso(dnySlozeni[0])} až ${datumIso(dnySlozeni[dnySlozeni.length - 1])}`) : null;
+  const maShodu = radky.some((r) => r.shoda != null);
+  return (
+    <section data-sekce="slozeni-tematu" className="pb-10" aria-labelledby="slozeni-tematu-h">
+      <SectionHead id="slozeni-tematu-h" title={nadpis} desc={`${radky.length} největších fondů vedle sebe: kolik firem drží, jakou váhu má 10 největších pozic a kolik z nich je i v indexu ${popis}.`} />
+      {vety.length > 0 && <p className="mb-4 max-w-3xl text-[15px] leading-relaxed text-slate-700" data-slozeni-vety>{vety.join(' ')}</p>}
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="hidden md:grid md:grid-cols-[minmax(0,1.3fr)_5.5rem_7.5rem_minmax(0,2fr)_7rem] gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <span>Fond</span><span className="text-right">Firem</span><span className="text-right">10 největších</span><span>Tři největší pozice</span>{maShodu ? <span className="text-right">Shoda s {popis}</span> : <span />}
+        </div>
+        <ul className="divide-y divide-slate-100">
+          {radky.map((r) => (
+            <li key={r.isin} data-slozeni-isin={r.isin} data-top10={r.top10 ?? ''} data-shoda={r.shoda ?? ''} data-slozeni-k={r.slozeniK ?? ''} className="grid grid-cols-2 gap-x-3 gap-y-1.5 px-4 py-3 text-sm md:grid-cols-[minmax(0,1.3fr)_5.5rem_7.5rem_minmax(0,2fr)_7rem] md:items-center md:gap-3">
+              <Link href={`/etf/${r.isin}`} className="col-span-2 min-w-0 font-semibold text-slate-900 hover:text-teal-700 md:col-span-1">
+                {r.ticker ?? shortName(r.nazev)}<span className="block truncate text-xs font-normal text-slate-500">{shortName(r.nazev)}</span>
+              </Link>
+              <span className="text-slate-700 md:text-right"><span className="text-slate-500 md:hidden">Firem: </span>{r.pocetPozic != null ? r.pocetPozic.toLocaleString('cs-CZ') : '—'}</span>
+              <span className="text-slate-700 md:text-right"><span className="text-slate-500 md:hidden">10 největších: </span>{r.top10 != null ? pct1(r.top10) : '—'}</span>
+              <span className="col-span-2 text-slate-700 md:col-span-1">
+                <span className="text-slate-500 md:hidden">Největší: </span>
+                {r.top3.map((p, i) => <span key={p.name}>{i > 0 ? ', ' : ''}{p.name}{NB_}<span className="text-slate-500">{pct1(p.weight)}</span></span>)}
+              </span>
+              <span className="col-span-2 text-slate-700 md:col-span-1 md:text-right">
+                {maShodu && <><span className="text-slate-500 md:hidden">Shoda s {popis}: </span>{r.shoda != null ? `${r.shoda} z${NB_}10` : '—'}</>}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <p className="mt-2 text-xs leading-relaxed text-slate-500">
+        {obdobi ? `Složení podle emitentů k ${obdobi} (zveřejňuje se se zpožděním několika týdnů). ` : ''}
+        „10 největších“ = podíl 10 největších pozic na majetku fondu.{maShodu ? ` „Shoda“ = kolik z 10 největších pozic fondu je i mezi 10 největšími pozicemi indexu ${popis} (${srovnaniNazev ? shortName(srovnaniNazev) : popis}${srovnaniK ? `, složení k ${datumIso(srovnaniK)}` : ''}).` : ''}
+      </p>
+    </section>
+  );
+}
 
 /**
  * Kterou dimenzi složení preferovat v infografice podle typu kategorie.
@@ -734,6 +779,25 @@ export default async function CategoryDetailPreview(
   const flagship = nejvetsi ?? bySize[0];
   const composition = flagship ? await getFlagshipComposition(flagship.isin) : null;
   let prefer = preferredDimension(slug);
+
+  // „Co v AI ETF doopravdy je“ (11. 12. 2026, src/lib/slozeniTematu.ts): složení největších fondů tématu vedle sebe
+  // + shoda 10 největších pozic se širokým indexem. Bez měnově zajištěných tříd (stejné složení jako nezajištěná).
+  const tema = SLOZENI_TEMATU[slug];
+  let slozeniTematu: { nadpis: string; radky: RadekSlozeniTematu[]; vety: string[]; popis: string; srovnaniK: string | null; srovnaniNazev: string | null } | null = null;
+  if (tema) {
+    const naSlozeni = async (isin: string, ticker: string | null): Promise<SlozeniFondu | null> => {
+      const c = await getFlagshipComposition(isin);
+      return c ? { isin, ticker, nazev: c.name, pocetPozic: c.totalHoldings, holdings: c.holdings.map((h) => ({ name: h.name, weight: h.weight })), slozeniK: c.slozeniK } : null;
+    };
+    const kandidati = bySize.filter((e) => !zajisteni(e.name)).slice(0, tema.pocet + 3);
+    const [srovnani, ...fondySlozeni] = await Promise.all([
+      naSlozeni(tema.srovnani.isin, null),
+      ...kandidati.map((e) => naSlozeni(e.isin, zobrazovanyTicker(e as unknown as Record<string, unknown>))),
+    ]);
+    const radky = fondySlozeni.filter((f): f is SlozeniFondu => !!f && f.holdings.length >= 3 && !!f.slozeniK)
+      .slice(0, tema.pocet).map((f) => radekSlozeni(f, srovnani));
+    if (radky.length >= 3) slozeniTematu = { nadpis: tema.nadpis, radky, vety: vetySlozeni(radky, tema.srovnani.popis), popis: tema.srovnani.popis, srovnaniK: srovnani?.slozeniK ?? null, srovnaniNazev: srovnani?.nazev ?? null };
+  }
   if (prefer === 'country' && (composition?.countries?.[0]?.weight ?? 0) > 90) prefer = 'sector';
 
   // Reálně sledované indexy v kategorii (s odborným popisem) – datově řízené.
@@ -1013,6 +1077,8 @@ export default async function CategoryDetailPreview(
             </div>
           </section>
         )}
+
+        {slozeniTematu && <SlozeniTematu {...slozeniTematu} />}
 
         {/* KLÍČOVÁ ČÍSLA K DATU (GEO, SEO audit kola 7) – jen hlavní žebříčky (KLICOVA_CISLA_ZEBRICKY v zebrickySeo.ts). */}
         <KlicovaZebricku z={z} />
