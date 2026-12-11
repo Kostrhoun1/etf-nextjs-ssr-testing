@@ -60,6 +60,16 @@ const ZAMER: Record<string, Zamer> = {
   'nejlepsi-akumulacni-etf': 'akumulacni',
 };
 
+/* Tematické žebříčky, kde lidé hledají jiná slova než název stránky (GSC 11. 12. 2026: „ai etf“ pozice 3–5, ale
+   proklik ~2 %; „etf na umělou inteligenci“, „etf na ai“). Titulek i popisek nesou tato slova; čísla dál jen z dat. */
+const TEMA_HLEDANI: Record<string, { titulek: string; popisek: string; popisekKratky: string }> = {
+  'nejlepsi-ai-etf': {
+    titulek: 'na umělou inteligenci',
+    popisek: 'ETF na umělou inteligenci',
+    popisekKratky: 'ETF na AI',
+  },
+};
+
 /** Záměr stránky (kolo 8: i pro „odpověď nahoře“ na žebříčku, aby se úvodní věty 5 stránek neopakovaly). */
 export const zamerZebricku = (slug: string | null | undefined): Zamer | undefined => (slug ? ZAMER[slug] : undefined);
 
@@ -95,7 +105,10 @@ function nazevSRokem(d: DataZebricku): string {
 export function titulekZebricku(d: DataZebricku): string {
   const z = nazevSRokem(d);
   const n = d.celkem > 0 ? `${pocet(d.celkem)} ${fondy1(d.celkem)}` : null;
+  const tema = d.slug ? TEMA_HLEDANI[d.slug] : undefined;
   const kandidati = [
+    // 11. 12. 2026: lidé hledají i „etf na umělou inteligenci“ – titulek nese jejich slova (Google tučně zvýrazní shodu).
+    n && tema ? `${z}: ${n} ${tema.titulek}` : null,
     n && d.terOd != null ? `${z}: ${n}, TER od ${terText(d.terOd)}` : null,
     n ? `${z}: ${n} v žebříčku` : null,
     n ? `${z}: ${n}` : null,
@@ -167,6 +180,14 @@ export function popisekZebricku(d: DataZebricku): string | null {
     for (const k of [3, 2]) {
       vlastni.push([`${n} ${nadPrahem}, které dividendy reinvestují místo výplaty.`, `Největší: ${seznamVel(k, false)}.`, 'Výnosy v Kč.', datum]);
       vlastni.push([`${n} ${nadPrahem}, které dividendy reinvestují.`, `Největší: ${seznamVel(k, false)}.`, datum]);
+    }
+  }
+  const tema = d.slug ? TEMA_HLEDANI[d.slug] : undefined;
+  if (tema) {
+    const ntema = (t: string) => `${pocet(d.celkem)} ${t} ${nadPrahem}`;
+    for (const t of [tema.popisek, tema.popisekKratky]) {
+      vlastni.push([`${ntema(t)}: co v nich je, poplatky a výnosy v Kč.`, velky(true), datum].filter((x): x is string => !!x));
+      vlastni.push([`${ntema(t)}: co v nich je, poplatky a výnosy v Kč.`, velky(false), datum].filter((x): x is string => !!x));
     }
   }
   const vlastniOk = vlastni.map((v) => v.filter(Boolean).join(' ')).find((v) => v.length <= POPISEK_MAX && v.length >= 100);
