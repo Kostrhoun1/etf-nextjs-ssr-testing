@@ -28,6 +28,8 @@
 import { appendFileSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { vytvorRezim } from './lib/cil.mjs';
 import { kontrolaCistyIndex, odchylkyStejnyIndex, posunKonceRady, radkyZPayloadu } from './kontrola-cisty-index.mjs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { chybejiciDividendy, dividendaPoTerminu } from './kontrola-dividend.mjs';
 
 const KEY = process.env.SUPABASE_KEY;
@@ -2863,7 +2865,11 @@ const main = async () => {
       const tyden = tydenVse.filter((x) => !DOPLNKOVE_FONDY[x.isin]);
       const navZBudoucna = tydenVse.filter((x) => DOPLNKOVE_FONDY[x.isin] && String(x.returns_as_of).slice(0, 10) >= utc(x.scraping_date).toISOString().slice(0, 10));
       if (navZBudoucna.length) poplach.push({ co: `${navZBudoucna.length} korunově zajištěných fondů (NAV emitenta) má den výnosů stejný nebo pozdější než den stažení – NAV toho dne ještě nemohl být konečný (etf-astro scraper/doplnkove_fondy.py)`, ukazka: ukazka(navZBudoucna, (x) => `${x.isin} returns_as_of ${x.returns_as_of}, staženo ${String(x.scraping_date).slice(0, 16)}`) });
-      const predbezne = tyden.filter((x) => utc(x.scraping_date) < konecnyOd(x.returns_as_of));
+      // 11. 12. 2026: mez 05:00 má 1 h rezervu po přepisu zdroje (~04:00 UTC) – stažení 04:59 (LU2090063673) bylo konečné.
+      // Do půlky rezervy (04:30) varování, dřív poplach.
+      const tesne = tyden.filter((x) => utc(x.scraping_date) < konecnyOd(x.returns_as_of) && konecnyOd(x.returns_as_of) - utc(x.scraping_date) <= 30 * 60e3);
+      if (tesne.length) varovani.push({ co: `${tesne.length} fondů staženo nejvýš 30 min před mezí konečnosti (v rezervě po přepisu zdroje)`, ukazka: ukazka(tesne, (x) => `${x.isin} returns_as_of ${x.returns_as_of}, staženo ${utc(x.scraping_date).toISOString().slice(0, 16)}`) });
+      const predbezne = tyden.filter((x) => konecnyOd(x.returns_as_of) - utc(x.scraping_date) > 30 * 60e3);
       if (predbezne.length) poplach.push({ co: `${predbezne.length} z ${tyden.length} fondů stažených za posledních 7 dní má výnosy k dni, který zdroj při stažení ještě nemusel mít konečný (stažení dřív než returns_as_of + 2 prac. dny 05:00 UTC) – výnosy z předběžného bodu; scraper nedodržel mez konečnosti (etf-astro scraper/vynosy_z_rady.py, mez_konecnosti)`, ukazka: ukazka(predbezne, (x) => `${x.isin} returns_as_of ${x.returns_as_of}, staženo ${utc(x.scraping_date).toISOString().slice(0, 16).replace('T', ' ')} UTC (konečný až od ${konecnyOd(x.returns_as_of).toISOString().slice(0, 16).replace('T', ' ')})`) });
     }
     const poNasazeni = nasazenoOd ? cerstve6.filter((x) => new Date(x.scraping_date) > new Date(nasazenoOd.getTime() + 3600e3)) : [];
@@ -4033,7 +4039,7 @@ const main = async () => {
       const neov = new Set([...readFileSync('src/lib/vynosNeovereny.ts', 'utf8').matchAll(/'([A-Z]{2}[A-Z0-9]{10})': \{ ticker:/g)].map((m) => m[1]));
       const fondy8 = [];
       for (let od = 0; od < 20000; od += 1000) {
-        const r = await fetch(`${URL_DB}?select=isin,name,fund_provider,primary_ticker,returns_as_of,return_1y,return_3y,return_5y,is_leveraged&scraping_date=gte.${new Date(Date.now() - 30 * 864e5).toISOString()}&name=not.is.null&order=isin&offset=${od}&limit=1000`, hlav8).then((x) => x.json());
+        const r = await fetch(`${URL_DB}?select=isin,name,fund_provider,primary_ticker,returns_as_of,return_1y,return_3y,return_5y,is_leveraged,distribution_policy,index_name,return_1m,return_3m,return_6m&scraping_date=gte.${new Date(Date.now() - 30 * 864e5).toISOString()}&name=not.is.null&order=isin&offset=${od}&limit=1000`, hlav8).then((x) => x.json());
         if (!Array.isArray(r)) throw new Error('DB (kolo8 B)');
         fondy8.push(...r);
         if (r.length < 1000) break;
@@ -4057,6 +4063,14 @@ const main = async () => {
       for (const f of fondy8) { const k = klic8(f); if (k && f.returns_as_of) skupiny8.set(k, [...(skupiny8.get(k) ?? []), f]); }
       const pomer = (a, b) => Math.abs((1 + a / 100) / (1 + b / 100) - 1) * 100;
       const vidi = [], jinyDen = [], zCache = [];
+      // 11. 12. 2026 (JGHD × JGHY, LCVB × ECR1): srovnávač z cache ukazoval obě třídy, ale pravidlo webu nad DNEŠNÍMI daty
+      // jednu z nich skrývá → po obnově cache zmizí; poplach jen když ani pravidlo nad daty z DB neskryje žádnou.
+      let pravidlo8 = new Map();
+      try {
+        const require8 = createRequire(import.meta.url);
+        const src8 = fileURLToPath(new URL('../src', import.meta.url));
+        pravidlo8 = require8('jiti')(fileURLToPath(import.meta.url), { alias: { '@': src8 }, interopDefault: true })('../src/lib/tridyFondu.ts').vynosTridNesedi(fondy8);
+      } catch { /* bez závislostí (jiti) se posuzuje jen web */ }
       for (const g of skupiny8.values()) {
         if (g.length < 2 || skutecne.some((par) => g.some((f) => par.includes(f.isin)))) continue;
         for (const o of Object.keys(PRAH8)) {
@@ -4071,6 +4085,7 @@ const main = async () => {
             // (tehdy v souladu) a pravidlo tříd je při příští obnově posoudí znovu → varování. Poplach jen když se nad práh liší
             // i čísla na webu (3. 12. 2026: OM3F × SUA0 web −1,6 × −0,2 = 1,4 %, DB o den novější −1,8 × −0,2 = 1,6 %).
             const webPodPrahem = pomer(Number(wa), Number(wb)) <= PRAH8[o];
+            if (!webPodPrahem && String(a.returns_as_of).slice(0, 10) === String(b.returns_as_of).slice(0, 10) && (pravidlo8.has(a.isin) || pravidlo8.has(b.isin))) { zCache.push(`${popis}; pravidlo webu nad dnešními daty jednu třídu skrývá, srovnávač z cache ukazuje ${wa} × ${wb} %`); continue; }
             if (String(a.returns_as_of).slice(0, 10) === String(b.returns_as_of).slice(0, 10)) (webPodPrahem ? zCache : vidi).push(webPodPrahem ? `${popis}; srovnávač z cache ukazuje ${wa} × ${wb} %` : `${popis} – srovnávač ukazuje obě (${wa} × ${wb} %)`);
             else if (pomer(va, vb) > 3 * PRAH8[o] && !neov.has(a.isin) && !neov.has(b.isin)) jinyDen.push(`${popis}, výnosy k ${String(a.returns_as_of).slice(0, 10)} a ${String(b.returns_as_of).slice(0, 10)}`);
           }
@@ -4310,6 +4325,66 @@ const main = async () => {
     varovani.push({ co: `Kontrolu chybějících dividend distribučních tříd (kolo10) se nepodařilo provést: ${e.message}`, ukazka: [] });
   }
   // --- konec kolo10 dividendy ---
+
+  // --- kolo13 výplata chybí v řadě zdroje --- (11. 12. 2026; pravidlo č. 1, bod 4)
+  //  Amundi 8. 12. 2026 vyplatilo roční dividendy, zdroj je neměl: HYS, GIL5, LYXE… ukazovaly výnos o 3–6 p. b. nižší.
+  //  kolo10 to nevidí u tříd bez akumulačního dvojčete (nebo s jiným dnem dat). U DLUHOPISOVÝCH distribučních tříd je
+  //  jednodenní propad ≥ 1 %, při kterém se řada „s dividendami“ hýbe stejně jako cena, skoro jistě nepřipsaná výplata.
+  //  Řada zdroje se stahuje jen u fondů s 1M pod −0,5 % (~80), ostatní by propad o 1 % měly v 1M vidět.
+  try {
+    const f13 = [];
+    for (let od = 0; ; od += 1000) {
+      const r = await fetch(`${URL_DB}?select=isin,name,primary_ticker,fund_size_numeric,return_1m,returns_as_of&distribution_policy=ilike.*distrib*&return_1m=lt.-0.5&scraping_date=gte.${new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10)}&order=isin`,
+        { headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, Range: `${od}-${od + 999}` } }).then((x) => x.json());
+      if (!Array.isArray(r)) throw new Error('čtení fondů selhalo');
+      f13.push(...r);
+      if (r.length < 1000) break;
+    }
+    const dluhopisy = f13.filter((x) => /bond|treasury|government|govt|corporate|corp\b|aggregate|overnight|gilt|high yield|floating|rate\b/i.test(x.name ?? '') && !/convertible/i.test(x.name ?? '')); // konvertibilní dluhopisy se hýbou jako akcie (GCVG 20. 11.)
+    const api13 = await fetch(`${WEB_URL}/api/etf/screener`).then((x) => x.json()).then(rozbalSrovnavac);
+    if (!Array.isArray(api13) || api13.length < 1000) throw new Error('/api/etf/screener se nenačetl');
+    const web13 = new Map(api13.map((x) => [x.isin, x]));
+    const ukazovane = dluhopisy.filter((x) => { const w = web13.get(x.isin); return !!w && !w._vynX && ['return_ytd', 'return_1y', 'return_3y', 'return_5y'].some((k) => w[k] != null); });
+    const den13 = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
+    const rada = async (isin, div) => {
+      const u = `https://www.justetf.com/api/etfs/${isin}/performance-chart?locale=en&currency=EUR&valuesType=MARKET_VALUE&reduceData=false&includeDividends=${div}&features=DIVIDENDS&dateFrom=${den13(35)}&dateTo=${den13(0)}`;
+      for (let pokus = 0; ; pokus++) {
+        await new Promise((ok) => setTimeout(ok, 800)); // zdroj hromadné dotazy brzdí (429 po ~500 rychlých za sebou)
+        const x = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0', Accept: 'application/json' }, signal: AbortSignal.timeout(30000) });
+        if (x.status === 429 && pokus < 2) { await new Promise((ok) => setTimeout(ok, 60000)); continue; }
+        if (!x.ok) throw new Error(`zdroj ${x.status}`);
+        return (await x.json()).series.map((p) => [p.date, p.value.raw]);
+      }
+    };
+    const nalez = [], propady = [], dny = new Map(); let selhalo = 0;
+    for (const x of ukazovane) {
+      if (selhalo >= 5 && selhalo === ukazovane.indexOf(x)) break; // zdroj neodpovídá – nečekat na všechny
+        try {
+          const [cena, celkem] = [await rada(x.isin, false), new Map(await rada(x.isin, true))];
+          for (let j = 1; j < cena.length; j++) {
+            const [d, v] = cena[j], [d0, v0] = cena[j - 1];
+            const zmena = (v / v0 - 1) * 100;
+            if (!dny.has(d)) dny.set(d, []);
+            dny.get(d).push(zmena);
+            // Propad po dni výnosů (returns_as_of) ještě v zobrazených číslech není – a čerstvou výplatu zdroj často doplní.
+            if (!celkem.has(d) || !celkem.has(d0) || zmena > -1 || d > String(x.returns_as_of).slice(0, 10)) continue;
+            if (Math.abs((celkem.get(d) / celkem.get(d0)) - v / v0) < 0.0005) propady.push({ ...x, den: d, propad: zmena });
+          }
+        } catch { selhalo++; }
+    }
+    // Pohyb trhu a kurzu zasáhne ten den i ostatní fondy: hlásí se jen propad o ≥ 1,5 p. b. horší než medián dne
+    // (10. 11. 2026 spadly o ~1 % desítky dluhopisových fondů najednou – to výplata není).
+    for (const x of propady) {
+      const s13 = [...dny.get(x.den)].sort((a, b) => a - b);
+      if (x.propad - s13[s13.length >> 1] <= -1.5 && !nalez.some((n) => n.isin === x.isin)) nalez.push(x);
+    }
+    if (nalez.length) poplach.push({ co: `Dluhopisová distribuční třída má v řadě zdroje jednodenní propad ≥ 1 % bez připsané výplaty a web ukazuje její výnosy (kolo13) – ověřit burzou (Yahoo, ex-den) a přidat do NEOVERENE_VYNOSY (druh 'dividenda'): ${nalez.length}`, ukazka: nalez.slice(0, 15).map((x) => `${x.isin} ${x.primary_ticker ?? ''} ${String(x.name).slice(0, 44)} (${Math.round(x.fund_size_numeric ?? 0)} mil. €): ${x.den} ${x.propad.toFixed(2)} %`) });
+    if (selhalo >= 5 || selhalo > ukazovane.length / 2) varovani.push({ co: `kolo13: řadu zdroje se nepodařilo načíst u ${selhalo} z ${ukazovane.length} fondů`, ukazka: [] });
+    console.log(`   (kolo13: prověřeno ${ukazovane.length - selhalo} dluhopisových distribučních tříd, nepřipsaná výplata u ${nalez.length})`);
+  } catch (e) {
+    varovani.push({ co: `Kontrolu nepřipsaných výplat v řadě zdroje (kolo13) se nepodařilo provést: ${e.message}`, ukazka: [] });
+  }
+  // --- konec kolo13 ---
 
   // --- audit texty --- (audit nástrojů 22. 10. 2026; pravidlo č. 1, bod 4 – každá oprava má kontrolu)
   //  Statické texty a výpočty na stránkách (src/app/**/page.tsx): V4 /pruvodce (vzorec v kódu; čísla hlídá kolo6 bod 7),

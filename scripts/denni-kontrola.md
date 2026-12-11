@@ -565,3 +565,16 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
   27. 11. večer místo sobotní přestavby 28. 11. (jedno nasazení, žádné navíc), nebo hned – rozhodnutí majitele (4 nasazení za 7 dní,
   čtení ISR 99,5 %). (2) Sobotní přestavby 28. 11. a 5. 12. – nechat, nebo vynechat (viz řádek 22. 11. v tabulce).
   Otevřené beze změny: 18 položek NEOVERENE_VYNOSY k ověření burzou, kopie `laughing-borg-11b67e` a `vibrant-carson-dccb3a`.
+- 11. 12. 2026 ~17–19 UTC (denní kontrola, pátek; 10. 12. jen řádky usage): web běží (200, build 11. 12. 08:13), scraper, sync indexů
+  a IndexNow zelené. **Nález – web ukazoval špatná čísla:** Amundi 8. 12. vyplatilo roční dividendy, zdroj justETF je nemá → u 14
+  distribučních tříd výnosy nižší o 2–6 p. b. (8 z nich web ukazoval: HYS, GIL5, LYXE, GTBG, CBDG, U13E, U37H, GCBH; 6 už skrývalo
+  pravidlo tříd). Ověřeno: Yahoo ex 8. 12. (HYS.MI, GIL5.L, CBDG.L, GTBG.L), akumulační třídy týž den bez propadu, u zdroje cena
+  i řada „s dividendami“ stejně. Všech 14 + WINC (ex 19. 11.) do NEOVERENE_VYNOSY. Nová kontrola **kolo13** (propad ≥ 1 % bez
+  výplaty u dluhopisových distribučních tříd), kolo8 B (cache srovnávače), mez konečnosti (30 min rezerva), `npm ci` ve workflow.
+  **Commit jen na větvi, vyjde sobotním balíkem 12. 12.**; do té doby kontrola hlásí 3 očekávané poplachy (Nejlevnější = PR 78,
+  8× Amundi, FLXD/FLXX). **13.–14. 12. ověřit:** poplachy zmizely; FLXD, FLXX (ex 10. 12., dividendový výnos v DB 2,87 / 1,59 %
+  chybí nová výplata), GBHG, TFGD, TAGD (ex 10. 12., Yahoo) – zda zdroj výplaty doplnil, jinak NEOVERENE_VYNOSY (kolo13 je po
+  pondělním stažení nahlásí). Hromadné dotazy na justETF z jednoho počítače končí 429 po ~500 požadavcích.
+  **⚠ Nasazení 11. 12. 08:13 UTC:** push řádku kontroly Vercelu (eb42c33) do main nasadil 3 čekající mobilní commity o den dřív
+  (4. produkční nasazení za 7 dní) – úloha `vercel-limit-kontrola` má `git push origin HEAD:main` přímo v zadání. Bod o 3
+  nenasazených commitech výše tím už neplatí; zákaz pushe do main platí dál do sobotního balíku.
