@@ -4,6 +4,7 @@ import { dataClanku, datumUpravy } from '@/lib/redakce';
 import { portfolioModels } from '@/components/design-preview/portfolioData';
 import { fetchHeadIsins } from '@/lib/etf-head';
 import { SITEMAP_PAIRS } from '@/lib/pairs';
+import { cestaVidea, embedUrl, zverejnenaVidea } from '@/lib/videa';
 
 /* Dynamická sitemapa – jen INDEXOVATELNÉ produkční URL (root routy nového webu).
    Vynecháno záměrně: /broker, /srovnani/porovnani, /prehled (noindex).
@@ -13,6 +14,9 @@ import { SITEMAP_PAIRS } from '@/lib/pairs';
    posílali URL, které mu sami zakazujeme. */
 const BASE = 'https://etfpruvodce.cz';
 const BROKERS = ['degiro', 'xtb', 'trading212', 'ibkr', 'fio', 'portu'];
+
+/* Next.js vkládá texty videí do XML bez escapování (resolve-route-data.js) – „S&P 500“ by sitemapu rozbilo. */
+const xml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /* Sitemapa sahá do DB → jedna URL, přegenerovat stačí raz za den (1 ISR write/den). */
 export const revalidate = 86400;
@@ -88,7 +92,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // hint by zval crawlera častěji a každý expirovaný render je Vercel ISR Write.
   for (const isin of await fetchHeadIsins()) paths.push({ p: `/etf/${isin}`, pr: 0.5, cf: 'monthly' });
 
-  return paths.map(({ p, pr, cf }) => {
+  const mapa: MetadataRoute.Sitemap = paths.map(({ p, pr, cf }) => {
     const lm = lastmod(p);
     return {
       url: BASE + p,
@@ -97,4 +101,31 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: pr,
     };
   });
+
+  // Videa (12. 2026): rozcestník + stránka každého zveřejněného dílu s rozšířením video:video (Google video sitemap).
+  // Jen díly zveřejněné k času buildu – stejná podmínka jako stránky /videa/<slug> (src/lib/videa.ts).
+  // player_loc = přehrávač youtube-nocookie (jako embedUrl v JSON-LD); content_loc ne – watch URL YouTube není soubor videa.
+  // lastmod = den zveřejnění (stránka videa se po zveřejnění věcně nemění).
+  const videa = zverejnenaVidea();
+  if (videa.length) {
+    mapa.push({ url: `${BASE}/videa`, lastModified: videa.map((v) => v.zverejneno).sort().at(-1), changeFrequency: 'weekly', priority: 0.6 });
+    for (const v of videa) {
+      mapa.push({
+        url: BASE + cestaVidea(v),
+        lastModified: v.zverejneno,
+        changeFrequency: 'monthly',
+        priority: 0.6,
+        videos: [{
+          title: xml(v.nazev),
+          thumbnail_loc: `${BASE}${v.nahled}`,
+          description: xml(v.popis),
+          player_loc: embedUrl(v.id),
+          duration: v.delkaS,
+          publication_date: v.zverejneno,
+          family_friendly: 'yes',
+        }],
+      });
+    }
+  }
+  return mapa;
 }

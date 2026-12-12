@@ -1504,3 +1504,49 @@ $ Treasury Bond 7-10yr EUR Hedged Dist × iShares USD Treasury Bond 7-10yr EUR H
   záměr – produkt s jiným časem ocenění se mezi obdobími liší o desetiny (BNPP Gold ETC −0,63 / −0,51 / −0,51 / −0,61)
   a hlásit se nemá. Běží denně pro zlato, stříbro, platinu a palladium (blok kolo7 B2), jen varování.
   Test `scripts/posunKonceRady.test.mjs`.
+
+## Video na stránkách: fasáda bez YouTube do kliknutí, náhledy a délka 7:00 (9. 12. 2026)
+
+- **/jaky-sp500-etf a /sp500-nebo-cely-svet mají sekci „Raději video?“** (schváleno majitelem, vydání s přestavbou 12. 12.).
+  Stránka načte jen lokální náhled z `public/videa/`; přehrávač z `youtube-nocookie.com` se vloží **až po kliknutí**
+  (`src/components/VideoFasada.tsx`, údaje videí `src/lib/videa.ts`). Důvod: web je bez cookie lišty a bez nástrojů
+  vyžadujících souhlas. **Neměnit na iframe/obrázek z `i.ytimg.com` při načtení** – hlídá `scripts/prod-smoke.mjs`
+  („VIDEO fasáda“: žádný požadavek na youtube/ytimg/googlevideo před kliknutím, po kliknutí iframe youtube-nocookie).
+- **Náhledy na webu nejsou ty z YouTube A/B testu.** Díl 1 = „čistý“ náhled C (bez šokovaného obličeje), díl 2 =
+  „S&P 500 vs celý svět – 125 let dat“ (B-souboj; bez obličeje a bez čísla, které na stránce nemá kontext). Na datovém
+  webu nemá náhled působit jako clickbait; na YouTube může běžet jiný.
+- **Díl 1 má délku 7:00 (`PT7M`), ne 7:01.** Soubor má 420,5 s a přehrávač YouTube ukazuje 7:00 (ověřeno v embedu 9. 12.).
+  Díl 2: 529,4 s = 8:49 (`PT8M49S`). Při novém videu brát délku z přehrávače YouTube.
+
+## Stránky videí /videa a /videa/<slug> (12. 2026, nasazení s přestavbou 19. 12.)
+
+- **Každé video má vlastní stránku, kde je HLAVNÍM obsahem** (video nahoře, H1 = název, kapitoly, celý přepis, zdroje).
+  Google ukazuje video ve výsledcích (náhled, „klíčové momenty“) jen u takové stránky. VideoObject s klipy (`hasPart`
+  Clip) je jen tam – **každé video má jediný VideoObject** (rozhodnutí 10. 12. 2026). Sekce na /jaky-sp500-etf,
+  /sp500-nebo-cely-svet, /pruvodce (díl 3) a /pravidlo-4-procent (díl 4) mají jen fasádu a odkaz na stránku videa;
+  VideoObject z 12. 12. na prvních dvou byl odstraněn. Hlídá `scripts/videa.test.mjs`.
+- **Díl s datem zveřejnění po buildu se na webu nikde neukáže** (stránka 404, rozcestník, sitemapa, sekce). Rozhoduje
+  ČAS BUILDU (`BUILD_TIME`), ne „teď“ – stránky videí jsou jen předgenerované (bez ISR), kdežto /pruvodce se přes ISR
+  přegeneruje i později; s „teď“ by ukázal odkaz na stránku, která v nasazení není. Nový díl se objeví s první
+  (týdenní) přestavbou po zveřejnění. `VIDEA_K_DATU` jen pro lokální ověření.
+- **Klip (kapitola) v JSON-LD odkazuje na NAŠI stránku s `?t=<sekundy>`**, ne na YouTube. Stránka podle `?t=` nastaví
+  začátek přehrávání, YouTube ale ani tak nenačte bez kliknutí (bez cookie lišty).
+- **Na stránkách videí jsou náhledy z YouTube** (`public/videa/<slug>-yt.webp`, zadání 10. 12. 2026 – stejný obrázek
+  jako ve výsledcích YouTube). Sekce „Raději video?“ na /jaky-sp500-etf a /sp500-nebo-cely-svet dál používají „čisté“
+  náhledy z 9. 12. (`nahledClanek`, viz bod výš). Díly 3 a 4 mají „čistý“ náhled jako snímek z videa (jen čísla se
+  zdrojem, bez obličeje): díl 3 v 5:37 (graf S&P 1871–2025, kreslená postava zakrytá pozadím), díl 4 ve 4:48,6
+  (výsledky studie). Použité na /pruvodce a /pravidlo-4-procent.
+- **Díl 3 má délku 10:28 (`PT10M28S`) podle souboru (627,8 s) a podkladů videa** (rozhodnutí 10. 12. 2026), i když
+  přehrávač u dílů 1–2 zaokrouhloval dolů (420,5 s → 7:00; 529,4 s → 8:49). Po zveřejnění 14. 12. ověřit v přehrávači.
+  Díl 4: 803,2 s = 13:23. Hlídá `scripts/videa.test.mjs`.
+- **Přepis je doslovně z titulků** (`src/data/videa/<slug>.json` ze SRT skriptem `scripts/videa-prepis.mjs`), jen
+  rozdělený do odstavců podle kapitol; „letos/loni“ platí k datu zveřejnění (uvedeno nad přepisem). Neopravovat
+  text přepisu ručně – musí odpovídat videu. Test hlídá, že se při skládání nic neztratí ani nepřibude.
+
+## Dataset na /srovnani bez pole `license` – varování Search Console ignorovat (9. 12. 2026)
+
+- Search Console 7. 12. 2026 hlásí u strukturovaných dat „Datové sady“ **nekritický** problém „Chybí pole license“.
+  Pole chybí **záměrně** (`src/app/srovnani/page.tsx`, komentář u `datasetSchema`): data fondů nemáme pod žádnou
+  licencí, kterou bychom mohli udělit dál (zdroj a licence dat viz paměť „data licence až před prodejem“).
+  Vymyšlená licence (např. CC BY) by byla nepravdivé tvrzení – porušení pravidla č. 1. Varování nebrání zobrazení
+  ve Vyhledávání. **Nepřidávat `license`**, dokud nebudou data licencovaná; pak doplnit skutečnou licenci.
