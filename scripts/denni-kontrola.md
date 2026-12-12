@@ -158,6 +158,14 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
 
 ## Dočasný stav (aktualizovat)
 
+- **12. 12. 2026: ČNB od runneru GitHubu celý den neodpovídala (ConnectTimeout) → scraper (správně) neuložil `return_*_czk`
+  u 4 484 fondů, web by ukazoval „—“ místo výnosů v Kč.** Doplněno ručně ~12:30 UTC skriptem `scraper/doplnit_czk.py`
+  (etf-astro, PR #10 – stejný kód jako scraper; USD přepočet = DB u všech; ručně ČNB 9. 12. 2025 24,285 → 9. 12. 2026 24,450
+  u BGCZPX003174 1R +2,477 % = DB) a od příště to dělá job `doplneni_czk` po scrapu. Ranní poplach „1000 fondů EUR bez
+  přepočtu“ + „Trh … 0 fondů“ + „popisek DB null“ měl tuto jedinou příčinu. Dividendový žebříček (IQQD/IQQX): stránka z ISR
+  ještě s výplatou z 11. 12. 2025 (vypadla z 12M okna; Yahoo potvrzuje DB) → kontrola to hlásí jen jako varování.
+  Po pondělním scrapu ověřit, že job `doplneni_czk` proběhl a poplach „bez přepočtu do Kč“ nepřišel.
+
 - **⚠ 9. 12. 2026 ~18:45 UTC: main obsahuje 3 NENASAZENÉ commity webu souběžné relace** (8ff89dd homepage mobil, fa944af pojmy s ⓘ,
   3558da3 ETF vs akcie mobil) – do main se dostaly omylem s pushem denní kontroly (f312590); ostrý build zrušen po 10 s, produkce
   zůstává na c7388f8 (build 9. 12. 17:45 UTC). `vercel-ignore.sh` porovnává s posledním NASAZENÝM commitem → **každý další push

@@ -4190,7 +4190,7 @@ const main = async () => {
     const h9d = await fetch(`${WEB_URL}/nejlepsi-etf/nejlepsi-dividendove-etf`).then((r) => (r.ok ? r.text() : ''));
     const rd = radkyZPayloadu(h9d).filter((r) => r.div !== undefined);
     if (rd.length) {
-      const db = await fetch(`${URL_DB}?select=isin,current_dividend_yield_numeric,dividends_12m_numeric&isin=in.(${rd.map((r) => r.isin).join(',')})`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } }).then((x) => x.json());
+      const db = await fetch(`${URL_DB}?select=isin,current_dividend_yield_numeric,dividends_12m_numeric,scraping_date&isin=in.(${rd.map((r) => r.isin).join(',')})`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } }).then((x) => x.json());
       const podle = new Map((Array.isArray(db) ? db : []).map((f) => [f.isin, f]));
       const chyby = [], cache9d = [];
       for (const r of rd) {
@@ -4202,7 +4202,12 @@ const main = async () => {
         // = varování (cache), víc = poplach (nová výplata, chyba převodu).
         if ((r.div ?? null) !== null && v !== null && Math.abs(r.div - v) > 0.006) {
           const msg = `${r.isin} ${r.ticker ?? ''}: stránka ${r.div} %, databáze ${v} %`;
-          (Math.abs(r.div - v) <= Math.max(0.1, 0.05 * Math.abs(v)) ? cache9d : chyby).push(msg);
+          // 12. 12. 2026: IQQD stránka 4,46 × DB 3,64 %, IQQX 4,09 × 2,92 % – výplata z 11. 12. 2025 vypadla z 12měsíčního okna
+          // a ISR stránka je ještě ze starého stažení (ověřeno Yahoo: IQQD 0,0466+0,2439+0,1472 = 0,44 = DB; stránka s výplatou 0,1035
+          // = 0,54). Třída: DB čerstvá (< 36 h) a stránka VYŠŠÍ než DB do 30 % = varování (cache), ne poplach. Zdola ne.
+          const dbCerstva = f?.scraping_date && Date.now() - new Date(String(f.scraping_date) + 'Z').getTime() < 36 * 3600e3;
+          const okno = dbCerstva && r.div > v && r.div - v <= 0.3 * Math.abs(v);
+          (Math.abs(r.div - v) <= Math.max(0.1, 0.05 * Math.abs(v)) || okno ? cache9d : chyby).push(msg);
         }
         if (r.div != null && v === null) chyby.push(`${r.isin} ${r.ticker ?? ''}: stránka ukazuje ${r.div} %, databáze výnos nemá`);
       }
