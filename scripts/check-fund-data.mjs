@@ -31,6 +31,7 @@ import { kontrolaCistyIndex, odchylkyStejnyIndex, posunKonceRady, radkyZPayloadu
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { chybejiciDividendy, dividendaPoTerminu } from './kontrola-dividend.mjs';
+import { kontrolaStranky as kontrolaCenyZajisteni, STRANKY as STRANKY_ZAJISTENI } from './kontrola-menove-riziko.mjs';
 
 const KEY = process.env.SUPABASE_KEY;
 const WEB_URL = process.env.WEB_URL || 'https://etfpruvodce.cz'; // pro test proti lokálnímu buildu
@@ -3940,6 +3941,7 @@ const main = async () => {
   await kontrolaKolo7Mobil(poplach, varovani); // blok „kolo7 mobil“ – definice na konci souboru
   await kontrolaKolo8Faktory(poplach, varovani); // blok „kolo8 faktory“ – definice na konci souboru
   await kontrolaKolo8Obsah(poplach, varovani); // blok „kolo8 obsah“ – definice na konci souboru
+  await kontrolaClankuMenoveRiziko(poplach, varovani); // blok „měnové riziko“ (10. 12. 2026) – definice na konci souboru
   await kontrolaGrafIndexu(poplach, varovani); // blok „graf indexu“ (3.3, 11. 11. 2026) – definice na konci souboru
   await kontrolaPorovnaniCdn(poplach, varovani); // blok „porovnání z CDN“ (12. 11. 2026) – definice na konci souboru
   await kontrolaEgressSupabase(poplach); // blok „egress Supabase“ (19. 11. 2026) – definice na konci souboru
@@ -5171,6 +5173,27 @@ async function kontrolaKolo8Obsah(poplach, varovani) {
   }
 }
 // --- konec kolo8 obsah ---
+// --- měnové riziko --- (10. 12. 2026; pravidlo č. 1, bod 4) Článek /menove-riziko-etf a /kurzovy-dopad: vyvrácené věty o ceně zajištění
+// („nikdy neznáte dopředu“, „jen několik malých fondů“, „platíte každý rok“) se nesmí vrátit, cena zajištění (−0,65 / +0,90 %)
+// musí mít datum a po ~6 měsících se má přepočítat z forwardových bodů ČNB. Logika: scripts/kontrola-menove-riziko.mjs.
+// Zdroj v repu = poplach vždy; web jen po nasazení opravy (značka data-cena-zajisteni-k), jinak varování „před nasazením“.
+async function kontrolaClankuMenoveRiziko(poplach, varovani) {
+  // 10. 12. 2026: i /kurzovy-dopad (FAQ „Existuje ETF zajištěné proti koruně?“ – stejná vyvrácená tvrzení + jméno bankovní skupiny).
+  for (const [cesta, { soubor }] of Object.entries(STRANKY_ZAJISTENI)) {
+    try {
+      const zdroj = readFileSync(soubor, 'utf8');
+      let html = '';
+      try { const r = await fetch(`${WEB_URL}${cesta}`); if (r.ok) html = await r.text(); } catch { /* web nedostupný – hlásí jiné bloky */ }
+      const { chyby, upozorneni, nasazeno } = kontrolaCenyZajisteni({ cesta, zdroj, html });
+      if (chyby.length) poplach.push({ co: `${cesta}: ${chyby.length} nálezů (vyvrácená tvrzení o měnovém zajištění / cena zajištění bez data)`, ukazka: chyby.slice(0, 10) });
+      if (upozorneni.length) varovani.push({ co: `${cesta}: zastaralá cena zajištění`, ukazka: upozorneni });
+      if (html && !nasazeno) varovani.push({ co: `${cesta}: produkce ještě bez opravy z 10. 12. 2026 (před nasazením) – stará tvrzení o měnovém zajištění`, ukazka: [] });
+    } catch (e) {
+      varovani.push({ co: `Kontrolu ceny zajištění na ${cesta} se nepodařilo provést: ${e.message}`, ukazka: [] });
+    }
+  }
+}
+// --- konec měnové riziko ---
 // --- graf indexu --- (3.3, 11. 11. 2026; pravidlo č. 1, bod 4 – každá novinka má kontrolu)
 // Detail fondu ukazuje graf „Vývoj indexu … v Kč“ JEN při přesné shodě indexu (prirazeniFondu → 'stejny',
 // src/lib/vyvojIndexu.ts). Hlídá se:
