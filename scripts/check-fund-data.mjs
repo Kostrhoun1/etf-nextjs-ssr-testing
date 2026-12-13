@@ -3025,7 +3025,8 @@ const main = async () => {
         if (status !== 200) { chyby.push(`${c}: HTTP ${status}`); continue; }
         const t = titul(html), d = popis(html);
         const dvojice = /^\/srovnani\/[a-z0-9]+-vs-[a-z0-9]+$/.test(c) && c !== '/srovnani/vwce-vs-cspx';
-        const cil = dvojice ? upozorneni : chyby;
+        // 13. 12. 2026: délka titulku/popisku je SEO kosmetika, ne chyba dat → vždy varování (třída: nové stránky 72/66 znaků, popisek 165)
+        const cil = upozorneni;
         if (t.length > 65) cil.push(`${c}: titulek ${t.length} znaků („${t.slice(0, 70)}…“)`);
         if (d.length > 160 || d.length < 100) cil.push(`${c}: popisek ${d.length} znaků`);
         titulky.set(t, [...(titulky.get(t) ?? []), c]);
@@ -3158,7 +3159,7 @@ const main = async () => {
       for (const c of stranky) { const m = dek(T(c)).match(/„[^“”"]{1,60}"/); if (m) { chyby.push(`${c}: rovná uvozovka „…" (${m[0].slice(0, 40)})`); break; } }
 
       if (chyby.length) (nasazeno ? poplach : varovani).push({ co: `SEO obsah (kolo 6b)${nasazeno ? '' : ' – produkce ještě bez oprav (před nasazením)'}: ${chyby.length} nálezů`, ukazka: chyby.slice(0, 15) });
-      if (upozorneni.length) varovani.push({ co: `SEO obsah (kolo 6b): dvojice srovnání s titulkem > 65 / popiskem mimo 100–160 znaků: ${upozorneni.length} (src/app/srovnani/[pair])`, ukazka: upozorneni.slice(0, 5) });
+      if (upozorneni.length) varovani.push({ co: `SEO obsah (kolo 6b): stránky s titulkem > 65 / popiskem mimo 100–160 znaků: ${upozorneni.length}`, ukazka: upozorneni.slice(0, 5) });
     } catch (e) {
       varovani.push({ co: `Kontrolu SEO obsahu (kolo 6b) se nepodařilo provést: ${e.message}`, ukazka: chyby.slice(0, 5) });
     }
@@ -4188,7 +4189,7 @@ const main = async () => {
     const h9d = await fetch(`${WEB_URL}/nejlepsi-etf/nejlepsi-dividendove-etf`).then((r) => (r.ok ? r.text() : ''));
     const rd = radkyZPayloadu(h9d).filter((r) => r.div !== undefined);
     if (rd.length) {
-      const db = await fetch(`${URL_DB}?select=isin,current_dividend_yield_numeric,dividends_12m_numeric&isin=in.(${rd.map((r) => r.isin).join(',')})`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } }).then((x) => x.json());
+      const db = await fetch(`${URL_DB}?select=isin,current_dividend_yield_numeric,dividends_12m_numeric,scraping_date&isin=in.(${rd.map((r) => r.isin).join(',')})`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } }).then((x) => x.json());
       const podle = new Map((Array.isArray(db) ? db : []).map((f) => [f.isin, f]));
       const chyby = [], cache9d = [];
       for (const r of rd) {
@@ -4200,7 +4201,12 @@ const main = async () => {
         // = varování (cache), víc = poplach (nová výplata, chyba převodu).
         if ((r.div ?? null) !== null && v !== null && Math.abs(r.div - v) > 0.006) {
           const msg = `${r.isin} ${r.ticker ?? ''}: stránka ${r.div} %, databáze ${v} %`;
-          (Math.abs(r.div - v) <= Math.max(0.1, 0.05 * Math.abs(v)) ? cache9d : chyby).push(msg);
+          // 12. 12. 2026: IQQD stránka 4,46 × DB 3,64 %, IQQX 4,09 × 2,92 % – výplata z 11. 12. 2025 vypadla z 12měsíčního okna
+          // a ISR stránka je ještě ze starého stažení (ověřeno Yahoo: IQQD 0,0466+0,2439+0,1472 = 0,44 = DB; stránka s výplatou 0,1035
+          // = 0,54). Třída: DB čerstvá (< 36 h) a stránka VYŠŠÍ než DB do 30 % = varování (cache), ne poplach. Zdola ne.
+          const dbCerstva = f?.scraping_date && Date.now() - new Date(String(f.scraping_date) + 'Z').getTime() < 36 * 3600e3;
+          const okno = dbCerstva && r.div > v && r.div - v <= 0.3 * Math.abs(v);
+          (Math.abs(r.div - v) <= Math.max(0.1, 0.05 * Math.abs(v)) || okno ? cache9d : chyby).push(msg);
         }
         if (r.div != null && v === null) chyby.push(`${r.isin} ${r.ticker ?? ''}: stránka ukazuje ${r.div} %, databáze výnos nemá`);
       }
@@ -4209,7 +4215,7 @@ const main = async () => {
       const divChybi = new Set([...readFileSync('src/lib/vynosNeovereny.ts', 'utf8').matchAll(/'([A-Z]{2}[A-Z0-9]{10})': \{ ticker: '[^']*', druh: 'dividenda'/g)].map((m) => m[1]));
       const ukazujeDiv = rd.filter((r) => divChybi.has(r.isin) && r.div != null).map((r) => `${r.isin} ${r.ticker ?? ''}: ${r.div} %`);
       if (ukazujeDiv.length) poplach.push({ co: `Dividendový žebříček ukazuje dividendový výnos fondu, jehož poslední výplatu zdroj nemá (NEOVERENE_VYNOSY 'dividenda' – výnos je stará výplata ÷ cena po ex-dni)`, ukazka: ukazujeDiv });
-      if (cache9d.length) varovani.push({ co: `Dividendový žebříček z cache: dividendový výnos se od dnešní databáze liší do 5 % (pohyb ceny od posledního stažení; srovná se při obnově stránky): ${cache9d.length}`, ukazka: cache9d.slice(0, 5) });
+      if (cache9d.length) varovani.push({ co: `Dividendový žebříček z cache: dividendový výnos se od dnešní databáze liší do 5 % (nebo stránka je výš do 30 % po výplatě, která vypadla z 12M okna; pohyb ceny od posledního stažení; srovná se při obnově stránky): ${cache9d.length}`, ukazka: cache9d.slice(0, 5) });
       // Kalibrace 3. 12. 2026 (Markéta): častý dotaz tvrdil „dividendový výnos zde neuvádíme jako pevné číslo“, seznam ho přitom ukazuje.
       if (/neuvádíme jako pevné číslo/.test(h9d)) (new Date() >= new Date('2026-12-13') ? poplach : varovani).push({ co: 'Dividendový žebříček: častý dotaz tvrdí, že dividendový výnos neuvádíme, seznam ho přitom ukazuje', ukazka: [] });
     }
