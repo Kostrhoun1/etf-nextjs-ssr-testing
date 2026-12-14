@@ -593,3 +593,5 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
   = délka titulků/popisků nových stránek (/dane-z-etf 72 zn., /cisty-plat 66, /dip popisek 165) – SEO kosmetika, ne chyba dat;
   oprava (jen varování) z 13. 12. byla jen lokálně → sloučeno s origin/main a poslána do main (diff proti nasazenému 2c126a3
   jen `scripts/` + `*.md` → Vercel build přeskočí). Usage Vercelu dnes nepřečteno (viz řádek v tabulce, pokud doplněn).
+  14. 12.: Usage Vercelu nepřečteno (Chrome se při přechodu na podstránku odpojil; hlavní stránka ukázala, že plán je dál Pro,
+  cyklus 7. 12.–7. 1., 3,07 / 20 $). Naposledy 9. 12.: čtení 97 %, pod 90 % ~17. 12. → Pro zatím nerušit.
