@@ -37,11 +37,11 @@ export default async function KurzovyDopadPreview() {
     },
     {
       q: 'Existuje ETF zajištěné proti koruně?',
-      a: 'Jen výjimečně. Od roku 2026 mají několik malých ETF (BlueSphere od KBC Asset Management, vydává HANetf) třídu zajištěnou do korun – na americké, evropské, světové a technologické akcie, s poplatkem 0,40–0,50 % ročně (k 3. 12. 2026). Drtivá většina zajištěných tříd se ale zajišťuje do eura nebo dolaru, což vztah ke koruně neřeší. Pro českého investora proto kurzové riziko vůči koruně zůstává u téměř všech zahraničních ETF. Zajištění navíc něco stojí – hlavně rozdíl úrokových sazeb mezi měnami.',
+      a: 'Ano, ale zatím jich je málo. ETF zajištěná do korun se objevila až v roce 2026: čtyři třídy fondů BlueSphere na světové, americké, evropské a technologické akcie s poplatkem 0,40–0,50 % ročně (k 10. 12. 2026). Podílové fondy s korunovou zajištěnou třídou existují déle. Drtivá většina zajištěných tříd se ale zajišťuje do eura nebo dolaru, což vztah ke koruně neřeší – u téměř všech zahraničních ETF proto kurzové riziko vůči koruně zůstává. Cena zajištění se odvíjí od rozdílu úrokových sazeb a je známá předem z forwardových bodů ČNB: k 10. 12. 2026 zajištění dolaru do korun stálo zhruba 0,65 % ročně, zajištění eura do korun naopak vynášelo zhruba 0,90 % ročně.',
     },
     {
       q: 'Jak kurzové riziko snížit?',
-      a: 'Pravidelné investování stejné částky rozloží nákupní kurz – nekoupíte vše za jeden (možná nevýhodný) kurz. Kurzové riziko už nakoupené části ale neruší: když koruna posílí, klesne korunová hodnota všeho, co držíte v cizí měně. U krátkého horizontu (do 3 let) je kurzové riziko významnější – tam dává smysl vyšší podíl korunových aktiv. Měnové zajištění do koruny nabízí jen několik malých fondů (od roku 2026).',
+      a: 'Pravidelné investování stejné částky rozloží nákupní kurz – nekoupíte vše za jeden (možná nevýhodný) kurz. Kurzové riziko už nakoupené části ale neruší: když koruna posílí, klesne korunová hodnota všeho, co držíte v cizí měně. U krátkého horizontu (do 3 let) je kurzové riziko významnější – tam dává smysl vyšší podíl korunových aktiv. ETF zajištěná do koruny existují až od roku 2026 a zatím jich je málo (čtyři třídy).',
     },
     {
       q: 'Co přesně kalkulačka počítá a co ne?',
@@ -127,19 +127,19 @@ export default async function KurzovyDopadPreview() {
 
               {/* Mini-přehled – samostatné karty, BEZ šipek a vzorců */}
               <div className="mt-6 md:mt-0 md:w-72 shrink-0 hidden md:grid md:grid-cols-1 gap-2.5">
-                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
                   <p className="text-xs text-slate-400">Zadáte</p>
-                  <p className="text-base sm:text-lg font-bold tabular-nums">Měnová expozice</p>
+                  <p className="text-lg font-bold tabular-nums">Měnová expozice</p>
                   <p className="text-xs text-slate-400">USD / EUR / CZK podíl</p>
                 </div>
-                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
                   <p className="text-xs text-slate-400">Spočítáme</p>
-                  <p className="text-base sm:text-lg font-bold tabular-nums text-emerald-400">Dopad kurzu</p>
+                  <p className="text-lg font-bold tabular-nums text-emerald-400">Dopad kurzu</p>
                   <p className="text-xs text-slate-400">na korunovou hodnotu</p>
                 </div>
-                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
                   <p className="text-xs text-slate-400">Uvidíte</p>
-                  <p className="text-base sm:text-lg font-bold tabular-nums">Scénáře v Kč</p>
+                  <p className="text-lg font-bold tabular-nums">Scénáře v Kč</p>
                   <p className="text-xs text-slate-400">graf + hodnoty v korunách</p>
                 </div>
               </div>
@@ -153,7 +153,7 @@ export default async function KurzovyDopadPreview() {
           <KurzovyDopadWidget />
         </section>
 
-        {/* PROČ NA KURZU ZÁLEŽÍ – edukace POD kalkulačkou (3.2, 11. 11. 2026: dřív nad ní – výsledek byl na mobilu ~2 000 px dolů) (text + tip, žádné schéma) */}
+        {/* PROČ NA KURZU ZÁLEŽÍ – edukace POD kalkulačkou (3.2, 11. 11. 2026: dřív nad ní – výsledek byl na mobilu ~2 000 px dolů) (text + tip, žádné schéma) */}
         <section className="pb-10">
           <SectionHead title="Proč na kurzu u ETF záleží" desc="Krátké vysvětlení k výpočtu výše." />
           <div className="rounded-lg border border-slate-200 bg-white p-5 md:p-6">
@@ -199,8 +199,11 @@ export default async function KurzovyDopadPreview() {
                 )],
                 [Banknote, 'Měnové zajištění', (
                   <>
-                    <InfoTip label="Anglicky „hedging“. Fond, který smluvně zafixuje kurz mezi dvěma měnami. Do koruny se ale zajišťuje jen několik malých fondů – většina zajištěných tříd chrání proti pohybu eura nebo dolaru.">Měnově zajištěné</InfoTip>
-                    {' '}fondy proti koruně reálně neexistují – řeší jen vztah eura a dolaru.
+                    <InfoTip label="Anglicky „hedging“. Fond, který smluvně zafixuje kurz mezi dvěma měnami. Většina zajištěných tříd chrání proti pohybu eura nebo dolaru; do koruny se zajišťují ETF až od roku 2026.">Měnově zajištěné</InfoTip>
+                    {' '}fondy proti koruně jsou vzácné: ETF zajištěná do Kč existují od roku 2026 (např.{' '}
+                    <Link href="/etf/IE000YC7FPB6" className="text-teal-700 hover:underline">světové akcie</Link>), většina
+                    zajištěných tříd řeší jen euro nebo dolar.{' '}
+                    <Link href="/menove-riziko-etf" className="text-teal-700 hover:underline">Kolik zajištění stojí</Link>.
                   </>
                 )],
               ] as [typeof DollarSign, string, ReactNode][]).map(([Icon, t, d]) => (
@@ -233,7 +236,7 @@ export default async function KurzovyDopadPreview() {
         </section>
 
         {/* FAQ */}
-        <section className="pb-10">
+        <section className="pb-10" data-cena-zajisteni-k="2026-12-10">
           <SectionHead title="Časté dotazy" />
           <div className="space-y-2">
             {faqs.map((f) => (

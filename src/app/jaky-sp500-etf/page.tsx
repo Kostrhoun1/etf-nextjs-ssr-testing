@@ -15,6 +15,9 @@ import { cache as reactCache } from 'react';
 import { clanekSchema } from '@/lib/redakce';
 import SouvisejiciZebricky from '@/components/design-preview/SouvisejiciZebricky';
 import KlicovaCisla from '@/components/design-preview/KlicovaCisla';
+import VideoFasada from '@/components/VideoFasada';
+import { VIDEA, jeZverejneno, proClanek } from '@/lib/videa';
+import VideoOdkaz from '@/components/VideoOdkaz';
 
 export const revalidate = 86400;
 /* SEO audit kola 6 – kanibalizace s /nejlepsi-etf/nejlepsi-sp500-etf: žebříček = srovnání VŠECH S&P 500 ETF
@@ -370,6 +373,15 @@ export default async function JakySp500Etf() {
               (americkém) koši. Kdo chce rozložit riziko napříč celým světem, zvažuje celosvětový index.{' '}
               <Link href="/svetove-etf-indexy" className="font-medium text-amber-900 underline">Porovnání S&amp;P 500 vs MSCI World vs FTSE All-World →</Link>
             </p>
+          </div>
+        </section>
+
+        {/* VIDEO – fasáda: do kliknutí jen lokální náhled, žádný požadavek na YouTube (src/components/VideoFasada.tsx) */}
+        <section className="pb-10" data-sekce="video">
+          <SectionHead title="Raději video?" desc="Totéž za 7 minut – s čísly v korunách." />
+          <div className="max-w-3xl">
+            <VideoFasada video={proClanek(VIDEA.jakVybratSp500)} />
+            {jeZverejneno(VIDEA.jakVybratSp500) && <VideoOdkaz video={VIDEA.jakVybratSp500} />}
           </div>
         </section>
 

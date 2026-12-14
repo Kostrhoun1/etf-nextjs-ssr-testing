@@ -43,7 +43,7 @@ export const DATA_CLANKU: Record<string, { publikovano: string; upraveno: string
   '/fire': { publikovano: '2026-07-05', upraveno: '2026-10-23' }, // 23. 10.: audit nástrojů (texty, předpoklady, zdroje)
   '/svetove-etf-indexy': { publikovano: '2026-07-06', upraveno: '2026-10-22' },
   '/akumulacni-vs-distribucni-etf': { publikovano: '2026-07-06', upraveno: '2026-10-22' },
-  '/menove-riziko-etf': { publikovano: '2026-07-06', upraveno: '2026-10-22' },
+  '/menove-riziko-etf': { publikovano: '2026-07-06', upraveno: '2026-12-10' },
   '/etf-vs-akcie': { publikovano: '2026-07-20', upraveno: '2026-10-22' },
   '/dca-vs-jednorazova': { publikovano: '2026-07-08', upraveno: '2026-10-23' }, // 23. 10.: audit nástrojů (texty, předpoklady, zdroje)
   '/investovani-pro-deti': { publikovano: '2026-07-14', upraveno: '2026-10-23' }, // 23. 10.: audit nástrojů (texty, předpoklady, zdroje)
@@ -56,7 +56,7 @@ export const DATA_CLANKU: Record<string, { publikovano: string; upraveno: string
   '/hypotecni-kalkulacka': { publikovano: '2026-07-03', upraveno: '2026-10-23' }, // 23. 10.: audit nástrojů (texty, předpoklady, zdroje)
   '/uverova-kalkulacka': { publikovano: '2026-07-03', upraveno: '2026-10-17' },
   '/kalkulacka': { publikovano: '2026-07-03', upraveno: '2026-10-23' }, // 23. 10.: audit nástrojů (texty, předpoklady, zdroje)
-  '/kurzovy-dopad': { publikovano: '2026-07-03', upraveno: '2026-10-17' },
+  '/kurzovy-dopad': { publikovano: '2026-07-03', upraveno: '2026-12-10' },
   '/monte-carlo': { publikovano: '2026-07-03', upraveno: '2026-10-23' }, // 23. 10.: audit nástrojů (texty, předpoklady, zdroje)
 };
 
