@@ -589,3 +589,7 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
   (4. produkční nasazení za 7 dní) – úloha `vercel-limit-kontrola` má `git push origin HEAD:main` přímo v zadání. Bod o 3
   nenasazených commitech výše tím už neplatí; zákaz pushe do main platí dál do sobotního balíku.
   Supabase 11. 12.: dotaz tříd fondů (GET) 532 / 24 h – těsně nad cílem 500 (dřív ~325–424; dnes 2 nasazení buildu), sledovat.
+- 14. 12. 2026 (denní kontrola, pondělí): web 200, scraper (14. 12. 05:00 UTC) a sync indexů zelené. Jediný poplach kontroly dat
+  = délka titulků/popisků nových stránek (/dane-z-etf 72 zn., /cisty-plat 66, /dip popisek 165) – SEO kosmetika, ne chyba dat;
+  oprava (jen varování) z 13. 12. byla jen lokálně → sloučeno s origin/main a poslána do main (diff proti nasazenému 2c126a3
+  jen `scripts/` + `*.md` → Vercel build přeskočí). Usage Vercelu dnes nepřečteno (viz řádek v tabulce, pokud doplněn).
