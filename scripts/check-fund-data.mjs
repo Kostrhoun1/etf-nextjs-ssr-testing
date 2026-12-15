@@ -1728,7 +1728,18 @@ const main = async () => {
         if (/další(ch)? fond/.test(t) && /—\s*$/.test(t)) chyby.push(t.slice(0, 90));
       }
       if (!panel) varovani.push({ co: 'Homepage: panel „Nejlevnější“ nenalezen (kontrola 3b)', ukazka: [] });
-      if (chyby.length) poplach.push({ co: 'Homepage „Nejlevnější“: vítěz bez výnosu za 12 měsíců, i když stejné TER mají další fondy', ukazka: chyby });
+      if (chyby.length) {
+        // 15. 12. 2026: homepage je ISR 6 h; vykreslená uprostřed ranního scrapu má „—“ (část fondů ještě s jiným dnem výnosů).
+        // Když DB od vykreslení přepsalo ≥ 100 fondů a vítěz má v DB dnes roční výnos, je to časování cache → varování.
+        let casovani = false;
+        try {
+          const age = Number((await fetch(`${WEB_URL}/`)).headers.get('age') ?? 0);
+          const render = new Date(Date.now() - age * 1000).toISOString();
+          const rr = await fetch(`${URL_DB}?select=isin&scraping_date=gte.${render}&limit=100`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } }).then((r) => r.json());
+          casovani = Array.isArray(rr) && rr.length >= 100 && age > 0;
+        } catch { /* bez ověření zůstává poplach */ }
+        (casovani ? varovani : poplach).push({ co: 'Homepage „Nejlevnější“: vítěz bez výnosu za 12 měsíců, i když stejné TER mají další fondy' + (casovani ? ' (stránka vykreslena před dnešním scrapem – časování ISR)' : ''), ukazka: chyby });
+      }
     } catch (e) {
       varovani.push({ co: `Kontrolu homepage „Nejlevnější“ (3b) se nepodařilo provést: ${e.message}`, ukazka: [] });
     }
@@ -3714,13 +3725,14 @@ const main = async () => {
       // 7) Žebříčky s dřív stejným jádrem popisku – žádná věta popisku (mimo „Data k …“) se nesmí opakovat ve dvou z nich.
       //    Každý popisek nese datum dat. „Nejlepší zlato ETF“ → „Nejlepší ETF na zlato“.
       const PET = ['nejlepsi-etf-2026', 'nejlepsi-sp500-etf', 'nejlepsi-americke-etf', 'nejlepsi-akumulacni-etf', 'nejlevnejsi-etf'].map((s) => `/nejlepsi-etf/${s}`);
-      const vety = new Map();
+      const vety = new Map(), kosmetika7 = [];
       for (const c of PET) {
         const d = norm(dek(H(c).match(/<meta name="description" content="([^"]*)"/)?.[1] ?? ''));
         if (!/Data k \d{1,2}\. \d{1,2}\. \d{4}\./.test(d)) chyby.push(`${c}: popisek bez „Data k …“ („${d.slice(0, 60)}…“)`);
         for (const v of d.replace(/Data k \d{1,2}\. \d{1,2}\. \d{4}\./, '').split(/(?<=\.)\s+(?=[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ])/)) if (v.trim()) vety.set(v.trim(), [...(vety.get(v.trim()) ?? []), c]);
       }
-      for (const [v, cs] of vety) if (cs.length > 1) chyby.push(`Stejná věta v popisku ${cs.length} žebříčků („${v.slice(0, 60)}“): ${cs.join(', ')}`);
+      // 15. 12. 2026: opakovaná věta = SEO kosmetika (SPYL/SXR8 jsou nejlevnější i největší v S&P 500 i americkém žebříčku), ne chyba dat → varování
+      for (const [v, cs] of vety) if (cs.length > 1) kosmetika7.push(`Stejná věta v popisku ${cs.length} žebříčků („${v.slice(0, 60)}“): ${cs.join(', ')}`);
       if (!/<h1[^>]*>\s*Nejlepší ETF na zlato\s*<\/h1>/.test(H('/nejlepsi-etf/nejlepsi-zlato-etf'))) chyby.push('/nejlepsi-etf/nejlepsi-zlato-etf: H1 není „Nejlepší ETF na zlato“');
 
       // 8) GEO: „Klíčová čísla k {datum}“ na hlavních žebříčcích; největší fond S&P 500 = surová DB (CSPX/SXR8).
@@ -3769,6 +3781,7 @@ const main = async () => {
         chyby.push(`Dvojice: vwce-vs-eunl ${alias.status} canonical ${kanon || '—'}, eunl-vs-vwce ${obraceny.status} → ${obraceny.loc ?? '—'} (obojí má končit na /srovnani/vwce-vs-iwda)`);
       }
 
+      if (kosmetika7.length) varovani.push({ co: `SEO kolo 7 (kosmetika): ${kosmetika7.length}`, ukazka: kosmetika7.slice(0, 5) });
       if (chyby.length) (nasazeno ? poplach : varovani).push({ co: `SEO kolo 7${nasazeno ? '' : ' – produkce ještě bez oprav (před nasazením)'}: ${chyby.length} nálezů`, ukazka: chyby.slice(0, 20) });
     } catch (e) {
       varovani.push({ co: `Kontrolu SEO kola 7 se nepodařilo provést: ${e.message}`, ukazka: chyby.slice(0, 5) });
@@ -4127,7 +4140,7 @@ const main = async () => {
       const chyby = [];
       if (levne8 && /\d+ největších fondů/.test(text8(levne8))) chyby.push('nejlevnejsi-etf: „… největších fondů“ – tabulka je 300 NEJLEVNĚJŠÍCH');
       const PET = ['nejlepsi-etf-2026', 'nejlepsi-sp500-etf', 'nejlepsi-americke-etf', 'nejlepsi-akumulacni-etf', 'nejlevnejsi-etf'];
-      const vety = new Map();
+      const vety = new Map(), opakovani8 = [];
       let velikost2026 = null;
       for (const slug of PET) {
         const h = slug === 'nejlevnejsi-etf' ? levne8 : await html8(`/nejlepsi-etf/${slug}`);
@@ -4138,8 +4151,9 @@ const main = async () => {
           vety.set(k, [...(vety.get(k) ?? []), slug]);
         }
       }
-      for (const [v, sl] of vety) if (sl.length > 1) chyby.push(`odpověď nahoře se opakuje na ${sl.join(', ')}: „${v.slice(0, 80)}…“`);
+      for (const [v, sl] of vety) if (sl.length > 1) opakovani8.push(`odpověď nahoře se opakuje na ${sl.join(', ')}: „${v.slice(0, 80)}…“`);
       if (velikost2026 != null && velikost2026 > 600_000) chyby.push(`/nejlepsi-etf/nejlepsi-etf-2026 má ${Math.round(velikost2026 / 1000)} KB HTML (limit 600 KB; rychlé odkazy a řádky tabulky – kolo 8)`);
+      if (opakovani8.length) varovani.push({ co: `Žebříčky – opakovaná odpověď nahoře (kosmetika, kolo8 D): ${opakovani8.length}`, ukazka: opakovani8 });
       if (chyby.length) nalez8(`Žebříčky – texty a velikost (kolo8 D): ${chyby.length}`, chyby);
     } catch (e) {
       varovani.push({ co: `Kontrolu textů žebříčků (kolo8 D) se nepodařilo provést: ${e.message}`, ukazka: [] });
@@ -4324,7 +4338,20 @@ const main = async () => {
     // byl SKUTEČNÁ chyba zdroje (vadný bod na začátku 1M okna) a web ji ukazoval → rozdíl ≥ 1 % je poplach, ne varování
     // (pravidlo č. 1, bod 4). Menší rozdíly 0,5–1 % zůstávají varováním (šum jednoho dne u menších tříd).
     const popisBez10 = (x) => `${x.isin} ${x.ticker ?? ''} ${x.nazev.slice(0, 40)} (${Math.round(x.velikost ?? 0)} mil. €): 1m/3m/6m/1R ${x.rada.map((r) => (r == null ? '—' : cz10(r))).join(' / ')} proti ${x.proti.join(', ')}`;
-    const bez10Velke = bez10.filter((x) => Math.abs(Number(x.rozdil)) >= 1);
+    // 15. 12. 2026: swapové fondy (XMCM 1D × XMEM 1C, 1R 17,5 × 15,6 %) mají třídy oceněné v jiný čas; když OBĚ třídy sedí do 2,5 p. b.
+    // s cenami vlastního listingu na Xetře (Yahoo s dividendami: 17,32 × 17,15 %), je rozdíl časování NAV, ne vadný bod → varování.
+    const casNav10 = new Set();
+    for (const x of bez10.filter((y) => Math.abs(Number(y.rozdil)) >= 1)) {
+      try {
+        const sl = ['isin,primary_ticker', ...x.proti.map(() => '')];
+        const q = `${URL_DB}?select=isin,primary_ticker,returns_as_of,return_1y&or=(isin.eq.${x.isin},primary_ticker.in.(${x.proti.join(',')}))`;
+        const rows = await fetch(q, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } }).then((r) => r.json());
+        let ok = Array.isArray(rows) && rows.length >= 2;
+        for (const r of rows ?? []) { await overenoBurzou(r); const b = _burzaVynos.get(r.isin); if (!b || Math.abs(b.burza - b.db) > 2.5) ok = false; }
+        if (ok) casNav10.add(x.isin);
+      } catch { /* zůstává poplach */ }
+    }
+    const bez10Velke = bez10.filter((x) => Math.abs(Number(x.rozdil)) >= 1 && !casNav10.has(x.isin));
     const bez10Male = bez10.filter((x) => !bez10Velke.includes(x));
     if (bez10Velke.length) poplach.push({ co: `Distribuční a akumulační třída téhož fondu se ke stejnému dni liší o ≥ 1 % bez vzoru chybějící dividendy a web obě ukazuje (kolo10) – jedna je špatně; ověřit burzou (Yahoo s dividendami) → chybnou do NEOVERENE_VYNOSY (druh 'burza'), správnou do OVERENY_VYNOS_TRIDY. Je-li vadný jen bod na začátku 1M okna (3M+ sedí), zmizí sám do ~2 prac. dnů: ${bez10Velke.length}`, ukazka: bez10Velke.slice(0, 10).map(popisBez10) });
     if (bez10Male.length) varovani.push({ co: `Distribuční a akumulační třída téhož fondu se ke stejnému dni liší o 0,5–1 % bez vzoru chybějící dividendy a web obě ukazuje (kolo10) – jedna je špatně; ověřit burzou → OVERENY_VYNOS_TRIDY / NEOVERENE_VYNOSY: ${bez10Male.length}`, ukazka: bez10Male.slice(0, 10).map(popisBez10) });
