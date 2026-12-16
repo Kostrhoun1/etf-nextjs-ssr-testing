@@ -599,3 +599,15 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
   jen `scripts/` + `*.md` → Vercel build přeskočí). Usage Vercelu dnes nepřečteno (viz řádek v tabulce, pokud doplněn).
   14. 12.: Usage Vercelu nepřečteno (Chrome se při přechodu na podstránku odpojil; hlavní stránka ukázala, že plán je dál Pro,
   cyklus 7. 12.–7. 1., 3,07 / 20 $). Naposledy 9. 12.: čtení 97 %, pod 90 % ~17. 12. → Pro zatím nerušit.
+- 16. 12. 2026 ~11:20–15:30 UTC (denní kontrola, středa): web 200. Ranní kontrola dat 2 poplachy: kolo13 TAEH + LYQY (čekaly
+  od 15. 12. – **skutečná chyba na webu, nasazeno hned**) a SPQH („Quarterly Tail Hedge“ v žebříčku S&P 500). Prověřením dávky
+  výplat z 10. 12. celkem **12 distribučních tříd** se zdrojem bez výplaty → NEOVERENE_VYNOSY (TAEH, TAGD, LYQY, FVUI, SCOR,
+  SMLD, EUAI, ENCD, EBGD, D6RJ, FLXD, 6PSE). Opční strategie pryč z žebříčků S&P 500 a stříbra (YSLV). Nová kontrola **kolo14**
+  (burza Yahoo × zdroj, výplaty ≥ 1 % ceny, všechny distribuční třídy; ~8 min). Budoucí ceník XTB = varování, poplach až od dne
+  účinnosti (**30. 12.: projít nový ceník a aktualizovat brokerData.ts**). Nasazení: 1. pokus (df51ba9) spadl – databáze ve
+  13:40 UTC po stažení dat vrátila 6× chybu 500; 2. pokus (103fe22, víc opakovaných pokusů u dne dat a dvojic) READY, build
+  14:05 UTC, ověřeno na produkci. Sobotní přestavba 19. 12. se tím přeskočí (produkce < 6 dní). Lokální build si chybu dotazu
+  u dvojice uložil jako 404 (8 populárních dvojic) – proto opakování v getComparisonETFData; po nasazení všech 8 = 200.
+  **Sledovat:** VDIV (10,7 mld. €, ex 2. 12. 0,65 %), TRET, FLXX, XY7D, SY7D – výplaty pod 1 % zdroj zatím nemá (kolo7 C je
+  drží jako varování, po 3 týdnech ~23. 12. poplach). BSTC velikost 1,59 × emitent 2,97 mil. € (job doplnkove_fondy není v main).
+
