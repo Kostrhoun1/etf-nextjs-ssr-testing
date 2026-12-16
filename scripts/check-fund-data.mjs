@@ -25,6 +25,7 @@
  * Kontroly dat v DB běží vždy. Plný běh proti lokálnímu buildu dělá CEO před každým nasazením.
  */
 
+import { chybejiciVyplaty } from './kontrola-vyplaty-burza.mjs';
 import { appendFileSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { vytvorRezim } from './lib/cil.mjs';
 import { kontrolaCistyIndex, odchylkyStejnyIndex, posunKonceRady, radkyZPayloadu } from './kontrola-cisty-index.mjs';
@@ -4421,6 +4422,32 @@ const main = async () => {
   }
   // --- konec kolo13 ---
 
+  // --- kolo14 velká výplata chybí u zdroje --- (16. 12. 2026; kotva je burza, viz scripts/kontrola-vyplaty-burza.mjs)
+  try {
+    const f14 = [];
+    for (let od = 0; ; od += 1000) {
+      const r = await fetch(`${URL_DB}?select=isin,name,primary_ticker,returns_as_of&distribution_policy=ilike.*distrib*&primary_ticker=not.is.null&scraping_date=gte.${new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10)}&order=isin`,
+        { headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, Range: `${od}-${od + 999}` } }).then((x) => x.json());
+      if (!Array.isArray(r)) throw new Error('čtení fondů selhalo');
+      f14.push(...r);
+      if (r.length < 1000) break;
+    }
+    const api14 = await fetch(`${WEB_URL}/api/etf/screener`).then((x) => x.json()).then(rozbalSrovnavac);
+    if (!Array.isArray(api14) || api14.length < 1000) throw new Error('/api/etf/screener se nenačetl');
+    const web14 = new Map(api14.map((x) => [x.isin, x]));
+    const ukazovane14 = f14.filter((x) => {
+      const w = web14.get(x.isin);
+      return !!w && x.primary_ticker && ((!w._vynX && ['return_ytd', 'return_1y', 'return_3y', 'return_5y'].some((k) => w[k] != null)) || !!w.current_dividend_yield_numeric);
+    });
+    const v14 = await chybejiciVyplaty(ukazovane14);
+    if (v14.nalez.length) poplach.push({ co: `Burza vyplatila ≥ 1 % ceny, zdroj výplatu nemá a web výnos nebo dividendový výnos ukazuje (kolo14) – přidat do NEOVERENE_VYNOSY (druh 'dividenda'): ${v14.nalez.length}`, ukazka: v14.nalez.slice(0, 15).map((x) => `${x.isin} ${x.primary_ticker} ${String(x.name).slice(0, 44)}: ex ${x.den} ≈ ${(100 * x.podil).toFixed(2)} % (${x.burza})`) });
+    if (v14.selhalo >= 40) varovani.push({ co: `kolo14: burzu nebo zdroj se nepodařilo načíst u ${v14.selhalo} fondů`, ukazka: [] });
+    console.log(`   (kolo14: prověřeno ${ukazovane14.length} distribučních tříd, s velkou výplatou na burze ${v14.kandidatu ?? 0}, nepřipsaná ${v14.nalez.length})`);
+  } catch (e) {
+    varovani.push({ co: `Kontrolu velkých výplat proti burze (kolo14) se nepodařilo provést: ${e.message}`, ukazka: [] });
+  }
+  // --- konec kolo14 ---
+
   // --- audit texty --- (audit nástrojů 22. 10. 2026; pravidlo č. 1, bod 4 – každá oprava má kontrolu)
   //  Statické texty a výpočty na stránkách (src/app/**/page.tsx): V4 /pruvodce (vzorec v kódu; čísla hlídá kolo6 bod 7),
   //  V5 /investovani-pro-deti „ani ne třetina“ (35,2 %), N5 OG obrázek natvrdo, N4 kumulativní „5 let“, V6 odpočet úroků
@@ -4568,7 +4595,7 @@ const main = async () => {
         const xtb = await fetch('https://www.xtb.com/cz/obchodni-podminky', { headers: { 'User-Agent': 'Mozilla/5.0 (etfpruvodce.cz kontrola ceniku)' } }).then((r) => (r.ok ? r.text() : ''));
         const data = [...xtb.matchAll(/tabulkapoplatkuaprovizi(\d{2})(\d{2})(\d{4})\.pdf/g)].map((m) => `${m[3]}-${m[2]}-${m[1]}`).sort();
         if (!data.length) varN.push('XTB: na xtb.com/cz/obchodni-podminky jsem nenašel žádnou „tabulkapoplatkuaprovizi…pdf“ – stránka se změnila, ověřit ručně');
-        else if (overeno && data[data.length - 1] > overeno) poplach.push({ co: `XTB vydala novou tabulku poplatků (${data[data.length - 1]}), ceníky brokerů ověřeny ${overeno} – projít změny (vklady, směna, provize) a aktualizovat src/data/brokerData.ts + CENIKY_OVERENY`, ukazka: [`https://www.xtb.com/cz/soubory/tabulkapoplatkuaprovizi${data[data.length - 1].split('-').reverse().join('')}.pdf`] });
+        else if (overeno && data[data.length - 1] > overeno) (data[data.length - 1] > new Date().toISOString().slice(0, 10) ? varovani : poplach).push({ co: `XTB vydala novou tabulku poplatků (${data[data.length - 1]}), ceníky brokerů ověřeny ${overeno} – projít změny (vklady, směna, provize) a aktualizovat src/data/brokerData.ts + CENIKY_OVERENY`, ukazka: [`https://www.xtb.com/cz/soubory/tabulkapoplatkuaprovizi${data[data.length - 1].split('-').reverse().join('')}.pdf`] });
       } catch (e) { varN.push(`XTB seznam tabulek poplatků se nepodařilo stáhnout: ${e.message}`); }
 
       // B) a C) živý web

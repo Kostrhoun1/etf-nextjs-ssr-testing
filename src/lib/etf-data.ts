@@ -1013,7 +1013,7 @@ export async function getComparisonETFData(
       .join(',');
 
     const odlehleP = odlehleIsiny().catch(() => new Set<string>());
-    const { data, error } = await supabaseAdmin
+    const dotaz = () => supabaseAdmin
       .from('etf_funds')
       .select(`
         isin, name, fund_provider, primary_ticker,
@@ -1030,6 +1030,13 @@ export async function getComparisonETFData(
         ${COMPARISON_LISTING_FIELDS.join(', ')}
       `)
       .or(orConditions);
+    // Přechodná chyba dotazu (16. 12. 2026: lokální build) by jinak uložila populární dvojici jako 404 na týden.
+    let odpoved = await dotaz();
+    for (let pokus = 1; odpoved.error && pokus < 4; pokus++) {
+      await new Promise((ok) => setTimeout(ok, 1000 * pokus));
+      odpoved = await dotaz();
+    }
+    const { data, error } = odpoved;
 
     if (error || !data || data.length < 1) {
       return null;
@@ -1577,7 +1584,7 @@ const INDEX_VARIANTY = [
  *  (Top 20, Capped), páka a short. Revize 2. 12. 2026: „First Trust Vest Nasdaq-100 Moderate Buffer“ v žebříčku
  *  Nasdaq-100 (+7,9 % za rok vedle +14,4 %), „STOXX Europe 600 Top 20“ ve STOXX 600. */
 const JINA_STRATEGIE = [
-  'Buffer', 'Covered Call', 'Put Write', 'Overwrite', 'Collar', 'Top 10', 'Top 20', 'Top 50', 'Capped', 'Low Vol',
+  'Buffer', 'Tail Hedge', '+ Yield', 'Covered Call', 'Put Write', 'Overwrite', 'Collar', 'Top 10', 'Top 20', 'Top 50', 'Capped', 'Low Vol',
   'Leverage', 'LevDAX', 'Short', 'Inverse', ' 2x', ' 3x', ' x2', ' x3', 'VIX',
 ];
 /** Všechno, co do žebříčku na jeden index nepatří (filters.cistyIndex). STOXX supersektory („Oil & Gas“, „Basic
@@ -2104,6 +2111,8 @@ export const categoryConfigs: Record<string, CategoryConfig> = {
     filters: {
       category: 'Komodity',
       nameContains: ['Silver', 'Stříbro'],
+      // 16. 12. 2026: opční „Silver+ Yield“ není stříbro (−22 % vedle −27 % u fyzického) – stejně jako u zlata.
+      nameExcludes: ['Yield'],
       minFundSize: 10,
     },
     sortBy: 'fund_size_numeric',
