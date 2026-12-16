@@ -1525,10 +1525,19 @@ $ Treasury Bond 7-10yr EUR Hedged Dist × iShares USD Treasury Bond 7-10yr EUR H
   Clip) je jen tam – **každé video má jediný VideoObject** (rozhodnutí 10. 12. 2026). Sekce na /jaky-sp500-etf,
   /sp500-nebo-cely-svet, /pruvodce (díl 3) a /pravidlo-4-procent (díl 4) mají jen fasádu a odkaz na stránku videa;
   VideoObject z 12. 12. na prvních dvou byl odstraněn. Hlídá `scripts/videa.test.mjs`.
-- **Díl s datem zveřejnění po buildu se na webu nikde neukáže** (stránka 404, rozcestník, sitemapa, sekce). Rozhoduje
-  ČAS BUILDU (`BUILD_TIME`), ne „teď“ – stránky videí jsou jen předgenerované (bez ISR), kdežto /pruvodce se přes ISR
-  přegeneruje i později; s „teď“ by ukázal odkaz na stránku, která v nasazení není. Nový díl se objeví s první
-  (týdenní) přestavbou po zveřejnění. `VIDEA_K_DATU` jen pro lokální ověření.
+- **Díl s datem zveřejnění v budoucnu se na webu nikde neukáže** (stránka 404, rozcestník, sitemapa, sekce) **a objeví se
+  sám po datu BEZ nasazení** (rozhodnutí 16. 12. 2026, díl 5 vychází v pondělí 21. 12. 7:00, nasazuje se v sobotu 19. 12.).
+  Rozhoduje „teď“ (`okamzikZverejneni()` v `src/lib/videa.ts`; `VIDEA_K_DATU` jen pro lokální ověření), ne čas buildu.
+  Mechanismus: stránka dílu se předgeneruje pro VŠECHNY díly (před datem je 404, `dynamicParams = false`) a spolu s `/videa`,
+  sitemapou, `/menove-riziko-etf` a `/kurzovy-dopad` má `revalidate = 21600` (6 h) → po datu ji ISR přegeneruje sama,
+  nejpozději do ~6 h (po prvním načtení po vypršení; první návštěvník může dostat ještě starou verzi). **Neměnit na
+  `dynamicParams = true` ani `connection()`**: 404 vyrenderovaná na požádání se uloží do ISR a po datu by zůstala; dynamické API
+  v takové stránce končí chybou 500 (ověřeno lokálním buildem 16. 12.). Existující mechanismus `/api/revalidate` nejde
+  (REVALIDATE_SECRET není nastavený, endpoint je vypnutý) a deploy hook maže cache CDN.
+  **Cena v ISR:** nejvíc ~33 přegenerování denně navíc (jen když je stránky někdo načte, ~20 zápisů každé) = ~2 000 zápisů
+  za 3 dny okna kolem 21. 12.; trvale by to bylo ~20 000 / 30 dní. **Proto po zveřejnění dílu 5 vrátit** `revalidate` na
+  86400 (`/videa`, sitemapa, dvě tematické stránky) a odstranit ho u `videa/[slug]` (statické, 0 zápisů) – v balíku
+  po 22. 12.; další díl s budoucím datem pak buď znovu přechodně zapnout, nebo nechat až na sobotní přestavbu.
 - **Klip (kapitola) v JSON-LD odkazuje na NAŠI stránku s `?t=<sekundy>`**, ne na YouTube. Stránka podle `?t=` nastaví
   začátek přehrávání, YouTube ale ani tak nenačte bez kliknutí (bez cookie lišty).
 - **Na stránkách videí jsou náhledy z YouTube** (`public/videa/<slug>-yt.webp`, zadání 10. 12. 2026 – stejný obrázek
