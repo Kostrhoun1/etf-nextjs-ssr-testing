@@ -4198,15 +4198,34 @@ const main = async () => {
   }
   // --- konec kolo9 cisty index ---
 
+  // Nezávislá kotva dividendového výnosu: výplaty za 365 dní ÷ poslední cena na Xetře (Yahoo). Shoda do 10 % (min. 0,2 p. b.).
+  async function dividendaSediNaBurze(ticker, vynos) {
+    try {
+      const j = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${ticker}.DE?range=2y&interval=1d&events=div`, { headers: { 'User-Agent': 'Mozilla/5.0' } }).then((x) => x.json());
+      const res = j.chart.result[0];
+      const cena = res.indicators.quote[0].close.filter(Boolean).at(-1);
+      const od = Date.now() / 1000 - 365 * 86400;
+      const soucet = Object.values(res.events?.dividends ?? {}).filter((d) => d.date > od).reduce((a, d) => a + d.amount, 0);
+      return Math.abs((100 * soucet) / cena - vynos) <= Math.max(0.2, 0.1 * vynos);
+    } catch {
+      return false;
+    }
+  }
+
   // --- kolo9 dividenda --- (mobilní revize žebříčků 3. 12. 2026; pravidlo č. 1, bod 4)
   //  Dividendový žebříček ukazuje dividendový výnos za 12 měsíců (current_dividend_yield_numeric). Před zveřejněním
   //  ověřeno proti výplatám na burze (Yahoo) u 12 ze 14 fondů – shoda do 0,05 p. b. Hlídá: číslo na stránce = databáze,
   //  hodnota v rozumném rozsahu (0–15 %) a že výnos sedí s výplatami (dividends_12m ÷ výnos = cena podílu, kladná).
   try {
-    const h9d = await fetch(`${WEB_URL}/nejlepsi-etf/nejlepsi-dividendove-etf`).then((r) => (r.ok ? r.text() : ''));
+    let vykreslenoDiv = null; // kdy se stránka vykreslila (hlavička age)
+    const h9d = await fetch(`${WEB_URL}/nejlepsi-etf/nejlepsi-dividendove-etf`).then((r) => {
+      const age = r.headers.get('age');
+      if (age != null) vykreslenoDiv = Date.now() - Number(age) * 1000;
+      return r.ok ? r.text() : '';
+    });
     const rd = radkyZPayloadu(h9d).filter((r) => r.div !== undefined);
     if (rd.length) {
-      const db = await fetch(`${URL_DB}?select=isin,current_dividend_yield_numeric,dividends_12m_numeric,scraping_date&isin=in.(${rd.map((r) => r.isin).join(',')})`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } }).then((x) => x.json());
+      const db = await fetch(`${URL_DB}?select=isin,current_dividend_yield_numeric,dividends_12m_numeric,scraping_date,updated_at&isin=in.(${rd.map((r) => r.isin).join(',')})`, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } }).then((x) => x.json());
       const podle = new Map((Array.isArray(db) ? db : []).map((f) => [f.isin, f]));
       const chyby = [], cache9d = [];
       for (const r of rd) {
@@ -4223,7 +4242,13 @@ const main = async () => {
           // = 0,54). Třída: DB čerstvá (< 36 h) a stránka VYŠŠÍ než DB do 30 % = varování (cache), ne poplach. Zdola ne.
           const dbCerstva = f?.scraping_date && Date.now() - new Date(String(f.scraping_date) + 'Z').getTime() < 36 * 3600e3;
           const okno = dbCerstva && r.div > v && r.div - v <= 0.3 * Math.abs(v);
-          (Math.abs(r.div - v) <= Math.max(0.1, 0.05 * Math.abs(v)) || okno ? cache9d : chyby).push(msg);
+          // 17. 12. 2026 (EXXW stránka 2,89 × DB 4,79 %): kolem výročí výplaty stará platba z 12M okna vypadne dřív, než zdroj
+          // připíše novou → stránka z cache ukazuje nižší výnos než dnešní DB. Třída: stránka vykreslená PŘED posledním zápisem
+          // do DB A dnešní hodnotu v DB potvrzují výplaty na burze (Yahoo, Xetra) → varování. Jinak poplach.
+          const staraStranka = dbCerstva && vykreslenoDiv != null && f.updated_at && vykreslenoDiv < new Date(f.updated_at).getTime();
+          const vCache = Math.abs(r.div - v) <= Math.max(0.1, 0.05 * Math.abs(v)) || okno
+            || (staraStranka && await dividendaSediNaBurze(r.ticker, v));
+          (vCache ? cache9d : chyby).push(msg);
         }
         if (r.div != null && v === null) chyby.push(`${r.isin} ${r.ticker ?? ''}: stránka ukazuje ${r.div} %, databáze výnos nemá`);
       }

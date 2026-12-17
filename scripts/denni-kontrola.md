@@ -173,19 +173,6 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
   ještě s výplatou z 11. 12. 2025 (vypadla z 12M okna; Yahoo potvrzuje DB) → kontrola to hlásí jen jako varování.
   Po pondělním scrapu ověřit, že job `doplneni_czk` proběhl a poplach „bez přepočtu do Kč“ nepřišel.
 
-- **⚠ 9. 12. 2026 ~18:45 UTC: main obsahuje 3 NENASAZENÉ commity webu souběžné relace** (8ff89dd homepage mobil, fa944af pojmy s ⓘ,
-  3558da3 ETF vs akcie mobil) – do main se dostaly omylem s pushem denní kontroly (f312590); ostrý build zrušen po 10 s, produkce
-  zůstává na c7388f8 (build 9. 12. 17:45 UTC). `vercel-ignore.sh` porovnává s posledním NASAZENÝM commitem → **každý další push
-  do main, i jen `*.md`/`scripts/`, je nasadí.** Dnešní 2 nasazení (9. 12.) + 4. 12. = 3 za 7 dní. Proto: denní kontrola do main
-  nepushuje (commity jen na větev lokálně), dokud nerozhodne majitel nebo nenastane plánované nasazení; sobotní přestavba 12. 12.
-  se sama přeskočí (produkce < 6 dní). Pravidlo pro push: před `git push origin vylepseni-stranek:main` vždy
-  `git log --oneline origin/main..HEAD` a `git diff --stat <nasazený SHA> HEAD -- src` – při cizích commitech webu NEpushovat.
-  Tento bod smazat, až budou commity venku.
-- **Majitel 10. 12. 2026: „nasaď to všechno společně v plánovaném sobotním balíku“.** Celá větev `vylepseni-stranek` (výše
-  uvedené 3 commity + mobilní opravy, nezalomitelné mezery, kalkulačka mzdy 2027, Daně z ETF / DIP a sloučený PR 78 – 96b6d75)
-  jde ven JEDNÍM nasazením v sobotu 12. 12. ráno úlohou `nasazeni-2026-12-12` (push HEAD:main z kopie). **Do té doby do main
-  nepushovat vůbec** (ani scripts/*.md – nasadilo by to balík dřív). Commity denní kontroly jen lokálně na větev, vyjdou se sobotou.
-
 - **19. 11. 2026: Supabase free tier – překročen egress (5 GB / měsíc; e-mail Supabase, odklad do 19. 12. 2026, pak omezení
   databáze = web bez dat).** Příčina z edge logů (Supabase MCP `query_logs`, source `edge_logs`): dotaz tříd fondů
   (`select=isin,name,fund_provider,primary_ticker,returns_as_of,index_name,is_leveraged,return_1y,return_3y,return_5y`)
@@ -611,4 +598,13 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
   u dvojice uložil jako 404 (8 populárních dvojic) – proto opakování v getComparisonETFData; po nasazení všech 8 = 200.
   **Sledovat:** VDIV (10,7 mld. €, ex 2. 12. 0,65 %), TRET, FLXX, XY7D, SY7D – výplaty pod 1 % zdroj zatím nemá (kolo7 C je
   drží jako varování, po 3 týdnech ~23. 12. poplach). BSTC velikost 1,59 × emitent 2,97 mil. € (job doplnkove_fondy není v main).
-
+- 17. 12. 2026 ~11–12 UTC (denní kontrola, čtvrtek; usage Vercelu ráno – řádek 17. 12. v tabulce): web 200, build 16. 12. 14:05.
+  Scraper 17. 12. všechny joby zelené (5 252 fondů, 0 bez Kč přepočtu), job `doplnkove_fondy` (BlueSphere) už je v main a běží ✓
+  (1M ověřeno burzou: SPY −5,9 %, BSUC −6,1 %). Kontrola dat na dnešních datech: 2 poplachy. (1) Dividendový žebříček EXXW 2,89 ×
+  DB 4,79 % – DB správně (Yahoo 1,48 € / 31,0 €), stránka z cache ~21 h z doby, kdy stará výplata z 12M okna vypadla a novou zdroj
+  ještě neměl → kontrola: starší vykreslení + DB potvrzená burzou = varování. (2) **HEMA (IE000KCS7J59) 6M −13,0 % je asi o 1,2 p. b.
+  níž** – vadný bod zdroje 15. 6. 2026 (HEMA +3,8 % × H410/IS3N/XMME +2,3–2,5 %; na LSE obě třídy HSBC shodně). Zítřejším stažením
+  začne 6M okno 16. 6. a bod vypadne → nenasazováno; **18. 12. ověřit**, že poplach kolo10 H410 zmizel.
+  **Do příštího balíku webu:** z NEOVERENE_VYNOSY smazat 15 položek „dividenda“, které zdroj doplnil (web u nich zbytečně ukazuje
+  „—“; ověřit burzou); XTB nový ceník od 30. 12.; CPI 2026-11 (`generuj-cpi-a-sazby.py`). VDIV: zdroj dál nemá dividendu z 2. 12.
+  (~0,7 %), kolem 23. 12. se z varování stane poplach.
