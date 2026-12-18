@@ -608,3 +608,10 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
   **Do příštího balíku webu:** z NEOVERENE_VYNOSY smazat 15 položek „dividenda“, které zdroj doplnil (web u nich zbytečně ukazuje
   „—“; ověřit burzou); XTB nový ceník od 30. 12.; CPI 2026-11 (`generuj-cpi-a-sazby.py`). VDIV: zdroj dál nemá dividendu z 2. 12.
   (~0,7 %), kolem 23. 12. se z varování stane poplach.
+- 18. 12. 2026 (Vercel usage, Chrome připojen, plán stále **Pro**, cyklus od 7. 12.; 30 dní = 18. 11.–18. 12.): **POPLACH**.
+  ISR Reads 970 469 (97 % ✗, limit Hobby 1 mil.; denně 15.–17. 12. ~50K/56K/53K → při Hobby by přetekl za 1–2 dny), přenos
+  Fast Origin 8,88 GB (89 %; projekce za 7 dní ~9,4 GB = 94 % ✗; denně 15.–17. 12. ~435/485/470 MB), CPU 1 h 55 min (48 % ✓),
+  zápisy 70 670 (35 % ✓). Roboti 24 h: meta-webindexer 48 (68 % z cache), meta-externalagent 86 (84 %), amazonbot nebyl v top 10
+  (nepřečteno). Produkční nasazení za 7 dní: 3× Ready (11., 12., 16. 12.) + 1× Error (16. 12., df51ba9). **Zrušit Pro: NE.**
+  Odhad pod 90 % u všech metrik: ne dříve než ~25.–27. 12. při denním čtení ≤ 25K a přenosu ≤ 200 MB. Návrh (majitel): nenasazovat;
+  zvážit kroky z výčtu výše (dynamicParams na /srovnani/[pair], cache /srovnani/porovnani), bez blokování vyhledávačů a bez ořezu obsahu.
