@@ -12,6 +12,8 @@ import { readFileSync, existsSync } from 'node:fs';
 
 const DNI = Number(process.argv[2] || 7);
 const CESTA = process.argv[3] || '/';
+// Výchozí: jen ČR (sloupec country, od nasazení zápisu země). ZEME=vse vypne filtr, ZEME=SK jiná země.
+const ZEME = (process.env.ZEME || 'CZ').toUpperCase();
 let KEY = process.env.SUPABASE_KEY;
 if (!KEY && existsSync('.secrets/supabase.env')) KEY = readFileSync('.secrets/supabase.env', 'utf8').match(/^SUPABASE_KEY=(.+)$/m)?.[1]?.trim();
 if (!KEY) { console.error('❌ Chybí SUPABASE_KEY'); process.exit(1); }
@@ -20,7 +22,8 @@ const URL_DB = 'https://nbhwnatadyubiuadfakx.supabase.co/rest/v1/web_events';
 const od = new Date(Date.now() - DNI * 864e5).toISOString();
 const vse = [];
 for (let o = 0; ; o += 1000) {
-  const r = await fetch(`${URL_DB}?select=created_at,pv,event,path,sekce,target,value,ref,device,meta&created_at=gte.${od}&order=id`, {
+  const filtr = ZEME === 'VSE' ? '' : `&country=eq.${ZEME}`;
+  const r = await fetch(`${URL_DB}?select=created_at,pv,event,path,sekce,target,value,ref,device,meta,country&created_at=gte.${od}${filtr}&order=id`, {
     headers: { apikey: KEY, Authorization: `Bearer ${KEY}`, Range: `${o}-${o + 999}` },
   }).then((x) => x.json());
   if (!Array.isArray(r)) { console.error('❌ Čtení selhalo:', JSON.stringify(r).slice(0, 200)); process.exit(1); }
@@ -34,7 +37,7 @@ const tab = (rows, n = 10) => rows.slice(0, n).map(([k, v]) => `  ${String(v).pa
 const median = (xs) => { if (!xs.length) return null; const s = [...xs].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
 
 const zobr = vse.filter((e) => e.event === 'zobrazeni');
-console.log(`# Chování návštěvníků – posledních ${DNI} dní (bez cookies; ${vse.length} událostí)\n`);
+console.log(`# Chování návštěvníků – posledních ${DNI} dní, země: ${ZEME === 'VSE' ? 'všechny' : ZEME} (bez cookies; ${vse.length} událostí)\n`);
 console.log(`Zobrazení stránek: ${zobr.length}\n\n## Nejčastější stránky\n${tab(pocitej(zobr, (e) => e.path))}`);
 console.log(`\n## Zdroje (doména, odkud přišli)\n${tab(pocitej(zobr, (e) => e.ref || '(přímo / neznámý)'))}`);
 console.log(`\n## Zařízení\n${tab(pocitej(zobr, (e) => e.device))}`);
