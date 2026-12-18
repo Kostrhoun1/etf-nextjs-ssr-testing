@@ -3596,7 +3596,7 @@ const main = async () => {
       if (nalezy.B.length) poplach.push({ co: `Produkt bez tržní kotvy se zašuměnou řadou zdroje (kolo7 B) – výnos k jednomu dni nesedí s burzou; ověřit a přidat do NEOVERENE_VYNOSY: ${nalezy.B.length}`, ukazka: nalezy.B.slice(0, 10) });
       if (nalezy.Cstare.length) poplach.push({ co: `Zdroj dat přes 3 týdny nemá vyplacenou dividendu distribuční třídy (kolo7 C) – výnos s dividendami je nižší; přidat do NEOVERENE_VYNOSY: ${nalezy.Cstare.length}`, ukazka: nalezy.Cstare.slice(0, 10) });
       // Do sobotní přestavby 5. 12. 2026 produkce pravidlo dvojčat nemá (třídy s dvojčetem by sem padaly) → do 6. 12. varování.
-      if (nalezy.Cvelke.length) (Date.now() < Date.parse('2026-12-28T00:00:00Z') ? varovani : poplach).push({ co: `Zdroj dat nemá vyplacenou dividendu ≥ 1 % ceny a web výnos fondu ukazuje – je nižší o celou výplatu (kolo7 C); ověřit u emitenta a přidat do NEOVERENE_VYNOSY (src/lib/vynosNeovereny.ts, druh 'dividenda'): ${nalezy.Cvelke.length}`, ukazka: nalezy.Cvelke.slice(0, 10) });
+      if (nalezy.Cvelke.length) (Date.now() < Date.parse('2026-12-06T00:00:00Z') ? varovani : poplach).push({ co: `Zdroj dat nemá vyplacenou dividendu ≥ 1 % ceny a web výnos fondu ukazuje – je nižší o celou výplatu (kolo7 C); ověřit u emitenta a přidat do NEOVERENE_VYNOSY (src/lib/vynosNeovereny.ts, druh 'dividenda'): ${nalezy.Cvelke.length}`, ukazka: nalezy.Cvelke.slice(0, 10) });
       if (nalezy.C.length) varovani.push({ co: `Zdroj dat zatím nemá nedávnou dividendu distribuční třídy pod 1 % ceny (kolo7 C; obvykle ji doplní do 3 týdnů) – výnos s dividendami je do té doby nižší: ${nalezy.C.length}`, ukazka: nalezy.C.slice(0, 12) });
       if (nalezy.Ckalendar.length) varovani.push({ co: `Podle kalendáře výplat má distribuční třída mít další výplatu, kterou zdroj dat nevede, a burzu nejde ověřit (kolo7 C; odhad – ověřit u emitenta): ${nalezy.Ckalendar.length}`, ukazka: nalezy.Ckalendar.slice(0, 8) });
       if (nalezy.Cskryte) console.log(`   (kolo7 C: ${nalezy.Cskryte} distribučních tříd s chybějící dividendou u zdroje web už sám skrývá)`);
@@ -4174,7 +4174,7 @@ const main = async () => {
   try {
     const nacti9 = async (cesta) => { try { const r = await fetch(`${WEB_URL}${cesta}`); return r.ok ? await r.text() : ''; } catch { return ''; } };
     const v9 = await kontrolaCistyIndex({ nacti: nacti9 });
-    const cekaNaNasazeni9 = Date.now() < Date.parse('2026-12-28T00:00:00Z');
+    const cekaNaNasazeni9 = Date.now() < Date.parse('2026-12-06T00:00:00Z');
     for (const p of v9.poplach) (cekaNaNasazeni9 ? varovani : poplach).push(cekaNaNasazeni9 ? { ...p, co: `${p.co} (oprava z 2. 12. čeká na sobotní přestavbu 5. 12.)` } : p);
     varovani.push(...v9.varovani);
   } catch (e) {
