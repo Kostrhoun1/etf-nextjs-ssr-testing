@@ -118,8 +118,8 @@ const AVAILABLE_INDEXES = BACKTEST_INDEX_CODES.map((code) => {
     isin: ucits ? i.proxyEtf!.isin : '',
     etfName: ucits ? i.proxyEtf!.name : '',
     ter: ucits ? i.proxyEtf!.ter : 0,
-    /* Z jakého fondu je HISTORIE a jaký poplatek v ní je (audit 22. 10. 2026, S12): fond k nákupu (např. EIMI 0,18 %)
-       není fond, z jehož cen je historie (EEM 0,72 %) – výsledek tedy obsahuje poplatek ZDROJOVÉHO fondu. */
+    /* Z jakého fondu je HISTORIE a jaký poplatek v ní je (audit 22. 10. 2026, S12): fond k nákupu (např. EIMI 0,18 %)
+       není fond, z jehož cen je historie (EEM 0,72 %) – výsledek tedy obsahuje poplatek ZDROJOVÉHO fondu. */
     zdrojTicker: i.ticker,
     zdrojTer: i.sourceTer ?? null,
   };
@@ -247,7 +247,7 @@ const CURRENCIES: { code: Currency; label: string }[] = [
 const SERIES_COLORS = ['#0d9488', '#6366f1', '#f59e0b'];
 
 // Záporná čísla znaménkem minus „−“ (U+2212), procento s nezlomitelnou mezerou (jednotné formáty kola 5).
-// Chybějící hodnota (null/NaN z API) = „—“, nikdy „0 Kč“ (revize 19. 10. 2026: složka s 0 % ukázala „0 Kč, ztráta −100 %“).
+// Chybějící hodnota (null/NaN z API) = „—“, nikdy „0 Kč“ (revize 19. 10. 2026: složka s 0 % ukázala „0 Kč, ztráta −100 %“).
 const fmtMoney = (v: number | null | undefined, currency: Currency) =>
   v == null || !Number.isFinite(v) ? '—'
     : new Intl.NumberFormat('cs-CZ', { style: 'currency', currency, maximumFractionDigits: 0 }).format(v).replace('-', '−');
@@ -363,7 +363,7 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
   const [vysledekPro, setVysledekPro] = useState<string | null>(initialResult ? konfig : null);
   // Popis toho, co výsledek počítal (složení, vklady) – ukazuje se nad velkým číslem.
   // Měna jako parametr: po přepnutí měny se výpočet spouští dřív, než se stav `currency` propíše
-  // (revize 19. 10. 2026: v USD podtitulek dál psal „100 000 Kč + 5 000 Kč měsíčně“).
+  // (revize 19. 10. 2026: v USD podtitulek dál psal „100 000 Kč + 5 000 Kč měsíčně“).
   const popisNastaveni = (mena: Currency = currency) => {
     const casti = selectedETFs.filter((e) => e.weight > 0).map((e) => `${e.fond ? (e.fond.ticker ?? e.name) : e.indexName} ${e.weight.toLocaleString('cs-CZ')} %`).join(' + ');
     const nazev = !activeStyle && activePreset && activePreset !== 'sp500-100' ? (PRESET_SHORT[activePreset] ?? null) : null;
@@ -500,7 +500,7 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
     const contributions = contributionFrequency !== 'none' && contributionAmount > 0
       ? { amount: contributionAmount, frequency: contributionFrequency as 'monthly' | 'quarterly' | 'yearly' }
       : undefined;
-    // Složky s vahou 0 % se neposílají (přidaná třída aktiv začíná na 0 %) – výsledek = portfolio bez nich.
+    // Složky s vahou 0 % se neposílají (přidaná třída aktiv začíná na 0 %) – výsledek = portfolio bez nich.
     const mainPortfolio = selectedETFs.filter((etf) => etf.weight > 0).map((etf) => ({
       isin: etf.isin, name: etf.name, weight: etf.weight / 100, ter: etf.ter, indexCode: etf.indexCode,
       // Konkrétní fond: data zdrojového fondu přepočtená na poplatek vybraného fondu.
@@ -760,7 +760,7 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
   /* Roční zhodnocení VAŠICH vkladů (XIRR) – jen když se pravidelně vkládalo. Srovnatelné s kalkulačkou se
      stálým výnosem; CAGR výše je časově vážený výnos portfolia (nezávisí na tom, kdy jste vkládali). */
   const irr = useMemo(() => {
-    // Pod rok se nic neanualizuje (V8) – XIRR ze 7 týdnů dával „39,7 % ročně“.
+    // Pod rok se nic neanualizuje (V8) – XIRR ze 7 týdnů dával „39,7 % ročně“.
     if (!result || !popisVysledku || !(popisVysledku.vklad > 0) || result.summary.cagr == null) return null;
     return zhodnoceniVkladu(result.evolution, popisVysledku.pocatecni, popisVysledku.vklad, popisVysledku.frekvence, result.summary.amountInvested);
   }, [result, popisVysledku]);
@@ -800,7 +800,7 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
     const r1 = topDrawdowns.map((d) => (d.depth * 100).toFixed(1));
     return new Set(r1).size < r1.length ? 2 : 1;
   }, [topDrawdowns]);
-  // I na setiny se mohou shodovat (−19,93 % v 2008 i 2021–23 s pravidelnými vklady) → věta pod tabulkou.
+  // I na setiny se mohou shodovat (−19,93 % v 2008 i 2021–23 s pravidelnými vklady) → věta pod tabulkou.
   const ddShoda = useMemo(() => {
     const r = topDrawdowns.map((d) => (d.depth * 100).toFixed(ddDesetin));
     return new Set(r).size < r.length;
@@ -931,7 +931,7 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
               <div className="mt-6 h-56 rounded-lg bg-slate-50 animate-pulse" />
             </div>
           ) : result && prvni && posledni && !(Number.isFinite(result.summary.netAssetValue) && Number.isFinite(result.summary.amountInvested)) ? (
-            /* Pravidlo č. 1: chybějící výsledek NIKDY jako „0 Kč, ztráta −100 %“. */
+            /* Pravidlo č. 1: chybějící výsledek NIKDY jako „0 Kč, ztráta −100 %“. */
             <div role="alert" className="rounded-xl border border-slate-200 bg-white p-5 md:p-6">
               <p className="text-sm text-slate-600">Výsledek pro toto nastavení se nepodařilo spočítat.</p>
               <p className="mt-1 text-4xl font-bold tabular-nums text-slate-400">—</p>
@@ -1311,7 +1311,7 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
               <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3">
                 <span className="text-xs text-slate-600 flex items-center gap-1">
                   Průměrný poplatek fondů k nákupu (TER)
-                  <InfoTip label="Vážený průměr poplatků (TER) uvedených fondů k nákupu – kolik by ročně stálo držení. Výsledek ale počítá s poplatky ZDROJOVÝCH fondů, z jejichž cen je historie (řádek níže): ty jsou v datech už započtené a výpočet nic dalšího neodečítá ani nepřičítá. Fond k nákupu může být levnější i dražší (např. rozvíjející se trhy: historie z EEM 0,72 %, fond k nákupu 0,18 %). U vyhledaného konkrétního fondu výpočet data přepočítá na jeho poplatek.">
+                  <InfoTip label="Vážený průměr poplatků (TER) uvedených fondů k nákupu – kolik by ročně stálo držení. Výsledek ale počítá s poplatky ZDROJOVÝCH fondů, z jejichž cen je historie (řádek níže): ty jsou v datech už započtené a výpočet nic dalšího neodečítá ani nepřičítá. Fond k nákupu může být levnější i dražší (např. rozvíjející se trhy: historie z EEM 0,72 %, fond k nákupu 0,18 %). U vyhledaného konkrétního fondu výpočet data přepočítá na jeho poplatek.">
                     <span className="sr-only">vysvětlení</span>
                   </InfoTip>
                 </span>

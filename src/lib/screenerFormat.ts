@@ -1,9 +1,9 @@
 /**
  * Úsporný přenos řádků srovnávače (/api/etf/screener) – 21. 11. 2026, návrat na free tier Vercelu.
  *
- * Proč: odpověď API byla pole ~5 200 objektů s 36 klíči = 3,7 MB, z toho asi 60 % jen opakované názvy klíčů
- * (`"current_dividend_yield_numeric":null` u 72 % fondů). Vercel počítá čtení ISR cache po 8 kB nezabalené velikosti:
- * 458 jednotek na jedno čtení, 79 000 jednotek / 30 dní (8 % limitu 1 mil.). Sloupcově = klíče jednou + pole hodnot:
+ * Proč: odpověď API byla pole ~5 200 objektů s 36 klíči = 3,7 MB, z toho asi 60 % jen opakované názvy klíčů
+ * (`"current_dividend_yield_numeric":null` u 72 % fondů). Vercel počítá čtení ISR cache po 8 kB nezabalené velikosti:
+ * 458 jednotek na jedno čtení, 79 000 jednotek / 30 dní (8 % limitu 1 mil.). Sloupcově = klíče jednou + pole hodnot:
  * ~1,5 MB, ~190 jednotek. Data i jejich typy jsou STEJNÁ (kontrola: scripts/screenerFormat.test.mjs – zabal → rozbal
  * dává totéž do posledního klíče), mění se jen zápis.
  *

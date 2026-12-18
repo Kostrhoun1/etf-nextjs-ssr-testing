@@ -24,7 +24,7 @@ export default function PortfolioVyber({ returns, datumy, historie }: { returns?
     if (p && m[p]) setVolba(m[p]);
   }, []);
   /* Pořadí = největší historický propad z backtestu, od nejmělčího (revize kola 4: text „od nejklidnějšího“ stál nad
-     řazením podle podílu akcií a 60/40 −18 % bylo za Permanentním −20 %). Shoda → méně akcií první; bez historie na konec. */
+     řazením podle podílu akcií a 60/40 −18 % bylo za Permanentním −20 %). Shoda → méně akcií první; bez historie na konec. */
   const pokles = (slug: string) => historie?.[slug]?.maxPokles ?? -Infinity;
   const vybrane = portfolioModels
     .filter((m) => volba === 'vse' || m.risk === volba)

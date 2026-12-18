@@ -23,7 +23,7 @@ import { BARVY_SLOZEK } from '@/components/design-preview/portfolioData';
 import { jineDatumVynosu, datumVynosuIso } from '@/lib/datumVynosu';
 
 // 21. 11. 2026 (návrat na free tier Vercelu): 6 h místo 1 h. Hodinová platnost znamenala ~177 čtení ISR cache denně
-// (každý region CDN si stránku po hodině čte znovu) = 33 000 jednotek / 30 dní z limitu 1 mil. Data fondů se mění jednou
+// (každý region CDN si stránku po hodině čte znovu) = 33 000 jednotek / 30 dní z limitu 1 mil. Data fondů se mění jednou
 // denně (noční scraper), stránka ukazuje den dat; 6 h = nejvýš čtvrt dne zpoždění za DB, čtení klesne ~6×.
 export const revalidate = 21600;
 export async function generateMetadata(): Promise<Metadata> {
@@ -121,18 +121,18 @@ const PORTFOLIA_MOBIL = new Set(['dividendove-portfolio', 'permanentni-portfolio
 
 /* Kde koupit ETF – výběr brokerů pro homepage. Jména a ceníky z brokerData; krátká věta „pro koho“ jen na
    homepage, plné srovnání je v sekci Kde koupit. Redakční skóre ZRUŠENO (rozhodnutí majitele 19. 10. 2026) –
-   řazení abecedně, místo skóre fakt z ceníků: kolik stojí nákup ETF za 2 000 Kč (poplatek + směna, kurz ČNB). */
+   řazení abecedně, místo skóre fakt z ceníků: kolik stojí nákup ETF za 2 000 Kč (poplatek + směna, kurz ČNB). */
 type Poplatek = { popisek: string; hodnota: string; smena: string };
 // Poplatek na kartě je ručně zkrácený a OVĚŘENÝ u ceníku brokera (18. 10. 2026; zdroje a datum v
 // brokerData.ts → CENIKY_OVERENY, denní kontrola hlídá stáří). Dřív se bral
 // z brokerData.etfFee ořezem před první čárkou → Portu „0,24-1 % ročně“ se ukazoval jako „0“.
 const BROKER_PICK: { id: string; forWhom: string; poplatek: Poplatek }[] = [
   { id: 'portu', forWhom: 'Robo-poradce – sestaví a spravuje portfolio za vás.', poplatek: { popisek: 'Vše v ceně', hodnota: '0,24–1 % ročně', smena: 'v ceně' } },
-  { id: 'xtb', forWhom: 'ETF bez provize do 100 000 € měsíčně, česká podpora v pracovní dny.', poplatek: { popisek: 'Nákup ETF', hodnota: '0 € do 100 000 €/měs.', smena: '0,5 %' } },
+  { id: 'xtb', forWhom: 'ETF bez provize do 100 000 € měsíčně, česká podpora v pracovní dny.', poplatek: { popisek: 'Nákup ETF', hodnota: '0 € do 100 000 €/měs.', smena: '0,5 %' } },
   { id: 'trading212', forWhom: 'Bez provize, koupíte i část podílu (od 1 €).', poplatek: { popisek: 'Nákup ETF', hodnota: '0 €', smena: '0,15 %' } },
-  { id: 'ibkr', forWhom: 'Nejširší nabídka trhů pro pokročilé investory.', poplatek: { popisek: 'Nákup ETF', hodnota: '0,05 %, min. 1,25 € + poplatek burzy', smena: '0,002 % (min. 2 USD)' } },
+  { id: 'ibkr', forWhom: 'Nejširší nabídka trhů pro pokročilé investory.', poplatek: { popisek: 'Nákup ETF', hodnota: '0,05 %, min. 1,25 € + poplatek burzy', smena: '0,002 % (min. 2 USD)' } },
   { id: 'degiro', forWhom: 'Levné nákupy vybraných ETF pro dlouhodobé držení.', poplatek: { popisek: 'Nákup ETF', hodnota: '1 € u vybraných, jinak 3 €', smena: 'CZK↔EUR zdarma' } },
-  { id: 'fio', forWhom: 'Česká banka s pobočkami, vše v češtině.', poplatek: { popisek: 'Nákup ETF', hodnota: 'Xetra 3,95 € do 1 400 €', smena: 'v kurzu banky' } },
+  { id: 'fio', forWhom: 'Česká banka s pobočkami, vše v češtině.', poplatek: { popisek: 'Nákup ETF', hodnota: 'Xetra 3,95 € do 1 400 €', smena: 'v kurzu banky' } },
 ];
 /* Robo-poradce (Portu) je jiný typ služby (spravuje portfolio za roční poplatek) – v tabulce zvlášť
    za brokery, ať nepůsobí jako „nejlevnější broker“ (revize 18. 10. 2026). */
@@ -141,7 +141,7 @@ const HOME_BROKERS = BROKER_PICK
   .map((p) => ({ ...p, broker: brokers.find((b) => b.id === p.id), robo: ROBO.has(p.id) }))
   .filter((x) => x.broker)
   .sort((a, b) => Number(a.robo) - Number(b.robo) || a.broker!.name.localeCompare(b.broker!.name, 'cs'));
-/** Ukázkový nákup pro sloupec „Nákup za 2 000 Kč“ (běžná měsíční investice). */
+/** Ukázkový nákup pro sloupec „Nákup za 2 000 Kč“ (běžná měsíční investice). */
 const UKAZKOVY_NAKUP_KC = 2000;
 
 const FAQ: { q: string; a: ReactNode; plain: string; href: string }[] = [
@@ -153,13 +153,13 @@ const FAQ: { q: string; a: ReactNode; plain: string; href: string }[] = [
   },
   {
     q: 'Jak se ETF v Česku daní?',
-    a: <>Zisk z prodeje je osvobozen, pokud fond držíte déle než 3 roky (<InfoTip label="Časový test: po 3 letech držení je zisk z prodeje cenných papírů v ČR osvobozen od daně z příjmu. Od roku 2026 bez horního limitu.">časový test</InfoTip>), nebo když <strong>úhrn vašich prodejů</strong> za rok nepřekročí 100 000 Kč (hodnotový test – jde o hrubé příjmy, ne zisk). Jinak se zisk daní 15 % (u vysokých příjmů 23 %). Dividendy se daní 15 % – u akumulačních fondů to ale řešit nemusíte, reinvestují se uvnitř fondu.</>,
-    plain: 'Zisk z prodeje ETF je v ČR osvobozen po 3 letech držení (časový test, od 2026 bez limitu) nebo když úhrn prodejů za rok nepřekročí 100 000 Kč hrubých příjmů (ne zisku). Jinak se daní 15 %, u vysokých příjmů 23 %. Dividendy se daní 15 %; u akumulačních fondů se reinvestují uvnitř fondu a daň neřešíte.',
+    a: <>Zisk z prodeje je osvobozen, pokud fond držíte déle než 3 roky <span className="whitespace-nowrap">(<InfoTip label="Časový test: po 3 letech držení je zisk z prodeje cenných papírů v ČR osvobozen od daně z příjmu. Od roku 2026 bez horního limitu.">časový test</InfoTip>)</span>, nebo když <strong>úhrn vašich prodejů</strong> za rok nepřekročí 100 000 Kč (hodnotový test – jde o hrubé příjmy, ne zisk). Jinak se zisk daní 15 % (u vysokých příjmů 23 %). Dividendy se daní 15 % – u akumulačních fondů to ale řešit nemusíte, reinvestují se uvnitř fondu.</>,
+    plain: 'Zisk z prodeje ETF je v ČR osvobozen po 3 letech držení (časový test, od 2026 bez limitu) nebo když úhrn prodejů za rok nepřekročí 100 000 Kč hrubých příjmů (ne zisku). Jinak se daní 15 %, u vysokých příjmů 23 %. Dividendy se daní 15 %; u akumulačních fondů se reinvestují uvnitř fondu a daň neřešíte.',
     href: '/pruvodce',
   },
   {
     q: 'Akumulační, nebo distribuční fond?',
-    a: <>Akumulační (<InfoTip label="Acc – Accumulating. Dividendy se automaticky reinvestují uvnitř fondu, na účet vám nechodí.">Acc</InfoTip>) dividendy automaticky reinvestuje uvnitř fondu – vhodné pro dlouhodobý růst a bez daňové starosti. Distribuční (<InfoTip label="Dist – Distributing. Dividendy fond pravidelně vyplácí na váš účet.">Dist</InfoTip>) je vyplácí na účet – vhodné, když chcete pravidelný příjem.</>,
+    a: <>Akumulační <span className="whitespace-nowrap">(<InfoTip label="Acc – Accumulating. Dividendy se automaticky reinvestují uvnitř fondu, na účet vám nechodí.">Acc</InfoTip>)</span> dividendy automaticky reinvestuje uvnitř fondu – vhodné pro dlouhodobý růst a bez daňové starosti. Distribuční <span className="whitespace-nowrap">(<InfoTip label="Dist – Distributing. Dividendy fond pravidelně vyplácí na váš účet.">Dist</InfoTip>)</span> je vyplácí na účet – vhodné, když chcete pravidelný příjem.</>,
     plain: 'Akumulační fond (Acc) dividendy automaticky reinvestuje uvnitř fondu – vhodné pro dlouhodobý růst a bez daňové starosti. Distribuční fond (Dist) je vyplácí na účet – vhodné, když chcete pravidelný příjem.',
     href: '/pruvodce',
   },
@@ -177,8 +177,8 @@ const FAQ: { q: string; a: ReactNode; plain: string; href: string }[] = [
   },
   {
     q: 'Kolik peněz stačí na začátek?',
-    a: <>Začít jde i s pár tisíci korunami. Někteří brokeři umožňují koupit i zlomek podílu, takže limituje spíš poplatek za nákup než cena fondu. Při menších pravidelných částkách (např. 2 000 Kč měsíčně) dává smysl broker bez poplatku za nákup ETF – srovnání najdete níže.</>,
-    plain: 'Začít jde i s pár tisíci korunami. Někteří brokeři umožňují koupit i zlomek podílu, takže limituje spíš poplatek za nákup než cena fondu. Při menších pravidelných částkách (např. 2 000 Kč měsíčně) dává smysl broker bez poplatku za nákup ETF.',
+    a: <>Začít jde i s pár tisíci korunami. Někteří brokeři umožňují koupit i zlomek podílu, takže limituje spíš poplatek za nákup než cena fondu. Při menších pravidelných částkách (např. 2 000 Kč měsíčně) dává smysl broker bez poplatku za nákup ETF – srovnání najdete níže.</>,
+    plain: 'Začít jde i s pár tisíci korunami. Někteří brokeři umožňují koupit i zlomek podílu, takže limituje spíš poplatek za nákup než cena fondu. Při menších pravidelných částkách (např. 2 000 Kč měsíčně) dává smysl broker bez poplatku za nákup ETF.',
     href: '/kde-koupit',
   },
   {
@@ -211,7 +211,7 @@ export default async function DesignPreviewV2() {
     nactiTrhy(),
     nactiKurzCnb(),
   ]);
-  // Nákup ETF za 2 000 Kč v Kč (stejná funkce jako /kde-koupit). Bez kurzu ČNB „—“ (pravidlo č. 1).
+  // Nákup ETF za 2 000 Kč v Kč (stejná funkce jako /kde-koupit). Bez kurzu ČNB „—“ (pravidlo č. 1).
   // „od“ = část nákladu neznáme (Fio: směna v kurzu banky; IBKR: poplatky burzy) – stejně jako /kde-koupit.
   const nakup2000 = (id: string): string => {
     const b = brokers.find((x) => x.id === id);
@@ -363,9 +363,10 @@ export default async function DesignPreviewV2() {
                       <p data-vynosy-k={datumVynosuIso(etf)} className="mt-2 text-xs text-amber-700">Výnos k {jineDatumVynosu(etf, dataDate)} (zdroj má ceny tohoto fondu se zpožděním)</p>
                     )}
                     <dl className="mt-3 pt-3 border-t border-slate-100 grid grid-cols-3 gap-2 text-xs text-slate-500">
-                      <div><dt>Poplatek</dt><dd className="mt-0.5 text-base font-semibold text-slate-900 tabular-nums">{ter(etf.ter_numeric)}</dd></div>
-                      <div><dt>Ø ročně 5 let v Kč</dt><dd className={`mt-0.5 text-base font-semibold tabular-nums ${r5 == null ? 'text-slate-500' : r5 >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>{pct(r5)}</dd></div>
-                      <div><dt>Velikost</dt><dd className="mt-0.5 text-base font-semibold text-slate-900 tabular-nums">{money(etf.fund_size_numeric, etf.fund_currency)}</dd></div>
+                      {/* Mobil: „Ø ročně 5 let v Kč“ se láme na 2 řádky → hodnoty dolů (flex + mt-auto), ať jsou všechny tři na jedné lince. */}
+                      <div className="flex flex-col"><dt className="leading-snug">Poplatek</dt><dd className="mt-auto pt-0.5 text-[15px] min-[360px]:text-base font-semibold text-slate-900 tabular-nums">{ter(etf.ter_numeric)}</dd></div>
+                      <div className="flex flex-col"><dt className="leading-snug">Ø ročně 5 let v Kč</dt><dd className={`mt-auto pt-0.5 text-[15px] min-[360px]:text-base font-semibold tabular-nums ${r5 == null ? 'text-slate-500' : r5 >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>{pct(r5)}</dd></div>
+                      <div className="flex flex-col"><dt className="leading-snug">Velikost</dt><dd className="mt-auto pt-0.5 text-[15px] min-[360px]:text-base font-semibold text-slate-900 tabular-nums">{money(etf.fund_size_numeric, etf.fund_currency)}</dd></div>
                     </dl>
                     {dv && (
                       <Link href={dv.href} className="mt-2 inline-flex items-center gap-1 min-h-10 text-sm font-medium text-teal-700 hover:text-teal-800">
@@ -416,14 +417,14 @@ export default async function DesignPreviewV2() {
             {portfolia.map((p) => (
               <li key={p.slug} className={PORTFOLIA_MOBIL.has(p.slug) ? undefined : 'hidden md:block'}>
                 <Link href={`/portfolio-strategie/${p.slug}`} className="grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_7rem_7rem] gap-x-6 gap-y-1.5 px-4 md:px-5 py-3 items-center hover:bg-teal-50/40 transition-colors">
-                  <span className="min-w-0 flex items-center gap-3">
-                    <span className="truncate text-[15px] font-semibold text-slate-900">{NAZEV_PORTFOLIA[p.slug] ?? p.name}</span>
+                  <span className="min-w-0 flex flex-col items-start gap-0.5 md:flex-row md:items-center md:gap-3">
+                    <span className="md:truncate text-[15px] font-semibold text-slate-900">{NAZEV_PORTFOLIA[p.slug] ?? p.name}</span>
                     <span className="shrink-0 inline-flex items-center gap-1 text-[11px] text-slate-500" title={`Riziko: ${p.risk}`}>
                       {[1, 2, 3].map((d) => <span key={d} className={`inline-block w-1.5 h-1.5 rounded-full ${d <= (RIZIKO_TECKY[p.risk] ?? 0) ? 'bg-slate-600' : 'bg-slate-200'}`} />)}
                       <span className="ml-0.5">{p.risk}</span>
                     </span>
                   </span>
-                  <span className="order-3 md:order-none col-span-2 md:col-span-1 flex h-1.5 w-full overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`Složení: ${p.slozeni.map(([c, v]) => `${c} ${v} %`).join(', ')}`}>
+                  <span className="order-3 md:order-none col-span-2 md:col-span-1 flex h-1.5 w-full overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`Složení: ${p.slozeni.map(([c, v]) => `${c} ${v} %`).join(', ')}`}>
                     {p.slozeni.map(([c, v]) => <span key={c} style={{ width: `${v}%`, backgroundColor: BARVA_TRIDY[c] ?? '#94a3b8' }} />)}
                   </span>
                   <span className={`order-2 md:order-none text-right text-base font-semibold tabular-nums ${p.return1y == null ? 'text-slate-500' : p.return1y >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>
@@ -453,7 +454,7 @@ export default async function DesignPreviewV2() {
           <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
             <li className="hidden sm:grid sm:grid-cols-[13rem_minmax(0,1fr)_minmax(0,1fr)_9rem] gap-6 px-5 py-3 text-xs font-medium text-slate-500">
               <span>Broker</span><span>Pro koho</span><span>Poplatky (nákup ETF, směna)</span>
-              <span className="text-right"><InfoTip label={`Poplatek za nákup ETF na Xetře + směna korun na eura${kurzy ? ` (kurz ČNB k ${datumKurzu(kurzy)})` : ''}. „od“ = část nákladu ceník neuvádí.`}>Nákup za 2 000 Kč</InfoTip></span>
+              <span className="text-right"><InfoTip label={`Poplatek za nákup ETF na Xetře + směna korun na eura${kurzy ? ` (kurz ČNB k ${datumKurzu(kurzy)})` : ''}. „od“ = část nákladu ceník neuvádí.`}>Nákup za 2 000 Kč</InfoTip></span>
             </li>
             {HOME_BROKERS.map(({ id, forWhom, poplatek, broker, robo }, bi) => (
               <li key={id} className={bi >= 4 ? 'hidden sm:block' : undefined}>
@@ -479,7 +480,7 @@ export default async function DesignPreviewV2() {
                   </span>
                   <span className="order-2 sm:order-none text-right text-base font-semibold tabular-nums text-slate-900 whitespace-nowrap" title={robo ? 'Robo-poradce účtuje roční poplatek ze spravované částky, ne poplatek za nákup' : undefined}>
                     {robo ? <span className="text-slate-500">—</span> : nakup2000(id)}
-                    <span className="sm:hidden block text-[11px] font-normal text-slate-500">{robo ? 'roční poplatek' : 'nákup za 2 000 Kč'}</span>
+                    <span className="sm:hidden block text-[11px] font-normal text-slate-500">{robo ? 'roční poplatek' : 'nákup za 2 000 Kč'}</span>
                   </span>
                 </Link>
               </li>
@@ -528,7 +529,7 @@ function Nadpis({ id, children, meta, podnadpis, odkaz }: {
       </div>
       {(podnadpis || meta) && (
         <p className="mt-1.5 text-[15px] text-slate-600 text-pretty">
-          {podnadpis}{podnadpis && meta && ' '}{meta && <span className="whitespace-nowrap text-sm text-slate-500">· {meta}</span>}
+          {podnadpis}{podnadpis && meta && ' '}{meta && <span className="block sm:inline whitespace-nowrap text-sm text-slate-500"><span className="hidden sm:inline">· </span>{meta}</span>}
         </p>
       )}
       {odkaz && <Link href={odkaz.href} className="sm:hidden mt-1 inline-flex items-center gap-1 min-h-10 text-sm font-semibold text-teal-700">{odkaz.text} <ArrowRight className="w-4 h-4" /></Link>}

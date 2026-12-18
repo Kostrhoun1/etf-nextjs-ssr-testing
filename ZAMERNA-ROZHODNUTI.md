@@ -1431,3 +1431,141 @@ fondy na index“ nabízel fondy na jiný trh. Ověřeno u emitenta a opraveno v
 i indexu; **pozor, bývá starší než factsheet** (u DBX3 v něm změna z 1. 6. 2026 ještě nebyla – rozhoduje poznámka pod
 čarou u „Index name“ v posledním factsheetu). Změna indexu → položka s lhůtou v `OVERENY_ROZDIL_DB` + řádek sem.
 Jemnější seznam po prověrce hlásí už jen 6AQQ (vadný split u zdroje, web výnos skrývá – denní kontrola 2. 12.).
+
+## Dividendy distribučních tříd, fondy na příbuzný index a vadný bod u drahých kovů (revize žebříčků 2. 12. 2026)
+
+### Distribuční třída zaostává za akumulační = chybí dividenda → „—“ jen u distribuční (automaticky)
+
+**Co se našlo:** iShares Core MSCI Europe Dist (IQQY, 10,8 mld. €) za rok +14,58 % EUR, akumulační třída téhož fondu
+EUNK +15,02 %. Emitent (ishares.com): +15,41 / +15,43 %. Burza (Yahoo, s dividendami, 28. 11. 2025 → 30. 11. 2026):
+IQQY.DE +14,91 %, EUNK.DE +14,99 %. Výplatu s ex-dnem 19. 11. 2026 (0,1474 EUR = 0,37 %) burza i emitent mají, zdroj
+dat ne – jeho seznam končí 20. 8. 2026 a poměr řad IQQY/EUNK ten den spadl o 0,36 % a zůstal. **Je to plošné:** k 30. 11.
+2026 zaostávalo stejným způsobem 68 z ~660 distribučních tříd, které mají akumulační dvojče (iShares a Vanguard s ex-dnem
+19. 11.; dluhopisové fondy s pololetní výplatou o 1,5–2,9 %: EUNX −2,1 %, SXRH −2,9 %, IS0R −1,7 %).
+
+**Co scraper o dividendách ukládá:** jen `current_dividend_yield_numeric` a `dividends_12m_numeric` (+ měna). Seznam
+výplat s daty od zdroje stahuje v témže volání jako denní řadu (`features=DIVIDENDS`), ale zahazuje ho. Z uložených
+dvou čísel se čerstvě chybějící výplata poznat nedá.
+
+**Pravidlo (src/lib/tridyFondu.ts `vynosTridNesedi`, průchod před hrubým pravidlem kola 8):** distribuční × akumulační
+třída téhož fondu (stejný klíč třídy, tedy i stejné měnové zajištění) ke stejnému `returns_as_of`. Vzor chybějící
+výplaty = jednorázový schod: nejkratší z období 1 m / 3 m / 6 m / 1 rok, kde distribuční zaostává o ≥ 0,25 % (poměr
+růstu), a všechna delší období zaostávají stejně (± max(0,2; 40 % zaostání)); aspoň jedno delší musí existovat.
+Distribuční třída pak má VŠECHNY výnosy za období „—“ s vysvětlením na detailu; akumulační zůstává. Zmizí samo, jakmile
+zdroj výplatu doplní.
+
+**Co vypadá jako chyba, ale je záměr:**
+- **„—“ má desítky distribučních tříd najednou, hlavně týden až tři po ex-dnech iShares a Vanguard** (polovina února,
+  května, srpna, listopadu; měsíční plátci častěji). Nevracet čísla „aspoň do tabulky“ – jsou nižší o celou výplatu.
+- **Akumulační třídy, které hrubé pravidlo dřív skrývalo spolu s distribuční, jsou zase vidět** (2. 12. 2026 devět:
+  IS03, QDV4, IS00, U550, SXRQ, 5UOA, SXRY, CBUW, CBUP). U dvou tříd s rozdílem nad 1,5 % hrubé pravidlo neví, která je
+  špatně, a skrývá obě; vzor schodu to říká → skryje se jen distribuční.
+- **Práh 0,25 % není chyba měření:** mezi třídami téhož fondu je šum (strana bez vlivu dividend) u 95 % dvojic do 0,10 %
+  a u 99 % do 0,20 %. Výplaty pod 0,25 % (S&P 500 čtvrtletně ~0,25–0,3 %, Nasdaq ~0,1 %) pravidlo nevidí – chyba je pak
+  pod 0,25 p. b.
+- **Rozdíl jen v nejkratším období, nebo rostoucí s délkou období, se neskrývá** – není to jedna výplata (šum jednoho
+  bodu u zdroje; u UBS (CH) zdroj naopak nadsazuje akumulační třídu). Hlásí denní kontrola k ověření burzou.
+- **Ověřená distribuční třída (`OVERENY_VYNOS_TRIDY`) se neskrývá**, „—“ dostane akumulační (CHSRI × CHSRIA).
+- **Podle kotvy indexu se akumulační třída NEskrývá** (jen se nic neskryje, když kotva mluví proti distribuční): swapové
+  fondy na S&P 500 jsou trvale o 0,2–0,3 p. b. nad fyzickými; první verze pravidla by skryla Amundi S&P 500 Swap EUR Acc
+  (3,1 mld. €) kvůli třídě Dist s 5 mil. €.
+- **Ruční seznam `NEOVERENE_VYNOSY` (druh 'dividenda') zůstává** pro třídy BEZ akumulačního dvojčete ke stejnému dni
+  (~1 030 z 1 310 distribučních tříd – hlavně dividendové a dluhopisové fondy s nejvyššími výplatami) a pro výplaty pod
+  prahem. 2. 12. 2026 do něj přibylo 9 tříd ověřených burzou (Yahoo má výplatu, seznam zdroje ne): výplata ex 19. 11. 2026
+  u 2B7M (iShares Core UK Gilts, 2,32 %), IUSM (2,23 %), IBCN (1,28 %), IUSC (1,55 %), TI5G (3,07 %), IQQQ (0,57 %),
+  QDVW (0,42 %), IUSD (0,49 %) a dvě dubnové výplaty CSSMIM (iShares SMIM CH, dohromady 0,63 %). IS3C má nově ex-den
+  19. 11. (výplatu z 15. 10. zdroj doplnil). Smazány I50D, IUSP, UDHY, IUS7 – zdroj výplatu z 15. 10. doplnil (I50D a IUS7
+  mají dvojče, hlídá je pravidlo samo). **Položku smazat, až ji denní kontrola nahlásí „zdroj ji už má“.**
+- **Dvojče s výnosy k JINÉMU dni se neporovnává** (IUSM Dist k 30. 11. × CBU0/IB7A Acc k 27. 11.) – mezi dny se hnul trh.
+  Proto je IUSM v ručním seznamu, i když akumulační třídu má.
+
+**Kontroly:** `scripts/kontrola-dividend.mjs` (nezávislá implementace – vlastní, přísnější klíč dvojčat; kalendář výplat
+`dividendaPoTerminu`), denní kontrola blok „kolo10 dividendy“ (třída se vzorem, kterou web ukazuje ≥ 500 mil. € = poplach
+po nasazení; rozdíl ≥ 0,5 % bez vzoru = varování) a blok kolo7 C (burza Yahoo × seznam zdroje: nově i 60 největších tříd
+bez dvojčete; výplata ≥ 1 % ceny chybějící 5+ dní, kterou web neskrývá = poplach od 6. 12. 2026; kde burza data nemá,
+varování podle kalendáře výplat). Test `scripts/dividendaTridy.test.mjs`.
+
+**Co zbývá (návrh, nerozhodnuto):** ukládat ve scraperu seznam výplat, který zdroj posílá – pak web pozná chybějící
+výplatu i u tříd bez dvojčete (kalendář) a nebude k tomu potřeba ruční seznam ani denní dotazy na burzu.
+
+**Neviditelné znaky a znak měny v názvech u zdroje** rozbíjely klíč třídy: mezera nulové šířky za „SRI“ u 7 fondů
+iShares (dvojice iShares USD Corporate Bond ESG SRI EUR Hedged Dist × Acc se neporovnala) a „$“ místo „USD“ (iShares
+$ Treasury Bond 7-10yr EUR Hedged Dist × iShares USD Treasury Bond 7-10yr EUR Hedged Acc). `klicTridy` obojí sjednocuje.
+
+### Fondy trhu na příbuzný index (`JINY_INDEX`, src/data/trhyDvojcata.ts)
+
+- **IS3N (iShares Core MSCI EM IMI, 37,5 mld. €) měl výnos skrytý („—“) neprávem.** Za rok +20,28 % v Kč proti mediánu
+  fondů na MSCI EM +21,96 % (−1,68 p. b.) → test odlehlé hodnoty (1,5 p. b.). Rozdíl je skutečný: index IMI má navíc malé
+  firmy. Emitent: NAV +12,18 % USD = +19,1 % EUR (zdroj +19,09 %). Burza: IS3N.DE +18,38 %, EUNM.DE (MSCI EM) +20,01 %
+  = −1,63 p. b. (28. 11. 2025 → 30. 11. 2026).
+- **Pravidlo:** fond z `JINY_INDEX` zůstává členem trhu (nejlevnější, největší, rozpětí, nejvýkonnější – homepage =
+  žebříček, rozhodnutí 19. 10. 2026), ale NEpočítá se do mediánu, proti kterému se měří odlehlost, a sám je odlehlý až od
+  4 p. b. (`ODLEHLA_PB_JINY_INDEX`). Zapsáno: MSCI EM IMI (IS3N, IBC3), MSCI ACWI IMI (SPYI, SPSA), FTSE Global All Cap
+  (VALL, VGLD). **Nevracet je mezi běžné fondy** a nepřidávat sem fond jen proto, že je dnes odlehlý – nejdřív ověřit
+  rozdíl u emitenta nebo na burze.
+- Kontrola: `scripts/trhy.test.mjs`; denní kontrola používá stejné pravidlo (vlastní výpočet) a nově hlásí odlehlý fond,
+  u kterého má stejný rozdíl proti největšímu fondu trhu i Xetra (do 0,6 p. b.) – „nejspíš jiný index, zapsat do JINY_INDEX“.
+
+### Vadný bod konce řady u fyzických drahých kovů (Invesco, 30. 11. 2026)
+
+- **SGLD (Invesco Physical Gold, 23,4 mld. €) měl k 30. 11. 2026 všechny výnosy o 0,49 % níž** (za rok −8,02 % místo
+  −7,57 %, za 3 roky +78,5 % místo +79,4 %). Poměr SGLD/SGLN je u zdroje ve všech okolních dnech 4,9590–4,9597, 30. 11.
+  4,9348. Burza ten den beze změny: Xetra 8PSG.DE/PPFB.DE 4,9602 (medián 4,9597), Londýn SGLD.L/IGLN.L 4,9595.
+  **Hodnotu emitenta se ověřit nepodařilo** (stránka Invesco je za výběrem země, historii hodnot neukazuje) – důkazem je
+  burza a 12 dalších produktů, které se po odečtení poplatku shodují na setiny procenta.
+- **Stejný den měly u zdroje vadný bod i Invesco Physical Silver (SSLV, −1,55 %: za rok −15,5 % místo −14,2 %) a Invesco
+  Physical Platinum (SPPP, −0,76 %).** Londýn SSLV.L/ISLN.L ten den −0,05 %. U SGLD je takových dnů za rok 2026 devět
+  (0,25–0,83 %); bod 1. 12. je už v pořádku, takže **další stažení čísla srovná samo – neopravovat ručně**
+  a do `NEOVERENE_VYNOSY` dát jen kdyby chyba trvala (3 dny).
+- **Práh 2 p. b. v žebříčku zlata zůstává** (Xetra-Gold a EUWAX Gold se oceňují v jinou denní dobu a liší se legitimně).
+  Jemnou kontrolu dělá nová vrstva `posunKonceRady` (scripts/kontrola-cisty-index.mjs): produkt, jehož aspoň 3 období
+  (všechna až na jedno) se od mediánu skupiny liší o ≥ 0,25 % stejně (do 0,05 %), má vadný konec řady. Těsný rozptyl je
+  záměr – produkt s jiným časem ocenění se mezi obdobími liší o desetiny (BNPP Gold ETC −0,63 / −0,51 / −0,51 / −0,61)
+  a hlásit se nemá. Běží denně pro zlato, stříbro, platinu a palladium (blok kolo7 B2), jen varování.
+  Test `scripts/posunKonceRady.test.mjs`.
+
+## Video na stránkách: fasáda bez YouTube do kliknutí, náhledy a délka 7:00 (9. 12. 2026)
+
+- **/jaky-sp500-etf a /sp500-nebo-cely-svet mají sekci „Raději video?“** (schváleno majitelem, vydání s přestavbou 12. 12.).
+  Stránka načte jen lokální náhled z `public/videa/`; přehrávač z `youtube-nocookie.com` se vloží **až po kliknutí**
+  (`src/components/VideoFasada.tsx`, údaje videí `src/lib/videa.ts`). Důvod: web je bez cookie lišty a bez nástrojů
+  vyžadujících souhlas. **Neměnit na iframe/obrázek z `i.ytimg.com` při načtení** – hlídá `scripts/prod-smoke.mjs`
+  („VIDEO fasáda“: žádný požadavek na youtube/ytimg/googlevideo před kliknutím, po kliknutí iframe youtube-nocookie).
+- **Náhledy na webu nejsou ty z YouTube A/B testu.** Díl 1 = „čistý“ náhled C (bez šokovaného obličeje), díl 2 =
+  „S&P 500 vs celý svět – 125 let dat“ (B-souboj; bez obličeje a bez čísla, které na stránce nemá kontext). Na datovém
+  webu nemá náhled působit jako clickbait; na YouTube může běžet jiný.
+- **Díl 1 má délku 7:00 (`PT7M`), ne 7:01.** Soubor má 420,5 s a přehrávač YouTube ukazuje 7:00 (ověřeno v embedu 9. 12.).
+  Díl 2: 529,4 s = 8:49 (`PT8M49S`). Při novém videu brát délku z přehrávače YouTube.
+
+## Stránky videí /videa a /videa/<slug> (12. 2026, nasazení s přestavbou 19. 12.)
+
+- **Každé video má vlastní stránku, kde je HLAVNÍM obsahem** (video nahoře, H1 = název, kapitoly, celý přepis, zdroje).
+  Google ukazuje video ve výsledcích (náhled, „klíčové momenty“) jen u takové stránky. VideoObject s klipy (`hasPart`
+  Clip) je jen tam – **každé video má jediný VideoObject** (rozhodnutí 10. 12. 2026). Sekce na /jaky-sp500-etf,
+  /sp500-nebo-cely-svet, /pruvodce (díl 3) a /pravidlo-4-procent (díl 4) mají jen fasádu a odkaz na stránku videa;
+  VideoObject z 12. 12. na prvních dvou byl odstraněn. Hlídá `scripts/videa.test.mjs`.
+- **Díl s datem zveřejnění po buildu se na webu nikde neukáže** (stránka 404, rozcestník, sitemapa, sekce). Rozhoduje
+  ČAS BUILDU (`BUILD_TIME`), ne „teď“ – stránky videí jsou jen předgenerované (bez ISR), kdežto /pruvodce se přes ISR
+  přegeneruje i později; s „teď“ by ukázal odkaz na stránku, která v nasazení není. Nový díl se objeví s první
+  (týdenní) přestavbou po zveřejnění. `VIDEA_K_DATU` jen pro lokální ověření.
+- **Klip (kapitola) v JSON-LD odkazuje na NAŠI stránku s `?t=<sekundy>`**, ne na YouTube. Stránka podle `?t=` nastaví
+  začátek přehrávání, YouTube ale ani tak nenačte bez kliknutí (bez cookie lišty).
+- **Na stránkách videí jsou náhledy z YouTube** (`public/videa/<slug>-yt.webp`, zadání 10. 12. 2026 – stejný obrázek
+  jako ve výsledcích YouTube). Sekce „Raději video?“ na /jaky-sp500-etf a /sp500-nebo-cely-svet dál používají „čisté“
+  náhledy z 9. 12. (`nahledClanek`, viz bod výš). Díly 3 a 4 mají „čistý“ náhled jako snímek z videa (jen čísla se
+  zdrojem, bez obličeje): díl 3 v 5:37 (graf S&P 1871–2025, kreslená postava zakrytá pozadím), díl 4 ve 4:48,6
+  (výsledky studie). Použité na /pruvodce a /pravidlo-4-procent.
+- **Díl 3 má délku 10:28 (`PT10M28S`) podle souboru (627,8 s) a podkladů videa** (rozhodnutí 10. 12. 2026), i když
+  přehrávač u dílů 1–2 zaokrouhloval dolů (420,5 s → 7:00; 529,4 s → 8:49). Po zveřejnění 14. 12. ověřit v přehrávači.
+  Díl 4: 803,2 s = 13:23. Hlídá `scripts/videa.test.mjs`.
+- **Přepis je doslovně z titulků** (`src/data/videa/<slug>.json` ze SRT skriptem `scripts/videa-prepis.mjs`), jen
+  rozdělený do odstavců podle kapitol; „letos/loni“ platí k datu zveřejnění (uvedeno nad přepisem). Neopravovat
+  text přepisu ručně – musí odpovídat videu. Test hlídá, že se při skládání nic neztratí ani nepřibude.
+
+## Dataset na /srovnani bez pole `license` – varování Search Console ignorovat (9. 12. 2026)
+
+- Search Console 7. 12. 2026 hlásí u strukturovaných dat „Datové sady“ **nekritický** problém „Chybí pole license“.
+  Pole chybí **záměrně** (`src/app/srovnani/page.tsx`, komentář u `datasetSchema`): data fondů nemáme pod žádnou
+  licencí, kterou bychom mohli udělit dál (zdroj a licence dat viz paměť „data licence až před prodejem“).
+  Vymyšlená licence (např. CC BY) by byla nepravdivé tvrzení – porušení pravidla č. 1. Varování nebrání zobrazení
+  ve Vyhledávání. **Nepřidávat `license`**, dokud nebudou data licencovaná; pak doplnit skutečnou licenci.

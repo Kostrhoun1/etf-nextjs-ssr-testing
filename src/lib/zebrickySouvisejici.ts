@@ -9,7 +9,7 @@
 /** Krátký název žebříčku (jeden pro rozcestník, „Související žebříčky“ i články) a volitelný podtitul. */
 export const NAZVY_ZEBRICKU: Record<string, [string, string?]> = {
   'nejlepsi-etf-2026': ['Největší fondy', 'napříč všemi třídami aktiv'],
-  'nejlevnejsi-etf': ['Nejlevnější fondy', 'podle poplatku TER, bez produktů s TER 0 %'],
+  'nejlevnejsi-etf': ['Nejlevnější fondy', 'podle poplatku TER, bez produktů s TER 0 %'],
   'nejlepsi-akciove-etf': ['Akciové'],
   'nejlepsi-dluhopisove-etf': ['Dluhopisové'],
   'nejlepsi-komoditni-etf': ['Komoditní'],

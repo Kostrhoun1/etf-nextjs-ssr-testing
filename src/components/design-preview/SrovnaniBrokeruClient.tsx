@@ -21,13 +21,13 @@ export type Hodnota = { v: string; pozn?: string; ano?: boolean; data?: Record<s
 interface Radek { nazev: string; tip?: string; hodnota: (b: Broker) => Hodnota }
 
 
-/** Spočítaný řádek „Nákup za 5 000 Kč“ (3.6): hodnoty počítá server (prikladNakupu v brokerData + kurz ČNB s datem). */
+/** Spočítaný řádek „Nákup za 5 000 Kč“ (3.6): hodnoty počítá server (prikladNakupu v brokerData + kurz ČNB s datem). */
 export interface PrikladRadek { castka: number; tip: string; hodnoty: Record<string, Hodnota> }
 
 function radky(priklad: PrikladRadek | null): Radek[] {
   if (!priklad) return RADKY;
   const r: Radek = {
-    nazev: `Nákup za ${priklad.castka.toLocaleString('cs-CZ')} Kč celkem`,
+    nazev: `Nákup za ${priklad.castka.toLocaleString('cs-CZ')} Kč celkem`,
     tip: priklad.tip,
     hodnota: (b) => priklad.hodnoty[b.id] ?? { v: '—' },
   };
@@ -62,7 +62,7 @@ const RADKY: Radek[] = [
   },
   {
     nazev: 'Část podílu',
-    tip: 'Koupě části podílu ETF za přesnou částku, třeba 2 000 Kč, i když jeden podíl stojí víc.',
+    tip: 'Koupě části podílu ETF za přesnou částku, třeba 2 000 Kč, i když jeden podíl stojí víc.',
     hodnota: (b) => ({ v: b.fractional ? 'Ano' : 'Ne', ano: b.fractional }),
   },
   {

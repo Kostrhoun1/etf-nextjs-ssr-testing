@@ -46,7 +46,7 @@ interface FireResult {
   fireAge: number | null;        // věk dosažení FIRE (realistický scénář)
   yearsToFire: number | null;
   fireAmount: number;            // hodnota portfolia v okamžiku dosažení
-  monthlyFireIncome: number;     // 4 % z cíle / 12
+  monthlyFireIncome: number;     // 4 % z cíle / 12
   projection: FirePoint[];
 }
 
@@ -141,7 +141,7 @@ interface FireRange {
   currentAge: number;
   targetReal: number;
   band: FireBandPoint[];
-  halfAge: number | null;       // věk, kdy medián dosáhne 50 % cíle
+  halfAge: number | null;       // věk, kdy medián dosáhne 50 % cíle
   firstYearAge: number | null;  // věk, kdy medián pokryje 1 rok výdajů
   podilDosazeno: number;        // podíl simulací, které cíle do 50 let dosáhly (0–1)
   sims: number;
@@ -171,8 +171,8 @@ function computeFireRange(params: {
   /* GEOMETRICKÝ (lognormální) model – audit nástrojů 22. 10. 2026, V2. rReal je CAGR (geometrický průměr),
      proto měsíční růstový faktor = exp(μ + σ·Z) s μ = ln(1 + rReal)/12 a σ = roční kolísání/√12: medián
      dráhy pak roste přesně o rReal ročně. Dřív se (1 + rReal)^(1/12) − 1 bral jako ARITMETICKÝ průměr
-     normálního výnosu → medián rostl zhruba o σ²/2 pomaleji (60/40: ~4,2 % místo 4,6 %) a věk FIRE vycházel
-     o 1–3 roky později. Nezávisle ověřeno (numpy, 100 000 cest): medián CAGR = rReal ± 0,02 p. b. */
+     normálního výnosu → medián rostl zhruba o σ²/2 pomaleji (60/40: ~4,2 % místo 4,6 %) a věk FIRE vycházel
+     o 1–3 roky později. Nezávisle ověřeno (numpy, 100 000 cest): medián CAGR = rReal ± 0,02 p. b. */
   const mLog = Math.log(1 + rReal) / 12;
   const mVol = vol / Math.sqrt(12);
   const annualExpenses = monthlyExpensesInFire * 12;
@@ -236,7 +236,7 @@ const fmtCZK = (amount: number) =>
     style: 'currency', currency: 'CZK', minimumFractionDigits: 0, maximumFractionDigits: 0,
   }).format(amount);
 
-/* Popisky osy: nezlomitelná mezera (U+00A0) – recharts jinak „1,5 mil.“ láme na dva řádky. */
+/* Popisky osy: nezlomitelná mezera (U+00A0) – recharts jinak „1,5 mil.“ láme na dva řádky. */
 const fmtCompact = (v: number) => {
   if (v >= 10_000_000) return `${Math.round(v / 1_000_000)}\u00a0mil.`;
   if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1).replace('.', ',')}\u00a0mil.`;
@@ -244,11 +244,11 @@ const fmtCompact = (v: number) => {
   return `${Math.round(v)}`;
 };
 
-/* `kratce` jde do <option> – celý text „Vyvážená – 60 % akcie / 40 % dluhopisy“ se na mobilu nevešel. */
+/* `kratce` jde do <option> – celý text „Vyvážená – 60 % akcie / 40 % dluhopisy“ se na mobilu nevešel. */
 const STRATEGIES: { value: Strategy; label: string; kratce: string; sub: string }[] = [
-  { value: 'conservative', label: 'Konzervativní', kratce: '30/70', sub: '30 % akcie / 70 % dluhopisy' },
-  { value: 'moderate', label: 'Vyvážená', kratce: '60/40', sub: '60 % akcie / 40 % dluhopisy' },
-  { value: 'aggressive', label: 'Agresivní', kratce: '80/20', sub: '80 % akcie / 20 % dluhopisy' },
+  { value: 'conservative', label: 'Konzervativní', kratce: '30/70', sub: '30 % akcie / 70 % dluhopisy' },
+  { value: 'moderate', label: 'Vyvážená', kratce: '60/40', sub: '60 % akcie / 40 % dluhopisy' },
+  { value: 'aggressive', label: 'Agresivní', kratce: '80/20', sub: '80 % akcie / 20 % dluhopisy' },
 ];
 
 /* Uložení plánu jen v prohlížeči uživatele (localStorage) – žádný účet, žádný server,
@@ -362,8 +362,8 @@ export default function FireKalkulackaWidget() {
   const konecHorizontu = range ? range.currentAge + 50 : null;
   /** „za ~12 let“; 0 → „do roka“; null (v horizontu 50 let nedosaženo) → „ani za 50 let“. */
   const zaLet = (y: number | null) => (y == null ? 'ani za 50 let' : y === 0 ? 'do roka' : `za ~${y} ${y === 1 ? 'rok' : y <= 4 ? 'roky' : 'let'}`);
-  /** Podíl simulací s dosaženým cílem: „méně než 1 %“ místo „0 %“, jinak celá procenta. */
-  const podilText = range ? (range.podilDosazeno > 0 && range.podilDosazeno < 0.01 ? 'méně než 1 %' : `${Math.round(range.podilDosazeno * 100)} %`) : '';
+  /** Podíl simulací s dosaženým cílem: „méně než 1 %“ místo „0 %“, jinak celá procenta. */
+  const podilText = range ? (range.podilDosazeno > 0 && range.podilDosazeno < 0.01 ? 'méně než 1 %' : `${Math.round(range.podilDosazeno * 100)} %`) : '';
   const predpoklad = getPortfolioParameters(investmentStrategy);
 
   return (
@@ -444,7 +444,7 @@ export default function FireKalkulackaWidget() {
             </select>
             <p className="mt-1 text-xs text-slate-500 leading-snug" data-qa="fire-predpoklad">
               {STRATEGIES.find((s) => s.value === investmentStrategy)?.sub}: počítáme s výnosem{' '}
-              <strong className="font-semibold text-slate-700">{predpoklad.realnyVynos.toLocaleString('cs-CZ', { minimumFractionDigits: 1 })} % ročně nad inflaci</strong>{' '}
+              <strong className="font-semibold text-slate-700">{predpoklad.realnyVynos.toLocaleString('cs-CZ', { minimumFractionDigits: 1 })} % ročně nad inflaci</strong>{' '}
               – historický výnos v Kč po inflaci {FIRE_PREDPOKLADY.obdobi}, data k {FIRE_PREDPOKLADY.dataK}.
             </p>
           </div>
@@ -471,7 +471,7 @@ export default function FireKalkulackaWidget() {
                 <p className="font-semibold text-amber-800">Zkontrolujte zadané hodnoty</p>
                 <ul className="mt-1 space-y-0.5">
                   {warnExpenses && <li>Velmi nízké měsíční výdaje – zadejte částku, ze které byste reálně žili.</li>}
-                  {warnInflation && <li>Neobvyklá hodnota inflace (mimo 0–10 % ročně).</li>}
+                  {warnInflation && <li>Neobvyklá hodnota inflace (mimo 0–10 % ročně).</li>}
                 </ul>
               </div>
             </div>
@@ -550,7 +550,7 @@ export default function FireKalkulackaWidget() {
           <div className="flex items-start gap-2.5">
             <AlertTriangle className="w-4 h-4 text-amber-600 mt-0.5 shrink-0" />
             <div className="text-sm text-amber-900/80">
-              {/* S19 (audit 22. 10. 2026): „ani za 50 let nedosáhnete“ se dřív ukázalo, i když ~10 % simulací cíle dosáhlo. */}
+              {/* S19 (audit 22. 10. 2026): „ani za 50 let nedosáhnete“ se dřív ukázalo, i když ~10 % simulací cíle dosáhlo. */}
               <p className="font-semibold text-amber-800" data-qa="fire-nedosazeno">
                 {range.podilDosazeno === 0
                   ? <>Při těchto vstupech nezávislosti do 50 let (do {konecHorizontu} let věku) nedosáhnete v žádné z {range.sims} simulací</>
@@ -559,8 +559,8 @@ export default function FireKalkulackaWidget() {
               <p className="mt-1">
                 Zkuste zvýšit měsíční spoření, snížit cílové výdaje nebo zvolit strategii s vyšším podílem akcií.
                 Cílová částka (
-                <InfoTip label="Pravidlo 4 % (Trinity Study): v amerických datech výběr 4 % ročně obvykle vydržel 30 let; na českých datech při nešťastném začátku (2000–2002) nevydržel. Odpovídá 25násobku ročních výdajů.">
-                  pravidlo 4 %
+                <InfoTip label="Pravidlo 4 % (Trinity Study): v amerických datech výběr 4 % ročně obvykle vydržel 30 let; na českých datech při nešťastném začátku (2000–2002) nevydržel. Odpovídá 25násobku ročních výdajů.">
+                  pravidlo 4 %
                 </InfoTip>
                 ) vychází na <strong>{fmtCZK(result.fireTarget)}</strong> v dnešních cenách.
               </p>
@@ -576,9 +576,9 @@ export default function FireKalkulackaWidget() {
             Cíl už máte: úspory {fmtCZK(currentSavings ?? 0)} pokrývají 25násobek ročních výdajů.
           </p>
           <p className="mt-1.5 text-sm text-teal-100 leading-relaxed">
-            Cílová částka podle pravidla 4 % je {fmtCZK(range.targetReal)} (v dnešní kupní síle); výběr 4 % ročně dává {fmtCZK(range.targetReal * 0.04 / 12)} měsíčně.
+            Cílová částka podle pravidla 4 % je {fmtCZK(range.targetReal)} (v dnešní kupní síle); výběr 4 % ročně dává {fmtCZK(range.targetReal * 0.04 / 12)} měsíčně.
             Na českých datech to ale není záruka – podívejte se, jak by{' '}
-            <a href="/pravidlo-4-procent" className="underline decoration-dotted text-teal-50">pravidlo 4 % dopadlo v korunách</a>.
+            <a href="/pravidlo-4-procent" className="underline decoration-dotted text-teal-50">pravidlo 4 % dopadlo v korunách</a>.
           </p>
         </div>
       ) : (
@@ -626,8 +626,8 @@ export default function FireKalkulackaWidget() {
           <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 border-t border-white/15 pt-4">
             <div>
               <p className="text-sm text-teal-100">Cílová částka (
-                <InfoTip label="Pravidlo 4 % (Trinity Study): 25násobek ročních výdajů. V amerických datech výběr ~4 % ročně obvykle vydržel 30 let – záruka to ale není.">
-                  <span className="text-teal-50 underline decoration-dotted">pravidlo 4 %</span>
+                <InfoTip label="Pravidlo 4 % (Trinity Study): 25násobek ročních výdajů. V amerických datech výběr ~4 % ročně obvykle vydržel 30 let – záruka to ale není.">
+                  <span className="text-teal-50 underline decoration-dotted">pravidlo 4 %</span>
                 </InfoTip>
                 )
               </p>
@@ -637,7 +637,7 @@ export default function FireKalkulackaWidget() {
             <div className="sm:border-l sm:border-white/15 sm:pl-4">
               <p className="text-sm text-teal-100">Měsíční příjem z portfolia</p>
               <p className="text-2xl md:text-3xl font-bold tabular-nums mt-0.5">{fmtCZK(range.targetReal * 0.04 / 12)}</p>
-              <p className="text-xs text-teal-200 mt-0.5">při výběru 4 % ročně</p>
+              <p className="text-xs text-teal-200 mt-0.5">při výběru 4 % ročně</p>
             </div>
           </div>
           <p className="mt-4 text-xs text-teal-100/90 leading-relaxed">
@@ -660,7 +660,7 @@ export default function FireKalkulackaWidget() {
             <div className="rounded-lg border border-slate-200 bg-white p-4 flex items-start gap-3">
               <span className="flex items-center justify-center w-9 h-9 shrink-0 rounded-lg bg-teal-50 text-teal-700"><TrendingUp className="w-4 h-4" /></span>
               <div><p className="text-sm font-medium text-slate-900">Polovina cesty</p>
-              <p className="text-xs text-slate-500 mt-0.5">Kolem věku <strong className="text-slate-700">{range.halfAge}</strong> máte 50 % cíle – dál to díky složenému úročení zrychluje.</p></div>
+              <p className="text-xs text-slate-500 mt-0.5">Kolem věku <strong className="text-slate-700">{range.halfAge}</strong> máte 50 % cíle – dál to díky složenému úročení zrychluje.</p></div>
             </div>
           )}
         </div>

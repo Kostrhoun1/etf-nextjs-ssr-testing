@@ -29,7 +29,7 @@ export const DATA_CLANKU: Record<string, { publikovano: string; upraveno: string
   // Modelová portfolia: šablona portfolio-strategie/[slug] (první verze 3. 7. 2026, poslední úprava 19. 10. 2026).
   '/portfolio-strategie': { publikovano: '2025-10-01', upraveno: '2026-10-22' },
   '/portfolio-strategie/*': { publikovano: '2026-07-03', upraveno: '2026-10-22' },
-  '/kde-koupit': { publikovano: '2026-07-03', upraveno: '2026-10-20' }, // 20. 10.: odpověď nahoře (nejlevnější nákup za 2 000 Kč)
+  '/kde-koupit': { publikovano: '2026-07-03', upraveno: '2026-10-20' }, // 20. 10.: odpověď nahoře (nejlevnější nákup za 2 000 Kč)
   // Ceníky ověřeny 18. 10. 2026 (CENIKY_OVERENY v brokerData.ts), poslední věcná změna textu 19. 10. (zrušené skóre).
   '/srovnani-brokeru': { publikovano: '2025-10-01', upraveno: '2026-10-22' },
   '/srovnani/vwce-vs-cspx': { publikovano: '2026-07-03', upraveno: '2026-10-20' },
@@ -43,7 +43,7 @@ export const DATA_CLANKU: Record<string, { publikovano: string; upraveno: string
   '/fire': { publikovano: '2026-07-05', upraveno: '2026-10-23' }, // 23. 10.: audit nástrojů (texty, předpoklady, zdroje)
   '/svetove-etf-indexy': { publikovano: '2026-07-06', upraveno: '2026-10-22' },
   '/akumulacni-vs-distribucni-etf': { publikovano: '2026-07-06', upraveno: '2026-10-22' },
-  '/menove-riziko-etf': { publikovano: '2026-07-06', upraveno: '2026-10-22' },
+  '/menove-riziko-etf': { publikovano: '2026-07-06', upraveno: '2026-12-10' },
   '/etf-vs-akcie': { publikovano: '2026-07-20', upraveno: '2026-10-22' },
   '/dca-vs-jednorazova': { publikovano: '2026-07-08', upraveno: '2026-10-23' }, // 23. 10.: audit nástrojů (texty, předpoklady, zdroje)
   '/investovani-pro-deti': { publikovano: '2026-07-14', upraveno: '2026-10-23' }, // 23. 10.: audit nástrojů (texty, předpoklady, zdroje)
@@ -56,7 +56,7 @@ export const DATA_CLANKU: Record<string, { publikovano: string; upraveno: string
   '/hypotecni-kalkulacka': { publikovano: '2026-07-03', upraveno: '2026-10-23' }, // 23. 10.: audit nástrojů (texty, předpoklady, zdroje)
   '/uverova-kalkulacka': { publikovano: '2026-07-03', upraveno: '2026-10-17' },
   '/kalkulacka': { publikovano: '2026-07-03', upraveno: '2026-10-23' }, // 23. 10.: audit nástrojů (texty, předpoklady, zdroje)
-  '/kurzovy-dopad': { publikovano: '2026-07-03', upraveno: '2026-10-17' },
+  '/kurzovy-dopad': { publikovano: '2026-07-03', upraveno: '2026-12-10' },
   '/monte-carlo': { publikovano: '2026-07-03', upraveno: '2026-10-23' }, // 23. 10.: audit nástrojů (texty, předpoklady, zdroje)
 };
 

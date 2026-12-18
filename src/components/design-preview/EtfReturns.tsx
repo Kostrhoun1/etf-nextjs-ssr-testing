@@ -8,17 +8,17 @@ type Vals = { ytd: number | null; y1: number | null; y3: number | null; y5: numb
 type ByCur = Record<Currency, Vals>;
 
 /* Krátká období (1M/3M/6M) jsou v EUR a tak jsou i popsaná (ZAMERNA-ROZHODNUTI.md) – mimo přepínač
-   měny, v odděleném řádku se štítkem „v EUR“ (audit 17. 10. 2026: SXR8 1M „+5,1 % USD“, v USD +2,1 %). */
+   měny, v odděleném řádku se štítkem „v EUR“ (audit 17. 10. 2026: SXR8 1M „+5,1 % USD“, v USD +2,1 %). */
 type ShortPeriods = { m1: number | null; m3: number | null; m6: number | null };
 
-// Jednotný formát (kolo 5): „−15,9 %“ s minusem a nezlomitelnou mezerou – src/lib/formatyCisel.ts.
+// Jednotný formát (kolo 5): „−15,9 %“ s minusem a nezlomitelnou mezerou – src/lib/formatyCisel.ts.
 const pct = (v: number | null) => procenta(v);
 
 /** Průměrný roční (p.a.) výnos z KUMULATIVNÍHO výnosu: (1+kum)^(1/roky)−1. */
 export const annualize = (cumPct: number | null, years: number): number | null => {
   if (cumPct == null) return null;
   const g = 1 + cumPct / 100;
-  if (g <= 0) return null; // ztráta ≥ 100 %: p.a. nedává rozumný smysl
+  if (g <= 0) return null; // ztráta ≥ 100 %: p.a. nedává rozumný smysl
   return (Math.pow(g, 1 / years) - 1) * 100;
 };
 
@@ -70,12 +70,12 @@ export default function EtfReturns({
         ))}
       </div>
 
-      {/* 10 000 Kč před 1/3/5 lety → dnes: vlastní čísla fondu (return_*_czk), ne index. Jen v Kč –
+      {/* 10 000 Kč před 1/3/5 lety → dnes: vlastní čísla fondu (return_*_czk), ne index. Jen v Kč –
           výnos v EUR/USD na korunovou částku použít nejde. */}
       {cur === 'CZK' && [v.y1, v.y3, v.y5].some((x) => x != null) && (
         <div className="mt-3">
           <p className="text-xs text-slate-500">
-            <InfoTip label="Kolik by dnes měla hodnotu jednorázová investice 10 000 Kč do tohoto fondu – spočteno z výnosu fondu v Kč za dané období (po poplatcích fondu, bez daní a poplatků brokera).">Kolik je dnes 10 000 Kč vložených…</InfoTip>
+            <InfoTip label="Kolik by dnes měla hodnotu jednorázová investice 10 000 Kč do tohoto fondu – spočteno z výnosu fondu v Kč za dané období (po poplatcích fondu, bez daní a poplatků brokera).">Kolik je dnes 10 000 Kč vložených…</InfoTip>
           </p>
           <div className="mt-1 grid grid-cols-3 text-sm">
             {([['před rokem', v.y1], ['před 3 lety', v.y3], ['před 5 lety', v.y5]] as const).map(([k, x]) => (

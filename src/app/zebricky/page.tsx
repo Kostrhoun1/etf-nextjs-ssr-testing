@@ -152,7 +152,7 @@ export default async function ZebrickyPage() {
   if (ostatni.length) groups.push({ id: 'dalsi', title: 'Další žebříčky', chip: 'Další', icon: Layers, slugs: ostatni });
 
   const totalCategories = Object.keys(categoryConfigs).length;
-  // Rozdíl počtů „Největší fondy“ (nejlepsi-etf-2026) a „Nejlevnější fondy“ – oba práh 100 mil. €, nejlevnější navíc TER > 0.
+  // Rozdíl počtů „Největší fondy“ (nejlepsi-etf-2026) a „Nejlevnější fondy“ – oba práh 100 mil. €, nejlevnější navíc TER > 0.
   const pocetNejvetsi = souhrn.get('nejlepsi-etf-2026')?.pocet, pocetNejlevnejsi = souhrn.get('nejlevnejsi-etf')?.pocet;
   const rozdilNejlevnejsi = pocetNejvetsi != null && pocetNejlevnejsi != null ? pocetNejvetsi - pocetNejlevnejsi : 0;
 
@@ -182,7 +182,7 @@ export default async function ZebrickyPage() {
   const hlavicka = (
     <div className="hidden sm:grid sm:grid-cols-[minmax(0,1fr)_3.5rem_4.5rem_6.5rem_1rem] gap-x-3 px-4 py-2 text-[11px] font-medium text-slate-500 border-b border-slate-100 bg-slate-50/60">
       <span>Žebříček</span>
-      <span className="text-right whitespace-nowrap"><InfoTip label="Kolik fondů do žebříčku patří: jen fondy nad práh velikosti (10, 50 nebo 100 mil. € – uvedený na stránce žebříčku), bez pákových produktů a fondů, jejichž data nebyla 14 dní aktualizována.">Fondů</InfoTip></span>
+      <span className="text-right whitespace-nowrap"><InfoTip label="Kolik fondů do žebříčku patří: jen fondy nad práh velikosti (10, 50 nebo 100 mil. € – uvedený na stránce žebříčku), bez pákových produktů a fondů, jejichž data nebyla 14 dní aktualizována.">Fondů</InfoTip></span>
       <span className="text-right whitespace-nowrap"><InfoTip label="Nejnižší roční poplatek (TER) mezi fondy žebříčku.">TER od</InfoTip></span>
       <span className="text-right whitespace-nowrap"><InfoTip label={`Výnos největšího fondu žebříčku za posledních 12 měsíců v Kč${datum ? `, k ${datum}` : ''}. Pod číslem jeho ticker.`}>Největší, 12 m</InfoTip></span>
       <span />
@@ -225,7 +225,7 @@ export default async function ZebrickyPage() {
             {dataDate && <AktualnostDat datum={dataDate} />}
           </div>
           {/* Proč „Akciové 1 780“, když srovnávač má 2 900+ akciových fondů (kolo 5): práh velikosti žebříčku.
-              Změřeno 18. 10. 2026: data 98,7 % fondů jsou z téhož dne – rozdíl NENÍ čerstvost, ale fondy pod 50 mil. €. */}
+              Změřeno 18. 10. 2026: data 98,7 % fondů jsou z téhož dne – rozdíl NENÍ čerstvost, ale fondy pod 50 mil. €. */}
           <p className="mt-2 max-w-2xl text-xs text-slate-500 leading-relaxed">
             Žebříčky berou jen fondy nad {'10–100'}{NB}mil.{NB}€ (práh podle žebříčku) s daty mladšími 14{NB}dní – proto mají méně fondů než srovnávač.
           </p>
@@ -262,7 +262,7 @@ export default async function ZebrickyPage() {
                 </ul>
               </div>
               {/* Kolo 5 (19. 10. 2026): „Největší fondy 2 259“ vs „Nejlevnější fondy 2 253“ vypadalo jako chyba. Rozdíl = produkty
-                  s TER 0 % (fyzické zlato Xetra-Gold/EUWAX, krypto se stakingem), které žebříček nejlevnějších vynechává (minTer). */}
+                  s TER 0 % (fyzické zlato Xetra-Gold/EUWAX, krypto se stakingem), které žebříček nejlevnějších vynechává (minTer). */}
               {g.id === 'styl' && (
                 <p data-faktory className="mt-2 text-xs text-slate-500 leading-relaxed">
                   Analýzy faktorů v korunách:{' '}

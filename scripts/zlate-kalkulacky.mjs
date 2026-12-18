@@ -1094,7 +1094,7 @@ R.cistyPlat = async (p, env) => {
     bonus: precti(qa(s, 'bonus')) || precti(poStitku(s.radky, /^Daňový bonus na děti$/, KC, { max: 1 })),
   };
   for (const [klic, ocek] of Object.entries(o)) {
-    if (klic === 'socialni_pojisteni_stitek') k.push(cText(klic, ocek, (qa(s, 'soc-stitek') ?? s.text).match(/Sociální pojištění \(([\d,]+ %)\)/)?.[1] ?? null));
+    if (klic === 'socialni_pojisteni_stitek') k.push(cText(klic, ocek, (qa(s, 'soc-stitek') ?? s.text).match(/Sociální pojištění\s\(([\d,]+\s%)\)/)?.[1] ?? null));
     else k.push(cNum(klic, ocek, mapa[klic], tol, { half: false }));
   }
   return { stranky: [page], kontroly: k };
@@ -1271,7 +1271,7 @@ R.nakladyIsin = async (p, env) => {
   const [ve, mimo] = dvojice(deg?.[1]);
   const [rVe, rMimo] = dvojice(deg?.[4]);
   return {
-    stranky: [page], datum: kurz?.datum, kurzZlaty: zlaty,
+    stranky: [page], datum: kurz?.datum, kurzZlaty: zlaty, kurzPozn: kurz?.pozn,
     kontroly: [
       cNum('degiro.ve_vyberu_Kc', ocek('degiro.ve_vyberu_Kc', eur), ve, 1, { half: false }),
       cNum('degiro.mimo_Kc', ocek('degiro.mimo_Kc', 3 * eur), mimo, 1, { half: false }),
@@ -1300,8 +1300,8 @@ R.recenze = async (p, env) => {
   }
   const model = { degiro: [eur, 0], xtb: [0, 0.005 * 2000], trading212: [0, 0.0015 * 2000], fio: [3.95 * eur, null] }[broker];
   const ocekPoplatek = zlaty ? o.poplatek_Kc : Math.round(model[0]);
-  k.push(cNum('poplatek_Kc', ocekPoplatek, precti(rozpis?.match(/poplatek ([\d ]+) Kč/)?.[1]), 1, { half: false }));
-  if (o.smena_Kc !== undefined) k.push(cNum('smena_Kc', zlaty ? o.smena_Kc : Math.round(model[1]), precti(rozpis?.match(/směna ([\d ]+) Kč/)?.[1]), 1, { half: false }));
+  k.push(cNum('poplatek_Kc', ocekPoplatek, precti(rozpis?.match(/poplatek ([\d\s]+)\sKč/)?.[1]), 1, { half: false }));
+  if (o.smena_Kc !== undefined) k.push(cNum('smena_Kc', zlaty ? o.smena_Kc : Math.round(model[1]), precti(rozpis?.match(/směna ([\d\s]+)\sKč/)?.[1]), 1, { half: false }));
   if (o.smena !== undefined) k.push(cBool('smena', !!rozpis && rozpis.includes(o.smena), `„${o.smena}“`, { skut: rozpis }));
   const pc = (x) => (norm(x).match(/\d+(?:,\d+)?/g) || []).map((c) => Number(c.replace(',', '.')));
   const [oKc, oPct] = pc(o.priklad);
@@ -1309,7 +1309,7 @@ R.recenze = async (p, env) => {
   k.push(cNum('priklad – Kč', zlaty ? oKc : ocekPoplatek + Math.round(model[1] || 0), cislo(sKc), 1, { half: false }));
   if (oPct !== undefined) k.push(cNum('priklad – %', oPct, cislo(sPct), 0.05, { half: false }));
   if (/^od /.test(o.priklad)) k.push(cBool('priklad – „od“', /^od /.test(priklad || ''), '„od …“ (část nákladu neznáme)', { skut: priklad }));
-  return { datum: kurz?.datum, kurzZlaty: zlaty, kontroly: k };
+  return { datum: kurz?.datum, kurzZlaty: zlaty, kurzPozn: kurz?.pozn, kontroly: k };
 };
 
 /* /srovnani-brokeru – spočítaný řádek „Nákup za 5 000 Kč celkem“ (3.6, 11. 11. 2026). Nezávislý vzorec z ceníků
@@ -1337,7 +1337,7 @@ R.srovnaniBrokeru = async (p, env) => {
   k.push(cBool('ibkr – „od“', /^od /.test(norm(bunka('ibkr') || '')), '„od …“ (poplatek burzy jen někdy)', { skut: bunka('ibkr') }));
   k.push(cNum('fio.poplatek_Kc', zlaty ? o['fio.poplatek_Kc'] : model.fio, precti(bunka('fio')), 1, { half: false }));
   k.push(cBool('fio – „od“', /^od /.test(norm(bunka('fio') || '')), '„od …“ (směna v kurzu banky)', { skut: bunka('fio') }));
-  return { datum: kurz?.datum, kurzZlaty: zlaty, kontroly: k };
+  return { datum: kurz?.datum, kurzZlaty: zlaty, kurzPozn: kurz?.pozn, kontroly: k };
 };
 
 /* Detail fondu: CZK / EUR / USD */

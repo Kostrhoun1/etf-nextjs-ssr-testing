@@ -37,7 +37,7 @@ export const metadata: Metadata = {
 
 /**
  * VÝSLEDEK HNED PO OTEVŘENÍ (result-first; revize 18. 10. 2026, úkol 3.1 listopadu 2026).
- * Výchozí scénář (100 % S&P 500 od 1/2005, 100 000 Kč + 5 000 Kč měsíčně) a scénáře, na které vedou odkazy z FB
+ * Výchozí scénář (100 % S&P 500 od 1/2005, 100 000 Kč + 5 000 Kč měsíčně) a scénáře, na které vedou odkazy z FB
  * a Media (`SCENARE_Z_ODKAZU`, dnes Buffettovo 90/10), se spočítají při renderu stránky STEJNOU cestou jako
  * POST /api/backtest/simulate (pripravPozadavek → simulateAndSerialize) a vloží se do HTML zkrácené na to, co widget
  * kreslí (`zkratProWidget`). Prohlížeč pak API nevolá – až po změně vstupů.
@@ -168,9 +168,8 @@ export default async function BacktestPreview() {
         <section data-sekce="backtest-uvod" className="pb-5">
           <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-slate-900">Backtest portfolia ETF</h1>
           <p className="mt-1.5 text-sm md:text-base text-slate-600 max-w-3xl leading-relaxed">
-            Jak by vaše portfolio obstálo v minulosti (
-            <InfoTip label="Backtest = historický test strategie na skutečných datech: kolik by vydělala, jak kolísala a jak hluboko klesala.">backtest</InfoTip>
-            ) – výnos i propady v korunách, na reálných datech od roku 2000.
+            {/* nowrap: závorka se na mobilu odtrhávala od pojmu s ⓘ */}
+            Jak by vaše portfolio obstálo v minulosti <span className="whitespace-nowrap">(<InfoTip label="Backtest = historický test strategie na skutečných datech: kolik by vydělala, jak kolísala a jak hluboko klesala.">backtest</InfoTip>)</span> – výnos i propady v korunách, na reálných datech od roku 2000.
           </p>
         </section>
 

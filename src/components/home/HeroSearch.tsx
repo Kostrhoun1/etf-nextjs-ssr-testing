@@ -203,8 +203,8 @@ export default function HeroSearch({ priklady = [] }: { priklady?: string[] }) {
                     </span>
                     {(r.ter != null || r.r1_czk != null) && (
                       <span className="hidden sm:flex shrink-0 flex-col items-end text-xs tabular-nums">
-                        <span className="text-slate-600">TER {r.ter != null ? `${r.ter.toFixed(2).replace('.', ',')} %` : '—'}</span>
-                        {r.r1_czk != null && <span className={r.r1_czk >= 0 ? 'text-emerald-700' : 'text-red-700'}>{r.r1_czk > 0 ? '+' : r.r1_czk < 0 ? '−' : ''}{Math.abs(r.r1_czk).toFixed(1).replace('.', ',')} % <span className="text-slate-500">12 měs. Kč</span></span>}
+                        <span className="text-slate-600">TER {r.ter != null ? `${r.ter.toFixed(2).replace('.', ',')} %` : '—'}</span>
+                        {r.r1_czk != null && <span className={r.r1_czk >= 0 ? 'text-emerald-700' : 'text-red-700'}>{r.r1_czk > 0 ? '+' : r.r1_czk < 0 ? '−' : ''}{Math.abs(r.r1_czk).toFixed(1).replace('.', ',')} % <span className="text-slate-500">12 měs. Kč</span></span>}
                       </span>
                     )}
                   </button>

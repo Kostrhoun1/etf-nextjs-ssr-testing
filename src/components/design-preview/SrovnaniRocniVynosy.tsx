@@ -12,7 +12,7 @@ import type { RokVynosu } from '@/lib/srovnaniRocni';
 import { barvaFondu } from '@/lib/barvyFondu';
 const BARVY = [barvaFondu(0), barvaFondu(1)];
 import { procenta } from '@/lib/formatyCisel';
-// Jednotný formát (kolo 5): „−15,9 %“ s minusem a nezlomitelnou mezerou.
+// Jednotný formát (kolo 5): „−15,9 %“ s minusem a nezlomitelnou mezerou.
 const pct = (v: number | null) => procenta(v);
 
 export default function SrovnaniRocniVynosy({ fondy }: { fondy: [{ label: string; roky: RokVynosu[] }, { label: string; roky: RokVynosu[] }] }) {

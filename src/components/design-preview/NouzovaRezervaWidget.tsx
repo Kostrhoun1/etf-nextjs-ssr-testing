@@ -144,7 +144,7 @@ function calculateEmergencyFund(params: EmergencyFundParams): EmergencyFundData 
   };
 
   // Priorita spoření. „Dostatečná“ JEN když nic nechybí (S25: dřív „Dostatečná rezerva“ vedle
-  // „Zbývá dospořit 52 000 Kč“ – stačilo 80 % cíle).
+  // „Zbývá dospořit 52 000 Kč“ – stačilo 80 % cíle).
   let priorityLevel: PriorityLevel;
   if (shortfall === 0) priorityLevel = 'sufficient';
   else if (currentCoverage < 1) priorityLevel = 'critical';
@@ -268,7 +268,7 @@ export default function NouzovaRezervaWidget() {
   const [hasDebt, setHasDebt] = useState<boolean>(false);
 
   // Výsledek jen z úplných a smysluplných vstupů. Při prázdných/nulových výdajích dřív vyšlo
-  // „0 Kč“ a zároveň „Kritická priorita“ i „Cíl splněn“ (protimluv, test 22. 10. 2026).
+  // „0 Kč“ a zároveň „Kritická priorita“ i „Cíl splněn“ (protimluv, test 22. 10. 2026).
   const vstupyOk =
     monthlyExpenses != null && monthlyExpenses > 0 &&
     currentSavings != null && monthlySavingCapacity != null && familySize != null;
@@ -306,7 +306,7 @@ export default function NouzovaRezervaWidget() {
     ? Math.min(100, r.recommendedMonths > 0 ? (r.currentCoverage / r.recommendedMonths) * 100 : 0)
     : 0;
   const priority = r ? PRIORITY_META[r.priorityLevel] : null;
-  // Spoří 0 Kč a rezerva chybí → k cíli se nedostane. Dřív „Čas do cíle: Hotovo – cíl je splněn“.
+  // Spoří 0 Kč a rezerva chybí → k cíli se nedostane. Dřív „Čas do cíle: Hotovo – cíl je splněn“.
   const nikdy = r != null && r.shortfall > 0 && (monthlySavingCapacity ?? 0) <= 0;
 
   const warnExpenses = monthlyExpenses == null || monthlyExpenses <= 0;
@@ -515,7 +515,7 @@ export default function NouzovaRezervaWidget() {
             Pokrok k cíli
           </p>
           <span className="text-sm font-semibold text-slate-900 tabular-nums">
-            {progressPercentage.toLocaleString('cs-CZ', { maximumFractionDigits: 0 })} %
+            {progressPercentage.toLocaleString('cs-CZ', { maximumFractionDigits: 0 })} %
           </span>
         </div>
         <div className="h-3 w-full rounded-full bg-slate-100 overflow-hidden">

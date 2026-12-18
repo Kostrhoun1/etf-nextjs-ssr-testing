@@ -16,6 +16,7 @@ const COLUMNS: { heading: string; links: { href: string; label: string }[] }[] =
       { href: '/jaky-sp500-etf', label: 'Který S&P 500 ETF' },
       { href: '/dane-z-etf', label: 'Daně z ETF' },
       { href: '/vyber-etf', label: 'Který ETF vybrat (4 otázky)' },
+      { href: '/videa', label: 'Videa o ETF' },
     ],
   },
   {

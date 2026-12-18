@@ -3,7 +3,7 @@ import { supabaseAdmin } from '@/lib/supabase';
 import { zobrazovanyTicker, platnyTicker, SLOUPCE_TICKERU } from '@/lib/ticker';
 import { CERSTVOST_DNI, nabidkaOd } from '@/lib/etf-data';
 import { nejcastejsiDatumVynosu, datumVynosuIso } from '@/lib/datumVynosu';
-import { TRHY, ODLEHLA_PB, MIN_VELIKOST_VITEZE, MIN_FONDU, type Trh } from '@/data/trhyDvojcata';
+import { TRHY, ODLEHLA_PB, ODLEHLA_PB_JINY_INDEX, JINY_INDEX, MIN_VELIKOST_VITEZE, MIN_FONDU, type Trh } from '@/data/trhyDvojcata';
 import { RIZIKO_POLE, klicTridy, vynosTridNesedi, type RizikoPole, type VynosTridNesedi } from '@/lib/tridyFondu';
 import { sNeoverenymi } from '@/lib/vynosNeovereny';
 import { jednouZaBuild, vPametiNaCas } from '@/lib/buildMemo';
@@ -51,20 +51,25 @@ export interface RadekTrhu {
 
 /**
  * PRAVIDLO „NEJLEVNĚJŠÍ FOND“ – jedno pro homepage i žebříčky (revize kola 4, 18. 10. 2026).
- * Dřív homepage u S&P 500 ukazovala SPYL (Acc) a žebříček SPY5 (Dist) – oba TER 0,03 %.
+ * Dřív homepage u S&P 500 ukazovala SPYL (Acc) a žebříček SPY5 (Dist) – oba TER 0,03 %.
  *   1. kandidáti: čerstvá data (scraping_date ≤ CERSTVOST_DNI), TER > 0 (TER 0 = chyba zdroje),
- *      velikost ≥ MIN_VELIKOST_VITEZE (100 mil. €),
+ *      velikost ≥ MIN_VELIKOST_VITEZE (100 mil. €),
  *   2. nejnižší TER,
- *   3. při shodě TER akumulační třída (distribution_policy obsahuje „accum“) před distribuční,
- *   4. při shodě i v tom větší fond (fund_size_numeric).
+ *   3. při shodě TER fond s výnosem za 12 měsíců před fondem bez roční historie (majitel 5. 12. 2026: homepage
+ *      ukazovala u „Celý svět“ nový fond VALL s „—“ ve sloupci výnosu, přestože 4 další fondy mají stejné TER),
+ *   4. při shodě akumulační třída (distribution_policy obsahuje „accum“) před distribuční,
+ *   5. při shodě i v tom větší fond (fund_size_numeric).
  * Žebříčky mají převzít `porovnejNejlevnejsi` + `jeAkumulacni` (stejné pořadí kritérií).
  */
 export const jeAkumulacni = (distributionPolicy: unknown) => /accum/i.test(String(distributionPolicy ?? ''));
 export function porovnejNejlevnejsi(
-  a: { ter: number | null; acc: boolean; velikost: number | null },
-  b: { ter: number | null; acc: boolean; velikost: number | null },
+  a: { ter: number | null; acc: boolean; velikost: number | null; r1?: number | null },
+  b: { ter: number | null; acc: boolean; velikost: number | null; r1?: number | null },
 ) {
-  return (a.ter ?? Infinity) - (b.ter ?? Infinity) || Number(b.acc) - Number(a.acc) || (b.velikost ?? 0) - (a.velikost ?? 0);
+  return (a.ter ?? Infinity) - (b.ter ?? Infinity)
+    || Number(b.r1 != null) - Number(a.r1 != null)
+    || Number(b.acc) - Number(a.acc)
+    || (b.velikost ?? 0) - (a.velikost ?? 0);
 }
 
 const kratky = (n: string) => n.replace(/\s+UCITS\b.*$/i, '').replace(/\s+\(.*?\)\s*$/, '').trim();
@@ -80,7 +85,7 @@ export function spocitejTrh(trh: Trh, fondy: FondTrhu[], ted = Date.now()): Rade
   const cerstve = fondy.filter((f) => f.scrapingDate && ted - new Date(f.scrapingDate).getTime() < CERSTVOST_DNI * 864e5);
   // Medián, test odlehlé hodnoty i vítěz jen z fondů se STEJNÝM dnem výnosů jako většina (31. 10. 2026). Dřív se
   // vyřazovaly jen fondy > MAX_ZPOZDENI_PRAC_DNI pozadu; tři třídy UBS MSCI EM s řadou zdroje o 1–2 dny pozadu
-  // (returns_as_of 26./27. 10. vs. většina 28. 10., EM mezitím +2,6 %) pak měly legitimně o ~2,5 p. b. nižší výnos
+  // (returns_as_of 26./27. 10. vs. většina 28. 10., EM mezitím +2,6 %) pak měly legitimně o ~2,5 p. b. nižší výnos
   // 12 m a skončily jako „odlehlé“ (= neověřený výnos skrytý na celém webu), i když jsou ke svému dni správně.
   // Fond s jiným dnem jde do `pozadu`: ukáže se s vlastním datem, nevyhrává a není „neověřený“ (ZAMERNA-ROZHODNUTI.md).
   const sR1 = cerstve.filter((f) => f.r1 != null);
@@ -89,8 +94,12 @@ export function spocitejTrh(trh: Trh, fondy: FondTrhu[], ted = Date.now()): Rade
     ?.toISOString().slice(0, 10) ?? null;
   const pozadu = vetsina == null ? [] : sR1.filter((f) => den(f) !== vetsina);
   const sVynosem = sR1.filter((f) => !pozadu.includes(f));
-  const med0 = median(sVynosem.map((f) => f.r1!));
-  const odlehle = med0 == null ? [] : sVynosem.filter((f) => Math.abs(f.r1! - med0) > ODLEHLA_PB);
+  // Medián jen z fondů na HLAVNÍ index trhu (2. 12. 2026): fond na příbuzný index s malými firmami (JINY_INDEX –
+  // MSCI EM IMI, ACWI IMI, FTSE Global All Cap) se od něj liší skutečně, ne chybou dat (IS3N −1,7 p. b. = emitent i burza).
+  // Do mediánu se nepočítá a odlehlý je až od ODLEHLA_PB_JINY_INDEX. Kdyby hlavních fondů bylo málo, medián ze všech.
+  const hlavni = sVynosem.filter((f) => !JINY_INDEX[f.isin]);
+  const med0 = median((hlavni.length >= MIN_FONDU ? hlavni : sVynosem).map((f) => f.r1!));
+  const odlehle = med0 == null ? [] : sVynosem.filter((f) => Math.abs(f.r1! - med0) > (JINY_INDEX[f.isin] ? ODLEHLA_PB_JINY_INDEX : ODLEHLA_PB));
   const platneVynosy = sVynosem.filter((f) => !odlehle.includes(f));
   const velke = (xs: FondTrhu[]) => xs.filter((f) => (f.velikost ?? 0) >= MIN_VELIKOST_VITEZE);
 
@@ -171,7 +180,8 @@ export const odlehleIsiny = cache(async (): Promise<Set<string>> => {
 
 /**
  * VÝNOS TŘÍDY NESEDÍ S JINOU TŘÍDOU TÉHOŽ FONDU (kolo 8, src/lib/tridyFondu.ts `vynosTridNesedi`). Potřebuje celou
- * nabídku (sourozenci + kotva indexu) → jeden lehký dotaz (10 sloupců, ~5 200 řádků po 1 000) na render, React cache.
+ * nabídku (sourozenci + kotva indexu) → jeden lehký dotaz (14 sloupců, ~5 200 řádků po 1 000) na render, React cache.
+ * Od 2. 12. 2026 i výplata a výnosy za 1/3/6 měsíců – jemné pravidlo chybějící dividendy distribuční třídy.
  * NE unstable_cache: kratší revalidate by zkrátil ISR interval stránek (detail 30 dní) – viz src/lib/backtest/engine.ts.
  * Srovnávač (getScreenerRows) počítá totéž ze svých řádků bez dotazu navíc. Chyba dotazu = prázdná mapa (jako dřív).
  */
@@ -180,7 +190,7 @@ async function dotazTridy(): Promise<Map<string, TridaVynosNesedi>> {
   const radky: Record<string, unknown>[] = [];
   for (let od = 0; od < 20000; od += 1000) {
     const { data, error } = await supabaseAdmin.from('etf_funds')
-      .select('isin, name, fund_provider, primary_ticker, returns_as_of, index_name, is_leveraged, return_1y, return_3y, return_5y')
+      .select('isin, name, fund_provider, primary_ticker, returns_as_of, index_name, is_leveraged, distribution_policy, return_1m, return_3m, return_6m, return_1y, return_3y, return_5y')
       .gte('scraping_date', nabidkaOd()).not('name', 'is', null).order('isin').range(od, od + 999);
     if (error || !data) throw new Error(`třídy fondů: ${error?.message ?? 'bez dat'}`);
     radky.push(...opravIndexy(data as Record<string, unknown>[]));
@@ -206,7 +216,7 @@ export function tridyZRadku(radky: Record<string, unknown>[]): Map<string, Trida
  * KOTVA RIZIKA (kolo 6b, 21. 10. 2026): medián kolísavosti/poklesu ostatních fondů na STEJNÝ trh (ruční seznamy
  * src/data/trhyDvojcata.ts – jen nezajištěné třídy širokého indexu), bez tříd téhož fondu (klicTridy). Slouží
  * pravidlu tříd (src/lib/tridyFondu.ts): když se dvě třídy téhož fondu rozcházejí, ta, která sedí s kotvou, se
- * NEskrývá (P500 max. pokles 3 roky −22,61 % ověřen nezávisle; D500 −31,41 % je chyba zdroje).
+ * NEskrývá (P500 max. pokles 3 roky −22,61 % ověřen nezávisle; D500 −31,41 % je chyba zdroje).
  * Kotva jen z čerstvých dat a z aspoň MIN_KOTVA fondů; jinak žádná (= původní pravidlo, obě třídy „—“).
  */
 const MIN_KOTVA = 5;

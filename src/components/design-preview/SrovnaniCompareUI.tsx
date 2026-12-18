@@ -7,7 +7,7 @@ import { distKind } from '@/utils/distribution';
 import { druhKomodity, VYPLATA_ACC, VYPLATA_DIST, DIV_VYNOS_ACC, DIV_VYNOS_ACC_TIP } from '@/lib/dividendyFondu';
 import { indexFonduLabel } from '@/utils/indexNormalization';
 
-// Jednotné formáty (kolo 5): „0,07 %“, „+12,5 %“ / „−15,9 %“, „139,4 mld. €“ – src/lib/formatyCisel.ts.
+// Jednotné formáty (kolo 5): „0,07 %“, „+12,5 %“ / „−15,9 %“, „139,4 mld. €“ – src/lib/formatyCisel.ts.
 const ter = (v: number | null) => terFmt(v);
 const pct = (v: number | null) => procenta(v);
 const money = (v: number | null, _cur?: string | null) => velikostFondu(v);
@@ -217,7 +217,7 @@ export function SrovnaniParamKarty({
    Výnosy jsou přepočtené do korun (return_*_czk) – korunový úhel je USP webu. */
 export function buildParamRows(etf1: ComparisonETF, etf2: ComparisonETF, cur: Currency = 'CZK'): RadekProps[] {
   // Vítěz jen při rozdílu, který je VIDĚT (po zaokrouhlení na zobrazená desetinná místa) – dřív SXR8 „vyhrál“
-  // nad VUSA při +68,2 % vs +68,2 % (test s uživatelem 18. 10. 2026).
+  // nad VUSA při +68,2 % vs +68,2 % (test s uživatelem 18. 10. 2026).
   const zaokr = (x: number, dp: number) => Math.round(x * 10 ** dp) / 10 ** dp;
   const lowerTerWin = (a: number | null, b: number | null, dp = 2): 0 | 1 | 2 => {
     if (a == null || b == null || zaokr(a, dp) === zaokr(b, dp)) return 0;

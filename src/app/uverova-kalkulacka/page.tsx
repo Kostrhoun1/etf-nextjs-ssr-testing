@@ -40,7 +40,7 @@ export default async function UverovaKalkulackaPreview() {
     },
     {
       q: 'Mohu úvěr předčasně splatit?',
-      a: 'Ano. U spotřebitelského úvěru máte ze zákona právo na předčasné splacení. Banka může účtovat náhradu nákladů nejvýše 1 % z předčasně splacené částky (při zbývající době nad 1 rok), resp. 0,5 % (do 1 roku). Mimořádné splátky snižují jistinu, a tím i celkový přeplatek na úrocích.',
+      a: 'Ano. U spotřebitelského úvěru máte ze zákona právo na předčasné splacení. Banka může účtovat náhradu nákladů nejvýše 1 % z předčasně splacené částky (při zbývající době nad 1 rok), resp. 0,5 % (do 1 roku). Mimořádné splátky snižují jistinu, a tím i celkový přeplatek na úrocích.',
     },
     {
       q: 'Vyplatí se vzít si úvěr, nebo si raději naspořit?',
@@ -126,19 +126,19 @@ export default async function UverovaKalkulackaPreview() {
 
               {/* Mini-přehled pojmů – ikonové karty (BEZ schématu/šipek) */}
               <div className="mt-6 md:mt-0 md:w-72 shrink-0 hidden md:grid md:grid-cols-1 gap-2.5">
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Zadáte</p>
-                  <p className="text-lg font-bold tabular-nums">Výše a sazba</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums">Výše a sazba</p>
                   <p className="text-xs text-slate-400">a dobu splácení</p>
                 </div>
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Spočítáte</p>
-                  <p className="text-lg font-bold tabular-nums text-teal-300">Měsíční splátku</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums text-teal-300">Měsíční splátku</p>
                   <p className="text-xs text-slate-400">stejnou každý měsíc</p>
                 </div>
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Uvidíte</p>
-                  <p className="text-lg font-bold tabular-nums text-red-300">Přeplatek</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums text-red-300">Přeplatek</p>
                   <p className="text-xs text-slate-400">graf + hodnoty v Kč</p>
                 </div>
               </div>

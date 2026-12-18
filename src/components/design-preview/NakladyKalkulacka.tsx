@@ -5,9 +5,9 @@
    Pravidlo č. 1: co neznáme (směna Fio v kurzu banky, poplatky burzy IBKR), je „—“ a součet je „od“.
    Kolo 5: roční náklad konzistentní s texty (IBKR směna jednou za rok, DEGIRO ETF Selection vs ostatní ETF),
    rychlé volby částky hned u pole, štítek „nejlevnější“ podle zadané částky. */
-/* Audit nákladů 22. 10. 2026: IBKR směna = levnější z automatické (0,03 %, bez minima) a ruční (0,002 %, min. 2 USD),
-   + vypořádání Xetry; DEGIRO ETF Selection = nákup na Tradegate (ne Xetra) a + až 2,5 EUR ročně za CNX (směna měn);
-   upozornění na celé kusy u DEGIRO a Fio; „< 0,01 %“ místo „0 %“; pole s mezemi 100–1 000 000 Kč. */
+/* Audit nákladů 22. 10. 2026: IBKR směna = levnější z automatické (0,03 %, bez minima) a ruční (0,002 %, min. 2 USD),
+   + vypořádání Xetry; DEGIRO ETF Selection = nákup na Tradegate (ne Xetra) a + až 2,5 EUR ročně za CNX (směna měn);
+   upozornění na celé kusy u DEGIRO a Fio; „< 0,01 %“ místo „0 %“; pole s mezemi 100–1 000 000 Kč. */
 import { useState } from 'react';
 import CisloInput, { type CisloStav } from '@/components/CisloInput';
 import Link from 'next/link';
@@ -22,7 +22,7 @@ import {
 const NB = ' ';
 const kc = (v: number) =>
   `${v < 10 ? v.toLocaleString('cs-CZ', { maximumFractionDigits: 1 }) : Math.round(v).toLocaleString('cs-CZ')}${NB}Kč`;
-// Kladný podíl pod 0,005 % by se zaokrouhlil na „0 %“ (DEGIRO 24 Kč z 1 000 000 Kč) → „< 0,01 %“ (audit N18).
+// Kladný podíl pod 0,005 % by se zaokrouhlil na „0 %“ (DEGIRO 24 Kč z 1 000 000 Kč) → „< 0,01 %“ (audit N18).
 const proc = (v: number) => (v > 0 && v < 0.005
   ? `<${NB}0,01${NB}%`
   : `${v.toLocaleString('cs-CZ', { maximumFractionDigits: v < 1 ? 2 : 1 })}${NB}%`);
@@ -43,12 +43,12 @@ function Logo({ id }: { id: string }) {
 }
 
 // Ceníky ověřené 22. 10. 2026 (zdroje u brokerů v src/data/brokerData.ts).
-const TIP_BURZA = 'Poplatek IBKR (plán Tiered) = 0,05 % z objemu (min. 1,25 EUR) + vypořádání Xetry 0,02 EUR + 0,0008 % + regulační poplatek 0,01 EUR – to vše započítáváme. Poplatek burzy Xetra (u ETF 0,004 %, min. 0,50 EUR) IBKR podle ceníku u retailových pokynů směrovaných podle best execution neúčtuje, jinak ano – proto ho nezapočítáváme a částka je „od“.';
+const TIP_BURZA = 'Poplatek IBKR (plán Tiered) = 0,05 % z objemu (min. 1,25 EUR) + vypořádání Xetry 0,02 EUR + 0,0008 % + regulační poplatek 0,01 EUR – to vše započítáváme. Poplatek burzy Xetra (u ETF 0,004 %, min. 0,50 EUR) IBKR podle ceníku u retailových pokynů směrovaných podle best execution neúčtuje, jinak ano – proto ho nezapočítáváme a částka je „od“.';
 const TIP_FIO = 'Fio směnu korun na eura zvlášť neúčtuje, náklad je v kurzu banky (rozdíl nákupního a prodejního kurzu). Jeho výši ceník neuvádí, proto „—“ a součet „od“.';
-const TIP_IBKR_SMENA = 'IBKR směňuje dvěma způsoby: automaticky při nákupu (přirážka 0,03 % v kurzu, bez minima), nebo ručně (0,002 %, ale nejméně 2 USD za směnu). Ruční směna se vyplatí u velkých částek – na účtu pak držíte eura a nakupujete z nich postupně. Za nákup i za rok počítáme levnější z obou cest.';
-const TIP_DEGIRO_FOND = 'U DEGIRO záleží, zda fond nakoupíte ve výběru ETF Selection (ETF kótovaná na burze Tradegate): pak nákup stojí 1 EUR a bez ročního poplatku za burzu, jinak (např. na Xetře) 3 EUR a k tomu až 2,5 EUR ročně za každou zahraniční burzu (nejvýš 0,25 % hodnoty účtu). Zda se fond na Tradegate obchoduje, ověřte v aplikaci DEGIRO.';
-const TIP_DEGIRO = 'ETF Selection = ETF kótovaná na burze Tradegate: nákup za 1 EUR a bez ročního poplatku za připojení k burze. Ostatní ETF (např. na Xetře) stojí 3 EUR za nákup a k tomu až 2,5 EUR ročně za každou zahraniční burzu (nejvýš 0,25 % hodnoty účtu). Zda je váš fond na Tradegate, ověřte v aplikaci DEGIRO.';
-const TIP_CNX = 'Přehled poplatků DEGIRO (od 1. 1. 2026): poplatek 2,5 EUR ročně (nejvýš 0,25 % hodnoty účtu) se účtuje i za připojení k CNX, burze používané pro směnu měn. Výjimku pro bezplatnou směnu CZK/EUR ceník neuvádí, proto počítáme s ním jako s horní mezí.';
+const TIP_IBKR_SMENA = 'IBKR směňuje dvěma způsoby: automaticky při nákupu (přirážka 0,03 % v kurzu, bez minima), nebo ručně (0,002 %, ale nejméně 2 USD za směnu). Ruční směna se vyplatí u velkých částek – na účtu pak držíte eura a nakupujete z nich postupně. Za nákup i za rok počítáme levnější z obou cest.';
+const TIP_DEGIRO_FOND = 'U DEGIRO záleží, zda fond nakoupíte ve výběru ETF Selection (ETF kótovaná na burze Tradegate): pak nákup stojí 1 EUR a bez ročního poplatku za burzu, jinak (např. na Xetře) 3 EUR a k tomu až 2,5 EUR ročně za každou zahraniční burzu (nejvýš 0,25 % hodnoty účtu). Zda se fond na Tradegate obchoduje, ověřte v aplikaci DEGIRO.';
+const TIP_DEGIRO = 'ETF Selection = ETF kótovaná na burze Tradegate: nákup za 1 EUR a bez ročního poplatku za připojení k burze. Ostatní ETF (např. na Xetře) stojí 3 EUR za nákup a k tomu až 2,5 EUR ročně za každou zahraniční burzu (nejvýš 0,25 % hodnoty účtu). Zda je váš fond na Tradegate, ověřte v aplikaci DEGIRO.';
+const TIP_CNX = 'Přehled poplatků DEGIRO (od 1. 1. 2026): poplatek 2,5 EUR ročně (nejvýš 0,25 % hodnoty účtu) se účtuje i za připojení k CNX, burze používané pro směnu měn. Výjimku pro bezplatnou směnu CZK/EUR ceník neuvádí, proto počítáme s ním jako s horní mezí.';
 const TIP_KUSY = 'DEGIRO a Fio prodávají jen celé kusy ETF. Když jeden kus fondu stojí víc než zadaná částka, nákup za ni neprovedete – peníze počkají na účtu, dokud nenasbíráte na celý kus. Cenu kusu uvidíte v aplikaci brokera.';
 
 export default function NakladyKalkulacka({ kurzy, zvyraznit }: { kurzy: Kurzy | null; zvyraznit?: string }) {
@@ -58,7 +58,7 @@ export default function NakladyKalkulacka({ kurzy, zvyraznit }: { kurzy: Kurzy |
   const castka = vstup === '' ? NaN : Number(vstup);
   const platna = Number.isFinite(castka) && castka >= MIN && castka <= MAX;
   // Přišel z detailu fondu: nevíme, zda je fond v ETF Selection DEGIRO → obě sazby rovnocenně, bez štítku „nejlevnější“
-  // (kolo 5: dřív se počítalo za 1 EUR, jako by fond ve výběru byl).
+  // (kolo 5: dřív se počítalo za 1 EUR, jako by fond ve výběru byl).
   const fond = useFond();
 
   if (!kurzy) {
@@ -79,7 +79,7 @@ export default function NakladyKalkulacka({ kurzy, zvyraznit }: { kurzy: Kurzy |
       // „od“ = část nákladu neznáme (Fio směna, IBKR burza) → číslo je spodní hranice.
       const castecne = !!n && (n.celkemKc == null || n.plusBurza);
       const spodni = n ? (n.celkemKc ?? n.provizeKc) : Infinity;
-      // Fond z detailu + DEGIRO: nákup mimo ETF Selection (3 EUR + směna) jako rovnocenná druhá varianta.
+      // Fond z detailu + DEGIRO: nákup mimo ETF Selection (3 EUR + směna) jako rovnocenná druhá varianta.
       const dvoji = !!fond && b.nakup?.ostatniEtfEur != null && !!n && n.celkemKc != null
         ? { nakupKc: b.nakup.ostatniEtfEur * kurzy.eurCzk + (n.smenaKc ?? 0) }
         : null;
@@ -96,7 +96,7 @@ export default function NakladyKalkulacka({ kurzy, zvyraznit }: { kurzy: Kurzy |
         <label htmlFor="naklady-castka" className="block text-sm font-medium text-slate-800">Kolik investujete měsíčně</label>
         <div className="mt-1.5 flex flex-wrap items-center gap-2">
           <span className="flex h-[46px] w-full items-center rounded-lg border border-slate-300 bg-white focus-within:border-teal-600 focus-within:ring-2 focus-within:ring-teal-600/20 sm:w-44 md:h-10">
-            {/* Sdílené číselné pole (22. 10. 2026): dřív se čárka zahodila („2000,5“ → 20 005 Kč). */}
+            {/* Sdílené číselné pole (22. 10. 2026): dřív se čárka zahodila („2000,5“ → 20 005 Kč). */}
             <CisloInput
               id="naklady-castka"
               value={vstup === '' ? null : Number(vstup)}
@@ -157,9 +157,9 @@ export default function NakladyKalkulacka({ kurzy, zvyraznit }: { kurzy: Kurzy |
             const nej = b.id === nejlevnejsiId;
             // Fond z detailu + DEGIRO: dvě rovnocenné varianty (ve výběru ETF Selection / mimo něj).
             const dPoplatek = dvoji && n ? `${kc(n.provizeKc)} / ${kc(b.nakup!.ostatniEtfEur! * kurzy.eurCzk)}` : null;
-            // IBKR: za nákup i za rok levnější cesta směny (automatická 0,03 % / ruční 0,002 %, min. 2 USD) → popisek u čísla.
+            // IBKR: za nákup i za rok levnější cesta směny (automatická 0,03 % / ruční 0,002 %, min. 2 USD) → popisek u čísla.
             const smenaJednou = !!r?.smenaJednou;
-            const smenaZpusob = !b.nakup?.smena?.autoProcento || !n ? null : n.smenaAuto ? 'automaticky při nákupu' : 'ručně (min. 2 USD)';
+            const smenaZpusob = !b.nakup?.smena?.autoProcento || !n ? null : n.smenaAuto ? 'automaticky při nákupu' : 'ručně (min. 2 USD)';
             const cnx = r?.cnxMaxKc;
             const celeKusy = !b.fractional;
             return (
@@ -281,7 +281,7 @@ export default function NakladyKalkulacka({ kurzy, zvyraznit }: { kurzy: Kurzy |
         )}
         <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <span>Kurz ČNB k {datum(kurzy.datum)}: 1{NB}EUR = {kurzy.eurCzk.toLocaleString('cs-CZ', { maximumFractionDigits: 3 })}{NB}Kč, 1{NB}USD = {kurzy.usdCzk.toLocaleString('cs-CZ', { maximumFractionDigits: 3 })}{NB}Kč</span>
-          <InfoTip label={`Jeden nákup evropského ETF v EUR z korunového účtu (burza Xetra; u DEGIRO ETF Selection burza Tradegate): poplatek za nákup + směna CZK→EUR podle ceníků ověřených ${cenikyOverenyStr}. Za rok = 12 nákupů. IBKR: levnější ze dvou cest směny – automaticky u každého nákupu (0,03 %), nebo jednou ručně celou roční částku (0,002 %, min. 2 USD). DEGIRO: ETF Selection za 1 EUR bez poplatku za burzu, ostatní ETF 3 EUR + až 2,5 EUR ročně za burzu; u obou až 2,5 EUR ročně za CNX (podle hodnoty účtu).`}>Jak počítáme</InfoTip>
+          <InfoTip label={`Jeden nákup evropského ETF v EUR z korunového účtu (burza Xetra; u DEGIRO ETF Selection burza Tradegate): poplatek za nákup + směna CZK→EUR podle ceníků ověřených ${cenikyOverenyStr}. Za rok = 12 nákupů. IBKR: levnější ze dvou cest směny – automaticky u každého nákupu (0,03 %), nebo jednou ručně celou roční částku (0,002 %, min. 2 USD). DEGIRO: ETF Selection za 1 EUR bez poplatku za burzu, ostatní ETF 3 EUR + až 2,5 EUR ročně za burzu; u obou až 2,5 EUR ročně za CNX (podle hodnoty účtu).`}>Jak počítáme</InfoTip>
         </p>
       </div>
     </div>

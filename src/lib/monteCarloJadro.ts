@@ -8,9 +8,9 @@
  *
  * ANTITETICKÉ CESTY (8. 11. 2026, zlatý případ fire-14): cesty se počítají po dvojicích – druhá cesta dvojice má
  * v každém měsíci tytéž korelované normály s opačným znaménkem. Pevné semínko ze vstupů a jen 600 scénářů dřív dalo
- * u „Všepočasní, 500 000 + 2 000 Kč měsíčně, 50 let“ medián 15,3 mil. místo ~16,8 mil. (−3,5σ, ověřeno nezávislým
- * numpy modelem 200 000 cest) – každý návštěvník s těmito vstupy viděl „15 mil.“. Antitetické páry ruší společný
- * posun průměru náhodného proudu: rozptyl mediánu mezi semínky 365 tis. → 72 tis., rozdělení se nemění.
+ * u „Všepočasní, 500 000 + 2 000 Kč měsíčně, 50 let“ medián 15,3 mil. místo ~16,8 mil. (−3,5σ, ověřeno nezávislým
+ * numpy modelem 200 000 cest) – každý návštěvník s těmito vstupy viděl „15 mil.“. Antitetické páry ruší společný
+ * posun průměru náhodného proudu: rozptyl mediánu mezi semínky 365 tis. → 72 tis., rozdělení se nemění.
  */
 import { MC_PREDPOKLADY, type McAktivum } from '@/lib/monteCarloPredpoklady';
 
@@ -138,7 +138,7 @@ export function seminko(initialInvestment: number, monthlyContribution: number, 
   return (initialInvestment * 31 + monthlyContribution * 17 + years * 7 + simulations * 13 + totalAllocation) >>> 0 || 1;
 }
 
-/** Šance v % k zobrazení: „> 99“ / „< 1“ místo zaokrouhlení na 100 / 0, které by tvrdilo jistotu (599/600 ≠ 100 %). */
+/** Šance v % k zobrazení: „> 99“ / „< 1“ místo zaokrouhlení na 100 / 0, které by tvrdilo jistotu (599/600 ≠ 100 %). */
 export function sanceText(pct: number): string {
   if (pct > 99.5 && pct < 100) return '> 99';
   if (pct > 0 && pct < 0.5) return '< 1';

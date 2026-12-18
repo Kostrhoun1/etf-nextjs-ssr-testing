@@ -46,7 +46,7 @@ export default async function AccVsDist() {
     },
     {
       q: 'Jak akumulační vs. distribuční ovlivní daně v Česku?',
-      a: 'Vyplácené dividendy (distribuční fond) se daní 15 %. U akumulačního fondu se dividendy reinvestují uvnitř a investor je v přiznání každoročně neřeší – zdanění se odkládá na případný prodej, který je po 3 letech držby za splnění zákonných podmínek osvobozen. Pro dlouhodobé zhodnocení je akumulační daňově jednodušší. Jde o obecné shrnutí, ne daňové poradenství.',
+      a: 'Vyplácené dividendy (distribuční fond) se daní 15 %. U akumulačního fondu se dividendy reinvestují uvnitř a investor je v přiznání každoročně neřeší – zdanění se odkládá na případný prodej, který je po 3 letech držby za splnění zákonných podmínek osvobozen. Pro dlouhodobé zhodnocení je akumulační daňově jednodušší. Jde o obecné shrnutí, ne daňové poradenství.',
     },
     {
       q: 'Poznám třídu fondu podle názvu?',
@@ -170,7 +170,7 @@ export default async function AccVsDist() {
             radky={([
               ['Dividendy', 'Reinvestují se uvnitř fondu', 'Vyplácejí se na účet', 0],
               ['Složené úročení', 'Automatické, naplno', 'Jen když dividendy sami reinvestujete', 1],
-              ['Daně (ČR)', 'Dividendy neřešíte každý rok', 'Vyplacené dividendy daníte 15 %', 1],
+              ['Daně (ČR)', 'Dividendy neřešíte každý rok', 'Vyplacené dividendy daníte 15 %', 1],
               ['Pasivní příjem', 'Ne (musíte prodat podíl)', 'Ano, hotovost sama', 2],
               ['Administrativa', 'Minimální', 'Hlídání a danění výplat', 1],
               ['Hodí se pro', 'Fázi spoření a růstu', 'Rentu a pasivní příjem', 0],
@@ -193,7 +193,7 @@ export default async function AccVsDist() {
               <span className="flex items-center justify-center w-11 h-11 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-100 shrink-0"><ShieldCheck className="w-5 h-5" /></span>
               <div className="text-[15px] text-slate-600 leading-relaxed space-y-3">
                 <p>
-                  Vyplacené dividendy (distribuční fond) se daní <strong className="text-slate-900">15 %</strong>. U
+                  Vyplacené dividendy (distribuční fond) se daní <strong className="text-slate-900">15 %</strong>. U
                   akumulačního fondu se dividendy reinvestují uvnitř a v přiznání je{' '}
                   <strong className="text-slate-900">každý rok neřešíte</strong> – zdanění se odkládá na případný prodej,
                   který je po <strong className="text-slate-900">3 letech držby</strong> za splnění zákonných podmínek
@@ -241,7 +241,7 @@ export default async function AccVsDist() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {([
               ['/srovnani', 'Srovnávač ETF', 'Filtrujte podle typu výplaty (ACC/DIST)', Scale],
-              ['/dane-z-etf', 'Daně z ETF', 'Časový test, dividendy 15 %, DIP', Landmark],
+              ['/dane-z-etf', 'Daně z ETF', 'Časový test, dividendy 15 %, DIP', Landmark],
               ['/investicni-kalkulacka', 'Investiční kalkulačka', 'Síla složeného úročení v Kč', TrendingUp],
               ['/fire', 'Průvodce FIRE', 'Kdy z portfolia čerpat rentu', BookOpen],
               ['/zebricky', 'Žebříčky ETF', 'Vybrané nejlepší fondy v kategoriích', TrendingUp],

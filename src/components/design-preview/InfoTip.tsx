@@ -85,6 +85,13 @@ export function TipTlacitko({
       const c = e.target as Node;
       if (btn.current?.contains(c) || bub.current?.contains(c)) return;
       zavri();
+      // Revize žebříčků 3. 12. 2026 (Markéta): klepnutí vedle bubliny ji zavřelo A ZÁROVEŇ otevřelo řádek pod ní
+      // (detail fondu). Na dotyku první klepnutí mimo bublinu jen zavírá – následný click se spolkne.
+      if (e.pointerType !== 'mouse') {
+        const spolkni = (ev: MouseEvent) => { ev.preventDefault(); ev.stopPropagation(); };
+        document.addEventListener('click', spolkni, { capture: true, once: true });
+        setTimeout(() => document.removeEventListener('click', spolkni, { capture: true }), 700);
+      }
     };
     const klavesa = (e: KeyboardEvent) => { if (e.key === 'Escape') zavri(); };
     window.addEventListener('scroll', prepocti, true);

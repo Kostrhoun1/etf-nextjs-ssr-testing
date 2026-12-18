@@ -105,16 +105,16 @@ export default async function InfografikyRozcestnik() {
   const denCz = (d: Date | null) => (d ? d.toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' }) : '—');
 
   const count = totalCount > 0 ? totalCount : TOTAL_FALLBACK;
-  // SEO audit 6b (art director): „Nejvýkonnější ETF“ (Korea +101 %, polovodiče) šlo proti rozhodnutí „široké seznamy
+  // SEO audit 6b (art director): „Nejvýkonnější ETF“ (Korea +101 %, polovodiče) šlo proti rozhodnutí „široké seznamy
   // bez Nejvýkonnější“ (ZAMERNA-ROZHODNUTI.md) → neutrální přehledy: největší podle majetku a nejlevnější podle
-  // JEDNOHO pravidla webu (porovnejNejlevnejsi: TER > 0, ≥ 100 mil. €, při shodě akumulační, pak větší; bez zajištění).
+  // JEDNOHO pravidla webu (porovnejNejlevnejsi: TER > 0, ≥ 100 mil. €, při shodě akumulační, pak větší; bez zajištění).
   const nazevRadku = (e: ETFBasicInfo) => shortName(e.name);
   const popisRadku = (e: ETFBasicInfo) => zobrazovanyTicker(e as unknown as Record<string, unknown>) ?? e.fund_provider ?? null;
   const nejvetsi = (featured.bySize || []).slice(0, 5);
   const maxVel = Math.max(1, ...nejvetsi.map((e) => e.fund_size_numeric ?? 0));
   const maxPasmo = ter ? Math.max(1, ...ter.pasma.map((p) => p.pocet)) : 1;
-  const velikostText = (v: number | null) => (v == null ? '—' : v >= 1000 ? `${(v / 1000).toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} mld. €` : `${Math.round(v).toLocaleString('cs-CZ')} mil. €`);
-  const terText = (t: number | null) => (t == null ? '—' : `${t.toLocaleString('cs-CZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`);
+  const velikostText = (v: number | null) => (v == null ? '—' : v >= 1000 ? `${(v / 1000).toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} mld. €` : `${Math.round(v).toLocaleString('cs-CZ')} mil. €`);
+  const terText = (t: number | null) => (t == null ? '—' : `${t.toLocaleString('cs-CZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`);
 
   // ItemList schema pro tři infografiky (rozcestník, ne Article)
   const itemListSchema = {
@@ -210,7 +210,7 @@ export default async function InfografikyRozcestnik() {
               rows={nejvetsi.map((e) => ({ isin: e.isin, nazev: nazevRadku(e), popis: popisRadku(e), hodnota: velikostText(e.fund_size_numeric), podil: (e.fund_size_numeric ?? 0) / maxVel }))}
             />
           </div>
-          {/* Kolo 7: místo 5 náhodně vybraných fondů s TER 0,03 % (stejně dlouhé pruhy) rozložení poplatků
+          {/* Kolo 7: místo 5 náhodně vybraných fondů s TER 0,03 % (stejně dlouhé pruhy) rozložení poplatků
               a VŠECHNY fondy s nejnižším TER. Chybí-li data, panel se nevykreslí (raději nic než část). */}
           {ter && (
             <div className="min-w-0">
@@ -221,7 +221,7 @@ export default async function InfografikyRozcestnik() {
                 <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-slate-100">
                   <div className="min-w-0">
                     <h3 className="text-sm font-semibold text-slate-900">Roční poplatek za správu (TER) u {ter.pocet.toLocaleString('cs-CZ')} fondů</h3>
-                    <p className="text-xs text-slate-500 mt-0.5">Fondy nad 100 mil. € bez měnového zajištění · data k {denCz(ter.den)} · medián {terText(ter.median)}</p>
+                    <p className="text-xs text-slate-500 mt-0.5">Fondy nad 100 mil. € bez měnového zajištění · data k {denCz(ter.den)} · medián {terText(ter.median)}</p>
                   </div>
                   <Link href="/nejlepsi-etf/nejlevnejsi-etf" className="text-xs text-teal-700 hover:text-teal-800 shrink-0">celý žebříček →</Link>
                 </div>

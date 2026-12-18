@@ -4,12 +4,12 @@
  * PROČ EXISTUJE (incident 15.7.2026): tickery byly v `etf-astro/scraper/fetch_index_data_yahoo.py`,
  * měny v `engine.ts` a proxy ETF + TER v `BacktestWidget.tsx` — tři pravdy ve dvou repech, které si
  * odporovaly. Nikdo pak nevěděl, odkud která řada pochází; noční job proto směl smazat 419 řádků
- * `sp500` a produkce půl dne ukazovala čísla o 15 % vedle. Viz memory/incident-sp500-smazana-data.
+ * `sp500` a produkce půl dne ukazovala čísla o 15 % vedle. Viz memory/incident-sp500-smazana-data.
  *
  * PRAVIDLA:
  *  1. Tenhle soubor je JEDINÝ zdroj pravdy. `INDEX_SOURCE_CURRENCY` v engine.ts i nabídka v nástroji
  *     se z něj ODVOZUJÍ — nikdy se needituje na dvou místech.
- *  2. `ticker` je ověřený: hodnota v DB se shoduje se zdrojem na 0,00 % (změřeno 15.7.2026).
+ *  2. `ticker` je ověřený: hodnota v DB se shoduje se zdrojem na 0,00 % (změřeno 15.7.2026).
  *     Pokud shodu nemáme, index má `managed: false` a loader se ho NESMÍ dotknout.
  *  3. V DB se drží NATIVNÍ měna listingu. Konverzi (na CZK/EUR) dělá až engine podle `currency`.
  *     Žádný loader nikdy needituje měnu.
@@ -21,7 +21,7 @@ export type IndexGroup = 'region' | 'sector' | 'factor' | 'bond' | 'commodity'
 export interface IndexDef {
   /** index_code v tabulce index_historical_data */
   code: string
-  /** Yahoo ticker = zdroj dat. Ověřeno shodou s DB na 0,00 %, pokud není uvedeno jinak. */
+  /** Yahoo ticker = zdroj dat. Ověřeno shodou s DB na 0,00 %, pokud není uvedeno jinak. */
   ticker: string
   /** Nativní měna listingu. Engine podle ní převádí (INDEX_SOURCE_CURRENCY se odvozuje odsud). */
   currency: 'USD' | 'EUR'
@@ -32,8 +32,8 @@ export interface IndexDef {
   /**
    * Fond K NÁKUPU (evropský UCITS) ukazovaný v nástroji u třídy aktiv. NENÍ to fond, z jehož cen je historie –
    * ta je z `ticker` a obsahuje JEHO poplatek (`sourceTer`). TER proxyEtf se do výpočtu NEpromítá (TER model,
-   * audit 22. 10. 2026, S12): např. msci_em = historie EEM (0,72 %), k nákupu EIMI (0,18 %, index MSCI EM IMI);
-   * gold = historie GLD (0,40 %), k nákupu IGLN (0,12 %). Nástroj proto u složky ukazuje OBA poplatky a zvlášť
+   * audit 22. 10. 2026, S12): např. msci_em = historie EEM (0,72 %), k nákupu EIMI (0,18 %, index MSCI EM IMI);
+   * gold = historie GLD (0,40 %), k nákupu IGLN (0,12 %). Nástroj proto u složky ukazuje OBA poplatky a zvlášť
    * „Poplatek v historii“. Výsledek s poplatkem fondu k nákupu dá vyhledání konkrétního fondu (feeOverride).
    */
   proxyEtf?: { isin: string; name: string; ter: number }
@@ -44,11 +44,11 @@ export interface IndexDef {
    * (ne proxy ETF!) — engine podle něj umí data přepočítat na jiný poplatek (pokročilé nastavení) nebo
    * ukázat čistý index. Ověřený z oficiálního zdroje správce. Chybí-li, engine bere data beze změny.
    *
-   * Vyplněno 17. 10. 2026 (factsheety/stránky správců: SSGA SPY 0,0945 %, GLD 0,40 %; Vanguard VT 0,06 %,
-   * VGK 0,06 %; iShares EEM 0,72 %, AGG 0,03 %, LQD 0,14 %, IWD/IWF 0,18 %, IWM 0,19 %, SHY/IEF/TLT 0,15 %,
-   * IBGS 0,10 % (BlackRock snížil z 0,15 %, factsheet 8/2026), IBGX/IBGL 0,15 %, IEAC 0,09 %; Xtrackers XGLE 0,07 %). POZOR: je to DNEŠNÍ poplatek – dřív býval
-   * u některých fondů vyšší (VT 2008 ~0,25 %). Přepočet na jiný poplatek proto v prvních letech dat mírně
-   * podhodnocuje (konzervativní směr, řádově desetiny p. b. ročně). Výchozí výpočet (bez přepočtu) to neovlivňuje.
+   * Vyplněno 17. 10. 2026 (factsheety/stránky správců: SSGA SPY 0,0945 %, GLD 0,40 %; Vanguard VT 0,06 %,
+   * VGK 0,06 %; iShares EEM 0,72 %, AGG 0,03 %, LQD 0,14 %, IWD/IWF 0,18 %, IWM 0,19 %, SHY/IEF/TLT 0,15 %,
+   * IBGS 0,10 % (BlackRock snížil z 0,15 %, factsheet 8/2026), IBGX/IBGL 0,15 %, IEAC 0,09 %; Xtrackers XGLE 0,07 %). POZOR: je to DNEŠNÍ poplatek – dřív býval
+   * u některých fondů vyšší (VT 2008 ~0,25 %). Přepočet na jiný poplatek proto v prvních letech dat mírně
+   * podhodnocuje (konzervativní směr, řádově desetiny p. b. ročně). Výchozí výpočet (bez přepočtu) to neovlivňuje.
    */
   sourceTer?: number
   /** ISIN zdrojového fondu, když je v naší DB (evropské listingy). Backtest „konkrétního fondu“ pak u přesně
@@ -77,10 +77,10 @@ export const INDEXES: IndexDef[] = [
     dataIsNetOfFees: true, sourceTer: 0.000945, inBacktest: true, inDashboard: true, managed: true,
     proxyEtf: { isin: 'IE00B5BMR087', name: 'iShares Core S&P 500', ter: 0.0007 } },
   { code: 'us_total_market', ticker: 'VTI', currency: 'USD', name: 'Celý americký trh', group: 'region', since: '2001-06-15',
-    dataIsNetOfFees: true, sourceTer: 0.0005, /* VTI 0,07 % (2001–2011) → 0,03 % (od 4/2019); časově vážený průměr za období dat, prospekty emitenta (SEC EDGAR 497K/10-K), ověřeno 8. 11. 2026 */ inBacktest: true, inDashboard: true, managed: true,
+    dataIsNetOfFees: true, sourceTer: 0.0005, /* VTI 0,07 % (2001–2011) → 0,03 % (od 4/2019); časově vážený průměr za období dat, prospekty emitenta (SEC EDGAR 497K/10-K), ověřeno 8. 11. 2026 */ inBacktest: true, inDashboard: true, managed: true,
     proxyEtf: { isin: 'IE00B52SFT06', name: 'iShares MSCI USA (nejbližší)', ter: 0.0003 } },
   { code: 'msci_eafe', ticker: 'EFA', currency: 'USD', name: 'Vyspělé trhy mimo USA', group: 'region', since: '2001-08-27',
-    dataIsNetOfFees: true, sourceTer: 0.0034, /* EFA 0,35 % (do 11/2011) → 0,32 % (od 12/2017); časově vážený průměr za období dat, prospekty emitenta (SEC EDGAR 497K/10-K), ověřeno 8. 11. 2026 */ inBacktest: true, inDashboard: true, managed: true,
+    dataIsNetOfFees: true, sourceTer: 0.0034, /* EFA 0,35 % (do 11/2011) → 0,32 % (od 12/2017); časově vážený průměr za období dat, prospekty emitenta (SEC EDGAR 497K/10-K), ověřeno 8. 11. 2026 */ inBacktest: true, inDashboard: true, managed: true,
     proxyEtf: { isin: 'IE00085PWS28', name: 'Amundi MSCI World ex USA (nejbližší)', ter: 0.0015 } },
   { code: 'ftse_europe', ticker: 'VGK', currency: 'USD', name: 'Evropa', group: 'region', since: '2005-03-10',
     dataIsNetOfFees: true, sourceTer: 0.0006, inBacktest: true, inDashboard: true, managed: true,
@@ -92,9 +92,9 @@ export const INDEXES: IndexDef[] = [
     dataIsNetOfFees: true, sourceTer: 0.0006, inBacktest: true, inDashboard: true, managed: true,
     proxyEtf: { isin: 'IE00BK5BQT80', name: 'Vanguard FTSE All-World', ter: 0.0014 } },
   // POZOR: VGTSX je podílový FOND, ne ETF — proto historie až od 1996 (ETF tehdy neexistovalo).
-  // Dohledáno 15.7.2026 podle shody data startu (1996-04-29) a hodnoty (0,00 %). Nikde to nebylo zapsáno.
+  // Dohledáno 15.7.2026 podle shody data startu (1996-04-29) a hodnoty (0,00 %). Nikde to nebylo zapsáno.
   { code: 'world_ex_us', ticker: 'VGTSX', currency: 'USD', name: 'Svět mimo USA (vyspělé i EM)', group: 'region', since: '1996-04-29',
-    dataIsNetOfFees: true, sourceTer: 0.0025, /* VGTSX 0,32 % (do 2011, před 2010 nedoloženo – konzervativně první doložená) → 0,17 % (od 2018); časově vážený průměr za období dat, prospekty emitenta (SEC EDGAR 497K/10-K), ověřeno 8. 11. 2026 */ inBacktest: true, inDashboard: true, managed: true,
+    dataIsNetOfFees: true, sourceTer: 0.0025, /* VGTSX 0,32 % (do 2011, před 2010 nedoloženo – konzervativně první doložená) → 0,17 % (od 2018); časově vážený průměr za období dat, prospekty emitenta (SEC EDGAR 497K/10-K), ověřeno 8. 11. 2026 */ inBacktest: true, inDashboard: true, managed: true,
     note: 'Zdroj je podílový fond Vanguard (VGTSX) — proto sahá až do 1996.',
     // Fond k nákupu musí být UCITS (18. 10. 2026: dřív americký VXUS US9219097683 – pro Čecha nekoupitelný).
     // Nejbližší evropský fond: FTSE All-World ex US (vyspělé i rozvíjející se trhy mimo USA, bez malých firem).
@@ -115,10 +115,10 @@ export const INDEXES: IndexDef[] = [
     note: 'Americký sektor (S&P 500), ne globální.',
   })),
   { code: 'sector_real_estate', ticker: 'XLRE', currency: 'USD', name: 'Nemovitosti', group: 'sector', since: '2015-10-08',
-    dataIsNetOfFees: true, sourceTer: 0.0011, /* XLRE net 0,14 % (2015–2017) → 0,08 % (od 2025); časově vážený průměr za období dat, prospekty emitenta (SEC EDGAR 497K/10-K), ověřeno 8. 11. 2026 */ inBacktest: true, inDashboard: true, managed: true,
+    dataIsNetOfFees: true, sourceTer: 0.0011, /* XLRE net 0,14 % (2015–2017) → 0,08 % (od 2025); časově vážený průměr za období dat, prospekty emitenta (SEC EDGAR 497K/10-K), ověřeno 8. 11. 2026 */ inBacktest: true, inDashboard: true, managed: true,
     note: 'Americký sektor (S&P 500). Data až od 2015 — GICS sektor Real Estate tehdy teprve vznikl, není to díra v datech.' },
   { code: 'sector_communication', ticker: 'XLC', currency: 'USD', name: 'Komunikační služby', group: 'sector', since: '2018-06-19',
-    dataIsNetOfFees: true, sourceTer: 0.0011, /* XLC net 0,13 % (2018–2020) → 0,08 % (od 2025); časově vážený průměr za období dat, prospekty emitenta (SEC EDGAR 497K/10-K), ověřeno 8. 11. 2026 */ inBacktest: true, inDashboard: true, managed: true,
+    dataIsNetOfFees: true, sourceTer: 0.0011, /* XLC net 0,13 % (2018–2020) → 0,08 % (od 2025); časově vážený průměr za období dat, prospekty emitenta (SEC EDGAR 497K/10-K), ověřeno 8. 11. 2026 */ inBacktest: true, inDashboard: true, managed: true,
     note: 'Americký sektor (S&P 500). Data až od 2018 — GICS sektor tehdy teprve vznikl, není to díra v datech.' },
 
   // ─────────────── FAKTORY / STYLY ───────────────
@@ -139,22 +139,22 @@ export const INDEXES: IndexDef[] = [
     proxyEtf: { isin: 'IE000LRGEN55', name: 'Vanguard Russell 2000 US Small-Cap', ter: 0.002 } },
   { code: 'us_dividend', ticker: 'VYM', currency: 'USD', name: 'Dividendové akcie – US', group: 'factor', since: '2006-11-16',
     proxyEtf: { isin: 'IE000V04SL39', name: 'Xtrackers MSCI USA High Dividend (nejbližší)', ter: 0.0025 },
-    dataIsNetOfFees: true, sourceTer: 0.0011, /* VYM 0,20 % (2006–2011) → 0,04 % (od 2/2026); časově vážený průměr za období dat, prospekty emitenta (SEC EDGAR 497K/10-K), ověřeno 8. 11. 2026 */ inBacktest: true, inDashboard: true, managed: true,
+    dataIsNetOfFees: true, sourceTer: 0.0011, /* VYM 0,20 % (2006–2011) → 0,04 % (od 2/2026); časově vážený průměr za období dat, prospekty emitenta (SEC EDGAR 497K/10-K), ověřeno 8. 11. 2026 */ inBacktest: true, inDashboard: true, managed: true,
     note: 'Zdroj FTSE High Dividend Yield (USA). Evropský ETF na přesně tento index neexistuje — nejblíž je US high-dividend s jinou metodikou.' },
   { code: 'us_min_vol', ticker: 'USMV', currency: 'USD', name: 'Minimální volatilita – US', group: 'factor', since: '2011-10-20',
-    dataIsNetOfFees: true, sourceTer: 0.0015, /* USMV 0,15 % od startu 2011 beze změny; časově vážený průměr za období dat, prospekty emitenta (SEC EDGAR 497K/10-K), ověřeno 8. 11. 2026 */ inBacktest: true, inDashboard: true, managed: true,
+    dataIsNetOfFees: true, sourceTer: 0.0015, /* USMV 0,15 % od startu 2011 beze změny; časově vážený průměr za období dat, prospekty emitenta (SEC EDGAR 497K/10-K), ověřeno 8. 11. 2026 */ inBacktest: true, inDashboard: true, managed: true,
     note: 'Zdroj MSCI USA Minimum Volatility.',
     proxyEtf: { isin: 'IE00BDB7J586', name: 'Xtrackers MSCI USA Min Volatility', ter: 0.002 } },
   // SPLICED: data před `splicedFrom` jsou dopočtená z Kenneth French Data Library (zpětný chod od kotevní
   // ceny ETF). Yahoo tuhle historii NEMÁ → upsert ji přirozeně nepřepíše. Nikdy nemazat!
   // Viz scripts/backtest/data/README.md a build_factor_extensions.py.
   { code: 'us_momentum', ticker: 'MTUM', currency: 'USD', name: 'Momentum – US', group: 'factor', since: '1999-12-31',
-    splicedFrom: '2013-04-01', dataIsNetOfFees: true, sourceTer: 0.0015, /* MTUM 0,15 % od 2013 beze změny (úsek před 2013-04 dopočtený bez poplatku – konstanta se použije také); časově vážený průměr za období dat, prospekty emitenta (SEC EDGAR 497K/10-K), ověřeno 8. 11. 2026 */ inBacktest: true, inDashboard: true, managed: true,
+    splicedFrom: '2013-04-01', dataIsNetOfFees: true, sourceTer: 0.0015, /* MTUM 0,15 % od 2013 beze změny (úsek před 2013-04 dopočtený bez poplatku – konstanta se použije také); časově vážený průměr za období dat, prospekty emitenta (SEC EDGAR 497K/10-K), ověřeno 8. 11. 2026 */ inBacktest: true, inDashboard: true, managed: true,
     note: 'Zdroj MSCI USA Momentum. Historie před 2013 dopočtena z Ken French (US BIG HiPRIOR, nekalibrováno — běží ~0,7 pb/rok pod ETF, konzervativní směr), po 2013 ETF MTUM.',
     proxyEtf: { isin: 'IE00BD1F4N50', name: 'iShares Edge MSCI USA Momentum Factor', ter: 0.002 } },
   { code: 'us_quality', ticker: 'QUAL', currency: 'USD', name: 'Quality – US (kvalitní firmy)', group: 'factor', since: '1999-12-31',
-    splicedFrom: '2013-07-01', dataIsNetOfFees: true, sourceTer: 0.0015, /* QUAL 0,15 % od 2013 beze změny; časově vážený průměr za období dat, prospekty emitenta (SEC EDGAR 497K/10-K), ověřeno 8. 11. 2026 */ inBacktest: true, inDashboard: true, managed: true,
-    note: 'Zdroj MSCI USA Quality. Historie před 2013 dopočtena z Ken French (Hi 30 op. ziskovost, kalibrováno −1,89 %/rok na překryv s ETF vč. poplatku), po 2013 ETF QUAL.',
+    splicedFrom: '2013-07-01', dataIsNetOfFees: true, sourceTer: 0.0015, /* QUAL 0,15 % od 2013 beze změny; časově vážený průměr za období dat, prospekty emitenta (SEC EDGAR 497K/10-K), ověřeno 8. 11. 2026 */ inBacktest: true, inDashboard: true, managed: true,
+    note: 'Zdroj MSCI USA Quality. Historie před 2013 dopočtena z Ken French (Hi 30 op. ziskovost, kalibrováno −1,89 %/rok na překryv s ETF vč. poplatku), po 2013 ETF QUAL.',
     proxyEtf: { isin: 'IE00BD1F4L37', name: 'iShares Edge MSCI USA Quality Factor', ter: 0.002 } },
 
   // ─────────────── DLUHOPISY ───────────────
@@ -182,8 +182,8 @@ export const INDEXES: IndexDef[] = [
   // historií (od 2008-01, dřív 2009-03). Yahoo dává pro evropské listingy v plné historii jen
   // MĚSÍČNÍ data (prověřeno 23 tickerů, denní zdroj pro EUR vládní dluhopisy neexistuje) →
   // denní (17. 10. 2026: „jen měsíční historie“ byl artefakt range=max u Yahoo, viz sync-indexes.mjs zásada 8).
-  // Dopad na čísla ve stejném okně (2009-03→2026-09): CAGR 1,25 % → 1,73 %, vol 4,82 % → 5,07 %,
-  // max. pokles −21,0 % → −21,6 %. Delší durace vládních dluhopisů, sedí.
+  // Dopad na čísla ve stejném okně (2009-03→2026-09): CAGR 1,25 % → 1,73 %, vol 4,82 % → 5,07 %,
+  // max. pokles −21,0 % → −21,6 %. Delší durace vládních dluhopisů, sedí.
   { code: 'eur_govt_bond', ticker: 'XGLE.DE', currency: 'EUR', name: 'EUR vládní dluhopisy', group: 'bond', since: '2008-01-31',
     dataIsNetOfFees: true, sourceIsin: 'LU0290355717', sourceTer: 0.0007, inBacktest: true, inDashboard: true, managed: true,
     // 19. 10. 2026 (kolo 5): fond k nákupu = PŘÍMO zdrojový fond dat (dřív iShares Core € Govt Bond Dist IE00B4WXJJ64 –
@@ -195,7 +195,7 @@ export const INDEXES: IndexDef[] = [
 
   // Původ dohledán 24.7.2026: čistý total-return (adjclose) z Amsterdam listingů iShares € Govt Bond
   // koší. Plná denní historie od 2008 (17. 10. 2026; dřív měsíční kvůli range=max, viz sync-indexes.mjs zásada 8). Nahrazuje starou řadu
-  // neznámého původu (3-7y byla navíc nejspíš špatná durace). Ověřená ann. vol (×√12): 1,5 / 3,0 / 11,2 %.
+  // neznámého původu (3-7y byla navíc nejspíš špatná durace). Ověřená ann. vol (×√12): 1,5 / 3,0 / 11,2 %.
   { code: 'eur_govt_bond_1_3y', ticker: 'IBGS.AS', currency: 'EUR', name: 'EUR vládní dluhopisy 1–3 roky', group: 'bond', since: '2008-01-31',
     dataIsNetOfFees: true, sourceIsin: 'IE00B14X4Q57', sourceTer: 0.0010, inBacktest: true, inDashboard: true, managed: true,
     proxyEtf: { isin: 'IE00B14X4Q57', name: 'iShares EUR Govt Bond 1-3yr', ter: 0.001 } },
@@ -213,7 +213,7 @@ export const INDEXES: IndexDef[] = [
     dataIsNetOfFees: true, sourceTer: 0.004, inBacktest: true, inDashboard: true, managed: true,
     proxyEtf: { isin: 'IE00B4ND3602', name: 'iShares Physical Gold', ter: 0.0012 } },
   { code: 'commodities', ticker: 'DBC', currency: 'USD', name: 'Komodity (diverzifikované)', group: 'commodity', since: '2006-02-06',
-    dataIsNetOfFees: true, sourceTer: 0.0087, /* DBC hrubý 0,79 % (do 1/2010) → 0,89 % (management 0,85 + brokerage ~0,04); waiver 0,07 % nezapočten; časově vážený průměr za období dat, prospekty emitenta (SEC EDGAR 497K/10-K), ověřeno 8. 11. 2026 */ inBacktest: true, inDashboard: true, managed: true,
+    dataIsNetOfFees: true, sourceTer: 0.0087, /* DBC hrubý 0,79 % (do 1/2010) → 0,89 % (management 0,85 + brokerage ~0,04); waiver 0,07 % nezapočten; časově vážený průměr za období dat, prospekty emitenta (SEC EDGAR 497K/10-K), ověřeno 8. 11. 2026 */ inBacktest: true, inDashboard: true, managed: true,
     proxyEtf: { isin: 'IE00BDFL4P12', name: 'iShares Diversified Commodity', ter: 0.0019 } },
 ]
 

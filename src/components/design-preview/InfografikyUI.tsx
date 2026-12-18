@@ -74,7 +74,7 @@ export function InfografikyMiniTer({ etfs }: { etfs: ETFBasicInfo[] }) {
             {shortName(etf.name)}
           </span>
           <span className="tabular-nums text-xs font-semibold text-slate-900 shrink-0">
-            {etf.ter_numeric == null ? '—' : `${etf.ter_numeric.toFixed(2).replace('.', ',')} %`}
+            {etf.ter_numeric == null ? '—' : `${etf.ter_numeric.toFixed(2).replace('.', ',')} %`}
           </span>
         </li>
       ))}

@@ -68,7 +68,7 @@ const cfg: FactorConfig = {
   riskDesc: 'Pohled pro investora v ČR – tohle v zahraničních srovnáních nenajdete.',
   riskBody: (k) => (
     <>
-      Dividendy z irských ETF se v Česku <strong className="text-slate-900">daní 15 % v roce výplaty</strong> –
+      Dividendy z irských ETF se v Česku <strong className="text-slate-900">daní 15 % v roce výplaty</strong> –
       bez ohledu na tříletý časový test, který jinak dělá ETF daňově výhodné. U distribuční verze tak
       každý rok odevzdáte část výnosu státu, zatímco akumulační fond do prodeje nezdaníte (a po 3 letech
       držení často vůbec). Náš backtest daně nepočítá – reálný rozdíl proti indexu je pro českého
@@ -81,7 +81,7 @@ const cfg: FactorConfig = {
   faqs: [
     {
       q: 'Chci žít z dividend. Není to celý smysl investování?',
-      a: 'Renta z portfolia je skvělý cíl – ale matematicky je jedno, jestli ji tvoří dividendy, nebo prodej části akumulačního ETF (po 3 letech navíc bez daně, zatímco dividendy zdaníte 15 % vždy). „Dividendová renta“ je pohodlnější pocitově, „prodejová renta“ je v ČR efektivnější daňově.',
+      a: 'Renta z portfolia je skvělý cíl – ale matematicky je jedno, jestli ji tvoří dividendy, nebo prodej části akumulačního ETF (po 3 letech navíc bez daně, zatímco dividendy zdaníte 15 % vždy). „Dividendová renta“ je pohodlnější pocitově, „prodejová renta“ je v ČR efektivnější daňově.',
     },
     {
       q: 'Nejsou dividendové firmy bezpečnější?',
@@ -108,7 +108,7 @@ const cfg: FactorConfig = {
     },
     {
       q: 'Jak vysoký dividendový výnos je podezřelý?',
-      a: 'Orientačně: 2–4 % je zdravé pásmo, nad 6–7 % často signál problému (trh čeká škrt dividendy nebo úpadek byznysu). Indexové dividendové ETF tohle riziko rozkládají, ale nezruší.',
+      a: 'Orientačně: 2–4 % je zdravé pásmo, nad 6–7 % často signál problému (trh čeká škrt dividendy nebo úpadek byznysu). Indexové dividendové ETF tohle riziko rozkládají, ale nezruší.',
     },
   ],
   related: [

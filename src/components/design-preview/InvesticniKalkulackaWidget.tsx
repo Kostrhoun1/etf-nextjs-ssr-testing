@@ -33,11 +33,11 @@ const fmtCZK = (amount: number) =>
     maximumFractionDigits: 0,
   }).format(amount);
 
-/** Výsledek MODELU (stálý výnos) zaokrouhlený (audit nástrojů 22. 10. 2026, N2): „2 938 999 Kč“ budilo přesnost,
+/** Výsledek MODELU (stálý výnos) zaokrouhlený (audit nástrojů 22. 10. 2026, N2): „2 938 999 Kč“ budilo přesnost,
  *  kterou model se stálým výnosem nemá. Vklady (zadané) zůstávají přesné.
- *  OPRAVA 23. 10. 2026 (pravidlo č. 1): dřív vždy na tisíce → u malých částek se výnos vynuloval (500 Kč měsíčně,
- *  7 %, 1 rok: „6 000 Kč“ a „Výnos +0 Kč“, skutečně 6 225 Kč, výnos 225 Kč) a roční výnos v tabulce
- *  (rozdíl dvou čísel na tisíce) mohl vyjít i záporný. Teď 3 platné číslice, pod 100 000 Kč na stovky. */
+ *  OPRAVA 23. 10. 2026 (pravidlo č. 1): dřív vždy na tisíce → u malých částek se výnos vynuloval (500 Kč měsíčně,
+ *  7 %, 1 rok: „6 000 Kč“ a „Výnos +0 Kč“, skutečně 6 225 Kč, výnos 225 Kč) a roční výnos v tabulce
+ *  (rozdíl dvou čísel na tisíce) mohl vyjít i záporný. Teď 3 platné číslice, pod 100 000 Kč na stovky. */
 const krokModelu = (v: number) => {
   const a = Math.abs(v);
   // Počet číslic celé části (bez Math.log10 – u mocnin deseti nesmí plovoucí čárka posunout krok).
@@ -48,7 +48,7 @@ const zaokrModel = (v: number) => {
   return Math.round(v / k) * k;
 };
 /** Zobrazená hodnota modelu ke vkladům: zaokrouhlená, ale nikdy na druhou stranu vkladů než skutečná hodnota
- *  (zisk 40 Kč u 6 140 Kč nesmí ukázat „6 100 Kč“ a výnos −40 Kč) → „vloženo + výnos = zobrazená hodnota“ platí vždy. */
+ *  (zisk 40 Kč u 6 140 Kč nesmí ukázat „6 100 Kč“ a výnos −40 Kč) → „vloženo + výnos = zobrazená hodnota“ platí vždy. */
 const zobrazModel = (hodnota: number, vlozeno: number) => {
   const z = zaokrModel(hodnota);
   return Math.sign(z - vlozeno) !== Math.sign(hodnota - vlozeno) ? vlozeno : z;
@@ -66,7 +66,7 @@ interface YearRow {
 
 // ===== VÝPOČET (původně 1:1 z utils/investmentCalculations.ts, ten už neexistuje) =====
 // 17. 10. 2026 OPRAVENO (pravidlo č. 1): měsíční sazba byla „roční / 12“, takže zadaných 7 % p.a.
-// ve skutečnosti úročilo 7,23 % ročně a výsledek za 20 let byl o ~3 % vyšší (3,02 vs. 2,94 mil. Kč
+// ve skutečnosti úročilo 7,23 % ročně a výsledek za 20 let byl o ~3 % vyšší (3,02 vs. 2,94 mil. Kč
 // u 100 000 + 5 000/měs.). Teď (1 + r)^(1/12) − 1 – zadaný roční výnos je skutečně roční.
 function calculateInvestment(params: {
   initialInvestment: number;
@@ -191,7 +191,7 @@ const rokyOsy = (n: number) => {
 
 /** Hodnota modelu v řádku „Kalkulačka se stálými …“ – stejná jako velké číslo nahoře (pod milion stejné zaokrouhlení). */
 const fmtMil = (v: number, vlozeno: number) => v >= 1e6
-  ? `${(v / 1e6).toLocaleString('cs-CZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} mil. Kč`
+  ? `${(v / 1e6).toLocaleString('cs-CZ', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} mil. Kč`
   : fmtCZK(zobrazModel(v, vlozeno));
 const fmtPct1 = (v: number) => `${v.toLocaleString('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).replace('-', '−')}\u00a0%`;
 const mesRok = (iso: string) => { const d = new Date(iso); return `${d.getUTCMonth() + 1}/${d.getUTCFullYear()}`; };
@@ -292,7 +292,7 @@ export default function InvesticniKalkulackaWidget({ historicke = [], skutecnost
   const skutecnostAktualni = skutecnost && skutecnost.klic === scenar.klic ? skutecnost : null;
 
   /* Mobil: lišta s výsledkem dole jen když HLAVNÍ ČÍSLO není vidět (revize 19. 10. 2026: hlídala se celá karta
-     s prahem 20 % → lišta se ukázala, i když velké číslo bylo na obrazovce, a prosvítalo pod ní „duch“). */
+     s prahem 20 % → lišta se ukázala, i když velké číslo bylo na obrazovce, a prosvítalo pod ní „duch“). */
   const vysledekRef = useRef<HTMLDivElement>(null);
   const [cisloEl, setCisloEl] = useState<HTMLParagraphElement | null>(null);
   const [vysledekVidet, setVysledekVidet] = useState(true);
@@ -326,7 +326,7 @@ export default function InvesticniKalkulackaWidget({ historicke = [], skutecnost
     ? results
     : results.filter((r) => r.year % 5 === 0 || r.year === investmentPeriod || (investmentPeriod < 5 && r.year >= 1));
 
-  // Zobrazená hodnota (3 platné číslice, pod 100 000 Kč na stovky) a výnos = zobrazená hodnota − vklady, aby
+  // Zobrazená hodnota (3 platné číslice, pod 100 000 Kč na stovky) a výnos = zobrazená hodnota − vklady, aby
   // „vloženo + výnos“ dalo přesně zobrazenou hodnotu. Podíl výnosu z nezaokrouhlených hodnot.
   const hodnotaZobr = hasData ? zobrazModel(finalResult.netValue, finalResult.totalInvested) : 0;
   const zisk = hasData ? hodnotaZobr - finalResult.totalInvested : 0;
@@ -453,7 +453,7 @@ export default function InvesticniKalkulackaWidget({ historicke = [], skutecnost
                 <div className="mt-2.5 rounded-lg bg-teal-50/70 border border-teal-100 p-2.5">
                   <p className="text-xs text-teal-900 flex items-center gap-1 flex-wrap">
                     Průměrný roční výnos trhu v Kč, {fmtMesic(historicke[0].odMesic)} – {fmtDen(historicke[0].doDen)} – klepnutím dosadíte
-                    <InfoTip label="Kolik trh v korunách průměrně vydělal za rok, kdyby se 1. 1. 2004 vložila jedna částka a nechala se ležet. Všechny tři volby za stejné období. Spočítáno ze skutečných cen fondů, po jejich poplatcích, před daní. Celý svět: do června 2008 (kdy fond na celý svět ještě nebyl) počítáme 60 % akcií USA a 40 % akcií mimo USA. 60/40 = 60 % akcie celého světa a 40 % americké dluhopisy v dolarech. Začátek v jiném roce vyjde jinak. Je to minulost, ne předpověď. (Fondy SPY, VT, VGTSX a AGG.)">
+                    <InfoTip label="Kolik trh v korunách průměrně vydělal za rok, kdyby se 1. 1. 2004 vložila jedna částka a nechala se ležet. Všechny tři volby za stejné období. Spočítáno ze skutečných cen fondů, po jejich poplatcích, před daní. Celý svět: do června 2008 (kdy fond na celý svět ještě nebyl) počítáme 60 % akcií USA a 40 % akcií mimo USA. 60/40 = 60 % akcie celého světa a 40 % americké dluhopisy v dolarech. Začátek v jiném roce vyjde jinak. Je to minulost, ne předpověď. (Fondy SPY, VT, VGTSX a AGG.)">
                       <span className="sr-only">odkud jsou čísla</span>
                     </InfoTip>
                   </p>
@@ -483,7 +483,7 @@ export default function InvesticniKalkulackaWidget({ historicke = [], skutecnost
             <summary className="flex items-center justify-between gap-2 px-3 py-2.5 cursor-pointer list-none min-h-[44px] rounded-lg hover:bg-slate-50">
               <span className="text-sm font-medium text-slate-700">Daň z výnosů</span>
               <span className="flex items-center gap-2 text-xs text-slate-500">
-                {/* S6: prázdná daň = „—“, ne „0 %“. */}
+                {/* S6: prázdná daň = „—“, ne „0 %“. */}
                 <span className="group-open:hidden tabular-nums">{taxRateV == null ? '—' : `${taxRateV.toLocaleString('cs-CZ')} %`}</span>
                 <ChevronDown className="w-4 h-4 group-open:rotate-180 transition-transform" />
               </span>
@@ -592,7 +592,7 @@ export default function InvesticniKalkulackaWidget({ historicke = [], skutecnost
             <p className="mt-1 text-sm text-slate-600 leading-relaxed">
               Stejné vklady {scenar.doCeho} od {fmtMesic(scenar.start)} na skutečných historických datech v Kč
               {scenar.priblizeni && (
-                <> <InfoTip label="Fond na akcie celého světa existuje až od léta 2008. Pro dřívější začátek proto počítáme přiblížení: 60 % akcie USA a 40 % akcie mimo USA (v backtestu volba „USA + zbytek světa“).">
+                <> <InfoTip label="Fond na akcie celého světa existuje až od léta 2008. Pro dřívější začátek proto počítáme přiblížení: 60 % akcie USA a 40 % akcie mimo USA (v backtestu volba „USA + zbytek světa“).">
                   <span className="sr-only">proč</span></InfoTip></>
               )}
               {scenar.zkraceno && ` – pro tuto volbu (${scenar.nazev}) máme data v korunách až od tohoto měsíce, období je proto kratší než zadaných ${investmentPeriod} ${let_(investmentPeriod)}`}:
@@ -676,7 +676,7 @@ export default function InvesticniKalkulackaWidget({ historicke = [], skutecnost
                 const predchozi = i === 0 ? initialInvestment : results[i - 1].netValue;
                 const vkladyLetos = r.totalInvested - (i === 0 ? initialInvestment : results[i - 1].totalInvested);
                 // Výnos za rok z NEzaokrouhlených hodnot, zaokrouhlený až výsledek (dřív rozdíl dvou čísel na tisíce →
-                // „0 Kč“ nebo i záporný výnos při kladném zhodnocení). Výnos celkem = zobrazená hodnota − vloženo.
+                // „0 Kč“ nebo i záporný výnos při kladném zhodnocení). Výnos celkem = zobrazená hodnota − vloženo.
                 const vynosLetos = zaokrModel(r.netValue - predchozi - vkladyLetos);
                 const hodnotaRoku = zobrazModel(r.netValue, r.totalInvested);
                 const zhodnoceniCelkem = hodnotaRoku - r.totalInvested;
@@ -712,7 +712,7 @@ export default function InvesticniKalkulackaWidget({ historicke = [], skutecnost
         return (
           <section data-sekce="kalk-slozene-uroceni">
             <h2 className="text-lg md:text-xl font-bold tracking-tight text-slate-900">Co je složené úročení</h2>
-            {/* S6: prázdný výnos → žádný příklad „při 0 % ročně“ (tichá nula), jen výzva. */}
+            {/* S6: prázdný výnos → žádný příklad „při 0 % ročně“ (tichá nula), jen výzva. */}
             <p className="mt-1 mb-4 text-sm text-slate-600 leading-relaxed" data-qa="slozene-priklad">
               {averageReturnV == null
                 ? <>Výnos z výnosů: připsaný výnos se dál zhodnocuje. Doplňte očekávaný výnos výše a ukážeme to na příkladu 100 000 Kč.</>

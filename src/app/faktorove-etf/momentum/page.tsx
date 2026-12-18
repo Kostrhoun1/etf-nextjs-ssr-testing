@@ -109,7 +109,7 @@ const cfg: FactorConfig = {
     },
     {
       q: 'Kolik procent portfolia dává smysl dát do momenta?',
-      a: 'Pokud vůbec, tak jako doplněk k širokému indexu – běžně se uvádí 10–20 % akciové složky. Momentum má vyšší obrátkovost a specifická rizika; jako jediná akciová pozice se nehodí.',
+      a: 'Pokud vůbec, tak jako doplněk k širokému indexu – běžně se uvádí 10–20 % akciové složky. Momentum má vyšší obrátkovost a specifická rizika; jako jediná akciová pozice se nehodí.',
     },
     {
       q: 'Proč se vaše čísla liší od amerických zdrojů?',

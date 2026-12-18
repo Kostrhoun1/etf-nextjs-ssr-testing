@@ -8,25 +8,25 @@ import { datumCen } from '@/lib/datumCen';
 
 /*
  * Rozložení poplatků (TER) pro /infografiky (kolo 7, 22. 10. 2026).
- * Dřív panel „Nejlevnější ETF podle TER“ ukazoval 5 z 13 fondů s TER 0,03 % se stejně dlouhými pruhy – výběr pěti
+ * Dřív panel „Nejlevnější ETF podle TER“ ukazoval 5 z 13 fondů s TER 0,03 % se stejně dlouhými pruhy – výběr pěti
  * byl náhodný (pořadí podle velikosti) a pruhy nic neříkaly. Teď: kolik fondů je v kterém pásmu poplatku a výčet
  * VŠECH fondů s nejnižším TER.
  * Okruh fondů = stejný jako u „Nejlevnějšího fondu“ na webu (porovnejNejlevnejsi, src/lib/trhy.ts): čerstvá data
- * (scraping_date ≤ 14 dní), TER > 0 (TER 0 % je u akcií/dluhopisů chyba zdroje, u zlata náklady mimo TER),
- * velikost ≥ 100 mil. €, bez měnového zajištění, bez pákových produktů a fondů bez názvu.
+ * (scraping_date ≤ 14 dní), TER > 0 (TER 0 % je u akcií/dluhopisů chyba zdroje, u zlata náklady mimo TER),
+ * velikost ≥ 100 mil. €, bez měnového zajištění, bez pákových produktů a fondů bez názvu.
  * Chyba dotazu → null a stránka panel vynechá (raději nic než část dat – pravidlo č. 1).
  */
 
 const db = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 export const PASMA_TER: { do: number; label: string }[] = [
-  { do: 0.05, label: 'do 0,05 %' },
-  { do: 0.1, label: '0,06–0,10 %' },
-  { do: 0.2, label: '0,11–0,20 %' },
-  { do: 0.3, label: '0,21–0,30 %' },
-  { do: 0.5, label: '0,31–0,50 %' },
-  { do: 0.75, label: '0,51–0,75 %' },
-  { do: Infinity, label: 'nad 0,75 %' },
+  { do: 0.05, label: 'do 0,05 %' },
+  { do: 0.1, label: '0,06–0,10 %' },
+  { do: 0.2, label: '0,11–0,20 %' },
+  { do: 0.3, label: '0,21–0,30 %' },
+  { do: 0.5, label: '0,31–0,50 %' },
+  { do: 0.75, label: '0,51–0,75 %' },
+  { do: Infinity, label: 'nad 0,75 %' },
 ];
 
 export interface RozlozeniTer {

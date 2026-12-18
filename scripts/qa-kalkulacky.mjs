@@ -95,23 +95,29 @@ async function otevri(ctx, cesta) {
 /** Anuitní měsíční splátka – nezávislý přepočet mimo kód webu. */
 const anuita = (jistina, sazbaPct, roky) => { const r = sazbaPct / 100 / 12, n = roky * 12; return (jistina * r) / (1 - (1 + r) ** -n); };
 
-/** ČISTÝ PLAT 2026 – nezávisle podle zákona (ne kopie kódu webu):
- *  § 38h ZDP: základ zálohy na stokoruny nahoru, 15 % do 146 901 Kč (3× průměrná mzda 48 967), 23 % nad, záloha na koruny nahoru;
+/** ČISTÝ PLAT – nezávisle podle zákona (ne kopie kódu webu), parametry roku z předpisů:
+ *  2026: průměrná mzda 48 967 (NV 365/2025), minimální 22 400; 2027: průměrná 51 663 (NV 177/2026: 48 900 × 1,0565),
+ *  minimální 24 900 (sdělení MPSV 171/2026), sleva na studenta 335 Kč/měs. (§ 35bc ZDP, zák. 180/2026). Ověřeno 10. 12. 2026.
+ *  § 38h ZDP: základ zálohy na stokoruny nahoru, 15 % do 3× průměrné mzdy, 23 % nad, záloha na koruny nahoru;
  *  § 35d odst. 4 ZDP: bonus ≥ 50 Kč a příjem ≥ ½ min. mzdy; § 7 z. 589/1992: pojistné na koruny nahoru;
  *  zdravotní: 13,5 % nahoru, zaměstnanec ⅓ nahoru (VZP; Práce a mzda 22 880 → 3 089 = 1 030 + 2 059);
- *  pod min. mzdou 22 400 Kč doplatek 13,5 % z rozdílu (§ 3 odst. 7 z. 592/1992, VZP). Strop soc. 48 × 48 967 / 12. */
-function cistyPlat(hruba, { deti = [], duchodce = false, vyjimka = false } = {}) {
+ *  pod min. mzdou doplatek 13,5 % z rozdílu (§ 3 odst. 7 z. 592/1992, VZP), student/důchodce výjimka. Strop soc. 48 × průměrná / 12.
+ *  Externí kotva 2027 (pteurope.cz, 10. 12. 2026): 24 900 → 20 846, 160 000 → 119 609, 200 000 → 145 769 Kč. */
+const ROKY_MZDY = { 2026: { pm: 48967, mm: 22400, student: 0 }, 2027: { pm: 51663, mm: 24900, student: 335 } };
+function cistyPlat(hruba, { deti = [], duchodce = false, vyjimka = false, student = false, rok = 2026 } = {}) {
+  const R = ROKY_MZDY[rok];
   const up = (x) => Math.ceil(x - 1e-9);
-  const soc = up(Math.min(hruba, (48 * 48967) / 12) * (duchodce ? 0.006 : 0.071));
+  const soc = up(Math.min(hruba, (48 * R.pm) / 12) * (duchodce ? 0.006 : 0.071));
   const zdrCelkem = up(hruba * 0.135);
-  const doplatek = !vyjimka && !duchodce && hruba < 22400 ? up(22400 * 0.135) - zdrCelkem : 0;
+  const doplatek = !vyjimka && !duchodce && !student && hruba < R.mm ? up(R.mm * 0.135) - zdrCelkem : 0;
   const zdr = up(zdrCelkem / 3) + doplatek;
   const zaklad = Math.ceil(hruba / 100) * 100;
-  const dan = up(Math.min(zaklad, 146901) * 0.15 + Math.max(0, zaklad - 146901) * 0.23);
-  const poPoplatnikovi = Math.max(0, dan - 2570);
+  const hranice = 3 * R.pm;
+  const dan = up(Math.min(zaklad, hranice) * 0.15 + Math.max(0, zaklad - hranice) * 0.23);
+  const poPoplatnikovi = Math.max(0, dan - 2570 - (student ? R.student : 0));
   const zvyh = deti.reduce((s, x) => s + x, 0);
   const zbytek = poPoplatnikovi - zvyh;
-  const bonus = zbytek < 0 && hruba >= 11200 && -zbytek >= 50 ? -zbytek : 0;
+  const bonus = zbytek < 0 && hruba >= R.mm / 2 && -zbytek >= 50 ? -zbytek : 0;
   return { cista: hruba - soc - zdr - Math.max(0, zbytek) + bonus, soc, zdr, bonus };
 }
 
@@ -267,6 +273,9 @@ const TESTY = {
   },
   async '/cisty-plat'(page) {
     const cista = async () => cislo(await textQa(page, 'cista-mzda'));
+    // Rok výslovně (od 10. 12. 2026 přepínač): výchozí rok se 1. 1. sám změní, testy 2026 musí běžet na 2026.
+    const rok = async (r) => { const b = page.locator(`[data-qa="rok-${r}"]`); if (await b.count()) { await b.click(); await page.waitForTimeout(200); return true; } return false; };
+    await rok(2026);
     // 45 000 Kč (zlatý případ osobni-00): 35 600 Kč.
     await prepis(page, '#gross', '45000');
     over(await cista() === cistyPlat(45000).cista, 'čistý plat: 45 000 → 35 600 Kč', `${await cista()} (zákon ${cistyPlat(45000).cista})`);
@@ -302,6 +311,24 @@ const TESTY = {
     await prepis(page, '#gross', '25400');
     const o13 = cistyPlat(25400, { deti: [1267] });
     over(await cista() === o13.cista && (await page.locator('[data-qa="bonus-pod-50"]').count()) > 0, 'čistý plat: bonus 27 Kč se nevyplácí (§ 35d odst. 4)', `${await cista()} (zákon ${o13.cista})`);
+    // ROK 2027 (ověřeno 10. 12. 2026): jen když ho web nabízí – nezávislý přepočet + externí kotva pteurope.cz.
+    await page.getByText('Uplatňuji daňové zvýhodnění na děti').click();
+    if (await rok(2027)) {
+      for (const [h, kotva] of [[45000, 35600], [160000, 119609], [24900, 20846], [200000, 145769], [210000, null], [20000, null]]) {
+        await prepis(page, '#gross', String(h));
+        const ocek2027 = cistyPlat(h, { rok: 2027 }).cista;
+        over(await cista() === ocek2027 && (kotva == null || ocek2027 === kotva), `čistý plat 2027: ${h} Kč`, `${await cista()} (zákon ${ocek2027}${kotva ? `, kotva ${kotva}` : ''})`);
+      }
+      await prepis(page, '#gross', '160000');
+      over(/nad 154\s?989\s?Kč/.test(await textQa(page, 'sazba')), 'čistý plat 2027: hranice 23 % = 154 989 Kč', await textQa(page, 'sazba'));
+      await prepis(page, '#gross', '20000');
+      await page.locator('label', { hasText: 'studenta' }).locator('input[type=checkbox]').check();
+      over(await cista() === cistyPlat(20000, { rok: 2027, student: true }).cista && cislo(await textQa(page, 'sleva-student')) === 335,
+        'čistý plat 2027: sleva na studenta 335 Kč, bez doplatku zdravotního', `${await cista()} (zákon ${cistyPlat(20000, { rok: 2027, student: true }).cista})`);
+      await page.locator('label', { hasText: 'studenta' }).locator('input[type=checkbox]').uncheck();
+      await rok(2026);
+      over((await page.locator('label', { hasText: 'studenta' }).count()) === 0, 'čistý plat 2026: sleva na studenta se nenabízí (v roce 2026 neexistuje)');
+    }
     await prepis(page, '#gross', '');
     over((await page.locator('[data-vysledek-chybi]').count()) > 0, 'čistý plat: prázdná mzda → „—“');
   },

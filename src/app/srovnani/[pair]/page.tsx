@@ -12,7 +12,7 @@ import { SrovnaniSoubojKarta } from '@/components/design-preview/SrovnaniCompare
 import { getPairContent } from '@/components/design-preview/pairContent';
 import { terFmt, procenta, velikostFondu } from '@/lib/formatyCisel';
 
-// Jednotné formáty (kolo 5): „0,07 %“, „−15,9 %“, „139,4 mld. €“ – src/lib/formatyCisel.ts.
+// Jednotné formáty (kolo 5): „0,07 %“, „−15,9 %“, „139,4 mld. €“ – src/lib/formatyCisel.ts.
 const ter = (v: number | null) => terFmt(v);
 const pct = (v: number | null) => procenta(v);
 const money = (v: number | null, _cur?: string | null) => velikostFondu(v);
@@ -137,7 +137,7 @@ export default async function PairComparePage(
   { params }: { params: Promise<{ pair: string }> },
 ) {
   const { pair } = await params;
-  // Dřív middleware (zrušen 7. 11. 2026 – 37 % výpočetního času free tieru): velká písmena → malá a obrácené pořadí
+  // Dřív middleware (zrušen 7. 11. 2026 – 37 % výpočetního času free tieru): velká písmena → malá a obrácené pořadí
   // kurátorské dvojice → hlavní, bez dotazu do DB. Předgenerované dvojice sem vůbec nedojdou.
   const cilBezDb = obracenaKuratorska(pair) ?? (pair !== pair.toLowerCase() ? pair.toLowerCase() : null);
   if (cilBezDb) permanentRedirect(`/srovnani/${cilBezDb}`);
@@ -185,7 +185,7 @@ export default async function PairComparePage(
   const ODSTINY = ['bg-slate-700', 'bg-slate-500', 'bg-slate-400', 'bg-slate-300', 'bg-slate-200'];
 
   // Fakta z dat – „nižší/vyšší“ JEN při rozdílu, který je po zaokrouhlení vidět (revize 18. 10. 2026:
-  // „vyhrál“ fond při +68,2 % vs +68,2 %); u výnosu za 3 roky až od 1 p. b. – desetina procenta za 3 roky je šum.
+  // „vyhrál“ fond při +68,2 % vs +68,2 %); u výnosu za 3 roky až od 1 p. b. – desetina procenta za 3 roky je šum.
   const pickLower = (a: ComparisonETF, b: ComparisonETF, k: 'ter_numeric') => {
     const va = num(a[k]), vb = num(b[k]);
     if (va == null || vb == null || ter(va) === ter(vb)) return null;
@@ -235,7 +235,7 @@ export default async function PairComparePage(
   });
   faqs.push({
     q: `Jak se zdaní zisk z ${cz1} nebo ${cz2} v Česku?`,
-    a: `Pro oba platí stejná pravidla: zisk z prodeje je osvobozen, pokud fond držíte déle než 3 roky (časový test, od roku 2026 bez horního limitu), nebo když úhrn vašich prodejů za rok nepřekročí 100 000 Kč. Jinak se zisk daní 15 % (u vysokých příjmů 23 %).`,
+    a: `Pro oba platí stejná pravidla: zisk z prodeje je osvobozen, pokud fond držíte déle než 3 roky (časový test, od roku 2026 bez horního limitu), nebo když úhrn vašich prodejů za rok nepřekročí 100 000 Kč. Jinak se zisk daní 15 % (u vysokých příjmů 23 %).`,
   });
   // Kurátorské texty píšou tickery z URL (IWDA, CSPX) – na stránce držíme jedno jméno (XETRA), proto je přejmenujeme.
   const jednoJmeno = (t: string) => aliasy.reduce((acc, [u, c]) => acc.replace(new RegExp(`\\b${u}\\b`, 'g'), c), t);
@@ -314,7 +314,7 @@ export default async function PairComparePage(
             {terW && <FaktRow icon={Coins} label="Poplatek (TER)" value={`Nižší má ${tkOf(terW)}`} detail={`${ter(terW.ter_numeric)} vs ${ter(druhy(terW).ter_numeric)} ročně`} />}
             {terShoda && <FaktRow icon={Equal} label="Poplatek (TER)" value="Stejný" detail={`oba ${ter(etf1.ter_numeric)} ročně`} />}
             {r3W && <FaktRow icon={LineChart} label="Výnos 3 roky v Kč" value={`Vyšší měl ${tkOf(r3W)}`} detail={`${pct(r3W.return_3y_czk)} vs ${pct(druhy(r3W).return_3y_czk)}`} />}
-            {r3Shoda && <FaktRow icon={Equal} label="Výnos 3 roky v Kč" value="Prakticky stejný" detail={`${pct(etf1.return_3y_czk)} · ${pct(etf2.return_3y_czk)} (rozdíl pod 1 p. b.)`} />}
+            {r3Shoda && <FaktRow icon={Equal} label="Výnos 3 roky v Kč" value="Prakticky stejný" detail={`${pct(etf1.return_3y_czk)} · ${pct(etf2.return_3y_czk)} (rozdíl pod 1 p. b.)`} />}
             {sizeW && <FaktRow icon={Landmark} label="Velikost fondu" value={`Větší je ${tkOf(sizeW)}`} detail={`${money(sizeW.fund_size_numeric, sizeW.fund_currency)} vs ${money(druhy(sizeW).fund_size_numeric, druhy(sizeW).fund_currency)}`} />}
             {divW && <FaktRow icon={Layers} label="Počet firem" value={`Víc drží ${tkOf(divW)}`} detail={`${divW.total_holdings?.toLocaleString('cs-CZ')} vs ${druhy(divW).total_holdings?.toLocaleString('cs-CZ') ?? '—'}`} />}
           </div>
@@ -382,7 +382,7 @@ export default async function PairComparePage(
           <Link href={`/srovnani/porovnani?isins=${etf1.isin},${etf2.isin}`} className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-teal-700 hover:text-teal-800">
             Podrobné porovnání – sektory, největší pozice, riziko <ArrowRight className="w-4 h-4" />
           </Link>
-          <p className="mt-2 text-xs text-slate-400">Daně: u obou fondů platí stejná česká pravidla (osvobození po 3 letech držení nebo do 100 000 Kč prodejů za rok). Výnosy v Kč už obsahují pohyb kurzu koruny.</p>
+          <p className="mt-2 text-xs text-slate-400">Daně: u obou fondů platí stejná česká pravidla (osvobození po 3 letech držení nebo do 100 000 Kč prodejů za rok). Výnosy v Kč už obsahují pohyb kurzu koruny.</p>
         </section>
 
         {/* FAQ */}

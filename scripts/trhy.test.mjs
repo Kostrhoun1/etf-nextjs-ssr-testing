@@ -70,3 +70,38 @@ test('fondy bez returns_as_of (starý scraper) se porovnávají podle dne cen ze
   assert.equal(r.odlehle.length, 0);
   assert.equal(r.median, 20.77);
 });
+
+/* ── Fondy na příbuzný index s malými firmami (JINY_INDEX, src/data/trhyDvojcata.ts) – revize žebříčků 2. 12. 2026 ──
+ * IS3N (IE00BKM4GZ66, MSCI EM IMI) měl za rok +20,28 % v Kč proti mediánu fondů na MSCI EM +21,96 % (−1,68 p. b.) a web
+ * jeho výnosy skryl jako „odlehlé“. Rozdíl je skutečný: emitent NAV +12,18 % USD = +19,1 % EUR (zdroj +19,09 %),
+ * Xetra IS3N.DE +18,4 % × EUNM.DE +20,0 %. Čísla níž jsou skutečné hodnoty z 2. 12. 2026 (DB, výnosy k 30. 11.). */
+const fond2 = (isin, r1, extra = {}) => fond(isin, r1, '2026-11-30', { scrapingDate: '2026-12-02T05:00:00', ...extra });
+const TED2 = Date.parse('2026-12-02T15:00:00Z');
+const EM_2_12 = [
+  fond2('IE00B4L5YC18', 21.96), fond2('IE00B0M63177', 21.95), fond2('IE00BTJRMP35', 21.91),
+  fond2('LU1437017350', 21.66), fond2('IE00B469F816', 21.96), fond2('LU2573967036', 22.18), fond2('LU1681045370', 22.81),
+];
+
+test('fond na MSCI EM IMI o 1,7 p. b. pod fondy na MSCI EM není odlehlý (jiný index, ne chyba dat)', () => {
+  const r = spocitejTrh(TRH, [...EM_2_12, fond2('IE00BKM4GZ66', 20.28, { velikost: 37513 }), fond2('IE00BD45KH83', 20.24)], TED2);
+  assert.equal(r.odlehle.length, 0, 'IS3N ani IBC3 nesmí být „odlehlé“ – web by jejich výnosy skryl');
+  assert.equal(r.nejvetsi?.isin, 'IE00BKM4GZ66', 'IS3N zůstává členem trhu (největší fond)');
+  assert.equal(r.min, 20.24, 'fondy na příbuzný index se počítají do rozpětí trhu');
+});
+
+test('fond na MSCI EM IMI s hrubou odchylkou (opožděná cena o 5 p. b.) odlehlý je', () => {
+  const r = spocitejTrh(TRH, [...EM_2_12, fond2('IE00BKM4GZ66', 27.0)], TED2);
+  assert.deepEqual(r.odlehle.map((f) => f.isin), ['IE00BKM4GZ66']);
+});
+
+test('fondy na příbuzný index neposouvají medián, proti kterému se měří ostatní', () => {
+  // Bez pravidla by dva fondy IMI (20,2 %) stáhly medián na 21,91 a fond s 23,45 % by byl odlehlý (+1,54). Medián
+  // z fondů na hlavní index je 21,96 → +1,49 p. b. = v toleranci.
+  const r = spocitejTrh(TRH, [...EM_2_12.slice(0, 5), fond2('IE00BKM4GZ66', 20.28), fond2('IE00BD45KH83', 20.24), fond2('LU0292107645', 23.45)], TED2);
+  assert.equal(r.odlehle.length, 0);
+});
+
+test('běžný fond (není v JINY_INDEX) se stejnou odchylkou −1,7 p. b. odlehlý zůstává', () => {
+  const r = spocitejTrh(TRH, [...EM_2_12, fond2('IE00B5SSQT16', 20.28)], TED2);
+  assert.deepEqual(r.odlehle.map((f) => f.isin), ['IE00B5SSQT16']);
+});

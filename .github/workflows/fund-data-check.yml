@@ -30,5 +30,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      # jiti: kontrola kolo8 B pouští pravidlo tříd webu (src/lib/tridyFondu.ts) nad dnešními daty
+      - run: npm ci --prefer-offline --no-audit --fund=false
       - name: Zkontrolovat data fondů
         run: node scripts/check-fund-data.mjs

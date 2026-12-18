@@ -42,7 +42,7 @@ export async function generateMetadata(
   };
 }
 
-// Kladný podíl pod 0,005 % by se zaokrouhlil na „0 %“ → „< 0,01 %“ (audit nákladů 22. 10. 2026, N18).
+// Kladný podíl pod 0,005 % by se zaokrouhlil na „0 %“ → „< 0,01 %“ (audit nákladů 22. 10. 2026, N18).
 const proc = (v: number) => (v > 0 && v < 0.005
   ? '< 0,01 %'
   : `${v.toLocaleString('cs-CZ', { maximumFractionDigits: v < 1 ? 2 : 1 })} %`);
@@ -60,8 +60,8 @@ export default async function BrokerReview(
 
 
   /* Příkladový nákup – spočítaný z ceníku a kurzu ČNB (ne natvrdo). „od“ = část nákladu neznáme.
-     Celkem = součet ZAOKROUHLENÝCH částí (castiPrikladu) – dřív IBKR „od 74 Kč“ vs „30 Kč + 43 Kč“ (kolo 8).
-     Text i atributy ze sdíleného prikladNakupu (brokerData) – stejné znění jako řádek „Nákup za 5 000 Kč“ na /srovnani-brokeru. */
+     Celkem = součet ZAOKROUHLENÝCH částí (castiPrikladu) – dřív IBKR „od 74 Kč“ vs „30 Kč + 43 Kč“ (kolo 8).
+     Text i atributy ze sdíleného prikladNakupu (brokerData) – stejné znění jako řádek „Nákup za 5 000 Kč“ na /srovnani-brokeru. */
   const pr = prikladNakupu(b, CASTKA_PRIKLAD, kurzy);
   /* Robo-poradce: konkrétní roční náklad pro typické hodnoty portfolia (Sazebník Portu, sazba na celý majetek). */
   const roboPriklady = b.robo ? [100_000, 750_000].map((h) => ({ h, bez: rocniPoplatekRobo(b, h), s: rocniPoplatekRobo(b, h, b.roboSlevaMax ?? 0) })) : [];
@@ -72,11 +72,11 @@ export default async function BrokerReview(
   const fakta: Fakt[] = b.robo
     ? [
         { k: 'Roční poplatek za správu', v: b.managementFee, tip: 'Platí se každý rok z celé hodnoty portfolia; zahrnuje nákupy, rebalancování i směnu měn.' },
-        { k: `Nákup za ${CASTKA_PRIKLAD.toLocaleString('cs-CZ')} Kč`, v: 'bez poplatku za nákup', pozn: 'nákup je v ročním poplatku za správu' },
+        { k: `Nákup za ${CASTKA_PRIKLAD.toLocaleString('cs-CZ')} Kč`, v: 'bez poplatku za nákup', pozn: 'nákup je v ročním poplatku za správu' },
         ...roboPriklady.filter((x) => x.bez && x.s).map((x) => ({
-          k: `Za rok při ${x.h.toLocaleString('cs-CZ')} Kč v portfoliu`,
-          v: `${x.bez!.kc.toLocaleString('cs-CZ')} Kč (${proc(x.bez!.sazba)})`,
-          pozn: `s fixací 15 let ${x.s!.kc.toLocaleString('cs-CZ')} Kč (${proc(x.s!.sazba)}); k tomu vnitřní poplatky ETF (TER)`,
+          k: `Za rok při ${x.h.toLocaleString('cs-CZ')} Kč v portfoliu`,
+          v: `${x.bez!.kc.toLocaleString('cs-CZ')} Kč (${proc(x.bez!.sazba)})`,
+          pozn: `s fixací 15 let ${x.s!.kc.toLocaleString('cs-CZ')} Kč (${proc(x.s!.sazba)}); k tomu vnitřní poplatky ETF (TER)`,
         })),
         { k: 'Směna měn', v: b.fxFee },
         { k: 'Minimální vklad', v: popisMinVkladu(b) },

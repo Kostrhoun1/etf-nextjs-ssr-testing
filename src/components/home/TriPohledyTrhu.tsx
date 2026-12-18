@@ -12,13 +12,13 @@ import { mer } from '@/lib/mereni';
    Všechny panely jsou ve HTML (server), JS jen přepíná záložky (WAI-ARIA tabs, šipky).
    Revize (art director + test s uživateli): krátké záložky, stejné pořadí trhů ve všech pohledech,
    hlavní číslo = údaj o vítězném fondu (ne „medián“), žádné odstavce pod tabulkou.
-   Odkaz pod tabulkou vede tam, kde data odpovídají pohledu (ne na srovnávač s chybným TER 0 %). */
+   Odkaz pod tabulkou vede tam, kde data odpovídají pohledu (ne na srovnávač s chybným TER 0 %). */
 
 type Pohled = 'ter' | 'size' | 'r1';
 const POHLEDY: { id: Pohled; label: string; sloupec: string; dalsi: { href: string; text: string } }[] = [
   { id: 'ter', label: 'Nejlevnější', sloupec: 'Poplatek (TER)', dalsi: { href: '/nejlepsi-etf/nejlevnejsi-etf', text: 'Žebříček nejlevnějších ETF' } },
   { id: 'size', label: 'Největší', sloupec: 'Velikost fondu', dalsi: { href: '/srovnani?sort=size&smer=desc', text: 'Všechny fondy podle velikosti' } },
-  // Revize kola 4: fondy na stejný index mají skoro stejný výnos (rozdíl desetiny p. b. = poplatek, třída, burza).
+  // Revize kola 4: fondy na stejný index mají skoro stejný výnos (rozdíl desetiny p. b. = poplatek, třída, burza).
   // Pohled zůstává (majitel chtěl tři), ale poctivě: výnos + rozdíl proti mediánu trhu.
   // Kolo 5: nadpis „…nejvýkonnější“, záložka „Nejvyšší výnos“ a na mobilu „Výnos“ → jedno slovo všude.
   { id: 'r1', label: 'Nejvýnosnější', sloupec: 'Výnos 12 měs. v Kč', dalsi: { href: '/srovnani?kat=Akcie&sort=r1&smer=desc', text: 'Všechny fondy podle výnosu' } },
@@ -110,25 +110,31 @@ export default function TriPohledyTrhu({ radky }: { radky: RadekTrhu[] }) {
               const vedlejsi = p.id === 'size' ? terF(f?.ter ?? null) : p.id === 'r1' ? pb(rozdil) : mld(f?.velikost ?? null);
               const barva = p.id === 'r1' && f?.r1 != null ? (f.r1 >= 0 ? 'text-emerald-700' : 'text-red-700') : 'text-slate-900';
               return (
-                <li key={r.trh.id} className="grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[12rem_minmax(0,1fr)_11rem_7rem_7rem] gap-x-6 gap-y-1 px-4 md:px-5 py-3 items-start md:items-center">
+                <li key={r.trh.id} className="grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[12rem_minmax(0,1fr)_11rem_7rem_7rem] gap-x-4 md:gap-x-6 gap-y-0.5 px-4 md:px-5 py-3 items-center">
                   {/* Kolo 5: na mobilu trh nahoře zarovnaný s horním okrajem čísla (dřív visel uprostřed proti 3řádkovému bloku TER). */}
-                  <Link href={r.trh.href} className="min-w-0 min-h-6 inline-flex flex-col py-0.5 hover:text-teal-800">
+                  <Link href={r.trh.href} className="col-span-2 md:col-span-1 min-w-0 min-h-6 inline-flex flex-col py-0.5 hover:text-teal-800">
                     {/* Mobil: trh jako malý nadpis nad fondem (dva stejně velké názvy splývaly). */}
                     <span className="text-xs font-semibold uppercase tracking-wide text-slate-500 md:text-[15px] md:normal-case md:tracking-normal md:text-slate-900 hover:underline underline-offset-2">{r.trh.label}</span>
                     <span className="hidden md:block text-xs text-slate-500">{r.trh.index}</span>
                   </Link>
-                  <span className="order-3 md:order-none col-span-2 md:col-span-1 min-w-0"><Fond f={f} /></span>
-                  <span className={`order-2 md:order-none text-right text-base font-semibold tabular-nums ${barva}`}>
-                    {hlavni}
+                  <span className="min-w-0"><Fond f={f} /></span>
+                  {/* Mobil (9. 12. 2026): trh nahoře přes celou šířku, číslo s popiskem vpravo vedle fondu, ke kterému patří (majitel: ne vedle trhu). */}
+                  <span className={`text-right text-base font-semibold tabular-nums whitespace-nowrap ${barva}`}>
                     {/* Mobil nemá hlavičku sloupců → popisek přímo u čísla (test s uživateli). */}
+                    {hlavni}
                     <span className="md:hidden block text-[11px] font-normal text-slate-500">{p.id === 'ter' ? 'poplatek ročně' : p.id === 'size' ? 'velikost fondu' : '12 měs. v Kč'}</span>
-                    {p.id === 'r1' && rozdil != null && (
-                      <span className="md:hidden block whitespace-nowrap text-[11px] font-normal text-slate-500">{pb(rozdil)} proti mediánu</span>
-                    )}
                     {p.id === 'ter' && r.stejnyTer > 0 && (
-                      <span className="block whitespace-nowrap text-xs font-normal text-slate-500">a {r.stejnyTer} {r.stejnyTer === 1 ? 'další fond' : r.stejnyTer <= 4 ? 'další fondy' : 'dalších fondů'} za {terF(f?.ter ?? null)}</span>
+                      <span className="hidden md:block whitespace-nowrap text-xs font-normal text-slate-500">a {r.stejnyTer} {r.stejnyTer === 1 ? 'další fond' : r.stejnyTer <= 4 ? 'další fondy' : 'dalších fondů'} za {terF(f?.ter ?? null)}</span>
                     )}
                   </span>
+                  {/* Mobil: doplňkový údaj pod fondem, odsazený na šířku loga (28 px + mezera). */}
+                  {((p.id === 'ter' && r.stejnyTer > 0) || (p.id === 'r1' && rozdil != null)) && (
+                    <span className="md:hidden col-span-2 -mt-1 pl-[38px] text-xs text-slate-500">
+                      {p.id === 'ter'
+                        ? <>a {r.stejnyTer} {r.stejnyTer === 1 ? 'další fond' : r.stejnyTer <= 4 ? 'další fondy' : 'dalších fondů'} za {terF(f?.ter ?? null)}</>
+                        : <>{pb(rozdil)} proti mediánu trhu</>}
+                    </span>
+                  )}
                   <span className="hidden md:block text-right text-sm tabular-nums text-slate-600">{vedlejsi}</span>
                   {/* Výnos v Kč (USP) ve všech záložkách; v záložce výkonu je hlavním číslem → tady TER. */}
                   <span className={`hidden md:block text-right text-sm tabular-nums ${p.id === 'r1' ? 'text-slate-600' : f?.r1 == null || r.odlehle.some((o) => o.isin === f.isin) ? 'text-slate-500' : f.r1 >= 0 ? 'text-emerald-700' : 'text-red-700'}`}>

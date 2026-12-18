@@ -39,8 +39,8 @@ import {
  * PROČ (revize 19. 10. 2026, pravidlo č. 1): Next ukládal každý dotaz Supabase do své datové cache
  * s revalidate stránky (86 400 s) a na Vercelu ta cache přežívá i nové nasazení. Stránka modelového
  * portfolia/kvízu se pak při ISR přegenerování počítala z dat staženích v JINOU dobu: kurzy z cache
- * 18. 10. 13:56 UTC (ještě bez 14.–16. 10.), indexy novější → čísla 387 tis./7,7 % proti živému API
- * 385 tis./7,6 %. Dva nezávisle stárnoucí cache záznamy = nekonzistentní data.
+ * 18. 10. 13:56 UTC (ještě bez 14.–16. 10.), indexy novější → čísla 387 tis./7,7 % proti živému API
+ * 385 tis./7,6 %. Dva nezávisle stárnoucí cache záznamy = nekonzistentní data.
  *
  * PROČ TAKHLE (a ne jinak):
  *  – `cache: 'no-store'` / `noStore()` by z ISR stránek udělaly dynamické (render při každém zobrazení,
@@ -113,7 +113,7 @@ async function nactiVsechnyKurzy(): Promise<ExchangeRate[]> {
  *
  * PROČ (revize 19. 10. 2026, pravidlo č. 1): forward-fill kurzu dřív neměl žádný limit. Předpočty stránek
  * se 18. 10. počítaly z dat, kde kurzy končily 9. 10. a indexy 16. 10. → poslední týden se přepočítal
- * týden starým kurzem a stránky ukazovaly jiná čísla než živé API (60/40 387 tis. × 385 tis.). Tichý fallback.
+ * týden starým kurzem a stránky ukazovaly jiná čísla než živé API (60/40 387 tis. × 385 tis.). Tichý fallback.
  * PROČ 4 DNY: ověřeno na celé historii kurzů od 30. 12. 1999 (6 858 dnů) proti všem indexům – nejdelší běžná
  * mezera mezi dnem indexu a posledním kurzem jsou přesně 4 dny (Velikonoční pondělí: kurz z čtvrtka;
  * 26. 12. po víkendu). Víkendy (2–3 dny) a svátky tedy projdou, týden starý kurz ne.
@@ -333,14 +333,14 @@ async function nactiVseStrankovane<R>(
  *
  * Úklid 18. 10. 2026 (sync-indexes `uklid=true`, 3 591 řádků) je z databáze odstranil: víkendové řádky 2 871 → 0
  * a všech ~2 900 zbylých bodů 1. dne v měsíci v 16 indexech backtestu sedí s Yahoo adj. close (ověřeno
- * 22. 10. 2026, odchylka < 0,3 %). Plošné vynechání 1. dne tak zahazovalo SKUTEČNÁ data: 60/40 mělo dno
- * 1. 3. 2023 a ukazovalo max. pokles −20,5 % místo −20,7 %; start 1. v měsíci se posouval o den.
+ * 22. 10. 2026, odchylka < 0,3 %). Plošné vynechání 1. dne tak zahazovalo SKUTEČNÁ data: 60/40 mělo dno
+ * 1. 3. 2023 a ukazovalo max. pokles −20,5 % místo −20,7 %; start 1. v měsíci se posouval o den.
  * Tvrzení „vynechání i správného bodu je neškodné“ neplatilo – mění propady i den startu.
  *
  * Teď se v denních úsecích vynechávají JEN body ve dnech, kdy žádná z burz zdrojových fondů (NYSE/Nasdaq,
  * Xetra, Euronext, LSE) neobchoduje: sobota, neděle, 1. ledna a 25. prosince. Takový bod nemůže být denní
- * závěr fondu. Velikostí výkyvu odlehlé body poznat NEJDE – skutečné dny 1. 4. 2020 (−4,4 % a +3,3 %) nebo
- * 13. 11. 2008 (EEM +13 % a −10 %) vypadají stejně jako vadné ticky. Čistotu dat proto hlídá denní kontrola
+ * závěr fondu. Velikostí výkyvu odlehlé body poznat NEJDE – skutečné dny 1. 4. 2020 (−4,4 % a +3,3 %) nebo
+ * 13. 11. 2008 (EEM +13 % a −10 %) vypadají stejně jako vadné ticky. Čistotu dat proto hlídá denní kontrola
  * (check-fund-data.mjs, audit backtest: žádné body v nepracovní dny, 60/40 max. pokles proti nezávislé řadě).
  * Měsíční řady (`monthly` v manifestu) a měsíční úseky zůstávají celé (konce měsíců bývají o víkendu).
  */
@@ -483,7 +483,7 @@ export async function getAvailableIndexes(): Promise<
  *
  * Data v `index_historical_data` jsou NAV reálného fondu, takže poplatek zdroje (`sourceTer`)
  * je UŽ V CENĚ. Dřív se navíc aplikoval TER proxy ETF → poplatek se počítal 2× (podceňovali jsme
- * o ~1,7 % za 24 let). Teď se přepočítává na POŽADOVANÝ poplatek:
+ * o ~1,7 % za 24 let). Teď se přepočítává na POŽADOVANÝ poplatek:
  *
  *   hodnota = data × [(1 − desiredTer) / (1 − sourceTer)]^roky
  *
@@ -613,8 +613,8 @@ function combinePortfolio(
   // Vklady totiž maskují propady a zkreslují výnos; risk/return metriky musí být na této řadě.
   const marketNav: TimeSeriesPoint[] = []
   // Počáteční vklad smí být 0 (jen pravidelné vklady). marketNav je čistě poměrová řada → začíná na 1,
-  // když počáteční částka chybí. Dřív API nulu tiše nahradilo 10 000 Kč (do „vloženo“ i do výsledku,
-  // test s uživatelem 18. 10. 2026: 0 + 2 000 Kč měsíčně ukázalo „vloženo 532 000 Kč“).
+  // když počáteční částka chybí. Dřív API nulu tiše nahradilo 10 000 Kč (do „vloženo“ i do výsledku,
+  // test s uživatelem 18. 10. 2026: 0 + 2 000 Kč měsíčně ukázalo „vloženo 532 000 Kč“).
   let marketNavValue = initialAmount > 0 ? initialAmount : 1
   let prevTotalValue = initialAmount
 
@@ -661,7 +661,7 @@ function combinePortfolio(
 
     // Add recurring contribution if applicable.
     // PRVNÍ DEN (audit 22. 10. 2026, S8): bez počátečního vkladu se pravidelný vklad investuje hned první den
-    // (0 + 5 000 Kč měsíčně od 1/2005 dávalo „vloženo 1 305 000“ místo 1 310 000 – první měsíc chyběl).
+    // (0 + 5 000 Kč měsíčně od 1/2005 dávalo „vloženo 1 305 000“ místo 1 310 000 – první měsíc chyběl).
     // S počátečním vkladem první den ne: počáteční vklad JE investice prvního dne/měsíce (beze změny).
     if (contributions && contributions.amount > 0) {
       if (prevDate ? shouldContribute(date, prevDate, contributions.frequency) : !(initialAmount > 0)) {
@@ -698,7 +698,7 @@ function combinePortfolio(
  * OPRAVENO 17. 10. 2026 (audit výpočtů, pravidlo č. 1):
  * - Data jsou DENNÍ a podmínka se dřív vyhodnocovala každý obchodní den: „měsíčně“ rebalancovalo
  *   DENNĚ, „ročně“ každý den v prosinci, „čtvrtletně“ každý den v březnu/červnu/září/prosinci.
- *   (60/40, 2005–2025: „měsíčně“ vycházelo 9,04 % p.a. místo správných 8,08 %.) Teď jen POSLEDNÍ
+ *   (60/40, 2005–2025: „měsíčně“ vycházelo 9,04 % p.a. místo správných 8,08 %.) Teď jen POSLEDNÍ
  *   obchodní den období = když příští datum patří do jiného období.
  * - Volby „při odchylce nad X %“ dřív nedělaly nic (default: false) = totéž co „vůbec“. Teď se
  *   rebalancuje, když se váha kterékoli složky odchýlí od cíle o víc než X procentních bodů.
@@ -753,8 +753,8 @@ function shouldRebalance(
  */
 export async function runBacktest(input: BacktestInput): Promise<BacktestResult> {
   const { startDate, endDate, initialAmount, rebalancingStrategy, contributions, currency } = input
-  // Váhy musí dát 100 % (V9, audit 22. 10. 2026): jinak by combinePortfolio při každém vyvážení tiše „ztrácel“
-  // chybějící část. Odchylka do 0,01 p. b. = zaokrouhlení → normalizace; větší = chyba volajícího (výjimka, „—“).
+  // Váhy musí dát 100 % (V9, audit 22. 10. 2026): jinak by combinePortfolio při každém vyvážení tiše „ztrácel“
+  // chybějící část. Odchylka do 0,01 p. b. = zaokrouhlení → normalizace; větší = chyba volajícího (výjimka, „—“).
   const soucetVah = input.portfolio.reduce((a, p) => a + (p.weight > 0 ? p.weight : 0), 0)
   if (!(Math.abs(soucetVah - 1) <= 1e-4)) throw new Error(`Váhy složek dávají ${soucetVah}, ne 1`)
   const portfolio = input.portfolio.map((p) => ({ ...p, weight: p.weight > 0 ? p.weight / soucetVah : p.weight }))
@@ -774,8 +774,8 @@ export async function runBacktest(input: BacktestInput): Promise<BacktestResult>
   // Konec každé DENNÍ řady po převodu měny – osa portfolia nesmí běžet za nejkratší z nich (viz níže).
   const konceDennich: number[] = []
 
-  // Složky s nulovou (nebo zápornou) vahou se vůbec nepočítají (revize 19. 10. 2026: složka s 0 % dřív
-  // shodila výsledek na null a UI ukázalo „0 Kč, ztráta −100 %“). Výsledek = portfolio bez nich.
+  // Složky s nulovou (nebo zápornou) vahou se vůbec nepočítají (revize 19. 10. 2026: složka s 0 % dřív
+  // shodila výsledek na null a UI ukázalo „0 Kč, ztráta −100 %“). Výsledek = portfolio bez nich.
   for (const item of portfolio.filter((p) => p.weight > 0)) {
     const indexData = await loadIndexData(item.indexCode, startDate, endDate)
 

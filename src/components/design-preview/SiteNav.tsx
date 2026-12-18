@@ -19,7 +19,7 @@ export const NAV_LINKS: { href: string; label: string; takyAktivni?: string[] }[
   { href: '/srovnani', label: 'Srovnání' },
   { href: '/backtest', label: 'Backtest' },
   { href: '/kalkulacky', label: 'Kalkulačky' },
-  { href: '/pruvodce', label: 'Průvodce', takyAktivni: ['/co-rikaji-data', '/portfolio-strategie'] },
+  { href: '/pruvodce', label: 'Průvodce', takyAktivni: ['/co-rikaji-data', '/portfolio-strategie', '/videa'] },
   { href: '/kde-koupit', label: 'Kde koupit', takyAktivni: ['/recenze', '/srovnani-brokeru'] },
 ];
 
