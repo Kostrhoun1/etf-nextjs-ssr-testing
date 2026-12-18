@@ -4377,9 +4377,23 @@ const main = async () => {
         if (ok) casNav10.add(x.isin);
       } catch { /* zůstává poplach */ }
     }
-    const bez10Velke = bez10.filter((x) => Math.abs(Number(x.rozdil)) >= 1 && !casNav10.has(x.isin));
+    // 18. 12. 2026: H410 × HEMA (HSBC MSCI EM) – stránka z ISR cache nesla vadný bod zdroje na začátku 1M okna (1M −0,01 × −2,45 %),
+    // ale dnešní stažení ho opravilo (DB: −2,42 × −2,45 %, 1R 18,49 × 18,46 %). Když AKTUÁLNÍ DB u dvojice sedí do 0,5 p. b.
+    // ve 1M i 1R, je to stará cache (po obnově stránky zmizí), ne chyba dat → varování.
+    const cacheStara10 = new Set();
+    for (const x of bez10.filter((y) => Math.abs(Number(y.rozdil)) >= 1 && !casNav10.has(y.isin))) {
+      try {
+        const q = `${URL_DB}?select=isin,return_1m,return_1y&or=(isin.eq.${x.isin},primary_ticker.in.(${x.proti.join(',')}))`;
+        const rows = await fetch(q, { headers: { apikey: KEY, Authorization: `Bearer ${KEY}` } }).then((r) => r.json());
+        if (!Array.isArray(rows) || rows.length < 2) continue;
+        const sed = (k) => { const v = rows.map((r) => Number(r[k])).filter(Number.isFinite); return v.length === rows.length && Math.max(...v) - Math.min(...v) <= 0.5; };
+        if (sed('return_1m') && sed('return_1y')) cacheStara10.add(x.isin);
+      } catch { /* zůstává poplach */ }
+    }
+    const bez10Velke = bez10.filter((x) => Math.abs(Number(x.rozdil)) >= 1 && !casNav10.has(x.isin) && !cacheStara10.has(x.isin));
     const bez10Male = bez10.filter((x) => !bez10Velke.includes(x));
     if (bez10Velke.length) poplach.push({ co: `Distribuční a akumulační třída téhož fondu se ke stejnému dni liší o ≥ 1 % bez vzoru chybějící dividendy a web obě ukazuje (kolo10) – jedna je špatně; ověřit burzou (Yahoo s dividendami) → chybnou do NEOVERENE_VYNOSY (druh 'burza'), správnou do OVERENY_VYNOS_TRIDY. Je-li vadný jen bod na začátku 1M okna (3M+ sedí), zmizí sám do ~2 prac. dnů: ${bez10Velke.length}`, ukazka: bez10Velke.slice(0, 10).map(popisBez10) });
+    if (cacheStara10.size) varovani.push({ co: `Třída × dvojče (kolo10): stránka z cache se liší ≥ 1 %, ale dnešní DB sedí do 0,5 p. b. (1M i 1R) – stará cache, po obnově stránky zmizí: ${cacheStara10.size}`, ukazka: bez10.filter((x) => cacheStara10.has(x.isin)).slice(0, 8).map(popisBez10) });
     if (bez10Male.length) varovani.push({ co: `Distribuční a akumulační třída téhož fondu se ke stejnému dni liší o 0,5–1 % bez vzoru chybějící dividendy a web obě ukazuje (kolo10) – jedna je špatně; ověřit burzou → OVERENY_VYNOS_TRIDY / NEOVERENE_VYNOSY: ${bez10Male.length}`, ukazka: bez10Male.slice(0, 10).map(popisBez10) });
     console.log(`   (kolo10: ${v10.vzor.length} distribučních tříd se vzorem chybějící dividendy, web jich ${kandidati.length - ukazuje.length} skrývá; ${v10.bezDvojcete.size} distribučních tříd nemá akumulační dvojče)`);
   } catch (e) {

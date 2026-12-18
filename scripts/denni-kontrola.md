@@ -164,6 +164,11 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
 
 ## Dočasný stav (aktualizovat)
 
+- 18. 12. 2026 ~11 UTC (denní kontrola, pátek): web 200, scraper dnes ráno v pořádku (zelený), joby zelené. Kontrola dat 17. 12. 19:52 UTC:
+  1 poplach, falešný – H410 × HEMA (HSBC MSCI EM, 3,3 mld. €): stránka z ISR cache nesla vadný bod zdroje v 1M okně (−0,01 × −2,45 %),
+  dnešní DB sedí (1M −2,42 × −2,45 %, 1R 18,49 × 18,46 %). Kontrola kolo10 upravena: když aktuální DB dvojice sedí do 0,5 p. b. (1M i 1R),
+  je to stará cache = varování (třída `cacheStara10`). IndexNow 18. 12. 2× `startup_failure` = jen náhled větve `ev-zeme` (deployment_status
+  mimo Production, ve větvi starý workflow soubor), produkce neovlivněna. Usage Vercelu dnes ráno zapsala souběžná úloha (a87d31c).
 - 15. 12. 2026 ~11–12 UTC (denní kontrola): web 200, build 12. 12. Kontrola dat 15. 12. ručně: 6 poplachů, web chybu nemá – (1) opakované věty popisků/odpovědí žebříčků S&P 500 × americké (SPYL/SXR8 jsou v obou nejlevnější i největší) = kosmetika → varování; (2) homepage „Nejlevnější“ bez výnosu = ISR vykreslená uprostřed ranního scrapu (DB dnes SPYL 1R +13,15 % v Kč) → varování při časování; (3) XMCM×XMEM (Xetra s dividendami 17,32 × 17,15 %, zdroj 17,5 × 15,6 %) = časování NAV swapu → varování; (4) BSTC velikost 1,59 × emitent 2,97 mil. € (BlueSphere, ruční zápis 4. 12., job stále není) – otevřené; (5) **TAEH (Yahoo ex-div 10. 12. 0,2206 €) a LYQY (propad 9. 12.) – dluhopisové distribuční třídy, zdroj výplatu nepřipsal → web ukazuje výnos o ~4 p. b. nižší; do NEOVERENE_VYNOSY (druh 'dividenda') s příštím balíkem webu (src/), teď nenasazováno – čtení ISR 94 %**; LYQY dividendu přes Yahoo neověřeno. Úpravy kontroly pushnuty do main (scripts).
 - **12. 12. 2026: ČNB od runneru GitHubu celý den neodpovídala (ConnectTimeout) → scraper (správně) neuložil `return_*_czk`
   u 4 484 fondů, web by ukazoval „—“ místo výnosů v Kč.** Doplněno ručně ~12:30 UTC skriptem `scraper/doplnit_czk.py`
