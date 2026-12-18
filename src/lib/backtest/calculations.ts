@@ -163,7 +163,7 @@ export function calculateRollingReturns(
  *
  * Počítá se z DENNÍ řady a za měsíc se bere NEJHLUBŠÍ bod (ne konec měsíce). Dřív se řada
  * nejdřív převzorkovala na konce měsíců → dno uprostřed měsíce (např. 9. 3. 2009) v grafu
- * chybělo a graf ukazoval mělčí propad (~−47 %) než „Max. pokles“ v tabulce (−52,8 %,
+ * chybělo a graf ukazoval mělčí propad (~−47 %) než „Max. pokles“ v tabulce (−52,8 %,
  * ten je z denních dat). Teď dno grafu = max. pokles.
  */
 export function calculateDrawdownSeries(nav: TimeSeriesPoint[]): { date: string; drawdown: number }[] {
@@ -332,13 +332,13 @@ export function calculateSharpeRatio(
 }
 
 /**
- * Value at Risk (95 %), parametrický odhad za ROK z MĚSÍČNÍCH výnosů:
+ * Value at Risk (95 %), parametrický odhad za ROK z MĚSÍČNÍCH výnosů:
  *
- *   VaR(95 %) = μ_měsíc × 12 − 1,65 × σ_měsíc × √12
+ *   VaR(95 %) = μ_měsíc × 12 − 1,65 × σ_měsíc × √12
  *
  * = hranice, pod kterou by při normálním rozdělení skončil roční výsledek asi v 1 roce z 20. Skutečné výnosy
  * normální nejsou – kolik ročních oken pod hranici v datech opravdu spadlo, vrací `podilPodVaR`
- * (audit 22. 10. 2026, N10: empiricky 1,9–8,7 % oken podle portfolia).
+ * (audit 22. 10. 2026, N10: empiricky 1,9–8,7 % oken podle portfolia).
  * Z měsíčních výnosů jako kolísavost (riziko se počítá měsíčně – ZAMERNA-ROZHODNUTI.md). Méně než 12 měsíčních
  * výnosů → null (z pár měsíců roční riziko odhadnout nejde – V8).
  */
@@ -625,7 +625,7 @@ export function yearsBetween(start: Date, end: Date): number {
  * Souhrnné metriky.
  *
  * KRATŠÍ NEŽ ROK (audit 22. 10. 2026, V8): CAGR se z období kratšího než rok NEanualizuje – start 1. 9. 2026
- * dával „40,8 % ročně“ ze 4,5 % za 7 týdnů. Engine CAGR spočítá vždy (interní použití), ale vrací `obdobiLet`
+ * dával „40,8 % ročně“ ze 4,5 % za 7 týdnů. Engine CAGR spočítá vždy (interní použití), ale vrací `obdobiLet`
  * a `celkovyVynos`; API (simulate.ts) pod rok pošle cagr = null a UI ukáže celkový výnos za období (GIPS).
  * Kolísavost, Sharpe, Sortino a VaR vyžadují aspoň MIN_MESICU_RIZIKA (12) měsíčních výnosů, jinak null / „—“.
  *
@@ -633,7 +633,7 @@ export function yearsBetween(start: Date, end: Date): number {
  *   e_t = r_t − rf_t   (rf_t = bezriziková sazba TÉHOŽ měsíce v MĚNĚ výpočtu, bezrizikovaSazba.ts)
  *   Sharpe  = průměr(e) / směr. odchylka(e) × √12            (výběrová odchylka, n − 1)
  *   Sortino = průměr(e) × 12 / [√(Σ min(e_t, 0)² / n) × √12]  (cílový výnos = rf v čitateli I jmenovateli)
- * Dřív (CAGR − 2 %) / σ s pevnými 2 % i pro USD a EUR a „propady pod nulou“ ve jmenovateli Sortina (smíšené).
+ * Dřív (CAGR − 2 %) / σ s pevnými 2 % i pro USD a EUR a „propady pod nulou“ ve jmenovateli Sortina (smíšené).
  * Bez měny (nativní jednotky dat) nebo bez sazby k datu → null.
  */
 export function calculateSummary(

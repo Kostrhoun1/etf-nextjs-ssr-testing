@@ -23,35 +23,35 @@ const EXACT: Record<string, Omit<IndexInfo, 'label'>> = {
   'msci world': {
     provider: 'MSCI',
     holdings: '~1 300 firem', // MSCI factsheet 6/2026: 1 283 složek
-    what: 'Velké a střední firmy z 23 vyspělých trhů světa, vážené tržní kapitalizací. Pokrývá zhruba 85 % kapitalizace vyspělých trhů, ale nezahrnuje rozvíjející se ekonomiky. Váhu drtivě určují USA (kolem 70 %).',
+    what: 'Velké a střední firmy z 23 vyspělých trhů světa, vážené tržní kapitalizací. Pokrývá zhruba 85 % kapitalizace vyspělých trhů, ale nezahrnuje rozvíjející se ekonomiky. Váhu drtivě určují USA (kolem 70 %).',
   },
   's&p 500': {
     provider: 'S&P Dow Jones',
     holdings: '~500 firem',
-    what: 'Zhruba 500 největších veřejně obchodovaných firem v USA, vážených tržní kapitalizací. Pokrývá kolem 80 % hodnoty amerického akciového trhu a je nejsledovanějším měřítkem výkonnosti americké ekonomiky.',
+    what: 'Zhruba 500 největších veřejně obchodovaných firem v USA, vážených tržní kapitalizací. Pokrývá kolem 80 % hodnoty amerického akciového trhu a je nejsledovanějším měřítkem výkonnosti americké ekonomiky.',
   },
   'msci acwi': {
     provider: 'MSCI',
     holdings: '~2 500 firem', // MSCI factsheet 8/2026: 2 458 složek
-    what: 'MSCI All Country World – velké a střední firmy z 23 vyspělých a 24 rozvíjejících se trhů. Jedním indexem pokryje zhruba 85 % globální investovatelné kapitalizace včetně rozvíjejících se trhů.',
+    what: 'MSCI All Country World – velké a střední firmy z 23 vyspělých a 24 rozvíjejících se trhů. Jedním indexem pokryje zhruba 85 % globální investovatelné kapitalizace včetně rozvíjejících se trhů.',
   },
   'msci acwi imi': {
     provider: 'MSCI',
     holdings: '~8 200 firem',
-    // MSCI factsheet 6/2026: 8 195 složek, 23 vyspělých + 24 rozvíjejících se trhů, ~99 % investovatelného trhu.
-    what: 'MSCI ACWI rozšířený o malé firmy (IMI = Investable Market Index): velké, střední i malé firmy z 23 vyspělých a 24 rozvíjejících se trhů. Pokrývá zhruba 99 % investovatelné kapitalizace světových akcií.',
+    // MSCI factsheet 6/2026: 8 195 složek, 23 vyspělých + 24 rozvíjejících se trhů, ~99 % investovatelného trhu.
+    what: 'MSCI ACWI rozšířený o malé firmy (IMI = Investable Market Index): velké, střední i malé firmy z 23 vyspělých a 24 rozvíjejících se trhů. Pokrývá zhruba 99 % investovatelné kapitalizace světových akcií.',
   },
   'ftse all-world': {
     provider: 'FTSE Russell',
     holdings: '~4 300 firem',
-    what: 'Velké a střední firmy z vyspělých i rozvíjejících se trhů (přes 90 % globální investovatelné kapitalizace). Přímý konkurent MSCI ACWI, obvykle drží o něco více titulů.',
+    what: 'Velké a střední firmy z vyspělých i rozvíjejících se trhů (přes 90 % globální investovatelné kapitalizace). Přímý konkurent MSCI ACWI, obvykle drží o něco více titulů.',
   },
   // 11. 11. 2026: v žebříčku „Celý svět“ byly FTSE Global All Cap (VALL/VGLA) a Solactive GBS (Amundi Prime All Country
   // World) po 2 fondech bez popisu → karta chyběla a „Co v kategorii je“ pokrylo jen 22 z 28 fondů (poplach check-fund-data).
   'ftse global all cap': {
     provider: 'FTSE Russell',
     holdings: '~10 200 firem', // FTSE Russell factsheet k 30. 9. 2026: 10 222 složek (viz /svetove-etf-indexy)
-    what: 'Velké, střední i malé firmy z vyspělých i rozvíjejících se trhů – nejširší index celého světa od FTSE. Proti FTSE All-World navíc malé firmy (kolem 9 % hodnoty indexu).',
+    what: 'Velké, střední i malé firmy z vyspělých i rozvíjejících se trhů – nejširší index celého světa od FTSE. Proti FTSE All-World navíc malé firmy (kolem 9 % hodnoty indexu).',
   },
   'solactive gbs global markets large & mid cap': {
     provider: 'Solactive',
@@ -70,7 +70,7 @@ const EXACT: Record<string, Omit<IndexInfo, 'label'>> = {
   'msci europe': {
     provider: 'MSCI',
     holdings: '~400 firem',
-    what: 'Velké a střední firmy z 15 vyspělých evropských zemí (Velká Británie, Francie, Švýcarsko, Německo…), napříč eurem, librou i frankem. Pokrývá kolem 85 % evropské kapitalizace.',
+    what: 'Velké a střední firmy z 15 vyspělých evropských zemí (Velká Británie, Francie, Švýcarsko, Německo…), napříč eurem, librou i frankem. Pokrývá kolem 85 % evropské kapitalizace.',
   },
   'stoxx europe 600': {
     provider: 'STOXX',
@@ -85,12 +85,12 @@ const EXACT: Record<string, Omit<IndexInfo, 'label'>> = {
   'msci usa': {
     provider: 'MSCI',
     holdings: '~600 firem',
-    what: 'Velké a střední americké firmy – pokrytím zhruba 85 % US trhu je o něco širší než S&P 500. Vážený tržní kapitalizací.',
+    what: 'Velké a střední americké firmy – pokrytím zhruba 85 % US trhu je o něco širší než S&P 500. Vážený tržní kapitalizací.',
   },
   'msci japan': {
     provider: 'MSCI',
     holdings: '~200 firem',
-    what: 'Velké a střední japonské firmy, kolem 85 % japonského akciového trhu. Klíčová váha automobilek, elektroniky a strojírenství.',
+    what: 'Velké a střední japonské firmy, kolem 85 % japonského akciového trhu. Klíčová váha automobilek, elektroniky a strojírenství.',
   },
   'msci pacific ex japan': {
     provider: 'MSCI',

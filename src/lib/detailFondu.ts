@@ -137,7 +137,7 @@ export function prefixIndexu(indexName: string | null | undefined): string | nul
 }
 
 /* ---------- americké akcie (W-8BEN, smlouva Irska s USA) ---------- */
-/** Fond drží americké akcie: akciový/realitní a USA ve složení (≥ 5 %) nebo v zaměření (USA, svět, Severní Amerika). */
+/** Fond drží americké akcie: akciový/realitní a USA ve složení (≥ 5 %) nebo v zaměření (USA, svět, Severní Amerika). */
 export function maAmerickeAkcie(f: FondDetailu, zeme: { name: string; weight: number | null }[]): boolean {
   if (typProduktu(f) !== 'akcie') return false;
   const us = zeme.find((z) => /^United States$/i.test(z.name));

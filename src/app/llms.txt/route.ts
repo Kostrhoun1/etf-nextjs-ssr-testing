@@ -33,6 +33,7 @@ export async function GET() {
 - Where to buy ETFs in the Czech Republic (broker fees for a given amount): ${B}/kde-koupit
 - Broker comparison table: ${B}/srovnani-brokeru
 - ETF basics guide: ${B}/pruvodce
+- Videos in Czech (choosing ETFs, long-term data, CZK view) with chapters and full transcripts: ${B}/videa
 - How to start investing: ${B}/jak-zacit
 - Taxes on ETFs in the Czech Republic (time test, value test, dividends): ${B}/dane-z-etf
 - Methodology – data sources, CZK conversion, update frequency, error policy: ${B}/metodika
@@ -43,7 +44,7 @@ export async function GET() {
 - Time machine – what regular investing since 2000/2010/2020 would be worth today in CZK: ${B}/stroj-casu
 - S&P 500 vs. the whole world, returns in CZK since 2008 and 2000–2009: ${B}/sp500-nebo-cely-svet
 - How long an investment can stay below the amount invested, in CZK and after Czech inflation: ${B}/jak-dlouho-v-minusu
-- The 4 % withdrawal rule on Czech data (CZK, Czech inflation): ${B}/pravidlo-4-procent
+- The 4 % withdrawal rule on Czech data (CZK, Czech inflation): ${B}/pravidlo-4-procent
 - Factor ETFs (value, small cap, quality, momentum, minimum volatility, dividends) in CZK: ${B}/faktorove-etf
 - World ETF indexes (MSCI World, FTSE All-World, ACWI, S&P 500): ${B}/svetove-etf-indexy
 - Which S&P 500 ETF (CSPX/SXR8, VUAA, VUSA, SPYL): ${B}/jaky-sp500-etf

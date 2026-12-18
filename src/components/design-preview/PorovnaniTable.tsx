@@ -22,10 +22,10 @@ const raw = (e: ComparisonETF) => e as unknown as Record<string, unknown>;
 const num = (v: unknown) => (v == null || v === '' || Number.isNaN(Number(v)) ? null : Number(v));
 const str = (v: unknown) => (v == null || v === '' ? null : String(v));
 
-/* Formáty: src/lib/formatSrovnavac.ts (jednotně se srovnávačem – „−“, nbsp před %, „mld. €“).
-   Výnosy 1 desetinné místo, TER 2 (0,07 vs. 0,12 % je u poplatku podstatný rozdíl).
+/* Formáty: src/lib/formatSrovnavac.ts (jednotně se srovnávačem – „−“, nbsp před %, „mld. €“).
+   Výnosy 1 desetinné místo, TER 2 (0,07 vs. 0,12 % je u poplatku podstatný rozdíl).
    POZOR: velikost fondu (fund_size_numeric) se z justETF stahuje VŽDY v EUR, i u USD/GBP tříd → vždy €.
-   Ověřeno proti justETF: CSPX = EUR 131 612 mil., SWDA = EUR 123 901 mil. */
+   Ověřeno proti justETF: CSPX = EUR 131 612 mil., SWDA = EUR 123 901 mil. */
 const ter = (v: number | null) => terText(v);
 const pct = (v: number | null) => procenta(v, 1, true);
 const pct1 = (v: number | null) => procenta(v, 1);
@@ -255,7 +255,7 @@ type Section = { title: string; rows: Row[] };
 
 /* Nejlepší hodnota v řádku: ✓ a tučně, NE zelenou – zelená už znamená kladný výnos (revize 18. 10. 2026).
    Kolo 6b: fajfka se na mobilu (3–4 úzké sloupce) lepila do sousedního sloupce → flex-wrap.
-   Kolo 7: flex-wrap posílal fajfku osiřele na další řádek („138,6 mld. €“ / „✓“). Teď je fajfka v toku textu a
+   Kolo 7: flex-wrap posílal fajfku osiřele na další řádek („138,6 mld. €“ / „✓“). Teď je fajfka v toku textu a
    u textové hodnoty se drží posledního slova (whitespace-nowrap) – zalomit se smí jen mezi číslem a jednotkou. */
 function Bunka({ children, vitez }: { children: React.ReactNode; vitez: boolean }) {
   if (!vitez) return <>{children}</>;
@@ -275,7 +275,7 @@ export default function PorovnaniTable({ etfs, rokDat }: { etfs: ComparisonETF[]
   const ret = (e: ComparisonETF, period: string) => pickReturn(raw(e), period, cur);
 
   // Kalendářní roky („2024“) zůstávají i u fondu s odlehlým výnosem – opožděná dnešní cena je neovlivní (jako detail).
-  // Výjimka: rok chybný u zdroje (seznam C, src/lib/vynosNeovereny.ts) nebo ≤ −99,95 % (8. 11. 2026).
+  // Výjimka: rok chybný u zdroje (seznam C, src/lib/vynosNeovereny.ts) nebo ≤ −99,95 % (8. 11. 2026).
   const neov = (e: ComparisonETF, period: string) => (/^\d{4}$/.test(period)
     ? rokNeovereny(e.isin, Number(period), num(raw(e)[`return_${period}`]))
     : !!e._vynosNeovereny);
@@ -352,7 +352,7 @@ export default function PorovnaniTable({ etfs, rokDat }: { etfs: ComparisonETF[]
       title: 'Poplatky a velikost',
       rows: [
         { label: 'Roční poplatek (TER)', cell: (e) => ter(num(e.ter_numeric)), nej: { v: (e) => num(e.ter_numeric), smer: -1, fmt: ter } },
-        // Mezi číslem a jednotkou smí řádek zlomit („137,7 / mld. €“) – na mobilu se 4 fondy se jinak nevešlo.
+        // Mezi číslem a jednotkou smí řádek zlomit („137,7 / mld. €“) – na mobilu se 4 fondy se jinak nevešlo.
         { label: 'Velikost fondu', cell: (e) => money(num(e.fund_size_numeric)).replace(/\u00a0(?=(?:mld|mil)\.)/, ' '), nej: { v: (e) => num(e.fund_size_numeric), smer: 1, fmt: money } },
         { label: 'Počet pozic ve fondu', cell: (e) => e.total_holdings != null ? e.total_holdings.toLocaleString('cs-CZ') : '—' },
         { label: 'Stáří fondu', cell: (e) => age(e.inception_date) },

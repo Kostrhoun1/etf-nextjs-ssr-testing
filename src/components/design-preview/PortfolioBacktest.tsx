@@ -17,7 +17,7 @@ import { kulateKroky, fmtOsa } from '@/lib/osyGrafu';
  *  – graf ve stejném vizuálním jazyce jako backtest (recharts, kulaté osy osyGrafu.ts, roky na ose X),
  *  – kolísavost = ukazatel backtestu (z měsíčních výnosů), ne směrodatná odchylka ročních výnosů včetně neúplných let,
  *  – neúplné krajní roky (2008 od července, letošek) jsou označené a nesoutěží o nejlepší/nejhorší rok ani kladné roky,
- *  – „✓ klidnější“ jen při kolísavosti nižší o ≥ 1 p. b. A propadu mělčím o ≥ 1 p. b. (Akciové portfolio dřív
+ *  – „✓ klidnější“ jen při kolísavosti nižší o ≥ 1 p. b. A propadu mělčím o ≥ 1 p. b. (Akciové portfolio dřív
  *    tvrdilo klidnější jízdu, ač nemovitosti počítá přes evropské akcie = akcie proti akciím). */
 
 interface EvoPoint { date: string; value: number }
@@ -105,8 +105,8 @@ const rokyOsy = (t0: number, t1: number) => {
   return out;
 };
 const OSA_TICK = { fontSize: 12, fill: '#64748b' } as const;
-/* Srovnávací řada = 100 % akcie CELÉHO SVĚTA (fond VT). Název jednoznačně (revize 19. 10. 2026: Dividendové portfolio
-   srovnávalo „100 % akcie (S&P 500)“ a 60/40 „100 % akcie (VT)“ – stejný název, jiný index). */
+/* Srovnávací řada = 100 % akcie CELÉHO SVĚTA (fond VT). Název jednoznačně (revize 19. 10. 2026: Dividendové portfolio
+   srovnávalo „100 % akcie (S&P 500)“ a 60/40 „100 % akcie (VT)“ – stejný název, jiný index). */
 const BENCH = '100\u00a0% akcie světa (VT)';
 const BENCH_KRATCE = 'Akcie světa (VT)';
 
@@ -169,7 +169,7 @@ export default function PortfolioBacktest({ config, portfolioName, initialCzk }:
   const priblizne = !!config.proxyNote;
   const ap = priblizne ? '≈ ' : '';
 
-  // Práh pro tvrzení „klidnější“: kolísavost o ≥ 1 p. b. nižší A propad o ≥ 1 p. b. mělčí (depth je záporný).
+  // Práh pro tvrzení „klidnější“: kolísavost o ≥ 1 p. b. nižší A propad o ≥ 1 p. b. mělčí (depth je záporný).
   const nizsiVol = s.standardDeviation <= b.standardDeviation - 0.01;
   const melci = dd.depth >= bdd.depth + 0.01;
   const klidnejsi = nizsiVol && melci;

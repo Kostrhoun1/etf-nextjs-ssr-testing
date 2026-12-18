@@ -3,16 +3,16 @@
  * podle trhu“ (18. 10. 2026, koncept 9/10).
  *
  * RUČNÍ SEZNAM, ne filtr: index_name je v datech špinavý (pod „STOXX Europe 600“ jsou sektorové
- * fondy – banky +36 %, ropa +56 %; pod „MSCI EM“ Latinská Amerika +44 %; pod „S&P 500“ VIX
+ * fondy – banky +36 %, ropa +56 %; pod „MSCI EM“ Latinská Amerika +44 %; pod „S&P 500“ VIX
  * futures) a filtry podle podřetězce jsou křehké („AccumuLATINg“ ⊃ „Latin“). Pravidlo č. 1.
  *
  * Do seznamu patří jen fondy na ŠIROKÝ index trhu: bez měnového zajištění, ESG/Paris/Climate,
  * sektorů, faktorů, Min TE / optimalizovaných variant a francouzských PEA verzí. Acc i Dist třídy
  * stejného indexu ano (celkový výnos je stejný). Ověřeno dotazem nad DB 18. 10. 2026.
  * Denní kontrola (scripts/check-fund-data.mjs) hlídá čerstvost, odlehlé hodnoty, chybějící data
- * a ÚPLNOST: velký fond (≥ 500 mil. €) na index trhu, který není v seznamu ani ve VYJIMKY = poplach.
+ * a ÚPLNOST: velký fond (≥ 500 mil. €) na index trhu, který není v seznamu ani ve VYJIMKY = poplach.
  * (18. 10. 2026 tu chyběly fondy SPDR „USD Unhedged“ – filtr na „hedged“ je vyřadil; SPY5 s TER
- * 0,03 % a 19 mld € měl vyhrát S&P 500.)
+ * 0,03 % a 19 mld € měl vyhrát S&P 500.)
  */
 
 export interface Trh {
@@ -84,8 +84,8 @@ export const VYJIMKY: Record<string, string> = {
   IE00BKX55T58: 'Vanguard FTSE Developed World Dist – jiný index než MSCI World',
   IE00BFXR5S54: 'L&G Global Equity – vlastní index vyspělých trhů (Solactive), ne MSCI World',
   // EM: jiné indexy než MSCI EM / EM IMI (v žebříčku EM jsou, homepage trh EM je MSCI). Výnos se liší o víc, než
-  // snese kontrola odlehlých hodnot (19. 10. 2026, 12 m v Kč: MSCI EM ~23,6 %, FTSE EM 13,5 % – FTSE řadí Koreu mezi
-  // vyspělé trhy; Amundi Prime EM 21,3 %).
+  // snese kontrola odlehlých hodnot (19. 10. 2026, 12 m v Kč: MSCI EM ~23,6 %, FTSE EM 13,5 % – FTSE řadí Koreu mezi
+  // vyspělé trhy; Amundi Prime EM 21,3 %).
   IE00B3VVMM84: 'Vanguard FTSE Emerging Markets Dist – FTSE EM (bez Koreje), jiný index než MSCI EM',
   IE00BK5BR733: 'Vanguard FTSE Emerging Markets Acc – FTSE EM (bez Koreje), jiný index než MSCI EM',
   LU2300295123: 'Amundi Prime Emerging Markets – Solactive GBS EM, jiný index než MSCI EM',
@@ -97,10 +97,10 @@ export const VYJIMKY: Record<string, string> = {
  * FONDY TRHU NA PŘÍBUZNÝ, ALE JINÝ INDEX (revize žebříčků 2. 12. 2026). ISIN → index.
  *
  * Do trhu patří (homepage = žebříček, rozhodnutí 19. 10. 2026), ale jejich výnos se od hlavního indexu trhu SKUTEČNĚ liší –
- * index má navíc malé firmy. IS3N (iShares Core MSCI EM IMI, 37,5 mld. €, pátý největší akciový fond) měl 2. 12. 2026
- * za rok +20,3 % v Kč proti mediánu fondů na MSCI EM +22,0 % (−1,7 p. b.) → test odlehlé hodnoty (1,5 p. b.) ho označil
- * za „neověřený“ a web jeho výnosy skryl, přestože jsou správně: emitent NAV +12,18 % USD = +19,1 % EUR (zdroj +19,09 %),
- * Xetra IS3N.DE +18,4 % vs. EUNM.DE (MSCI EM) +20,0 % = stejný rozdíl −1,6 p. b. i na burze.
+ * index má navíc malé firmy. IS3N (iShares Core MSCI EM IMI, 37,5 mld. €, pátý největší akciový fond) měl 2. 12. 2026
+ * za rok +20,3 % v Kč proti mediánu fondů na MSCI EM +22,0 % (−1,7 p. b.) → test odlehlé hodnoty (1,5 p. b.) ho označil
+ * za „neověřený“ a web jeho výnosy skryl, přestože jsou správně: emitent NAV +12,18 % USD = +19,1 % EUR (zdroj +19,09 %),
+ * Xetra IS3N.DE +18,4 % vs. EUNM.DE (MSCI EM) +20,0 % = stejný rozdíl −1,6 p. b. i na burze.
  * Pravidlo (src/lib/trhy.ts `spocitejTrh`): takový fond se NEPOČÍTÁ do mediánu trhu a za odlehlý se bere až od
  * ODLEHLA_PB_JINY_INDEX (hrubá chyba dat – opožděná cena o několik procent – se pozná dál). Jinak je členem trhu jako
  * každý jiný (nejlevnější, největší, rozpětí, nejvýkonnější).
@@ -116,15 +116,15 @@ export const JINY_INDEX: Readonly<Record<string, string>> = {
   IE000VAHT5T0: 'FTSE Global All Cap – i malé firmy (Vanguard FTSE Global All-Cap Acc, VALL)',
   IE000CVUM3N6: 'FTSE Global All Cap – i malé firmy (Vanguard FTSE Global All-Cap Dist, VGLD)',
 };
-/** Odlehlá hodnota u fondu z JINY_INDEX: až od tolika p. b. od mediánu hlavního indexu trhu. Malé firmy tvoří
- *  10–15 % indexu IMI / All Cap; aby se index lišil o 4 p. b. za rok, musely by se od velkých odchýlit o ~30 p. b. */
+/** Odlehlá hodnota u fondu z JINY_INDEX: až od tolika p. b. od mediánu hlavního indexu trhu. Malé firmy tvoří
+ *  10–15 % indexu IMI / All Cap; aby se index lišil o 4 p. b. za rok, musely by se od velkých odchýlit o ~30 p. b. */
 export const ODLEHLA_PB_JINY_INDEX = 4;
 
-/** Fond s výnosem dál než tolik p. b. od mediánu svého trhu = podezřelý (18. 10. 2026: tři třídy
- *  UBS MSCI EM +30,7 % vs. trh +23,6 % – vadná poslední cena u justETF, ověřeno na burzovních cenách).
+/** Fond s výnosem dál než tolik p. b. od mediánu svého trhu = podezřelý (18. 10. 2026: tři třídy
+ *  UBS MSCI EM +30,7 % vs. trh +23,6 % – vadná poslední cena u justETF, ověřeno na burzovních cenách).
  *  Nesmí vyhrát, nepočítá se do rozpětí; denní kontrola hlásí poplach. */
 export const ODLEHLA_PB = 1.5;
-/** Vítěz (nejlevnější/největší/nejvýkonnější) musí mít aspoň tolik mil. EUR. */
+/** Vítěz (nejlevnější/největší/nejvýkonnější) musí mít aspoň tolik mil. EUR. */
 export const MIN_VELIKOST_VITEZE = 100;
 /** Méně platných fondů → v řádku „—“. */
 export const MIN_FONDU = 3;

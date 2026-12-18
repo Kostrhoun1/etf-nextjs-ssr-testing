@@ -6,7 +6,7 @@ import { useCurrency, curLabel, type Currency } from '@/components/design-previe
 
 type Vals = { y1: number | null; y3: number | null; y5: number | null };
 
-// Jednotný formát (kolo 5): „−15,9 %“ s minusem a nezlomitelnou mezerou – src/lib/formatyCisel.ts.
+// Jednotný formát (kolo 5): „−15,9 %“ s minusem a nezlomitelnou mezerou – src/lib/formatyCisel.ts.
 const pct = (v: number | null) => procenta(v);
 
 /* Výnos 1R/3R/5R v úvodu detailu – JEDINÉ místo kumulativních výnosů na stránce (kolo 3). Měnu řídí

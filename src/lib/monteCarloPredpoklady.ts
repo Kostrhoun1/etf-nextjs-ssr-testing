@@ -1,5 +1,5 @@
 /* ===== PŘEDPOKLADY MONTE CARLO SIMULÁTORU (audit nástrojů 22. 10. 2026, V3) =====
-   Dřív natvrdo bez zdroje a mimo historii (zlato 2,3 %, US velké akcie 8,6 %, dluhopisy 4,2 %, hotovost 0,4 %),
+   Dřív natvrdo bez zdroje a mimo historii (zlato 2,3 %, US velké akcie 8,6 %, dluhopisy 4,2 %, hotovost 0,4 %),
    přitom stránka /monte-carlo píše „historický roční výnos“. Teď VŠECHNO z historie amerických ETF v USD:
    Yahoo Finance adjusted close (dividendy reinvestované), poslední obchodní den v měsíci, nejdelší společné
    období 11/2007–9/2026 (mezinárodní dluhopisy BWX existují od 10/2007), data k 30. 9. 2026.
@@ -8,10 +8,10 @@
    - korelace = Pearson měsíčních log výnosů (stejné období).
    Výpočet a denní kontrola: scripts/monte-carlo-predpoklady.mjs (exit 1, když konstanty neodpovídají datům).
    Nezávisle ověřeno 22. 10. 2026: Python z odděleně stažených dat (CAGR z koncové/počáteční ceny, numpy) – shoda
-   na 0,01 p. b.; kotvy: index S&P 500 Total Return 10,90 % (SPY po poplatku 10,82 %), 3měsíční pokladniční
-   poukázky USA (FRED TB3MS) 1,43 % (BIL po poplatku 1,32 %).
+   na 0,01 p. b.; kotvy: index S&P 500 Total Return 10,90 % (SPY po poplatku 10,82 %), 3měsíční pokladniční
+   poukázky USA (FRED TB3MS) 1,43 % (BIL po poplatku 1,32 %).
    Minulost nezaručuje budoucnost; období obsahuje krizi 2008, roky 2022 i silný růst amerických akcií po 2009 –
-   proto US akcie 10,8 % a rozvíjející se trhy jen 3,1 %. Rozhodnutí: ZAMERNA-ROZHODNUTI.md („Audit nástrojů – kalkulačky“). */
+   proto US akcie 10,8 % a rozvíjející se trhy jen 3,1 %. Rozhodnutí: ZAMERNA-ROZHODNUTI.md („Audit nástrojů – kalkulačky“). */
 
 export type McAktivum = 'us_large' | 'intl_dev' | 'emerging' | 'us_quality_bond' | 'intl_bond' | 'reits' | 'gold' | 'cash';
 

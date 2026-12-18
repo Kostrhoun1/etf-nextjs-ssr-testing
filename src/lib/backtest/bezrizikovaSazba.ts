@@ -3,7 +3,7 @@
  *
  * !! GENEROVANÝ SOUBOR – needitovat ručně. Generátor: scripts/backtest/generuj-cpi-a-sazby.py (staženo 2026-10-22).
  *
- * PROČ (audit nástrojů 22. 10. 2026, S10): dřív pevná 2 % pro všechny měny i období – v USD/EUR i v letech
+ * PROČ (audit nástrojů 22. 10. 2026, S10): dřív pevná 2 % pro všechny měny i období – v USD/EUR i v letech
  * nulových sazeb (2013–2021) to Sharpe zkreslovalo. Standardní Sharpe počítá s výnosem nad sazbou TÉHOŽ měsíce.
  *
  * ZDROJE (krátkodobá sazba peněžního trhu / centrální banky v měně výpočtu):
@@ -134,7 +134,7 @@ export const SAZBA_POSLEDNI_MESIC: Record<MenaSazby, string> = {
 }
 
 /**
- * Bezriziková sazba za MĚSÍC (desetinně, např. 0,0029 = 0,29 % za měsíc) k datu, pro danou měnu.
+ * Bezriziková sazba za MĚSÍC (desetinně, např. 0,0029 = 0,29 % za měsíc) k datu, pro danou měnu.
  * null = datum před začátkem řady (pak Sharpe/Sortino nepočítáme – radši „—“ než odhad).
  */
 export function mesicniSazba(mena: MenaSazby, datum: Date): number | null {

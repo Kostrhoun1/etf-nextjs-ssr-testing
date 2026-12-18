@@ -94,7 +94,7 @@ const cfg: FactorConfig = {
     },
     {
       q: 'Kolik small cap do portfolia?',
-      a: 'Obvyklá praxe je 10–20 % akciové složky. Kdo chce malé firmy jen „podle trhu“, nepotřebuje samostatné ETF – široký index typu IMI (velké, střední i malé firmy) je drží přirozeně podle jejich váhy.',
+      a: 'Obvyklá praxe je 10–20 % akciové složky. Kdo chce malé firmy jen „podle trhu“, nepotřebuje samostatné ETF – široký index typu IMI (velké, střední i malé firmy) je drží přirozeně podle jejich váhy.',
     },
     {
       q: 'Jak small cap koupím v Česku?',

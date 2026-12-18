@@ -63,7 +63,7 @@ export function doporuceniProfily(kurzy: Kurzy | null): Profil[] {
   const t212 = najdiBrokera('trading212');
   const xtb = najdiBrokera('xtb');
   const degiro = najdiBrokera('degiro');
-  // Malé částky: nejlevnější celkový nákup za 2 000 Kč (provize + směna) mezi brokery se známým součtem.
+  // Malé částky: nejlevnější celkový nákup za 2 000 Kč (provize + směna) mezi brokery se známým součtem.
   let nejlevnejsi = t212;
   if (kurzy) {
     const znam = brokeriAbecedne
@@ -72,14 +72,14 @@ export function doporuceniProfily(kurzy: Kurzy | null): Profil[] {
       .sort((a, b) => a.n!.celkemKc! - b.n!.celkemKc!);
     if (znam[0]) nejlevnejsi = znam[0].b;
   }
-  // Větší nákupy: od jaké částky je pevný 1 EUR u DEGIRO levnější než směna 0,5 % u XTB.
+  // Větší nákupy: od jaké částky je pevný 1 EUR u DEGIRO levnější než směna 0,5 % u XTB.
   const zlom = kurzy && degiro.nakup && xtb.nakup?.smena?.procento
     ? Math.ceil((provizeEur(degiro.nakup, 1000) * kurzy.eurCzk) / (xtb.nakup.smena.procento / 100) / 100) * 100
     : null;
   return [
     { id: 'zacinam', icon: Sparkles, profil: 'Začínám a chci vše česky', brokerId: 'xtb', proc: `Nákup ETF bez provize, koupíte i část podílu, česká podpora v pracovní dny. Směna měny ${smena(xtb)}.` },
-    { id: 'male-castky', icon: Coins, profil: 'Posílám malé částky', brokerId: nejlevnejsi.id, proc: `U nákupu za 2 000 Kč nejnižší celkový náklad – bez provize, směna ${smena(nejlevnejsi)}.${nejlevnejsi.czSupport ? '' : ' Podpora jen anglicky.'}` },
-    { id: 'vetsi-castky', icon: Layers, profil: 'Nakupuji větší částky najednou', brokerId: 'degiro', proc: `Vybraná ETF za 1 EUR a směna CZK/EUR zdarma${zlom ? ` – od ${zlom.toLocaleString('cs-CZ')} Kč na nákup levnější než XTB` : ''}. Bez části podílu.` },
+    { id: 'male-castky', icon: Coins, profil: 'Posílám malé částky', brokerId: nejlevnejsi.id, proc: `U nákupu za 2 000 Kč nejnižší celkový náklad – bez provize, směna ${smena(nejlevnejsi)}.${nejlevnejsi.czSupport ? '' : ' Podpora jen anglicky.'}` },
+    { id: 'vetsi-castky', icon: Layers, profil: 'Nakupuji větší částky najednou', brokerId: 'degiro', proc: `Vybraná ETF za 1 EUR a směna CZK/EUR zdarma${zlom ? ` – od ${zlom.toLocaleString('cs-CZ')} Kč na nákup levnější než XTB` : ''}. Bez části podílu.` },
     { id: 'svet', icon: Globe, profil: 'Chci trhy celého světa', brokerId: 'ibkr', proc: `${najdiBrokera('ibkr').etfCount}, levná směna u větších částek. Minimum za pokyn prodraží malé nákupy.` },
     { id: 'banka', icon: Landmark, profil: 'Chci banku s pobočkou a české akcie', brokerId: 'fio', proc: 'Česká banka, vše česky, z českých dividend 15\u00a0%. Nákup zahraničních ETF je ale dražší.' },
   ];

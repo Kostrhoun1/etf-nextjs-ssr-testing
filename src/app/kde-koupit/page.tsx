@@ -23,7 +23,7 @@ import { nactiKurzCnb, datumKurzu } from '@/lib/kurzCnb';
    dvojí doporučení, revize 18. 10. 2026). Doporučení i náklady jsou ze sdíleného brokerUI. */
 
 export const revalidate = 86400;
-/* Odpověď nahoře (SEO/GEO, kolo 6): „za 2 000 Kč měsíčně vychází podle ceníků k … nejlevněji …“ – STEJNÝ výpočet jako hero
+/* Odpověď nahoře (SEO/GEO, kolo 6): „za 2 000 Kč měsíčně vychází podle ceníků k … nejlevněji …“ – STEJNÝ výpočet jako hero
    a kalkulačka (nejlevnejsiPodleCastky / nakladNakupu z brokerData + kurz ČNB s datem). Fakt z ceníků, ne doporučení.
    Bez kurzu ČNB žádná korunová částka (pravidlo č. 1). Hlídá scripts/check-fund-data.mjs (kolo6 seo zebricky). */
 const UKAZKOVA_CASTKA = 2000;
@@ -65,9 +65,9 @@ export default async function KdeKoupitPage() {
   const kurzy = await nactiKurzCnb();
   const ukazka = nejlevnejsiUkazka(kurzy);
 
-  // Hero: nejlevnější nákup PODLE ČÁSTKY („do 16 176 Kč Trading 212, od 16 177 Kč DEGIRO“) – spočítané z ceníků, ne natvrdo.
-  // Kolo 4: dřív pevně „za 2 000 Kč“, takže při zadání 50 000 Kč hero tvrdil něco jiného než tabulka pod ním.
-  // Audit 22. 10. 2026 (S14): hranice na celé koruny (dřív krok 100 Kč → „nad 16 100 Kč“, kalkulačka pro 16 150 Kč
+  // Hero: nejlevnější nákup PODLE ČÁSTKY („do 16 176 Kč Trading 212, od 16 177 Kč DEGIRO“) – spočítané z ceníků, ne natvrdo.
+  // Kolo 4: dřív pevně „za 2 000 Kč“, takže při zadání 50 000 Kč hero tvrdil něco jiného než tabulka pod ním.
+  // Audit 22. 10. 2026 (S14): hranice na celé koruny (dřív krok 100 Kč → „nad 16 100 Kč“, kalkulačka pro 16 150 Kč
   // ukázala Trading 212). data-hranice nese spočítanou hranici pro denní kontrolu (check-fund-data, „audit naklady“).
   const useky = kurzy ? nejlevnejsiPodleCastky(kurzy) : [];
   const nejlevnejsiRadky = useky.length > 0 && useky.length <= 3
@@ -101,8 +101,8 @@ export default async function KdeKoupitPage() {
     },
     {
       q: 'Jsou ETF u DEGIRO opravdu zdarma?',
-      // Audit 22. 10. 2026: ETF Selection = ETF kótovaná na Tradegate; poplatek 2,5 EUR ročně i za CNX (Přehled poplatků od 1. 1. 2026).
-      a: 'Ne úplně. Fondy z výběru ETF Selection (ETF kótovaná na burze Tradegate) koupíte za 1 EUR manipulační poplatek, ostatní ETF (např. na Xetře) za 3 EUR a u nich platíte i až 2,5 EUR ročně za připojení k burze. Směna CZK/EUR je zdarma, ceník ale účtuje až 2,5 EUR ročně za připojení k CNX, burze pro směnu měn. U jednoho většího nákupu měsíčně jsou náklady nízké.',
+      // Audit 22. 10. 2026: ETF Selection = ETF kótovaná na Tradegate; poplatek 2,5 EUR ročně i za CNX (Přehled poplatků od 1. 1. 2026).
+      a: 'Ne úplně. Fondy z výběru ETF Selection (ETF kótovaná na burze Tradegate) koupíte za 1 EUR manipulační poplatek, ostatní ETF (např. na Xetře) za 3 EUR a u nich platíte i až 2,5 EUR ročně za připojení k burze. Směna CZK/EUR je zdarma, ceník ale účtuje až 2,5 EUR ročně za připojení k CNX, burze pro směnu měn. U jednoho většího nákupu měsíčně jsou náklady nízké.',
     },
     {
       q: 'Proč některý broker sráží 35 % z dividend?',
@@ -110,7 +110,7 @@ export default async function KdeKoupitPage() {
     },
     {
       q: 'Co je frakční nákup a kdy ho potřebuju?',
-      a: 'Frakční nákup = koupě části podílu ETF za přesnou částku, třeba 2 000 Kč, i když jeden podíl stojí víc. Hodí se při pravidelném investování menších částek. Nabízí ho XTB, Trading 212, Interactive Brokers a robo-poradce Portu.',
+      a: 'Frakční nákup = koupě části podílu ETF za přesnou částku, třeba 2 000 Kč, i když jeden podíl stojí víc. Hodí se při pravidelném investování menších částek. Nabízí ho XTB, Trading 212, Interactive Brokers a robo-poradce Portu.',
     },
     {
       q: 'Musím vyplňovat formulář W-8BEN?',

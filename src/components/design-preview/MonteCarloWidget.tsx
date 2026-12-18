@@ -52,7 +52,7 @@ const ASSETS = MC_PREDPOKLADY.aktiva;
 const PRESETS: { id: string; name: string; desc: string; allocation: AssetAllocation }[] = [
   {
     id: 'akcie100',
-    name: '100 % akcie',
+    name: '100 % akcie',
     desc: 'Růstové, kolísavé',
     allocation: {
       us_large: 60, emerging: 10, intl_dev: 30,
@@ -83,7 +83,7 @@ const PRESETS: { id: string; name: string; desc: string; allocation: AssetAlloca
     desc: 'Široká diverzifikace',
     allocation: {
       // Dalio: 30 akcie, 40 dlouhé + 15 střednědobé dluhopisy, 7,5 zlato + 7,5 komodity. Komodity
-      // tu nejsou → jejich podíl jde do zlata. Dřív zlato 7 % = součet 92 % → simulace nešla spustit.
+      // tu nejsou → jejich podíl jde do zlata. Dřív zlato 7 % = součet 92 % → simulace nešla spustit.
       us_large: 30, emerging: 0, intl_dev: 0,
       reits: 0, us_quality_bond: 40, intl_bond: 15, gold: 15, cash: 0,
     },
@@ -104,8 +104,8 @@ const fmtCZK = (amount: number) =>
   }).format(amount);
 
 /* Výsledky náhodné simulace zaokrouhlujeme na 2 PLATNÉ ČÍSLICE (audit nástrojů 22. 10. 2026, S22):
-   při 600–1 000 scénářích se 95. percentil mezi semínky liší o 3–6 %, „50 446 000 Kč“ i „50 446 tis.“
-   byla falešná přesnost. 2 826 294 → „2,8 mil. Kč“, 936 512 → „940 000 Kč“. Vklady (zadané uživatelem)
+   při 600–1 000 scénářích se 95. percentil mezi semínky liší o 3–6 %, „50 446 000 Kč“ i „50 446 tis.“
+   byla falešná přesnost. 2 826 294 → „2,8 mil. Kč“, 936 512 → „940 000 Kč“. Vklady (zadané uživatelem)
    zůstávají přesné přes fmtCZK. */
 const fmtTis = (amount: number) => {
   if (!Number.isFinite(amount) || amount <= 0) return fmtCZK(0);
@@ -114,9 +114,9 @@ const fmtTis = (amount: number) => {
   if (v >= 1_000_000) return `${(v / 1_000_000).toLocaleString('cs-CZ', { maximumFractionDigits: 1 })}\u00a0mil.\u00a0Kč`;
   return fmtCZK(v);
 };
-const pct = (x: number) => `${(x * 100).toLocaleString('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
+const pct = (x: number) => `${(x * 100).toLocaleString('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
 
-/* Popisky osy: nezlomitelné mezery (U+00A0) – recharts jinak „1,5 mil. Kč“ láme na dva řádky. */
+/* Popisky osy: nezlomitelné mezery (U+00A0) – recharts jinak „1,5 mil. Kč“ láme na dva řádky. */
 const fmtCompact = (v: number) => {
   if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(1).replace('.', ',')}\u00a0mil.\u00a0Kč`;
   if (v >= 1_000) return `${Math.round(v / 1000)}\u00a0tis.\u00a0Kč`;
@@ -150,11 +150,11 @@ function GraphTooltip({
   if (!active || !payload || payload.length === 0) return null;
   const d = payload[0].payload;
   const rows: [string, number, string][] = [
-    ['Optimistický (95 %)', d.velmiOptimisticky, 'bg-emerald-400'],
-    ['Spíše dobrý (75 %)', d.optimisticky, 'bg-teal-300'],
-    ['Medián (50 %)', d.median, 'bg-teal-500'],
-    ['Spíše slabý (25 %)', d.konzervativni, 'bg-amber-300'],
-    ['Pesimistický (5 %)', d.pesimisticky, 'bg-red-400'],
+    ['Optimistický (95 %)', d.velmiOptimisticky, 'bg-emerald-400'],
+    ['Spíše dobrý (75 %)', d.optimisticky, 'bg-teal-300'],
+    ['Medián (50 %)', d.median, 'bg-teal-500'],
+    ['Spíše slabý (25 %)', d.konzervativni, 'bg-amber-300'],
+    ['Pesimistický (5 %)', d.pesimisticky, 'bg-red-400'],
   ];
   return (
     <div className="rounded-lg bg-slate-900 px-3 py-2.5 text-xs text-white shadow-lg whitespace-nowrap">
@@ -324,11 +324,11 @@ export default function MonteCarloWidget() {
           <summary className="flex items-center justify-between gap-2 px-4 py-3 cursor-pointer list-none text-sm font-medium text-slate-700">
             <span>Upravit poměry aktiv ručně</span>
             <span
-              className={`tabular-nums text-xs ${
+              className={`shrink-0 whitespace-nowrap tabular-nums text-xs ${
                 totalAllocation === 100 ? 'text-emerald-600' : 'text-amber-600'
               }`}
             >
-              celkem {totalAllocation} %
+              celkem {totalAllocation} %
             </span>
           </summary>
           <div className="px-4 pb-4">
@@ -338,7 +338,7 @@ export default function MonteCarloWidget() {
                   <div className="flex items-center justify-between text-xs text-slate-600 mb-1">
                     <span>{ASSETS[key].label}</span>
                     <span className="tabular-nums font-medium text-slate-900">
-                      {allocation[key]} %
+                      {allocation[key]} %
                     </span>
                   </div>
                   <input
@@ -357,14 +357,14 @@ export default function MonteCarloWidget() {
             {totalAllocation !== 100 && (
               <div className="mt-3 flex items-center justify-between gap-2">
                 <p className="text-xs text-amber-700">
-                  Součet musí být 100 %. Aktuálně {totalAllocation} %.
+                  Součet musí být 100 %. Aktuálně {totalAllocation} %.
                 </p>
                 <button
                   type="button"
                   onClick={normalizeAllocation}
                   className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-teal-300 hover:text-teal-700"
                 >
-                  Dorovnat na 100 %
+                  Dorovnat na 100 %
                 </button>
               </div>
             )}
@@ -475,7 +475,7 @@ export default function MonteCarloWidget() {
         )}
         {totalAllocation !== 100 && (
           <p className="mt-2 text-center text-xs text-amber-700">
-            Nejprve nastavte složení portfolia na 100 % (aktuálně {totalAllocation} %).
+            Nejprve nastavte složení portfolia na 100 % (aktuálně {totalAllocation} %).
           </p>
         )}
       </div>
@@ -496,7 +496,7 @@ export default function MonteCarloWidget() {
                       Šance dosáhnout {fmtCZK(ranWith.goal)} za {ranWith.years} {ranWith.years === 1 ? 'rok' : ranWith.years >= 2 && ranWith.years <= 4 ? 'roky' : 'let'}
                     </p>
                     <p className="text-2xl font-bold text-slate-900 tabular-nums" data-qa="mc-sance">
-                      {sanceText(ranWith.probGoal)} %
+                      {sanceText(ranWith.probGoal)} %
                     </p>
                   </div>
                 </div>
@@ -524,8 +524,8 @@ export default function MonteCarloWidget() {
                   <TrendingDown className="w-4 h-4" />
                 </span>
                 <p className="text-sm text-slate-500">
-                  <InfoTip label="Pesimistický scénář: jen 5 % simulací dopadlo hůře než tato hodnota. Slouží jako odhad nepříznivého vývoje.">
-                    Pesimistický (5 %)
+                  <InfoTip label="Pesimistický scénář: jen 5 % simulací dopadlo hůře než tato hodnota. Slouží jako odhad nepříznivého vývoje.">
+                    Pesimistický (5 %)
                   </InfoTip>
                 </p>
               </div>
@@ -540,7 +540,7 @@ export default function MonteCarloWidget() {
                 </span>
                 <p className="text-sm text-slate-500">
                   <InfoTip label="Medián = prostřední scénář. Polovina simulací skončila výš, polovina níž. Nejlepší jediný odhad „typického“ vývoje.">
-                    Medián (50 %)
+                    Medián (50 %)
                   </InfoTip>
                 </p>
               </div>
@@ -554,8 +554,8 @@ export default function MonteCarloWidget() {
                   <TrendingUp className="w-4 h-4" />
                 </span>
                 <p className="text-sm text-slate-500">
-                  <InfoTip label="Optimistický scénář: jen 5 % simulací dopadlo lépe než tato hodnota. Příznivý, ale ne zaručený vývoj.">
-                    Optimistický (95 %)
+                  <InfoTip label="Optimistický scénář: jen 5 % simulací dopadlo lépe než tato hodnota. Příznivý, ale ne zaručený vývoj.">
+                    Optimistický (95 %)
                   </InfoTip>
                 </p>
               </div>
@@ -576,17 +576,17 @@ export default function MonteCarloWidget() {
             </p>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mb-3 text-xs text-slate-600">
               <span className="flex items-center gap-1.5">
-                <span className="inline-block w-3 h-3 rounded-sm bg-teal-200" /> Pásmo 5–95 %
+                <span className="inline-block w-3 h-3 rounded-sm bg-teal-200" /> Pásmo 5–95 %
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="inline-block w-3 h-3 rounded-sm bg-teal-400" /> Pásmo 25–75 %
+                <span className="inline-block w-3 h-3 rounded-sm bg-teal-400" /> Pásmo 25–75 %
               </span>
               <span className="flex items-center gap-1.5">
                 <span className="inline-block w-4 h-0.5 rounded bg-teal-600" /> Medián
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="inline-block w-4 h-0.5 rounded bg-red-300" /> Pesimistický scénář (5 %){' '}
-                <InfoTip label="Percentil udává, jaký podíl scénářů skončil pod danou hodnotou. 5. percentil = jen 5 % scénářů bylo horších; 95. percentil = jen 5 % bylo lepších.">
+                <span className="inline-block w-4 h-0.5 rounded bg-red-300" /> Pesimistický scénář (5 %){' '}
+                <InfoTip label="Percentil udává, jaký podíl scénářů skončil pod danou hodnotou. 5. percentil = jen 5 % scénářů bylo horších; 95. percentil = jen 5 % bylo lepších.">
                   percentily
                 </InfoTip>
               </span>
@@ -677,7 +677,7 @@ export default function MonteCarloWidget() {
               </ResponsiveContainer>
             </div>
             <p className="mt-3 text-xs text-slate-500 leading-relaxed">
-              Červená čára je pesimistický scénář: jen 5 % simulací dopadlo hůř. Najetím myší (nebo tapnutím na mobilu)
+              Červená čára je pesimistický scénář: jen 5 % simulací dopadlo hůř. Najetím myší (nebo tapnutím na mobilu)
               zobrazíte hodnoty pro daný rok ve všech pásmech. Hodnoty jsou nominální, bez inflace, daní, poplatků
               a bez vlivu kurzu koruny (výnosy aktiv v USD), zaokrouhlené na 2 platné číslice – víc přesnosti náhodná simulace nedává.
             </p>
@@ -688,10 +688,10 @@ export default function MonteCarloWidget() {
             <p className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-teal-100">
               <Sparkles className="w-4 h-4" /> Co si z toho odnést
             </p>
-            {/* N8: „skončí nad 0 Kč“ při samých nulách nedávalo smysl → bez vkladů vlastní věta. */}
+            {/* N8: „skončí nad 0 Kč“ při samých nulách nedávalo smysl → bez vkladů vlastní věta. */}
             <p className="mt-3 text-sm md:text-base text-teal-50 leading-relaxed">
               {totalInvested <= 0 ? (
-                <>Bez počáteční investice a vkladů zůstane portfolio na 0 Kč – zadejte částku, kterou chcete investovat.</>
+                <>Bez počáteční investice a vkladů zůstane portfolio na 0 Kč – zadejte částku, kterou chcete investovat.</>
               ) : (
                 <>
                   Celkem vložíte {fmtCZK(totalInvested)}. Za {ranWith.years}{' '}

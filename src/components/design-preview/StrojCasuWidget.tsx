@@ -9,18 +9,18 @@ import { CPI_LAST_MONTH, cpiMesic } from '@/lib/backtest/inflation';
 
 /* Korunový stroj času (Vlna 6, 17. 10. 2026). Data = měsíční řady hodnoty portfolia v Kč
    spočítané na serveru STEJNÝM enginem jako backtest (src/lib/strojCasu.ts); tady se jen násobí –
-   žádné volání API. Ověřeno proti backtestu (0,13–0,33 %, vklady na začátku měsíce) a proti
+   žádné volání API. Ověřeno proti backtestu (0,13–0,33 %, vklady na začátku měsíce) a proti
    vnějším zdrojům (S&P DJI, kurzy ČNB) – scripts/overeni-stroj-casu.mjs.
    UX review 17. 10. 2026: výsledek na mobilu v pruhu, obnova uloženého scénáře, české pády,
    čtečky jen se stručným shrnutím, větší posuvník, prázdný stav, přesné „vloženo“. */
 
 const ULOZENO_KLIC = 'stroj-casu:posledni';
-const fmtKc = (v: number) => `${Math.round(v).toLocaleString('cs-CZ')} Kč`;
-// Hodnotu zaokrouhlujeme (stroj se od backtestu liší o 0,1–0,3 %): miliony na 1 desetinné místo,
-// jinak na 3 platné číslice (revize 17. 10.: pevné tisíce dělaly u malých částek „zisk +0 Kč“).
+const fmtKc = (v: number) => `${Math.round(v).toLocaleString('cs-CZ')} Kč`;
+// Hodnotu zaokrouhlujeme (stroj se od backtestu liší o 0,1–0,3 %): miliony na 1 desetinné místo,
+// jinak na 3 platné číslice (revize 17. 10.: pevné tisíce dělaly u malých částek „zisk +0 Kč“).
 // VLOŽENO je přesné – tam žádná nejistota není.
 const fmtHodnota = (v: number) => {
-  if (Math.abs(v) >= 1_000_000) return `${(v / 1_000_000).toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} mil. Kč`;
+  if (Math.abs(v) >= 1_000_000) return `${(v / 1_000_000).toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} mil. Kč`;
   if (Math.abs(v) < 1000) return fmtKc(v);
   const krok = 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);
   return fmtKc(Math.round(v / krok) * krok);
@@ -82,8 +82,8 @@ function Graf({ prubeh, konec = 'dnes', realne = false }: { prubeh: { mesic: str
 export default function StrojCasuWidget({ rady }: { rady: StrojRada[] }) {
   const dostupne = STROJ_PRESETY.filter((p) => rady.some((r) => r.id === p.id));
   const [co, setCo] = useState(dostupne[0]?.id ?? 'svet');
-  // Pole drží null, když je prázdné / nedopsané (sdílené CisloInput); ve výpočtu prázdné = 0 Kč
-  // (pole má zástupný text „0“), obě nulové → „Zadejte částku“. Dřív „5000,5“ → 50 005 Kč (čárka se zahodila).
+  // Pole drží null, když je prázdné / nedopsané (sdílené CisloInput); ve výpočtu prázdné = 0 Kč
+  // (pole má zástupný text „0“), obě nulové → „Zadejte částku“. Dřív „5000,5“ → 50 005 Kč (čárka se zahodila).
   const [mesicneV, setMesicne] = useState<number | null>(5000);
   const [narazV, setNaraz] = useState<number | null>(0);
   const mesicne = mesicneV ?? 0, naraz = narazV ?? 0;
@@ -332,7 +332,7 @@ export default function StrojCasuWidget({ rady }: { rady: StrojRada[] }) {
                     {v.nejhorsiPropad && (
                       <p className="mt-3 text-sm text-slate-600">
                         Nejhorší chvíle: v {vMesici(v.nejhorsiPropad.mesic)} mělo portfolio o{' '}
-                        <strong className="text-red-700 tabular-nums">{Math.abs(v.nejhorsiPropad.hloubka * 100).toLocaleString('cs-CZ', { maximumFractionDigits: 0 })} %</strong>
+                        <strong className="text-red-700 tabular-nums">{Math.abs(v.nejhorsiPropad.hloubka * 100).toLocaleString('cs-CZ', { maximumFractionDigits: 0 })} %</strong>
                         {realne ? ' menší kupní sílu než na předchozím vrcholu (po inflaci).' : ' méně než na předchozím vrcholu.'}
                         {z > 0 && (realne ? ' Kdo tehdy neprodal, je i po inflaci v zisku.' : ' Kdo tehdy neprodal, je dnes v zisku.')}
                       </p>

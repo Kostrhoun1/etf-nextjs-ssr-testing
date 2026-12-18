@@ -58,7 +58,7 @@ test('IQQY × EUNK: chybějící výplata 0,37 % → distribuční třída „�
   assert.deepEqual(z.proti, ['IE00B4K48X80']);
   assert.deepEqual([...kontrola([IQQY, EUNK])], ['IE00B1YZSC51'], 'nezávislá kontrola vidí totéž');
   const text = vynosTridText(z, ['EUNK']);
-  assert.match(text, /o 0,4 % níž než akumulační třída téhož fondu \(EUNK\)/);
+  assert.match(text, /o 0,4\s% níž než akumulační třída téhož fondu \(EUNK\)/);
   assert.match(text, /nezapočítal poslední vyplacenou dividendu/);
 });
 

@@ -5,10 +5,10 @@
  * data = ETF po poplatcích: SPY, VT, VGTSX). Text článku se z těchto čísel skládá – nic napevno.
  *
  * OVĚŘENO 17. 10. 2026 (pravidlo č. 1):
- * - S&P 500 (SPY) roční výnosy 2011–2024 vs. S&P DJI: ±0,01–0,27 p. b. (poplatek ETF)
- * - celý svět (VT, index FTSE Global All Cap) roční výnosy 2010–2024 vs. publikované výnosy VT: max ±0,1 p. b.
- * - převod do Kč přes kurzy ČNB: ±0,06 %
- * - dekáda 2000–2009 S&P 500 v Kč −7,3 % ročně = S&P TR v USD −0,95 % ročně × USD/CZK −6,5 % ročně
+ * - S&P 500 (SPY) roční výnosy 2011–2024 vs. S&P DJI: ±0,01–0,27 p. b. (poplatek ETF)
+ * - celý svět (VT, index FTSE Global All Cap) roční výnosy 2010–2024 vs. publikované výnosy VT: max ±0,1 p. b.
+ * - převod do Kč přes kurzy ČNB: ±0,06 %
+ * - dekáda 2000–2009 S&P 500 v Kč −7,3 % ročně = S&P TR v USD −0,95 % ročně × USD/CZK −6,5 % ročně
  */
 import { cache } from 'react';
 import { runBacktest } from '@/lib/backtest/engine';

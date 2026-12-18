@@ -26,7 +26,7 @@ export function parsujListek(txt: string, ted = new Date()): Kurzy | null {
   const eurCzk = kurz('EUR');
   const usdCzk = kurz('USD');
   if (eurCzk == null || usdCzk == null) return null;
-  // Kontrola smyslu: koruna se proti EUR/USD v posledních dekádách pohybuje zhruba 17–35 Kč.
+  // Kontrola smyslu: koruna se proti EUR/USD v posledních dekádách pohybuje zhruba 17–35 Kč.
   if (eurCzk < 15 || eurCzk > 40 || usdCzk < 12 || usdCzk > 40) return null;
   const stariDni = (ted.getTime() - new Date(`${datum}T12:00:00Z`).getTime()) / 864e5;
   if (stariDni > MAX_STARI_DNI) return null;

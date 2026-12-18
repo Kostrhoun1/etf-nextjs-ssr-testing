@@ -57,7 +57,7 @@ const vMesici = (ym: string) => { const [y, m] = ym.split('-').map(Number); retu
 const plusMesicu = (ym: string, n: number) => { const [y, m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7); };
 const kdy = (ym: string) => { const [y, m] = ym.split('-').map(Number); return `${MESICE1[m - 1]} ${y}`; };
 const od = (ym: string) => { const [y, m] = ym.split('-').map(Number); return `${MESICE[m - 1]} ${y}`; };
-const pct = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(Math.round(v * 100))} %`;
+const pct = (v: number) => `${v < 0 ? '−' : ''}${Math.abs(Math.round(v * 100))} %`;
 
 /** Události, u kterých čtenáře zajímá „kdybych koupil těsně před…“. */
 const UDALOSTI: [string, string][] = [
@@ -79,7 +79,7 @@ function GrafPoLetech({ presety }: { presety: PodVodouPreset[] }) {
     <figure>
       <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-auto" role="img" aria-label="Graf: podíl měsíců nákupu, kdy byla investice po daném počtu let v minusu, podle délky držení">
         {[0, 0.1, 0.2, 0.3, 0.4, 0.5].map((v) => (
-          <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#e2e8f0" /><text x={L - 6} y={y(v) + 5} textAnchor="end" fontSize={14} fill="#64748b">{Math.round(v * 100)} %</text></g>
+          <g key={v}><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} stroke="#e2e8f0" /><text x={L - 6} y={y(v) + 5} textAnchor="end" fontSize={14} fill="#64748b">{Math.round(v * 100)} %</text></g>
         ))}
         {roky.map((r) => <text key={r} x={x(r)} y={H - 8} textAnchor="middle" fontSize={14} fill="#64748b">{r} {r === 1 ? 'rok' : r < 5 ? 'roky' : 'let'}</text>)}
         {presety.map((p) => (
@@ -163,7 +163,7 @@ export default async function JakDlouhoVMinusu() {
 
   const faqs = d && sp && sv && spDca ? [
     { q: 'Jak dlouho může trvat, než se investice do akcií vrátí nad vklad?', a: `Obvykle měsíce až pár let. Po nákupu na vrcholu v roce 2000 ale mnohem déle: kdo koupil S&P 500 ${vMesici(sp.starty[0].start)}, byl v korunách v minusu ${dobaV(sp.starty[0].nominalne)}, a po započtení české inflace ${dobaV(sp.starty[0].realne)}. Takové případy se týkaly nákupů na vrcholu internetové bubliny v letech 2000–2002.` },
-    { q: 'Proč byl návrat v korunách delší než v dolarech?', a: `Protože koruna v letech 2000–2008 silně posílila (dolar z 36 Kč na zhruba 15 Kč) a dolarová aktiva tím v Kč ztrácela. S&P 500 od ledna 2000 byl v dolarech v minusu ${sp500UsdText(d.sp500Usd2000)}, v korunách ${dobaV(sp.starty[0].nominalne)}.` },
+    { q: 'Proč byl návrat v korunách delší než v dolarech?', a: `Protože koruna v letech 2000–2008 silně posílila (dolar z 36 Kč na zhruba 15 Kč) a dolarová aktiva tím v Kč ztrácela. S&P 500 od ledna 2000 byl v dolarech v minusu ${sp500UsdText(d.sp500Usd2000)}, v korunách ${dobaV(sp.starty[0].nominalne)}.` },
     { q: 'Pomůže pravidelné investování?', a: `Zkrátí to, ale nezruší. Kdo od ledna 2000 posílal do S&P 500 každý měsíc stejnou částku, byl v korunách pod součtem vkladů ${dobaV(spDca.nominalne)} – v nejhorší chvíli ${pct(spDca.nejhure)} (${kdy(spDca.nejhureKdy)}).` },
   ] : [];
   const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
@@ -258,7 +258,7 @@ export default async function JakDlouhoVMinusu() {
                   ))}
                 </ol>
               )}
-              <p className="mt-2 text-xs text-slate-500">Vyvážené portfolio (60 % akcie, 40 % dluhopisy) počítáme od {od(vy.od)} – dřívější data dluhopisového fondu nemáme.</p>
+              <p className="mt-2 text-xs text-slate-500">Vyvážené portfolio (60 % akcie, 40 % dluhopisy) počítáme od {od(vy.od)} – dřívější data dluhopisového fondu nemáme.</p>
             </section>
 
             <section className="mt-8">
@@ -275,7 +275,7 @@ export default async function JakDlouhoVMinusu() {
                 </div>
               </div>
               <p className="mt-3 text-[15px] text-slate-700 leading-relaxed">
-                Z {spS5.length} měsíců nákupu, po kterých máme aspoň pět let dat, nebyla u {spNikdy5} ({Math.round((100 * spNikdy5) / Math.max(1, spS5.length))} %)
+                Z {spS5.length} měsíců nákupu, po kterých máme aspoň pět let dat, nebyla u {spNikdy5} ({Math.round((100 * spNikdy5) / Math.max(1, spS5.length))} %)
                 hodnota na konci žádného měsíce pod vkladem. Nejdelší čekání se týká nákupů v letech 2000–2003; kdo nakoupil od roku 2004, byl
                 v korunách v minusu nejvýš {dobaV(Math.max(...sp.starty.filter((x) => x.start >= '2004-01').map((x) => x.nominalne ?? 0)))}.
               </p>
@@ -455,7 +455,7 @@ export default async function JakDlouhoVMinusu() {
               <p className="font-semibold text-slate-700">Metodika a zdroje</p>
               <p className="mt-1">
                 Měsíční hodnoty (konec měsíce) z ETF SPY (S&amp;P 500), VT (celý svět, index FTSE Global All Cap – od 7/2008; dříve, kdy fond nebyl,
-                aproximace 60 % S&amp;P 500 + 40 % fond VGTSX se světem mimo USA) a AGG (dluhopisy) – s reinvesticí dividend, po poplatcích fondů, před daní, převedeno do korun denním kurzem, roční vyvažování.
+                aproximace 60 % S&amp;P 500 + 40 % fond VGTSX se světem mimo USA) a AGG (dluhopisy) – s reinvesticí dividend, po poplatcích fondů, před daní, převedeno do korun denním kurzem, roční vyvažování.
                 Nákup na začátku měsíce. Inflace: index spotřebitelských cen ČSÚ (měsíční řada od ledna 1996);
                 poslední zveřejněný měsíc je {kdy(CPI_LAST_MONTH)}, za další měsíce inflaci zatím nezapočítáváme. Propady uvnitř měsíce se neprojeví.
                 Ověřeno nezávisle z ročních výnosů S&amp;P 500 (S&amp;P Dow Jones Indices), kurzů ČNB a míry inflace ČSÚ.

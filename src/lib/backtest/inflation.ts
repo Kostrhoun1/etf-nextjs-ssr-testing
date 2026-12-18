@@ -7,12 +7,12 @@
  *    řádky „Bazický index (2015 = 100)“ (sada má od 2026 i bázi 2025 = 100 – tu nebereme).
  * Blok MONTHLY_CPI generuje scripts/backtest/generuj-cpi-a-sazby.py (datum stažení u značky). Generátor
  * kontroluje, že se obě sady v překryvu 2015–2017 shodují PŘESNĚ a že roční průměry sedí na publikovanou
- * míru inflace ČSÚ (±0,15 p. b.) – jinak nic nezapíše. Nový měsíc lze doplnit i ručně (řádek „Bazický
+ * míru inflace ČSÚ (±0,15 p. b.) – jinak nic nezapíše. Nový měsíc lze doplnit i ručně (řádek „Bazický
  * index (2015 = 100)“ z CEN0101E); denní kontrola hlídá, že nechybí.
  *
  * HISTORIE (audit nástrojů 22. 10. 2026, S18): do 22. 10. 2026 byly roky před 2015 jen ROČNÍ průměry
  * dopočtené z míry inflace a uvnitř roku se interpolovalo. Navíc byly roky 2000–2002 posunuté
- * (2000: 2,4 % místo 3,9 %, 2002: 3,9 % místo 1,8 %) → cenová hladina 2000–2001 až o ~2 % vedle a měsíce
+ * (2000: 2,4 % místo 3,9 %, 2002: 3,9 % místo 1,8 %) → cenová hladina 2000–2001 až o ~2 % vedle a měsíce
  * vyčerpání na /pravidlo-4-procent až o 11 měsíců jinak. Teď je celá řada měsíční a oficiální.
  *
  * KONVENCE: hodnota měsíce platí pro všechny dny toho měsíce (index je průměr cen za měsíc). Po posledním
@@ -81,7 +81,7 @@ export function cpiLevel(date: string | Date): number | null {
 }
 
 /**
- * Kolikrát vzrostly ceny mezi dvěma daty (např. 1,85 = ceny +85 %).
+ * Kolikrát vzrostly ceny mezi dvěma daty (např. 1,85 = ceny +85 %).
  * null = mimo pokrytí dat.
  */
 export function inflationFactor(startDate: string | Date, endDate: string | Date): number | null {

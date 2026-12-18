@@ -101,7 +101,7 @@ export async function GET(request: NextRequest) {
         fund_size_numeric: row.fund_size_numeric,
         // TER 0 u akcií/dluhopisů je chyba zdroje → null (stejně jako srovnávač).
         ter: row.ter_numeric == null || (Number(row.ter_numeric) === 0 && ['Akcie', 'Dluhopisy'].includes(String(row.category))) ? null : Number(row.ter_numeric),
-        // Ověřené chyby zdroje (NEOVERENE_VYNOSY, kolo 8) bez čísla i mimo ruční seznamy trhů (HASH −97 %).
+        // Ověřené chyby zdroje (NEOVERENE_VYNOSY, kolo 8) bez čísla i mimo ruční seznamy trhů (HASH −97 %).
         r1_czk: row.return_1y_czk == null || odlehle.has(String(row.isin)) || NEOVERENE_ISINY.has(String(row.isin)) ? null : Number(row.return_1y_czk),
         rating: row.rating,
       }));

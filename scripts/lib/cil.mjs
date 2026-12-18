@@ -47,6 +47,7 @@ export const PROD_DETAILY = Object.freeze([
   'IE00B3YLTY66', // SPYI – MSCI ACWI IMI, ticker sdílený s jiným fondem
   'IE00BKM4GZ66', // EMIM – rozvíjející se trhy IMI (podobné fondy, názvy pozic)
   'IE00B3YCGJ38', // P500 – syntetický (swap), kotva tříd
+  'IE000YC7FPB6', // BSWC – zajištěný do CZK (mimo justETF, scraper/doplnkove_fondy.py v etf-astro), 4. 12. 2026
 ]);
 
 /** Detaily předgenerované při buildu (src/app/etf/[isin]/page.tsx → generateStaticParams). */

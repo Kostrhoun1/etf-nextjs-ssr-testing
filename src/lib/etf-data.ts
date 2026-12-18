@@ -58,6 +58,9 @@ export interface ETFBasicInfo {
   index_name: string | null;
   /** Datum vzniku jako anglický text („8 April 2011“) – rok přes inceptionYear(). */
   inception_date?: string | null;
+  /** Dividendový výnos za posledních 12 měsíců v % (součet výplat ÷ cena, od zdroje k scraping_date). Revize 3. 12. 2026:
+   *  nezávisle ověřeno proti výplatám na burze (Yahoo) u 12 ze 14 fondů dividendového žebříčku – shoda do 0,05 p. b. */
+  current_dividend_yield_numeric?: number | null;
 }
 
 export interface CategoryConfig {
@@ -93,7 +96,7 @@ export interface CategoryConfig {
      *  STOXX 600, FTSE 100, celý svět). `filtrKategorie` pak sám vyřadí všechno, co čistý index nesleduje – sektory a
      *  faktory (BROAD_MARKET_EXCLUDES), varianty s jinou metodikou (INDEX_VARIANTY) a opční/pákové strategie
      *  (JINA_STRATEGIE). Dřív si každý žebříček vedl vlastní seznam a tři na něj zapomněly: ve STOXX 600 bylo 8 ze 17
-     *  fondů cizích (Energy +39,7 % za rok vedle +15,8 %), v DAX tři ESG varianty, v Nasdaq-100 fond s opční strategií.
+     *  fondů cizích (Energy +39,7 % za rok vedle +15,8 %), v DAX tři ESG varianty, v Nasdaq-100 fond s opční strategií.
      *  Hlídá scripts/kontrola-cisty-index.mjs (jména i výnosy – stejný podklad musí mít stejný výnos). */
     cistyIndex?: boolean;
   };
@@ -135,7 +138,8 @@ const ETF_SELECT_FIELDS = `
   index_name,
   inception_date,
   scraping_date,
-  returns_as_of
+  returns_as_of,
+  current_dividend_yield_numeric
 `;
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- builder Supabase dotazu má generický typ podle selectu */
@@ -221,10 +225,10 @@ export function filtrKategorie(q: any, config: CategoryConfig): any {
     query = query.gte('fund_size_numeric', 10);
 
     // Pojistky správnosti (audit dat 17. 10. 2026):
-    // - pákové a inverzní produkty do žebříčků nepatří (vyhrávaly „Nejvyšší výnos“: WTI 2x +272 %);
+    // - pákové a inverzní produkty do žebříčků nepatří (vyhrávaly „Nejvyšší výnos“: WTI 2x +272 %);
     // - fond bez názvu je rozbitý řádek ze scraperu;
     // - fond se zamrzlými daty (scraper ho 14+ dní neaktualizoval) by ukazoval staré výnosy
-    //   jako dnešní (VUAA: YTD +5 % místo +18,5 %). Měří se scraping_date, NE updated_at –
+    //   jako dnešní (VUAA: YTD +5 % místo +18,5 %). Měří se scraping_date, NE updated_at –
     //   ten přepisoval i upsert starých dat.
     query = query.not('is_leveraged', 'is', true);
     // Zdroj nemá jako pákový 2× LevDAX (LU0411075376, kolo 5) – pojistka podle názvu, oprava příznaku patří do scraperu.
@@ -254,7 +258,7 @@ export interface SouhrnKategorie {
   slug: string;
   /** Kolik fondů do žebříčku patří (stejný filtr jako žebříček). */
   pocet: number;
-  /** Nejnižší TER > 0 (TER 0 % u akcií/dluhopisů je chyba zdroje; stejně jako „Nejnižší poplatek“ na žebříčku). */
+  /** Nejnižší TER > 0 (TER 0 % u akcií/dluhopisů je chyba zdroje; stejně jako „Nejnižší poplatek“ na žebříčku). */
   nejlevnejsi: { isin: string; ticker: string | null; ter: number } | null;
   nejvetsi: { isin: string; ticker: string | null; nazev: string; velikost: number; r1: number | null } | null;
 }
@@ -327,7 +331,7 @@ export async function getTopETFsForCategory(config: CategoryConfig): Promise<ETF
 
 /** Kandidáti na karty „Vybrané podle dat“ z CELÉ kategorie (kolo 6, 20. 10. 2026). Tabulka žebříčku nese jen
  *  300 největších fondů; karty se dřív počítaly z nich a práh se zvedal na velikost nejmenšího načteného
- *  („mezi fondy nad 2 289 mil. €“). Tady lehké dotazy přes stejný filtrKategorie, jen fondy ≥ `prah` mil. €:
+ *  („mezi fondy nad 2 289 mil. €“). Tady lehké dotazy přes stejný filtrKategorie, jen fondy ≥ `prah` mil. €:
  *  - `levne`: 300 nejlevnějších (TER > 0) – výběr podle porovnejNejlevnejsi dělá stránka (zajištění, Acc, velikost);
  *  - `nejvetsi`: největší fond kategorie (u žebříčku řazeného podle TER není v tabulce nahoře);
  *  - `vsechny`: všechny fondy nad prahem (jen když stránka ukazuje „Nejvýkonnější“ – medián z celé kategorie).
@@ -335,6 +339,8 @@ export async function getTopETFsForCategory(config: CategoryConfig): Promise<ETF
  *  null = chyba dotazu → stránka karty raději vynechá, než by je spočítala z části dat. */
 export async function getVyberKarty(config: CategoryConfig, prah: number, sVykonem: boolean): Promise<{
   levne: ETFBasicInfo[]; nejvetsi: ETFBasicInfo | null; nejvetsiJeCH: boolean; vsechny: ETFBasicInfo[] | null;
+  /** 300 nejlevnějších vč. švýcarských – jen pro počet fondů se stejným TER (kolo 7 mobilní revize, 3. 12. 2026). */
+  levneVse: ETFBasicInfo[];
   /** 10 největších mimo švýcarské (kolo 7: karta „Největší“ přeskakuje i varianty „ex-…“ – EM ex-China). */
   velke: ETFBasicInfo[];
 } | null> {
@@ -362,6 +368,7 @@ export async function getVyberKarty(config: CategoryConfig, prah: number, sVykon
     const velke = (vel.data ?? []) as ETFBasicInfo[];
     return {
       levne: mimoCH((lev.data ?? []) as ETFBasicInfo[]),
+      levneVse: (lev.data ?? []) as ETFBasicInfo[],
       nejvetsi: mimoCH(velke)[0] ?? null,
       velke: mimoCH(velke),
       nejvetsiJeCH: !!velke[0] && jeSvycarskyFond(velke[0].isin, velke[0].name),
@@ -606,7 +613,7 @@ export async function getFeaturedETFs(): Promise<{
       .limit(20);
 
     // Fetch top by 1Y performance – V KORUNÁCH a jen AKCIOVÉ fondy (audit 17. 10. 2026: panel
-    // ukazoval výnos v měně fondu a vedly ho komoditní ETC – zemní plyn +194 %, stříbro –
+    // ukazoval výnos v měně fondu a vedly ho komoditní ETC – zemní plyn +194 %, stříbro –
     // hned nad blokem „Kterým ETF začít“; navíc fondy se zamrzlými daty z dubna).
     const byPerformancePromise = supabaseAdmin
       .from('etf_funds')
@@ -618,8 +625,8 @@ export async function getFeaturedETFs(): Promise<{
       .not('fund_size_numeric', 'is', null)
       .gte('fund_size_numeric', 50)
       // Vyloučit páková ETP – jinak žebříček "nejvýkonnější" ovládnou produkty
-      // s +200 % (násobná expozice), což pro běžného investora není relevantní.
-      // Pozn.: vysoké 1Y výnosy nepákových fondů (např. MSCI Korea ~+210 %) jsou
+      // s +200 % (násobná expozice), což pro běžného investora není relevantní.
+      // Pozn.: vysoké 1Y výnosy nepákových fondů (např. MSCI Korea ~+210 %) jsou
       // REÁLNÉ (korejský chip-supercyklus 2025–2026, ověřeno proti justETF) – NEfiltrovat.
       .not('is_leveraged', 'is', true)
       .order('return_1y_czk', { ascending: false })
@@ -644,7 +651,7 @@ export async function getFeaturedETFs(): Promise<{
       .not('fund_size_numeric', 'is', null)
       .gte('fund_size_numeric', 100)
       // TER musí být > 0: hodnota 0 mají jen zlaté ETC (Xetra-Gold) a crypto
-      // staking ETP (CoinShares) – legitimně 0 %, ale do žebříčku "nejlevnější
+      // staking ETP (CoinShares) – legitimně 0 %, ale do žebříčku "nejlevnější
       // ETF" nepatří (nejsou to klasické ETF a mají jiné náklady – spread/storage).
       .gt('ter_numeric', 0)
       .lte('ter_numeric', 0.15)
@@ -692,8 +699,12 @@ const _dataDate = reactCache(async (): Promise<Date | null> => {
       .order('scraping_date', { ascending: false })
       .limit(1000);
     let { data, error } = await dotaz();
-    // Jeden opakovaný pokus: přechodná chyba dotazu jinak nechala stránku den bez data (11. 11. 2026, žebříček vládních dluhopisů).
-    if (error || !data?.length) { await new Promise((r) => setTimeout(r, 400)); ({ data, error } = await dotaz()); }
+    // Opakované pokusy: přechodná chyba dotazu jinak nechala stránku den bez data (11. 11. 2026) nebo shodila build
+    // (16. 12. 2026: databáze po stažení dat chvíli vracela 500).
+    for (let pokus = 1; (error || !data?.length) && pokus < 5; pokus++) {
+      await new Promise((r) => setTimeout(r, 1500 * pokus));
+      ({ data, error } = await dotaz());
+    }
     if (error || !data?.length) return null;
     const radky = data as { scraping_date: string | null; returns_as_of: string | null }[];
     const sVynosy = radky.filter((r) => r.returns_as_of);
@@ -1006,7 +1017,7 @@ export async function getComparisonETFData(
       .join(',');
 
     const odlehleP = odlehleIsiny().catch(() => new Set<string>());
-    const { data, error } = await supabaseAdmin
+    const dotaz = () => supabaseAdmin
       .from('etf_funds')
       .select(`
         isin, name, fund_provider, primary_ticker,
@@ -1023,6 +1034,13 @@ export async function getComparisonETFData(
         ${COMPARISON_LISTING_FIELDS.join(', ')}
       `)
       .or(orConditions);
+    // Přechodná chyba dotazu (16. 12. 2026: lokální build) by jinak uložila populární dvojici jako 404 na týden.
+    let odpoved = await dotaz();
+    for (let pokus = 1; odpoved.error && pokus < 4; pokus++) {
+      await new Promise((ok) => setTimeout(ok, 1000 * pokus));
+      odpoved = await dotaz();
+    }
+    const { data, error } = odpoved;
 
     if (error || !data || data.length < 1) {
       return null;
@@ -1342,7 +1360,7 @@ export function inceptionYear(v: string | null | undefined): number | null {
    CELÉ TRHY VE SROVNÁVAČI (revize 18. 10. 2026: „S&P 500“ byl v nabídce 2× s jiným počtem – 33 v „Celých
    trzích“, 73 v indexech – a žebříček měl 58). Teď JEDNA položka na trh a její obsah je PŘESNĚ výběr
    žebříčku: stejný SQL filtr (filtrKategorie – názvy, vyřazené varianty ESG/Equal Weight…, velikost
-   ≥ 100 mil. €, čerstvá data, bez páky). Počet ve srovnávači = počet na žebříčku. Měnově zajištěné třídy
+   ≥ 100 mil. €, čerstvá data, bez páky). Počet ve srovnávači = počet na žebříčku. Měnově zajištěné třídy
    žebříček obsahuje; srovnávač je umí přepínačem skrýt.
    ───────────────────────────────────────────────────────────────────────── */
 /** ISINy fondů každého trhu = výběr žebříčku (filtrKategorie). Při chybě dotazu trh prázdný (nabídka ho skryje). */
@@ -1428,8 +1446,8 @@ export const getScreenerRows = reactCache(async (): Promise<{
       name: e.name,
       // Zobrazovaný ticker – jeden pro celý web (src/lib/ticker.ts): hlavní, jinak XETRA, jinak první burza.
       primary_ticker: zobrazovanyTicker(e as unknown as Record<string, unknown>),
-      // TER 0 % je skutečnost jen u zlatých ETC a krypto ETP (poplatek je v ceně/stakingu). U akcií
-      // a dluhopisů je to chyba v datech (18. 10. 2026: T. Rowe Price 0,00 % → nahoře řazení podle TER).
+      // TER 0 % je skutečnost jen u zlatých ETC a krypto ETP (poplatek je v ceně/stakingu). U akcií
+      // a dluhopisů je to chyba v datech (18. 10. 2026: T. Rowe Price 0,00 % → nahoře řazení podle TER).
       ter_numeric: Number(e.ter_numeric) === 0 && (e.category === 'Akcie' || e.category === 'Dluhopisy') ? null : e.ter_numeric,
       fund_size_numeric: r1(e.fund_size_numeric),
       fund_currency: e.fund_currency,
@@ -1570,9 +1588,9 @@ const INDEX_VARIANTY = [
 
 /** Strategie, které index jen používají jako podklad a NEKOPÍRUJÍ ho: opce (Buffer, Covered Call…), výběr části indexu
  *  (Top 20, Capped), páka a short. Revize 2. 12. 2026: „First Trust Vest Nasdaq-100 Moderate Buffer“ v žebříčku
- *  Nasdaq-100 (+7,9 % za rok vedle +14,4 %), „STOXX Europe 600 Top 20“ ve STOXX 600. */
+ *  Nasdaq-100 (+7,9 % za rok vedle +14,4 %), „STOXX Europe 600 Top 20“ ve STOXX 600. */
 const JINA_STRATEGIE = [
-  'Buffer', 'Covered Call', 'Put Write', 'Overwrite', 'Collar', 'Top 10', 'Top 20', 'Top 50', 'Capped', 'Low Vol',
+  'Buffer', 'Tail Hedge', '+ Yield', 'Covered Call', 'Put Write', 'Overwrite', 'Collar', 'Top 10', 'Top 20', 'Top 50', 'Capped', 'Low Vol',
   'Leverage', 'LevDAX', 'Short', 'Inverse', ' 2x', ' 3x', ' x2', ' x3', 'VIX',
 ];
 /** Všechno, co do žebříčku na jeden index nepatří (filters.cistyIndex). STOXX supersektory („Oil & Gas“, „Basic
@@ -1851,14 +1869,14 @@ export const categoryConfigs: Record<string, CategoryConfig> = {
     filters: {
       category: 'Akcie',
       // Kolo 8 (22. 10. 2026): „US “ a „America“ jako podřetězce chytaly ~25 neamerických fondů z 275 („HSBC PLUS World“,
-      // „ESG Focus“, Latin America IUSC 2 mld. €, S&P Eurozone Climate, S&P Europe ex UK, S&P Select Frontier, S&P Global
+      // „ESG Focus“, Latin America IUSC 2 mld. €, S&P Eurozone Climate, S&P Europe ex UK, S&P Select Frontier, S&P Global
       // Mining WMIN na kartě „Nejvýkonnější“, Dow Jones Global Titans 50…). Teď „US“ jen jako celé slovo, vyřazení
       // podle celých slov (Global – kromě emitenta „Global X“, World, Europe, Latin, Emerging, EM, Asia…) a podle
       // zaměření ze zdroje (investment_focus „World“, „Europe“, „Emerging“…). VIX futures, zdravotnické přístroje
       // a kyberbezpečnost (globální sektor) do „amerických akcií“ nepatří. Seznam změn: ZAMERNA-ROZHODNUTI.md (kolo 8).
       nameContains: ['USA', 'United States', 'U.S.', 'America', 'S&P', 'Nasdaq', 'Dow Jones'],
       nameMatches: ['\\mUS\\M'],
-      // „Industrial“ jen jako sektor („Industrials“) – Dow Jones Industrial Average (SXRU, 1,7 mld. €) je americký index 30 firem.
+      // „Industrial“ jen jako sektor („Industrials“) – Dow Jones Industrial Average (SXRU, 1,7 mld. €) je americký index 30 firem.
       nameExcludes: [...BROAD_MARKET_EXCLUDES.filter((t) => t !== 'Industrial'), 'Industrials', 'Industrial Renaissance', 'ex USA', 'ex-USA', 'ex US', 'ex-US', 'VIX', 'Medical', 'Cybersecurity'],
       nameExcludeMatches: ['\\m(Global(?! X\\M)|World|Europe|European|Eurozone|EURO STOXX|Latin|Frontier|Emerging|EM|Titans|Asia|Asian|International|ACWI|All Country|Japan|China|Pacific|UK|Miners|Mining)\\M'],
       focusExcludes: ['World', 'Europe', 'Emerging', 'Latin America', 'Asia', 'Pacific'],
@@ -2099,6 +2117,8 @@ export const categoryConfigs: Record<string, CategoryConfig> = {
     filters: {
       category: 'Komodity',
       nameContains: ['Silver', 'Stříbro'],
+      // 16. 12. 2026: opční „Silver+ Yield“ není stříbro (−22 % vedle −27 % u fyzického) – stejně jako u zlata.
+      nameExcludes: ['Yield'],
       minFundSize: 10,
     },
     sortBy: 'fund_size_numeric',
@@ -2210,7 +2230,7 @@ export const categoryConfigs: Record<string, CategoryConfig> = {
     filters: {
       category: 'Akcie',
       nameContains: ['DAX'],
-      cistyIndex: true, // revize 2. 12. 2026: tři „DAX ESG“ (+12,3 až +12,9 % za rok vedle +7,0 %)
+      cistyIndex: true, // revize 2. 12. 2026: tři „DAX ESG“ (+12,3 až +12,9 % za rok vedle +7,0 %)
       nameExcludes: ['MDAX', 'TecDAX', 'SDAX', 'DivDAX', 'DAXplus'],
       minFundSize: 100,
     },
@@ -2271,7 +2291,7 @@ export const categoryConfigs: Record<string, CategoryConfig> = {
       // Jen Nasdaq-100 (dřív „Nasdaq“ i „NDX“ – chytalo Nasdaq Cybersecurity, Smart Grid, Semiconductor
       // a „Indxx“ Aerospace; revize 18. 10. 2026). Covered Call = opční strategie, ne index.
       nameContains: ['Nasdaq-100', 'Nasdaq 100', 'Nasdaq100'],
-      cistyIndex: true, // revize 2. 12. 2026: i sektory a opční strategie („Moderate Buffer“ +7,9 % vedle +14,4 %)
+      cistyIndex: true, // revize 2. 12. 2026: i sektory a opční strategie („Moderate Buffer“ +7,9 % vedle +14,4 %)
       minFundSize: 100,
     },
     sortBy: 'fund_size_numeric',

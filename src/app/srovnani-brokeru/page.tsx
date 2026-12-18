@@ -32,13 +32,13 @@ export const metadata: Metadata = {
    doporučení) – ZAMERNA-ROZHODNUTI.md. */
 const ordered = [...brokeriAbecedne, ...roboPoradci];
 
-/** Částka spočítaného řádku tabulky (typický měsíční nákup; recenze ukazují 2 000 Kč, /kde-koupit libovolnou částku). */
+/** Částka spočítaného řádku tabulky (typický měsíční nákup; recenze ukazují 2 000 Kč, /kde-koupit libovolnou částku). */
 const CASTKA_TABULKA = 5000;
 
 const FAQ = [
   {
     q: 'Který broker je pro ETF nejbezpečnější?',
-    a: 'Bezpečnost stojí na regulaci a ochraně, a ta se liší podle typu majetku. Hotovost na účtu u bank (Fio, DEGIRO přes flatexDEGIRO Bank) kryje pojištění vkladů do 100 000 EUR. U ostatních (XTB, Trading 212, IBKR, Portu) kryje hotovost i cenné papíry garanční fond se společným limitem: 90 % ztráty, nejvýš 20 000 EUR (XTB 100 % do 3 000 EUR a nad to 90 %, nejvýš 20 100 EUR). Cenné papíry u Fio a DEGIRO kryje garanční systém se stejným limitem (90 %, max. 20 000 EUR). Samotná ETF jsou vedená odděleně od majetku brokera – garanční fond nastupuje, kdyby při krachu brokera chyběla. U IBKR pro české klienty platí irský systém ICCL; americké SIPC se vztahuje jen na americkou entitu. U Trading 212 probíhá přesun z kyperské entity pod německou (BaFin) – ověřte u brokera, pod kterou je váš účet.',
+    a: 'Bezpečnost stojí na regulaci a ochraně, a ta se liší podle typu majetku. Hotovost na účtu u bank (Fio, DEGIRO přes flatexDEGIRO Bank) kryje pojištění vkladů do 100 000 EUR. U ostatních (XTB, Trading 212, IBKR, Portu) kryje hotovost i cenné papíry garanční fond se společným limitem: 90 % ztráty, nejvýš 20 000 EUR (XTB 100 % do 3 000 EUR a nad to 90 %, nejvýš 20 100 EUR). Cenné papíry u Fio a DEGIRO kryje garanční systém se stejným limitem (90 %, max. 20 000 EUR). Samotná ETF jsou vedená odděleně od majetku brokera – garanční fond nastupuje, kdyby při krachu brokera chyběla. U IBKR pro české klienty platí irský systém ICCL; americké SIPC se vztahuje jen na americkou entitu. U Trading 212 probíhá přesun z kyperské entity pod německou (BaFin) – ověřte u brokera, pod kterou je váš účet.',
   },
   {
     q: 'Jak se daní dividendy – 15 nebo 35 %?',
@@ -50,7 +50,7 @@ const FAQ = [
   },
   {
     q: 'S jakým minimálním vkladem se dá začít?',
-    a: 'DEGIRO, XTB, Fio a IBKR minimální vklad nemají, Trading 212 začíná od 1 EUR, Portu od 500 Kč. Reálně rozhoduje spíš poplatek za nákup u malé částky – spočítaný je na stránce Kde koupit ETF.',
+    a: 'DEGIRO, XTB, Fio a IBKR minimální vklad nemají, Trading 212 začíná od 1 EUR, Portu od 500 Kč. Reálně rozhoduje spíš poplatek za nákup u malé částky – spočítaný je na stránce Kde koupit ETF.',
   },
   {
     q: 'Kdo nabízí českou podporu?',
@@ -65,11 +65,11 @@ export default async function SrovnaniBrokeruPage() {
   // Štítek „pro koho“ v hlavičce tabulky = stejné doporučení jako na /kde-koupit (jeden zdroj).
   const profil: Record<string, string> = {};
   for (const p of doporuceniProfily(kurzy)) profil[p.brokerId] ??= p.profil;
-  // 3.6: spočítaný řádek „Nákup za 5 000 Kč celkem“ – stejný model jako „Nákup za 2 000 Kč“ v recenzích (prikladNakupu).
+  // 3.6: spočítaný řádek „Nákup za 5 000 Kč celkem“ – stejný model jako „Nákup za 2 000 Kč“ v recenzích (prikladNakupu).
   // Bez kurzu ČNB řádek vůbec není (raději nic než částka bez kurzu).
   const priklad = kurzy ? {
     castka: CASTKA_TABULKA,
-    tip: `Poplatek za nákup + směna korun na eura při nákupu evropského ETF za ${CASTKA_TABULKA.toLocaleString('cs-CZ')} Kč (burza Xetra, u DEGIRO ETF Selection Tradegate). Kurz ČNB k ${datumKurzu(kurzy)}. „od“ = část nákladu ceník neuvádí.`,
+    tip: `Poplatek za nákup + směna korun na eura při nákupu evropského ETF za ${CASTKA_TABULKA.toLocaleString('cs-CZ')} Kč (burza Xetra, u DEGIRO ETF Selection Tradegate). Kurz ČNB k ${datumKurzu(kurzy)}. „od“ = část nákladu ceník neuvádí.`,
     hodnoty: Object.fromEntries(brokeriAbecedne.map((b) => [b.id, prikladNakupu(b, CASTKA_TABULKA, kurzy)])),
   } : null;
 

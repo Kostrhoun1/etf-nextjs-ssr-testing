@@ -8,7 +8,7 @@
  * „undefined“, „NaN“). Popisek vždy nese datum dat („Data k …“); bez data se číselný popisek negeneruje.
  * „TER od X“ = nejnižší TER > 0 v CELÉ kategorii (stejně jako sloupec „TER od“ na /zebricky); když ho z dat
  * stránky nelze ověřit (velká kategorie načtená jen částečně), v titulku chybí. „Nejnižší poplatek“ v textu =
- * karta stránky (porovnejNejlevnejsi: fondy nad 100 mil. € bez měnového zajištění).
+ * karta stránky (porovnejNejlevnejsi: fondy nad 100 mil. € bez měnového zajištění).
  * Hlídá scripts/check-fund-data.mjs, blok „kolo6 seo zebricky“.
  */
 
@@ -25,28 +25,30 @@ export interface DataZebricku {
   /** Datum dat stránky (null = nepodařilo se načíst → žádný číselný popisek). */
   datum: Date | null;
   celkem: number;
-  /** Práh velikosti žebříčku v mil. €. */
+  /** Práh velikosti žebříčku v mil. €. */
   prah: number;
   /** Nejnižší TER > 0 v celé kategorii; null = nelze ověřit z dat stránky. */
   terOd: number | null;
+  /** Typy fondů s nižším TER než karta (švýcarské, malé…) – úvod žebříčku je vyjmenuje. */
+  nizsiDuvody?: { d: string; od: number }[];
   /** Karta „Nejnižší poplatek“. */
   nejlevnejsi: (FondSeo & { ter: number; stejnyTer: number }) | null;
   /** Karta „Největší fond“. */
   nejvetsi: (FondSeo & { velikost: number | null; r1Kc: number | null; /** větší je švýcarský fond, který karty přeskakují */ mimoCH?: boolean }) | null;
   /** Medián výnosu z karty „Nejvýkonnější“ (jen kde ji stránka ukazuje). */
   median: { hodnota: number; obdobi: '3y' | '1y'; pocet: number; bezVariant: boolean } | null;
-  /** Práh karet (100 mil. €). */
+  /** Práh karet (100 mil. €). */
   prahKaret: number;
   /** Slug žebříčku – určuje záměr popisku a úvodní věty (ZAMER níže). */
   slug?: string;
   /** Tři největší fondy (bez švýcarských, stejně jako karty); `mimoCH` = nějaký větší švýcarský byl přeskočen. */
   topVelikost?: { fondy: (FondSeo & { velikost: number })[]; mimoCH: boolean };
-  /** Tři nejlevnější podle pravidla karty (nad 100 mil. €, bez měnového zajištění). */
+  /** Tři nejlevnější podle pravidla karty (nad 100 mil. €, bez měnového zajištění). */
   topTer?: (FondSeo & { ter: number })[];
 }
 
 /* Záměr stránky (SEO audit kola 7, 22. 10. 2026): pět žebříčků mělo stejné jádro popisku („Nejnižší TER má SPYL…
-   Největší je SXR8 (138,6 mld. €)…“) – nejlepsi-etf-2026, sp500, americke, akumulacni, nejlevnejsi. Každý teď vede
+   Největší je SXR8 (138,6 mld. €)…“) – nejlepsi-etf-2026, sp500, americke, akumulacni, nejlevnejsi. Každý teď vede
    fakty, kvůli kterým stránka existuje: největší fondy / nejnižší TER / index / medián trhu / třída. Čísla dál jen
    z dat stránky a s datem. Ostatní žebříčky beze změny (výchozí popisek). Hlídá check-fund-data.mjs, blok kolo7 seo. */
 export type Zamer = 'nejvetsi' | 'nejlevnejsi' | 'index' | 'trh' | 'akumulacni';
@@ -56,6 +58,16 @@ const ZAMER: Record<string, Zamer> = {
   'nejlepsi-sp500-etf': 'index',
   'nejlepsi-americke-etf': 'trh',
   'nejlepsi-akumulacni-etf': 'akumulacni',
+};
+
+/* Tematické žebříčky, kde lidé hledají jiná slova než název stránky (GSC 11. 12. 2026: „ai etf“ pozice 3–5, ale
+   proklik ~2 %; „etf na umělou inteligenci“, „etf na ai“). Titulek i popisek nesou tato slova; čísla dál jen z dat. */
+const TEMA_HLEDANI: Record<string, { titulek: string; popisek: string; popisekKratky: string }> = {
+  'nejlepsi-ai-etf': {
+    titulek: 'na umělou inteligenci',
+    popisek: 'ETF na umělou inteligenci',
+    popisekKratky: 'ETF na AI',
+  },
 };
 
 /** Záměr stránky (kolo 8: i pro „odpověď nahoře“ na žebříčku, aby se úvodní věty 5 stránek neopakovaly). */
@@ -93,7 +105,10 @@ function nazevSRokem(d: DataZebricku): string {
 export function titulekZebricku(d: DataZebricku): string {
   const z = nazevSRokem(d);
   const n = d.celkem > 0 ? `${pocet(d.celkem)} ${fondy1(d.celkem)}` : null;
+  const tema = d.slug ? TEMA_HLEDANI[d.slug] : undefined;
   const kandidati = [
+    // 11. 12. 2026: lidé hledají i „etf na umělou inteligenci“ – titulek nese jejich slova (Google tučně zvýrazní shodu).
+    n && tema ? `${z}: ${n} ${tema.titulek}` : null,
     n && d.terOd != null ? `${z}: ${n}, TER od ${terText(d.terOd)}` : null,
     n ? `${z}: ${n} v žebříčku` : null,
     n ? `${z}: ${n}` : null,
@@ -139,7 +154,7 @@ export function popisekZebricku(d: DataZebricku): string | null {
       vlastni.push([`Největší ETF podle majetku${mimo}: ${seznamVel(k, sVel)}.`, `${n} ${nadPrahem}, výnosy v Kč.`, datum]);
     }
   } else if (zamer === 'nejlevnejsi' && tt.length >= 2) {
-    // Stejné minimum má často víc fondů (0,03 % = desítka S&P 500 / MSCI USA) → počet + první tři podle pravidla karty.
+    // Stejné minimum má často víc fondů (0,03 % = desítka S&P 500 / MSCI USA) → počet + první tři podle pravidla karty.
     const sMinimem = L ? L.stejnyTer + 1 : 0;
     const jmena = (k: number) => { const j = tt.slice(0, k).map(oznaceni); return `${j.slice(0, -1).join(', ')} a ${j[j.length - 1]}`; };
     if (L && sMinimem > 3 && tt.every((f) => f.ter === L.ter)) {
@@ -165,6 +180,14 @@ export function popisekZebricku(d: DataZebricku): string | null {
     for (const k of [3, 2]) {
       vlastni.push([`${n} ${nadPrahem}, které dividendy reinvestují místo výplaty.`, `Největší: ${seznamVel(k, false)}.`, 'Výnosy v Kč.', datum]);
       vlastni.push([`${n} ${nadPrahem}, které dividendy reinvestují.`, `Největší: ${seznamVel(k, false)}.`, datum]);
+    }
+  }
+  const tema = d.slug ? TEMA_HLEDANI[d.slug] : undefined;
+  if (tema) {
+    const ntema = (t: string) => `${pocet(d.celkem)} ${t} ${nadPrahem}`;
+    for (const t of [tema.popisek, tema.popisekKratky]) {
+      vlastni.push([`${ntema(t)}: co v nich je, poplatky a výnosy v Kč.`, velky(true), datum].filter((x): x is string => !!x));
+      vlastni.push([`${ntema(t)}: co v nich je, poplatky a výnosy v Kč.`, velky(false), datum].filter((x): x is string => !!x));
     }
   }
   const vlastniOk = vlastni.map((v) => v.filter(Boolean).join(' ')).find((v) => v.length <= POPISEK_MAX && v.length >= 100);

@@ -8,9 +8,9 @@
  * Ověřená fakta, o která se texty opírají (DB 18. 10. 2026 + daně dle paměti dane-etf-fakta-2026):
  *   - CSPX/SXR8, VUAA, EUNL/IWDA, VWCE, SWRD = akumulační; VUSA, VWRL, SPY5 = distribuční (čtvrtletně),
  *   - VUSA (2012) je starší a větší než VUAA (2019); VWCE je větší než VWRL; EUNL/IWDA (2009) je větší než SWRD (2019),
- *   - SPY5 má nižší TER než CSPX (0,03 vs 0,07 % – v textu jen „nižší“, číslo je v tabulce),
- *   - dividendy se v ČR daní 15 %; zisk z prodeje je osvobozený po 3 letech držení (od 2026 bez horního limitu)
- *     nebo při příjmech z prodeje do 100 000 Kč za rok.
+ *   - SPY5 má nižší TER než CSPX (0,03 vs 0,07 % – v textu jen „nižší“, číslo je v tabulce),
+ *   - dividendy se v ČR daní 15 %; zisk z prodeje je osvobozený po 3 letech držení (od 2026 bez horního limitu)
+ *     nebo při příjmech z prodeje do 100 000 Kč za rok.
  * Pozor: stránka přejmenuje tickery z URL na ticker z XETRA (CSPX → SXR8, IWDA → EUNL) – proto texty nikdy
  * nezmiňují oba tickery téhož fondu (dřív vznikalo „SXR8 na burze vidím i jako SXR8“).
  *

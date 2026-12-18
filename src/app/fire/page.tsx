@@ -17,19 +17,19 @@ export const revalidate = 86400;
 export const metadata: Metadata = {
   title: titulek('FIRE v Česku: kolik potřebujete na finanční nezávislost (v Kč)'),
   description:
-    'Český průvodce FIRE: kolik naspořit podle pravidla 4 % v korunách, jak dlouho to trvá podle míry úspor a jakou roli hrají ETF a české daně. Vzdělávací obsah.',
+    'Český průvodce FIRE: kolik naspořit podle pravidla 4 % v korunách, jak dlouho to trvá podle míry úspor a jakou roli hrají ETF a české daně. Vzdělávací obsah.',
   alternates: { canonical: '/fire' },
   openGraph: {
     title: 'FIRE v Česku: kolik potřebujete na finanční nezávislost (v Kč)',
     description:
-      'Kolik naspořit podle pravidla 4 % v korunách, jak dlouho to trvá podle míry úspor, role ETF a české daně. Vzdělávací a nezávislé.',
+      'Kolik naspořit podle pravidla 4 % v korunách, jak dlouho to trvá podle míry úspor, role ETF a české daně. Vzdělávací a nezávislé.',
     url: 'https://etfpruvodce.cz/fire',
-    images: [ogImage({ title: 'FIRE v Česku: kolik potřebujete na finanční nezávislost (v Kč)', eyebrow: 'Finanční nezávislost', stat: '25×', statLabel: 'ročních výdajů podle pravidla 4 %' })],
+    images: [ogImage({ title: 'FIRE v Česku: kolik potřebujete na finanční nezávislost (v Kč)', eyebrow: 'Finanční nezávislost', stat: '25×', statLabel: 'ročních výdajů podle pravidla 4 %' })],
     type: 'article',
   },
 };
 
-/* Cílová částka = 25× roční výdaje = 300× měsíční výdaje (pravidlo 4 %). */
+/* Cílová částka = 25× roční výdaje = 300× měsíční výdaje (pravidlo 4 %). */
 const TARGET_ROWS: { monthly: number; note: string }[] = [
   { monthly: 25000, note: 'skromnější „lean“ život' },
   { monthly: 35000, note: 'běžná domácnost' },
@@ -41,8 +41,8 @@ const TARGET_ROWS: { monthly: number; note: string }[] = [
    metodou stránky vychází 8,8). Model: start od nuly, příjem 1, úspora s ročně (na konci roku), reálný výnos r,
    cíl = 25× roční výdaje (1 − s). s·((1+r)^n − 1)/r = 25(1 − s) → n = ln(1 + 25(1 − s)·r/s) / ln(1 + r).
    Reálný výnos = STEJNÝ předpoklad jako FIRE kalkulačka (vyvážené 60/40, src/lib/firePredpoklady.ts – import, ne opis);
-   audit nástrojů 22. 10. 2026 (S1): dřív „~5 % reálně“ bez zdroje. Ověřeno ručně při 4,6 %: 10 % → 54,0; 20 % → 38,3;
-   50 % → 17,0; 70 % → 8,9 roku. */
+   audit nástrojů 22. 10. 2026 (S1): dřív „~5 % reálně“ bez zdroje. Ověřeno ručně při 4,6 %: 10 % → 54,0; 20 % → 38,3;
+   50 % → 17,0; 70 % → 8,9 roku. */
 const REALNY_VYNOS = FIRE_PREDPOKLADY.strategie.moderate.realnyVynos / 100;
 const fmtPct = (v: number) => `${(v * 100).toLocaleString('cs-CZ', { maximumFractionDigits: 1 })}\u00a0%`;
 function rokyDoFire(miraUspor: number, realnyVynos = REALNY_VYNOS, nasobek = 25): number {
@@ -68,19 +68,19 @@ export default async function FireHub() {
   const faqs = [
     {
       q: 'Kolik peněz potřebuji na FIRE v Česku?',
-      a: 'Orientačně 25násobek svých ročních výdajů (pravidlo 4 %). Při výdajích 35 000 Kč měsíčně (420 000 Kč ročně) vychází cíl zhruba na 10,5 milionu Kč. Přesnou částku pro vaše výdaje, inflaci a výnos vám spočítá FIRE kalkulačka.',
+      a: 'Orientačně 25násobek svých ročních výdajů (pravidlo 4 %). Při výdajích 35 000 Kč měsíčně (420 000 Kč ročně) vychází cíl zhruba na 10,5 milionu Kč. Přesnou částku pro vaše výdaje, inflaci a výnos vám spočítá FIRE kalkulačka.',
     },
     {
-      q: 'Funguje pravidlo 4 % i pro české investory?',
-      a: 'Pravidlo pochází z amerických dat v dolarech. Na českých datech v korunách by při nešťastném začátku nevydrželo: kdo začal z akcií vybírat v letech 2000–2002, tomu peníze došly (rozbor najdete v článku Pravidlo 4 % v korunách). Pro dlouhou rentu se proto používá spíš 3–3,5 %, část v dluhopisech nebo rezervě a pružné výběry. Jde o odhad z minulosti, ne o záruku; osobní situaci probírejte s finančním či daňovým poradcem.',
+      q: 'Funguje pravidlo 4 % i pro české investory?',
+      a: 'Pravidlo pochází z amerických dat v dolarech. Na českých datech v korunách by při nešťastném začátku nevydrželo: kdo začal z akcií vybírat v letech 2000–2002, tomu peníze došly (rozbor najdete v článku Pravidlo 4 % v korunách). Pro dlouhou rentu se proto používá spíš 3–3,5 %, část v dluhopisech nebo rezervě a pružné výběry. Jde o odhad z minulosti, ne o záruku; osobní situaci probírejte s finančním či daňovým poradcem.',
     },
     {
       q: 'Co rozhoduje o tom, jak rychle FIRE dosáhnu?',
-      a: 'Nejvíc míra úspor – tedy jaké procento příjmu odkládáte, ne kolik vyděláváte. Při 50% míře úspor je cesta zhruba 17 let, při 20 % kolem 37 let. Vyšší příjem pomáhá jen tehdy, když se výdaje nezvednou spolu s ním.',
+      a: 'Nejvíc míra úspor – tedy jaké procento příjmu odkládáte, ne kolik vyděláváte. Při 50% míře úspor je cesta zhruba 17 let, při 20 % kolem 37 let. Vyšší příjem pomáhá jen tehdy, když se výdaje nezvednou spolu s ním.',
     },
     {
       q: 'Musím danit prodej ETF, když z něj čerpám rentu?',
-      a: 'V Česku platí časový test: pokud podíly držíte déle než 3 roky, je zisk z prodeje za splnění zákonných podmínek osvobozen od daně z příjmu. Dividendy se obvykle daní 15 %. Jde o orientační shrnutí – konkrétní situaci si ověřte u daňového poradce.',
+      a: 'V Česku platí časový test: pokud podíly držíte déle než 3 roky, je zisk z prodeje za splnění zákonných podmínek osvobozen od daně z příjmu. Dividendy se obvykle daní 15 %. Jde o orientační shrnutí – konkrétní situaci si ověřte u daňového poradce.',
     },
     {
       q: 'Jaké ETF se pro cestu k FIRE hodí?',
@@ -159,8 +159,8 @@ export default async function FireHub() {
               FIRE a finanční nezávislost v Česku
             </h1>
             <p className="mt-3 text-slate-300 text-sm md:text-base leading-relaxed max-w-2xl">
-              Při výdajích {czk(HERO_MESICNE)} Kč měsíčně potřebujete podle pravidla 4 % naspořit zhruba{' '}
-              <strong className="text-white">{mil(HERO_MESICNE * 300)} mil. Kč</strong>. Průvodce v korunách a s českými
+              Při výdajích {czk(HERO_MESICNE)} Kč měsíčně potřebujete podle pravidla 4 % naspořit zhruba{' '}
+              <strong className="text-white">{mil(HERO_MESICNE * 300)} mil. Kč</strong>. Průvodce v korunách a s českými
               daněmi, bez přikrášlování: od pravidla 4 % přes míru úspor až po roli ETF.
             </p>
             <div className="mt-5 flex flex-wrap gap-2.5">
@@ -209,9 +209,9 @@ export default async function FireHub() {
           </div>
         </section>
 
-        {/* 2. KOLIK POTŘEBUJETE – pravidlo 4 % */}
+        {/* 2. KOLIK POTŘEBUJETE – pravidlo 4 % */}
         <section className="pb-10">
-          <SectionHead title="Kolik potřebujete: pravidlo 4 % v korunách" desc="Nejjednodušší odhad cílové částky. Vezměte roční výdaje a vynásobte je 25 – tolik zhruba potřebujete, aby vám výběr ~4 % ročně uživil rentu." />
+          <SectionHead title="Kolik potřebujete: pravidlo 4 % v korunách" desc="Nejjednodušší odhad cílové částky. Vezměte roční výdaje a vynásobte je 25 – tolik zhruba potřebujete, aby vám výběr ~4 % ročně uživil rentu." />
           <ResponzivniTabulka
             popis="Cílová částka podle pravidla 4 % pro různé měsíční výdaje"
             sloupce={[
@@ -223,9 +223,9 @@ export default async function FireHub() {
             radky={TARGET_ROWS.map(({ monthly, note }) => ({
               key: String(monthly),
               bunky: bunky(
-                <span key="m" className="tabular-nums">{czk(monthly)} Kč</span>,
-                <>{czk(monthly * 12)} Kč</>,
-                <span key="c" className="font-semibold text-teal-700">{mil(monthly * 300)} mil. Kč</span>,
+                <span key="m" className="tabular-nums">{czk(monthly)} Kč</span>,
+                <>{czk(monthly * 12)} Kč</>,
+                <span key="c" className="font-semibold text-teal-700">{mil(monthly * 300)} mil. Kč</span>,
                 <span key="t" className="text-slate-500">{note}</span>,
               ),
             }))}
@@ -234,9 +234,9 @@ export default async function FireHub() {
             <Info className="inline w-4 h-4 text-slate-400 mr-1 -mt-0.5" />
             Pravidlo 4 % vychází z americké studie Trinity University z roku 1998 (Cooley, Hubbard a Walz, AAII Journal),
             která testovala americké akcie (S&amp;P 500) a americké firemní dluhopisy v letech 1926–1995. Pro velmi dlouhou
-            rentu (40+ let) nebo opatrnější plán použijte 3–3,5 %, což cílovou částku zvedne. Není to záruka – jen
+            rentu (40+ let) nebo opatrnější plán použijte 3–3,5 %, což cílovou částku zvedne. Není to záruka – jen
             pravděpodobnostní odhad z minulosti.{' '}
-            <Link href="/pravidlo-4-procent" className="font-medium text-teal-700 hover:underline">Jak by pravidlo 4 % dopadlo v korunách od roku 2000</Link>
+            <Link href="/pravidlo-4-procent" className="font-medium text-teal-700 hover:underline">Jak by pravidlo 4 % dopadlo v korunách od roku 2000</Link>
           </p>
           <div className="mt-4">
             <Link href="/fire-kalkulacka" className="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-teal-800 transition-colors">
@@ -263,7 +263,7 @@ export default async function FireHub() {
                       <td className="py-2.5 px-4">
                         <span className="inline-flex items-center gap-2">
                           <span className="w-24 h-2 rounded-full bg-slate-100 overflow-hidden hidden sm:inline-block"><span className="block h-full bg-teal-500" style={{ width: `${rate}%` }} /></span>
-                          <span className="font-medium text-slate-800 tabular-nums">{rate} %</span>
+                          <span className="font-medium text-slate-800 tabular-nums">{rate} %</span>
                         </span>
                       </td>
                       <td className="py-2.5 px-4 text-right tabular-nums font-semibold text-slate-800">{years}</td>
@@ -278,8 +278,8 @@ export default async function FireHub() {
                 <strong className="text-slate-900" data-fire-realny-vynos={REALNY_VYNOS}>reálný výnos {fmtPct(REALNY_VYNOS)} ročně</strong> a cíl
                 ve výši 25násobku výdajů. Výnos je stejný předpoklad jako ve{' '}
                 <Link href="/fire-kalkulacka" className="text-teal-700 hover:underline">FIRE kalkulačce</Link> u vyvážené strategie:
-                historický výnos po inflaci v korunách za {FIRE_PREDPOKLADY.obdobi} – 60 % akcie celého světa ({FIRE_PREDPOKLADY.akcie}),
-                40 % státní dluhopisy eurozóny ({FIRE_PREDPOKLADY.dluhopisy}), data k {FIRE_PREDPOKLADY.dataK}. Kdo odkládá polovinu
+                historický výnos po inflaci v korunách za {FIRE_PREDPOKLADY.obdobi} – 60 % akcie celého světa ({FIRE_PREDPOKLADY.akcie}),
+                40 % státní dluhopisy eurozóny ({FIRE_PREDPOKLADY.dluhopisy}), data k {FIRE_PREDPOKLADY.dataK}. Kdo odkládá polovinu
                 příjmu, je u cíle zhruba za {fmtRoky(ROKY_50).replace('~', '')}; kdo pětinu, potřebuje{' '}
                 {ROKY_20 / ROKY_50 >= 2 ? 'víc než dvakrát' : 'skoro dvakrát'} tak dlouho ({fmtRoky(ROKY_20).replace('~', '')}).
               </p>
@@ -301,7 +301,7 @@ export default async function FireHub() {
           <div className="grid gap-3 sm:grid-cols-3">
             {([
               [Target, 'Široká diverzifikace', 'Celosvětový akciový index drží tisíce firem najednou – jedna krachující společnost portfoliem nezahýbe.'],
-              [Percent, 'Nízký poplatek (TER)', 'Každé procento ročního poplatku ukrojí za desítky let velkou část konečné částky. U ETF bývá TER pod 0,25 %.'],
+              [Percent, 'Nízký poplatek (TER)', 'Každé procento ročního poplatku ukrojí za desítky let velkou část konečné částky. U ETF bývá TER pod 0,25 %.'],
               [PiggyBank, 'Akumulace = klid s daněmi', 'Akumulační třída reinvestuje dividendy uvnitř fondu, takže je neřešíte v daňovém přiznání každý rok.'],
             ] as [typeof Target, string, string][]).map(([Icon, t, d]) => (
               <div key={t} className="rounded-lg border border-slate-200 bg-white p-5">
@@ -323,7 +323,7 @@ export default async function FireHub() {
           <div className="grid gap-3 sm:grid-cols-3">
             {([
               [Landmark, '3letý časový test', 'Držíte-li podíly ETF déle než 3 roky, je zisk z prodeje za splnění zákonných podmínek osvobozen od daně z příjmu.'],
-              [Coins, 'Dividendy 15 %', 'Vyplácené dividendy se obvykle daní 15 %. Akumulační fondy je reinvestují uvnitř, takže je každoročně neřešíte.'],
+              [Coins, 'Dividendy 15 %', 'Vyplácené dividendy se obvykle daní 15 %. Akumulační fondy je reinvestují uvnitř, takže je každoročně neřešíte.'],
               [ShieldCheck, 'Plánujte čerpání', 'Při rentě se hodí čerpat tak, aby prodávané podíly splňovaly časový test – tím legálně snižujete daňovou zátěž.'],
             ] as [typeof Landmark, string, string][]).map(([Icon, t, d]) => (
               <div key={t} className="rounded-lg border border-slate-200 bg-white p-5">

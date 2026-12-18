@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const svet = (await nactiStrojCasu(['svet']))[0];
   const cerstvy = svet && Date.now() - new Date(svet.posledniDen).getTime() < 7 * 864e5;
   const v = svet && cerstvy ? spocitejStroj(svet, '2010-01', 5000, 0) : null;
-  const stat = v ? `${(v.hodnota / 1_000_000).toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} mil. Kč` : undefined;
+  const stat = v ? `${(v.hodnota / 1_000_000).toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} mil. Kč` : undefined;
   const title = 'Kolik byste dnes měli, kdybyste začali investovat dřív?';
   const description = 'Korunový stroj času: kolik by dnes měly vaše pravidelné investice od roku 2000, 2010 nebo 2020 – v korunách, na skutečných historických datech včetně krizí.';
   return {
@@ -31,7 +31,7 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: { canonical: '/stroj-casu' },
     openGraph: {
       title, description, url: '/stroj-casu', type: 'website',
-      images: [ogImage({ title, eyebrow: 'Korunový stroj času', stat, statLabel: stat ? '5 000 Kč měsíčně do akcií celého světa od roku 2010' : undefined })],
+      images: [ogImage({ title, eyebrow: 'Korunový stroj času', stat, statLabel: stat ? '5 000 Kč měsíčně do akcií celého světa od roku 2010' : undefined })],
     },
     twitter: { card: 'summary_large_image', title, description },
   };
@@ -116,7 +116,7 @@ export default async function StrojCasuStranka() {
               ['/kolik-vydelaly-etf', 'Kolik vydělaly ETF a akcie', 'Výnosy hlavních trhů v korunách za ~18 let.'],
               ['/jak-dlouho-v-minusu', 'Jak dlouho můžete být v minusu?', 'Návrat po propadech – v Kč i po inflaci.'],
               ['/sp500-nebo-cely-svet', 'S&P 500, nebo celý svět?', 'Co vydělalo víc v korunách.'],
-              ['/pravidlo-4-procent', 'Pravidlo 4 % v korunách', 'Vydržel by výběr 4 % ročně od roku 2000?'],
+              ['/pravidlo-4-procent', 'Pravidlo 4 % v korunách', 'Vydržel by výběr 4 % ročně od roku 2000?'],
             ].map(([href, t, p]) => (
               <Link key={href} href={href} className="rounded-lg border border-slate-200 bg-white p-4 hover:border-teal-300">
                 <span className="block text-sm font-semibold text-slate-900">{t}</span>

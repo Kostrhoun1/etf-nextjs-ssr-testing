@@ -3,7 +3,7 @@
  *
  * PROČ: stránky měly čísla natvrdo z 13. 7. 2026 – PŘED opravou dvojího odečtu TER (16. 7. 2026), takže se
  * od živé ročenky na téže stránce lišila přesně o jeden poplatek ročně. Srovnání se S&P 500 navíc nebylo na
- * stejném okně (value „419 tis.“ neodpovídalo žádnému oknu) a tvrzení jako „malé firmy porazily index“ nebo
+ * stejném okně (value „419 tis.“ neodpovídalo žádnému oknu) a tvrzení jako „malé firmy porazily index“ nebo
  * „každý faktor byl aspoň jednou nejlepší“ vyvracela vlastní ročenka. Teď:
  *  - každý faktor i S&P 500 běží na PŘESNĚ stejném okně (stejný první i poslední den, zarovnáno níže),
  *  - všechna tvrzení (kdo porazil index, kolikrát kdo vyhrál, nejlepší/nejhorší rok…) se odvozují z dat,
@@ -88,7 +88,7 @@ export interface FaktorVysledek {
   porazil: boolean;         // faktor skončil výš než S&P 500 na stejném okně
   /**
    * Výsledek pro TEXTY: u řad prodloužených akademickými daty (momentum, quality) je rozdíl CAGR pod NEJISTOTA_PRODLOUZENI
-   * menší než nejistota kalibrace (nezávislý přepočet 22. 10. 2026: quality −0,09 p. b. z DB vs. +0,07 p. b. při kalibraci
+   * menší než nejistota kalibrace (nezávislý přepočet 22. 10. 2026: quality −0,09 p. b. z DB vs. +0,07 p. b. při kalibraci
    * na celý překryv) → „nerozhodně“, ne „neporazil“. U řad čistě z ETF rozhoduje konečná hodnota.
    */
   vysledek: 'porazil' | 'neporazil' | 'nerozhodne';
@@ -124,7 +124,7 @@ export const SHODA = 0.0005;
 
 export interface ValueGrowth {
   od: string; do: string;
-  value: number; growth: number; sp: number;               // konečné hodnoty ze 100 000 Kč
+  value: number; growth: number; sp: number;               // konečné hodnoty ze 100 000 Kč
   growthPropad: number; valuePropad: number;
   /** Vrchol náskoku value před growth (poměr value/growth je nejvýš) a jak velký byl. */
   vrcholNaskoku: { datum: string; naskok: number };
@@ -289,7 +289,7 @@ function sestavRocenku(f: Record<FaktorSlug, FaktorVysledek>): Rocenka | null {
   const jedinyKladny: Rocenka['jedinyKladny'] = [];
   const remizy: Rocenka['remizy'] = [];
   for (const r of roky) {
-    // Shoda na zobrazenou přesnost (0,1 p. b.) = dělené místo – na stránce by „−18,1 % vs. −18,1 %“ jako vítěz/poražený klamalo.
+    // Shoda na zobrazenou přesnost (0,1 p. b.) = dělené místo – na stránce by „−18,1 % vs. −18,1 %“ jako vítěz/poražený klamalo.
     const max = Math.max(...slugy.map((s) => r.f[s])), min = Math.min(...slugy.map((s) => r.f[s]));
     const nej = slugy.filter((s) => max - r.f[s] < SHODA), naj = slugy.filter((s) => r.f[s] - min < SHODA);
     nej.forEach((s) => vyhry[s].push(r.rok));
@@ -377,19 +377,19 @@ export const nactiFaktory = cache(async (): Promise<FaktoryVysledek> => {
 
 /**
  * Metodika prodloužených řad (momentum a quality před vznikem ETF) – podle scripts/backtest/data/README.md
- * a manifestu indexes.ts. Momentum NENÍ kalibrované (v překryvu s MTUM běží o ~0,7 p. b. ročně pod ETF),
- * quality JE kalibrované (−1,89 % ročně, aby CAGR v překryvu seděl na QUAL). Dřív stránka psala u obou
+ * a manifestu indexes.ts. Momentum NENÍ kalibrované (v překryvu s MTUM běží o ~0,7 p. b. ročně pod ETF),
+ * quality JE kalibrované (−1,89 % ročně, aby CAGR v překryvu seděl na QUAL). Dřív stránka psala u obou
  * „kalibrovanými“ – u momenta nepravda (kolo 8).
  */
 export const PRODLOUZENI: Partial<Record<FaktorSlug, { portfolio: string; kalibrace: string; korelace: string }>> = {
   momentum: {
     portfolio: 'velké americké firmy s nejvyšším momentem, sloupec BIG HiPRIOR',
-    kalibrace: 'bez kalibrace – v překryvu s ETF běží akademická řada zhruba o 0,7 p. b. ročně níž (konzervativní směr)',
+    kalibrace: 'bez kalibrace – v překryvu s ETF běží akademická řada zhruba o 0,7 p. b. ročně níž (konzervativní směr)',
     korelace: '0,96',
   },
   quality: {
-    portfolio: 'horních 30 % firem podle provozní ziskovosti, sloupec Hi 30',
-    kalibrace: 'kalibrováno −1,89 % ročně, aby výnos v překryvu odpovídal ETF (akademická řada je bez poplatků a přestřelovala)',
+    portfolio: 'horních 30 % firem podle provozní ziskovosti, sloupec Hi 30',
+    kalibrace: 'kalibrováno −1,89 % ročně, aby výnos v překryvu odpovídal ETF (akademická řada je bez poplatků a přestřelovala)',
     korelace: '0,98',
   },
 };

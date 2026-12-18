@@ -125,19 +125,19 @@ export default async function NouzovaRezervaPreview() {
 
               {/* Mini-vysvětlení tří doporučených velikostí */}
               <div className="mt-6 md:mt-0 md:w-72 shrink-0 grid grid-cols-3 md:grid-cols-1 gap-2.5">
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Zaměstnanec</p>
-                  <p className="text-lg font-bold tabular-nums">3–6 měsíců</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums">3–6 měsíců</p>
                   <p className="text-xs text-slate-400">podle rizik</p>
                 </div>
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">Rodina se splátkami</p>
-                  <p className="text-lg font-bold tabular-nums">aspoň 6 měsíců</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums">aspoň 6 měsíců</p>
                   <p className="text-xs text-slate-400">vyšší závazky</p>
                 </div>
-                <div className="rounded-lg bg-white/5 border border-white/10 px-4 py-3">
+                <div className="rounded-lg bg-white/5 border border-white/10 px-3 md:px-4 py-3">
                   <p className="text-xs text-slate-400">OSVČ, dohody</p>
-                  <p className="text-lg font-bold tabular-nums text-emerald-400">6–12 měsíců</p>
+                  <p className="text-base sm:text-lg font-bold tabular-nums text-emerald-400">6–12 měsíců</p>
                   <p className="text-xs text-slate-400">vyšší rezerva</p>
                 </div>
               </div>
@@ -204,7 +204,7 @@ export default async function NouzovaRezervaPreview() {
               </h3>
               <ul className="space-y-3 text-sm">
                 {([
-                  ['Spořicí účet v korunách', 'Okamžitá dostupnost, pojištěno do 100 000 €, bez měnového rizika. Hlavní pilíř rezervy.'],
+                  ['Spořicí účet v korunách', 'Okamžitá dostupnost, pojištěno do 100 000 €, bez měnového rizika. Hlavní pilíř rezervy.'],
                   ['Krátkodobý termínovaný vklad', 'Splatnost 3–6 měsíců, mírně vyšší úrok, garance. Vhodný pro menší část rezervy.'],
                 ] as [string, string][]).map(([t, d]) => (
                   <li key={t}>
@@ -240,7 +240,7 @@ export default async function NouzovaRezervaPreview() {
           {/* SEO audit kola 7: rezerva se počítá z čistých výdajů/příjmu → kalkulačka čisté mzdy (měla 2 příchozí odkazy). */}
           <p className="mt-2 text-sm text-slate-600">
             Nevíte přesně, kolik vám z hrubé mzdy zbude? Spočítá to{' '}
-            <Link href="/cisty-plat" className="font-medium text-teal-700 hover:underline">kalkulačka čisté mzdy 2026</Link>.
+            <Link href="/cisty-plat" className="font-medium text-teal-700 hover:underline">kalkulačka čisté mzdy</Link>.
           </p>
         </section>
 

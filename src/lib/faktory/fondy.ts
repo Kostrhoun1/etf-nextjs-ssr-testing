@@ -17,8 +17,8 @@ import type { FaktorSlug } from './vypocet';
 export interface FaktorFond {
   isin: string;
   nazev: string;
-  ter: number | null;          // v procentech (0,20 = 0,20 %)
-  velikost: number | null;     // mil. EUR (zdroj justETF)
+  ter: number | null;          // v procentech (0,20 = 0,20 %)
+  velikost: number | null;     // mil. EUR (zdroj justETF)
   index: string | null;
   akumulacni: boolean | null;
   stazeno: string | null;      // scraping_date (ISO den)
@@ -38,7 +38,7 @@ interface Vyber {
 export const VYBER: Record<FaktorSlug, Vyber> = {
   value: {
     stejnyIndex: ['Russell 1000® Value'],
-    skoroStejny: [{ index: 'Russell 1000 Value UCITS 30/18 Capped', poznamka: 'stejný index s limitem vah 30/18 % (pravidlo UCITS)' }],
+    skoroStejny: [{ index: 'Russell 1000 Value UCITS 30/18 Capped', poznamka: 'stejný index s limitem vah 30/18 % (pravidlo UCITS)' }],
     svetove: ['IE00BP3QZB59'],
   },
   'small-cap': { stejnyIndex: ['Russell 2000®'], svetove: ['IE00BF4RFH31'] },

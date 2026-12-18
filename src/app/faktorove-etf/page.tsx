@@ -21,7 +21,7 @@ import { pct, pctBez, pb, kc, kcKratce, den, mesic, ter } from '@/lib/faktory/fo
 
 /*
  * KOLO 8 (22. 10. 2026, pravidlo č. 1): stránka už nemá ŽÁDNÉ číslo natvrdo. Dřív tabulka i karty pocházely
- * z 13. 7. 2026 (před opravou dvojího TER), „S&P 500 stejné období“ nesedělo s oknem faktoru (value „419 tis.“)
+ * z 13. 7. 2026 (před opravou dvojího TER), „S&P 500 stejné období“ nesedělo s oknem faktoru (value „419 tis.“)
  * a tvrzení „2 ze 6 porazily index“ / „každý faktor byl aspoň jednou nejlepší“ vyvracela vlastní ročenka.
  * Teď vše z backtest enginu (src/lib/faktory/vypocet.ts) a tvrzení z dat. Kontrola: check-fund-data.mjs „kolo8 faktory“.
  */
@@ -98,7 +98,7 @@ export default async function FaktoroveEtf() {
     },
     {
       q: 'Mám faktorové ETF vůbec kupovat?',
-      a: 'Pro většinu investorů je základní široký index (celý svět nebo S&P 500) jednodušší a historicky srovnatelně dobrý. Faktory dávají smysl jako menší doplněk (např. 10–20 % portfolia) pro toho, kdo jim rozumí, věří evidenci a udrží je i v letech, kdy zaostávají. Rozhodně ne jako náhrada základu.',
+      a: 'Pro většinu investorů je základní široký index (celý svět nebo S&P 500) jednodušší a historicky srovnatelně dobrý. Faktory dávají smysl jako menší doplněk (např. 10–20 % portfolia) pro toho, kdo jim rozumí, věří evidenci a udrží je i v letech, kdy zaostávají. Rozhodně ne jako náhrada základu.',
     },
     {
       q: 'Jaký je rozdíl mezi daty a UCITS ETF v tabulce?',

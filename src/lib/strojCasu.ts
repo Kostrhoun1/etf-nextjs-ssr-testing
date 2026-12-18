@@ -3,7 +3,7 @@
  *
  * Otázka návštěvníka: „Kdybych od roku X posílal Y Kč měsíčně do Z, kolik bych měl dnes?"
  *
- * Jak: pro každý preset jednou spočítáme měsíční řadu hodnoty portfolia v Kč (NAV, 1 Kč na
+ * Jak: pro každý preset jednou spočítáme měsíční řadu hodnoty portfolia v Kč (NAV, 1 Kč na
  * začátku, roční vyvažování, BEZ vkladů) STEJNÝM enginem jako backtest (runBacktest →
  * marketNav). Prohlížeč pak pro libovolný začátek a částku jen násobí:
  *   jednorázově:  hodnota = vklad × NAV[konec] / NAV[začátek]
