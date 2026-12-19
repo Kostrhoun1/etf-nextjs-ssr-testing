@@ -620,3 +620,11 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
   (nepřečteno). Produkční nasazení za 7 dní: 3× Ready (11., 12., 16. 12.) + 1× Error (16. 12., df51ba9). **Zrušit Pro: NE.**
   Odhad pod 90 % u všech metrik: ne dříve než ~25.–27. 12. při denním čtení ≤ 25K a přenosu ≤ 200 MB. Návrh (majitel): nenasazovat;
   zvážit kroky z výčtu výše (dynamicParams na /srovnani/[pair], cache /srovnani/porovnani), bez blokování vyhledávačů a bez ořezu obsahu.
+- 19. 12. 2026 (Vercel usage, Chrome připojen, plán stále **Pro**, cyklus od 7. 12.; 30 dní = 19. 11.–19. 12.): **POPLACH**.
+  ISR Reads 947 430 (95 % ✗; limit Hobby 1 mil.), přenos Fast Origin ~9 GB (zobrazeno zaokrouhleně, ≈ 90 % ✗ na hraně), CPU 1 h
+  (zobrazeno zaokrouhleně, < 2 h ✓), zápisy 69 980 (35 % ✓), volání 56,8K (6 % ✓). ISR Reads 18. 12. ≈ 28K (odečteno z grafu
+  ~11 UTC, zdroj Usage/isr-reads). Projekce na 26. 12.: při 25K/den ~870K (87 % ✓), při 28K ~890K (89 %), při 33K ~925K (92 % ✗).
+  Roboti 24 h (Observability → Bot Name, top 10): seznambot 673 (15 % z cache), facebookexternalhit 326 (100 %), bingbot 245,
+  meta-webindexer 30 (86 % z cache), meta-externalagent 76 (82 %); amazonbot mimo top 10 (< 13 požadavků). Produkční nasazení
+  za 7 dní: 3× Ready (11., 12., 16. 12.) + 1× Error (16. 12., df51ba9). **Zrušit Pro: NE.** Verdikt se posune na den, kdy průměr
+  čtení za 30 dní klesne pod ~27K/den (odhad ~26.–28. 12., pokud nebude další nasazení). Stav: nic nenasazeno, nic neměněno.
