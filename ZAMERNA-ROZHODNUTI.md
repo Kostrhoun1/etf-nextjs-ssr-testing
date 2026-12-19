@@ -1398,14 +1398,33 @@ performance“; Amundi: stránka fondu), smysl (roční výnosy podle emitenta =
   s distribuční třídou téhož fondu (IQQP −5,28 / +14,4 %), s burzou (IPRE.DE −5,2 %) i s iShares (k 31. 10. 2026 fond za
   rok −8,56 %, burza −8,7 %). Fond sleduje evropské nemovitosti **bez Británie** s dividendovým kritériem (iShares: „FTSE
   EPRA Nareit Developed Europe ex UK Dividend Net Index“); hlídač ho srovnával s fondy **včetně** Británie (ty mají za rok
-  kolem 0 %), protože zdroj u této třídy uvádí zkrácený název indexu „FTSE EPRA/NAREIT Developed Europe“. Výjimka je trvalá.
+  kolem 0 %), protože zdroj u této třídy uvádí zkrácený název indexu „FTSE EPRA/NAREIT Developed Europe“. Opraveno
+  u příčiny (viz níže), výjimka v hlídači proto není.
 
-**OTEVŘENÁ CHYBA (není záměr, čeká na opravu webu):** detail IPRE kvůli tomu ukazuje špatný „Sledovaný index“ („FTSE
-EPRA/NAREIT Developed Europe“ místo „… ex UK Dividend+“) a v bloku „Další fondy na index“ nabízí fondy na jiný index.
-Stejný druh chyby (třídy téhož fondu s různým názvem indexu u zdroje) mají 2. 12. 2026 nejméně 3 další fondy z 1 120 skupin tříd
-(UBS Gender Equality GENDED bez „100 Leaders“, iShares Global Corporate CORC „Aggregate Bond“ místo „Corporate“, UBS CMCI
-UD07); zbylých ~10 nalezených skupin jsou jen jinak zapsané měnové zajištění. Oprava = změna webu + kontrola, která to
-hlídá; jde ven až s týdenní přestavbou.
+**Třídy téhož fondu = stejný index (oprava 2. 12. 2026, ven se sobotní přestavbou 5. 12.).** Zdroj u některých tříd
+uvádí název JINÉHO skutečného indexu, než jaký fond sleduje. Web pak ukazoval špatný „Sledovaný index“ a v bloku „Další
+fondy na index“ nabízel fondy na jiný trh. Ověřeno u emitenta a opraveno v `src/lib/opravyIndexu.ts`:
+
+| Fond | Zdroj uváděl | Správně (emitent) |
+|---|---|---|
+| iShares European Property Yield EUR Acc (IPRE, IE00BGDQ0L74) | FTSE EPRA/NAREIT Developed Europe | … Developed Europe ex UK Dividend+ (iShares, factsheet 31. 10. 2026) |
+| iShares Global Corp Bond CHF Hedged Acc (CORC, IE00BK0TB144) | Bloomberg Global Aggregate Bond | Bloomberg Global Aggregate Corporate (iShares, factsheet 31. 10. 2026) |
+| Amundi Prime Global Government Bond GBP Hedged (PRHG, LU2977996904) | Solactive Global Developed Government Bond USD 25% Issuer Capped 1-5 | Solactive Global Developed Government Bond (Amundi, data k 24. 11. 2026) |
+| KraneShares California Carbon ETC USD (KCCA, XS3145731611) | S&P Global Carbon Credit | S&P Carbon Credit CCA (KraneShares, data k 1. 12. 2026) |
+
+- **Jak oprava funguje:** platí jen, dokud zdroj uvádí právě tu chybnou hodnotu. Když ji zdroj opraví nebo změní, web
+  bere hodnotu zdroje a denní kontrola položku nahlásí ke smazání. Každé čtení fondů, které bere název indexu, posílá
+  řádky přes `opravIndexy` / `opravIndex` (detail, podobné fondy, žebříčky, srovnávač, porovnání, hledání, předgenerování).
+- **Co vypadá jako chyba, ale je jen jiný zápis téhož indexu** (19 skupin tříd, např. „MSCI ACWI“ × „MSCI All Country
+  World (ACWI)“, useknuté „100 Leaders“ u UBS Gender Equality; u Amundi Smart Overnight Return má každá měnová třída
+  oprávněně sazbu své měny): seznam `ZNAME_SKUPINY` v `scripts/kontrola-index-trid.mjs`. Posouzeno podle názvů, u emitenta
+  neověřováno. Neopravovat.
+- **Neověřeno:** SPDR Bloomberg U.S. Treasury Bond EUR Hedged Acc (TREY, IE000PCF9772, velikost 0 mil. €) má u zdroje
+  „Bloomberg US Treasury 1-3“, ostatní třídy „Bloomberg US Treasury“. Stránky State Street se nepodařilo přečíst; třetí
+  strana (extraETF) uvádí široký index. Bez dokladu emitenta se neopravuje – kontrola ho hlásí jako varování.
+- **Hlídač:** `scripts/kontrola-index-trid.mjs` (denní kontrola, blok „kolo10 index trid“; samostatně
+  `node scripts/kontrola-index-trid.mjs [adresa webu]`): nové skupiny tříd s různým indexem, opravy, které už neplatí,
+  a detail každého opraveného fondu (pevná sada = počet oprav). Do 5. 12. 2026 hlásí web jen jako varování.
 
 *Nový nález stejného druhu:* nejdřív otevřít dokument emitenta „Information on past performance“ (DWS:
 `https://etf.dws.com/Download/Past%20Performance/<ISIN>/LU/EN`) – píše, kdy fond změnil index, a má roční výnosy fondu
