@@ -10,9 +10,13 @@ import InfoTip from '@/components/design-preview/InfoTip';
 import KurzovyDopadWidget from '@/components/design-preview/KurzovyDopadWidget';
 import InvestmentDisclaimer from '@/components/SEO/InvestmentDisclaimer';
 import { titulek } from '@/lib/seoTitulek';
+import VideoFasada from '@/components/VideoFasada';
+import VideoOdkaz from '@/components/VideoOdkaz';
+import { VIDEA, jeZverejneno, proClanek } from '@/lib/videa';
 import { upravenoDlouze } from '@/lib/redakce';
 
-export const revalidate = 86400;
+// 6 h (ne 24 h): díl 5 videa se na stránce objeví sám po 21. 12. 2026 7:00 bez nasazení (src/lib/videa.ts okamzikZverejneni).
+export const revalidate = 21600;
 export const metadata: Metadata = {
   // Self-canonical: na stránku vedou odkazy s parametry (FB, presety, přesměrování) – ty
   // nemají být samostatné URL ve vyhledávači (deep dive 17. 10. 2026).
@@ -288,6 +292,18 @@ export default async function KurzovyDopadPreview() {
             ))}
           </div>
         </section>
+
+        {/* Video díl 5 – fasáda: YouTube až po kliknutí. VideoObject má jen stránka videa /videa/<slug>. Díl se ukáže sám
+            po datu zveřejnění (ISR, revalidate 6 h; src/lib/videa.ts okamzikZverejneni), bez nasazení. */}
+        {jeZverejneno(VIDEA.menoveRizikoZajisteni) && (
+          <section className="pb-10" data-sekce="video">
+            <SectionHead title="Raději video?" desc="Data od roku 1993: kdy zajištění do korun pomohlo, kdy uškodilo a kolik dnes stojí." />
+            <div className="max-w-3xl">
+              <VideoFasada video={proClanek(VIDEA.menoveRizikoZajisteni)} />
+              <VideoOdkaz video={VIDEA.menoveRizikoZajisteni} />
+            </div>
+          </section>
+        )}
 
         {/* E-E-A-T patička + zdroje */}
         <section className="pb-6">

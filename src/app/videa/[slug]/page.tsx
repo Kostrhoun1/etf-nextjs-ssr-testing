@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowRight, ExternalLink, PlayCircle } from 'lucide-react';
 import Hlavicka from '../Hlavicka';
 import VideoSKapitolami from '@/components/VideoSKapitolami';
-import { cestaVidea, videoSchema, watchUrl, zverejnenaVidea, type Video } from '@/lib/videa';
+import { cestaVidea, videoSchema, watchUrl, zverejnenaVidea, VSECHNA_VIDEA, type Video } from '@/lib/videa';
 import { prepisPoKapitolach, casText } from '@/lib/prepis';
 import { PREPISY } from '@/data/videa';
 import { drobeckySchema } from '@/lib/redakce';
@@ -13,12 +13,18 @@ import { titulek } from '@/lib/seoTitulek';
 /* STRÁNKA VIDEA (watch page, 12. 2026): Google ukáže video ve výsledcích (náhled, „klíčové momenty“) jen u stránky,
    kde je video HLAVNÍM obsahem. Proto: video nahoře, H1 = název, kapitoly, celý přepis z titulků, zdroje;
    JSON-LD VideoObject s klipy (src/lib/videa.ts videoSchema). Bez cookies: YouTube až po kliknutí (VideoFasada).
-   Stránky jsou jen předgenerované při buildu (žádná data z DB, žádné ISR): díl zveřejněný až po buildu tu není
-   (dynamicParams = false → 404) a objeví se s prvním buildem po datu zveřejnění (týdenní přestavba). */
+   VŠECHNY díly (i budoucí) se předgenerují při buildu; před datem zveřejnění je stránka 404 a po datu ji ISR přegeneruje
+   (revalidate 6 h) – díl se objeví bez nasazení. Neznámé adresy zůstávají 404 bez renderu (dynamicParams = false), takže
+   boti nezakládají nové záznamy v ISR cache. Cena: ≤ 4 přegenerování denně × počet dílů (jen když je někdo načte).
+   Zkoušeno lokálně 16. 12. 2026: 404 vyrenderovaná na požádání (dynamicParams) se do ISR uloží a po datu by zůstala;
+   dynamické API (connection()) v takové stránce skončí chybou 500 – proto tato varianta. */
 export const dynamicParams = false;
+// 6 h: díl zveřejněný po buildu se objeví sám do ~6 h po datu (src/lib/videa.ts okamzikZverejneni).
+export const revalidate = 21600;
 
 export function generateStaticParams() {
-  return zverejnenaVidea().map((v) => ({ slug: v.slug }));
+  // Všechny díly, i ty se zveřejněním v budoucnu (před datem 404, po datu ISR) – viz komentář nahoře.
+  return VSECHNA_VIDEA.map((v) => ({ slug: v.slug }));
 }
 
 const najdi = (slug: string): Video | undefined => zverejnenaVidea().find((v) => v.slug === slug);
