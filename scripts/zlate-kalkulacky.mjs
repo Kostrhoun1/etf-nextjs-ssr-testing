@@ -1307,7 +1307,8 @@ R.recenze = async (p, env) => {
   const [oKc, oPct] = pc(o.priklad);
   const [sKc, sPct] = pc(priklad || '');
   k.push(cNum('priklad – Kč', zlaty ? oKc : ocekPoplatek + Math.round(model[1] || 0), cislo(sKc), 1, { half: false }));
-  if (oPct !== undefined) k.push(cNum('priklad – %', oPct, cislo(sPct), 0.05, { half: false }));
+  // Jiný kurz než zlatý: očekávané % = zobrazená částka (model) ÷ 2 000 Kč; web počítá % ze zaokrouhlených Kč (19. 12. 2026: 24,5 → 25 Kč = 1,3 %, ne 1,2 %).
+  if (oPct !== undefined) k.push(cNum('priklad – %', zlaty ? oPct : ((ocekPoplatek + Math.round(model[1] || 0)) / 2000) * 100, cislo(sPct), 0.06, { half: false }));
   if (/^od /.test(o.priklad)) k.push(cBool('priklad – „od“', /^od /.test(priklad || ''), '„od …“ (část nákladu neznáme)', { skut: priklad }));
   return { datum: kurz?.datum, kurzZlaty: zlaty, kurzPozn: kurz?.pozn, kontroly: k };
 };
