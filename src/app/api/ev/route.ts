@@ -44,6 +44,8 @@ export async function POST(req: Request) {
     ref: kratce(d.ref, 100),
     device: kratce(d.device, 10),
     vw: cislo(d.vw),
+    // Jen dvoupísmenný kód země od Vercelu (ne IP). Bez hlavičky (lokálně) zůstane null.
+    country: kratce(req.headers.get('x-vercel-ip-country')?.toUpperCase(), 2),
   };
   const radky = (d.e as Record<string, unknown>[])
     .slice(0, MAX_UDALOSTI)
