@@ -20,8 +20,8 @@ import { VIDEA, jeZverejneno, proClanek } from '@/lib/videa';
 /* Článek k videospeciálu „Praskne AI bublina? Co to udělá s vaším ETF“ (díl 6, YouTube 23. 12. 2026).
    HISTORICKÁ STUDIE, NE ŽIVÁ DATA: všechna čísla jsou statický text ověřený k 17. 12. 2026 (pravidlo č. 1) – nepočítá
    se z DB, proto stránka nemá revalidate (statická z buildu, žádné ISR zápisy). Jediné zdroje čísel:
-   etf-video-vyroba/special-ai/PODKLAD-OVERENY.md (nezávislé ověření 59 tvrzení, OVERENI.md), mluvený text schváleného
-   videa (special-ai/podcast/zdroj-1-text-videa.txt), pravidelné investování special-ai/doplnek/OVERENI-DOPLNEK.md
+   etf-video-vyroba/finalni_videa/06-ai-special/podklady/PODKLAD-OVERENY.md (nezávislé ověření 59 tvrzení, OVERENI.md), mluvený text schváleného
+   videa (podklady/zdroj-1-text-videa.txt), pravidelné investování podklady/OVERENI-DOPLNEK.md
    (kotvy Shiller, MSCI, ECB). Nic dalšího sem nepřidávat bez stejného ověření.
    Sekce videa se ukáže až s prvním buildem po zveřejnění A po doplnění skutečného YouTube ID (src/lib/videa.ts). */
 
