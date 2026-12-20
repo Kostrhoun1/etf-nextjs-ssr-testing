@@ -165,6 +165,7 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
 
 ## Dočasný stav (aktualizovat)
 
+- 20. 12. 2026 ~11 UTC (denní kontrola, neděle): web 200, build 16. 12. 14:05. Kontrola dat 19. 12. 19:13 UTC bez poplachu (17 varování), smoke test a sync indexů zelené, scraper 18. 12. zelený (o víkendu neběží). Jediné selhání za 26 h: zlaté případy 19. 12. 10:14 UTC naklady-19 (už opraveno v 874dd39, v main; nový běh zatím neproběhl). Usage Vercelu zapsala souběžná úloha (řádek 20. 12.): ISR Reads 92,7 %, Pro nerušit.
 - 19. 12. 2026 ~12 UTC (denní kontrola, sobota): web 200, build 16. 12. 14:05 (týdenní přestavba 09:00 UTC jen poslala deploy hook, Vercel build přeskočil – produkce < 6 dní). Scraper 18. 12. zelený, kontrola dat 18. 12. 19:55 UTC zelená, smoke test zelený. **Zlaté případy 1 poplach (naklady-19, DEGIRO „Nákup za 2 000 Kč“) = falešný**: ČNB 18. 12. EUR 24,500 → web 24,5 → 25 Kč, % se počítá ze zobrazených Kč (25 / 2 000 = 1,3 %); test při jiném kurzu než zlatém bral % napevno z 22. 10. (1,2 %). Kurz i částka z ČNB sedí. Test opraven: mimo zlatý kurz se očekávané % počítá z modelových Kč (třída všech recenzí brokerů). Usage Vercelu dnes nepřečteno (Chrome v automatickém běhu nezkoušen) – poslední známé: ISR Reads 96 % (17. 12.), Pro nerušit.
 - 18. 12. 2026 ~11 UTC (denní kontrola, pátek): web 200, scraper dnes ráno v pořádku (zelený), joby zelené. Kontrola dat 17. 12. 19:52 UTC:
   1 poplach, falešný – H410 × HEMA (HSBC MSCI EM, 3,3 mld. €): stránka z ISR cache nesla vadný bod zdroje v 1M okně (−0,01 × −2,45 %),
