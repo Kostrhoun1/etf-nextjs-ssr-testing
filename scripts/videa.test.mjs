@@ -43,8 +43,9 @@ test('díl se zástupným ID (ještě nenahraný) se neukáže nikdy – ani po 
       assert.ok(!zverejnenaVidea(Date.parse(iso)).includes(v), `${v.slug}: v rozcestníku/sitemapě/stránkách videí k ${iso}`);
     }
   }
-  // Speciál AI (díl 6) čeká na nahrání (zveřejnění 23. 12. 2026). Po doplnění ID ho hlídají testy níže (náhled, přepis).
+  // Speciál AI (díl 6) je nahraný (ID z YouTube Studia 20. 12. 2026), zveřejnění 23. 12. 2026 7:00.
   assert.equal(VIDEA.aiBublina.dil, 6);
+  assert.ok(maPlatneId(VIDEA.aiBublina));
   assert.ok(!maPlatneId({ id: ID_CEKA_NA_NAHRANI }));
   assert.ok(maPlatneId({ id: '5nuchgqEWZQ' }));
   // Sitemapa i stránky videí berou jen zverejnenaVidea(); článek /ai-bublina-etf vykreslí sekci jen přes jeZverejneno.
@@ -59,7 +60,7 @@ test('údaje videí: délka, kapitoly, datum, náhled, SEO délky', () => {
     'sp500-nebo-cely-svet': [529, 'PT8M49S', '8:49', '2026-12-10'],
     '10-mytu-o-etf': [628, 'PT10M28S', '10:28', '2026-12-14'],
     'akcie-nebo-dluhopisy-v-duchodu': [803, 'PT13M23S', '13:23', '2026-12-17'],
-    // Finální video 17:20 (podklady 19. 12. 2026) – po nahrání ověřit v přehrávači YouTube.
+    // Nahraný soubor 1040,27 s (ffprobe 20. 12. 2026).
     'praskne-ai-bublina': [1040, 'PT17M20S', '17:20', '2026-12-23'],
   };
   assert.deepEqual(VSECHNA_VIDEA.map((v) => v.slug), Object.keys(ocekavane));

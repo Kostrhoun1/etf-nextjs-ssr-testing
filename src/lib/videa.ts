@@ -282,12 +282,9 @@ export const VIDEA = {
     ],
     upozorneni: 'Vzdělávací video, ne investiční ani daňové doporučení. Minulé výnosy nezaručují budoucí.',
   }),
-  // TODO doplnit ID po nahrání na YouTube (a náhledy public/videa/praskne-ai-bublina-yt.webp + praskne-ai-bublina.webp,
-  // přepis src/data/videa/praskne-ai-bublina.json + PREPISY v src/data/videa/index.ts, délku z přehrávače YouTube).
-  // Dokud je tu ID_CEKA_NA_NAHRANI, díl se na webu NIKDE neukáže (jeZverejneno = false i po datu zveřejnění):
-  // žádná stránka /videa/<slug>, rozcestník, sitemapa, JSON-LD ani sekce na /ai-bublina-etf. Hlídá scripts/videa.test.mjs.
+  // Nahráno na YouTube 20. 12. 2026 (4K), naplánováno na 23. 12. 2026 7:00; ID ověřeno v YouTube Studiu.
   aiBublina: video({
-    id: ID_CEKA_NA_NAHRANI,
+    id: 'Oa5jmFl1Dak',
     slug: 'praskne-ai-bublina',
     dil: 6,
     nazev: 'Praskne AI bublina? Co to udělá s vaším ETF',
@@ -300,7 +297,7 @@ export const VIDEA = {
     nahledClanek: '/videa/praskne-ai-bublina.webp',
     // Naplánováno na YouTube na st 23. 12. 2026 7:00 (GMT+1) – 05-nazev-popis-stitky.md, rozhodnutí majitele 18. 12.
     zverejneno: '2026-12-23T07:00:00+01:00',
-    // Finální video 17:20 (05-nazev-popis-stitky.md, „FINÁLNÍ POPIS (19. 12.)“) – po nahrání ověřit v přehrávači YouTube.
+    // Soubor 1040,27 s (ffprobe, 4K verze nahraná na YouTube); kapitoly ověřeny proti nahraným titulkům 20. 12. 2026.
     delkaS: 1040,
     kapitoly: [
       { cas: 0, nazev: 'Revoluce už běží, ale vyděláte na ní?' },

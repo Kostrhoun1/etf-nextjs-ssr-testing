@@ -5,10 +5,12 @@ import jakVybrat from './jak-vybrat-etf-sp500.json';
 import sp500NeboSvet from './sp500-nebo-cely-svet.json';
 import myty from './10-mytu-o-etf.json';
 import duchod from './akcie-nebo-dluhopisy-v-duchodu.json';
+import aiBublina from './praskne-ai-bublina.json';
 
 export const PREPISY: Record<string, Titulek[]> = {
   'jak-vybrat-etf-sp500': jakVybrat as Titulek[],
   'sp500-nebo-cely-svet': sp500NeboSvet as Titulek[],
   '10-mytu-o-etf': myty as Titulek[],
   'akcie-nebo-dluhopisy-v-duchodu': duchod as Titulek[],
+  'praskne-ai-bublina': aiBublina as Titulek[],
 };
