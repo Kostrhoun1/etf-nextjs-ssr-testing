@@ -27,7 +27,7 @@ import { VIDEA, jeZverejneno, proClanek } from '@/lib/videa';
 
 const CESTA = '/ai-bublina-etf';
 const NADPIS = 'Praskne AI bublina? Co to udělá s vaším ETF';
-const POPIS = 'Praskne AI bublina? Investor z roku 2000 v korunách, kolik AI akcií držíte ve světovém ETF, pět scénářů a co ukázalo pravidelné investování.';
+const POPIS = 'Ze 100 000 Kč v Nasdaq-100 z roku 2000 zbylo v nejhorší chvíli zhruba 12 000 Kč. Kolik AI akcií už držíte ve světovém ETF? Pět scénářů v korunách.';
 /** Den, ke kterému platí čísla studie (PODKLAD-OVERENY.md). */
 const DEN_DAT = '2026-12-17';
 
@@ -89,7 +89,7 @@ const DVERE: { n: number; nazev: string; text: ReactNode; etf: ReactNode }[] = [
     nazev: 'Technologie uspěje, ale cena praskne',
     text: (
       <>
-        Čtyři technologičtí giganti plánují na rok 2026 do datových center přes 700 miliard dolarů. V březnu 2000 byla
+        Čtyři technologičtí giganti plánují na rok 2026 do datových center podle svých plánů přes 700 miliard dolarů. V březnu 2000 byla
         nejcennější firmou světa Cisco, která dodávala „lopaty“ internetu, jako dnes Nvidia umělé inteligenci. Do dvou a půl
         roku ztratila skoro 90 % a v roce 2001 svítilo jen asi 5 % položených optických vláken. Internet přesto vyhrál.
       </>
@@ -127,13 +127,13 @@ const DVERE: { n: number; nazev: string; text: ReactNode; etf: ReactNode }[] = [
     text: (
       <>
         Podle popisné studie Stanfordu (8/2026) je mladých Američanů v nejvíc zasažených profesích, například programátorů, o 19 %
-        méně, než kdyby jejich počet rostl jako jinde – hlavně se jich méně nabírá. Podle jiné studie po spuštění ChatGPT porazily
+        méně, než kdyby jejich počet rostl jako jinde – hlavně se jich méně nabírá. Podle jiné studie po spuštění ChatGPT (2022) porazily
         akcie firem, jejichž práci AI zvládne, za dva týdny ostatní o 5 %. V Česku se podle ČNB může dnešní AI dotknout necelé
         čtvrtiny pracovních úkolů. Při britské průmyslové revoluci rostlo šedesát let to, kolik dělník vyrobí, mnohem rychleji
         než jeho mzda a podíl kapitálu na příjmech země se zdvojnásobil; teprve pak mzdy dohnaly. Opakovat se to nemusí.
       </>
     ),
-    etf: <>Podíl na kapitálu je i ETF. Jenže kterých firem? Celý výnos americké burzy nad bezrizikovým úrokem od roku 1926 obstarala asi 4 % firem a které to budou teď, dopředu neví nikdo.</>,
+    etf: <>Podíl na kapitálu je i ETF. Jenže kterých firem? Celý výnos americké burzy nad bezrizikovým úrokem od roku 1926 obstarala asi 4 % firem (H. Bessembinder) a které to budou teď, dopředu neví nikdo.</>,
   },
   {
     n: 5,
@@ -200,7 +200,7 @@ export default function AiBublinaEtf() {
           <ul className="mt-2 space-y-1.5 text-sm text-slate-700 leading-relaxed list-disc pl-5">
             <li>Deset největších akcií tvoří 37,7 % indexu S&amp;P 500 (17. 12. 2026) a 26,4 % indexu MSCI World (30. 11. 2026) – sázku na AI drží i světový fond.</li>
             <li>Technologie může vyhrát, a investor, který za ni zaplatí příliš, přesto prodělat. Bublinu jde tušit, načasovat skoro ne.</li>
-            <li>Kdo od března 2000 investoval 1 000 Kč měsíčně a v roce 2009 neprodal, má dnes zhruba čtyř- až jedenáctinásobek vložených peněz podle indexu.</li>
+            <li>Kdo od března 2000 investoval 1 000 Kč měsíčně a v roce 2009 neprodal, měl k 17. 12. 2026 zhruba čtyř- až jedenáctinásobek vložených peněz podle indexu.</li>
             <li>Pět scénářů pro AI bez pravděpodobností – ty nikdo ověřitelně nespočítal.</li>
           </ul>
         </div>
@@ -228,7 +228,8 @@ export default function AiBublinaEtf() {
             ]}
           />
           <Zdroj>
-            Propad = od vrcholu internetové bubliny ke dnu. „Zpět na vrcholu“ = poprvé; potom indexy ještě klesly (Nasdaq-100
+            Propad = od vrcholu internetové bubliny ke dnu v roce 2002. Investor, který koupil Nasdaq-100 27. 3. 2000, byl v korunách
+            nejhlouběji až 20. 11. 2008 (−87,7 %), proto mu ze 100 000 Kč zbylo zhruba 12 000 Kč. „Zpět na vrcholu“ = poprvé; potom indexy ještě klesly (Nasdaq-100
             v korunách se definitivně vrátil 5. 2. 2019, S&amp;P 500 v dolarech v prosinci 2011). Nasdaq-100 = fond QQQ, S&amp;P 500
             s dividendami, MSCI World net (dividendy po srážkové dani). Kurzy ČNB, výpočet etfpruvodce.cz, nezávisle přepočteno.
             Data k 17. 12. 2026.
@@ -272,7 +273,8 @@ export default function AiBublinaEtf() {
         <Sekce id="koncentrace" nadpis="Sázka na AI, kterou už držíte">
           <p>
             Fond na celý svět vypadá jako opak sázky na technologie. Jenže index MSCI World, který má přes 1 200 firem, dává deseti
-            největším akciím přes čtvrtinu peněz. Jsou mezi nimi Nvidia, Microsoft, Alphabet nebo Meta.
+            největším akciím přes čtvrtinu peněz. Jsou mezi nimi Nvidia, Microsoft, Alphabet nebo Meta. Takzvaných Magnificent 7 je sedm technologických gigantů:
+            Apple, Microsoft, Nvidia, Alphabet, Amazon, Meta a Tesla.
           </p>
           <ResponzivniTabulka
             className="mt-4"
@@ -280,18 +282,19 @@ export default function AiBublinaEtf() {
             sloupce={[
               { nazev: 'Podíl v indexu' },
               { nazev: 'S&P 500 (17. 12. 2026)', nazevKarta: 'S&P 500', zarovnani: 'right' },
-              { nazev: 'MSCI World', zarovnani: 'right' },
+              { nazev: 'MSCI World (30. 11. 2026)', nazevKarta: 'MSCI World', zarovnani: 'right' },
             ]}
             radky={[
               { key: 'top10', zvyraznit: true, bunky: bunky('10 největších akcií', '37,7 %', '26,4 %') },
-              { key: 'mag7', bunky: bunky('Magnificent 7', '31,4 %', '22,6 %') },
+              { key: 'mag7', bunky: bunky('Magnificent 7', '31,4 %', '22,6 % (17. 12.)') },
               { key: 'usa', bunky: bunky('Americké firmy', 'celý index', '72,9 %') },
             ]}
           />
           <Zdroj>
             Složení S&amp;P 500 k 17. 12. 2026 (Alphabet A a C sloučené). MSCI World: 10 největších akcií a podíl USA podle factsheetu
             MSCI k 30. 11. 2026 (Alphabet A a C jako dvě položky); Magnificent 7 (Apple, Microsoft, Nvidia, Alphabet, Amazon, Meta,
-            Tesla) podle složení fondu iShares na MSCI World k 17. 12. 2026 – podle factsheetu k 30. 11. 2026 to bylo 23,4 %.
+            Tesla) v MSCI World podle složení fondu iShares na tento index k 17. 12. 2026; podle factsheetu MSCI k 30. 11. 2026
+            to bylo 23,4 %.
           </Zdroj>
 
           <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-5">
@@ -373,7 +376,7 @@ export default function AiBublinaEtf() {
           <ul className="space-y-1.5 list-disc pl-5">
             <li>D. Acemoglu (MIT, 2024): zhruba +1,1 % HDP,</li>
             <li>Mezinárodní měnový fond (WP/25/76): +1,3 až 4 %,</li>
-            <li>modelové scénáře Korinka a Suha pro obecnou umělou inteligenci: až +100 až 300 %.</li>
+            <li>modelové scénáře Korinka a Suha pro obecnou umělou inteligenci: +100 až 300 % (krajní modelový scénář).</li>
           </ul>
           <p>
             Revoluce v IT je skutečná. Pro investora je ale otázka jiná: kdo na ní vydělá a kolik za to zaplatíte.
@@ -429,9 +432,9 @@ export default function AiBublinaEtf() {
             popis="Pravidelná investice 1 000 Kč měsíčně od března 2000 do 17. 12. 2026"
             sloupce={[
               { nazev: 'Index' },
-              { nazev: 'Hodnota 17. 12. 2026', nazevKarta: 'Hodnota dnes', zarovnani: 'right' },
+              { nazev: 'Hodnota 17. 12. 2026', nazevKarta: 'Hodnota 17. 12. 2026', zarovnani: 'right' },
               { nazev: 'Násobek vkladů', nazevKarta: 'Násobek', zarovnani: 'right' },
-              { nazev: 'Ročně (XIRR)', nazevKarta: 'Ročně (XIRR)', zarovnani: 'right' },
+              { nazev: 'Průměrně ročně (XIRR)', zarovnani: 'right' },
               { nazev: '9. 3. 2009 proti vkladům', nazevKarta: '9. 3. 2009', zarovnani: 'right' },
               { nazev: 'Naposledy v minusu', zarovnani: 'right' },
             ]}
@@ -444,7 +447,8 @@ export default function AiBublinaEtf() {
           <Zdroj>
             Vklad 1 000 Kč první obchodní den v USA každého měsíce od 3/2000, celkem 322 vkladů = 322 000 Kč. Kurz ČNB v den nákupu,
             hodnota počítaná denně v Kč. Bez daní a poplatků brokera; u fondů QQQ a SPY je poplatek fondu v ceně, u indexu MSCI
-            World není. XIRR = průměrný roční výnos s ohledem na to, kdy který vklad přišel. Nezávisle ověřeno (Shillerova data, oficiální
+            World není. XIRR = průměrný roční výnos s ohledem na to, kdy který vklad přišel. „Naposledy v minusu“ = poslední den, kdy hodnota
+            byla pod vloženými penězi. MSCI World net = s dividendami po srážkové dani. Nezávisle ověřeno (Shillerova data, oficiální
             měsíční řada MSCI, kurzy ECB). Data k 17. 12. 2026.
           </Zdroj>
           <p>
@@ -456,9 +460,9 @@ export default function AiBublinaEtf() {
 
         <Sekce id="zvrat" nadpis="Jak dopadl investor z roku 2000">
           <p>
-            A co investor, který 27. 3. 2000 vložil 100 000 Kč najednou? Jeho sto tisíc v Nasdaq-100 má dnes hodnotu asi{' '}
-            <strong>419 tisíc Kč</strong>. Celý vyspělý svět (MSCI World) předehnal – ten by ze stejných peněz udělal 318 tisíc.
-            Jenže kdo ve stejný den koupil obyčejný S&amp;P 500, má <strong>470 tisíc</strong>.
+            A co investor, který 27. 3. 2000 vložil 100 000 Kč najednou? Jeho sto tisíc v Nasdaq-100 mělo k 17. 12. 2026 hodnotu asi{' '}
+            <strong>419 tisíc Kč</strong>. Nasdaq-100 tak předehnal celý vyspělý svět (MSCI World), který by ze stejných peněz udělal 318 tisíc.
+            Jenže kdo ve stejný den koupil obyčejný S&amp;P 500, měl <strong>470 tisíc</strong>.
           </p>
           <p>
             Ani vítězná technologie koupená na vrcholu tedy nebyla nejlepší sázkou a zvrat z historie platí jen napůl: svět předehnal,
@@ -477,7 +481,7 @@ export default function AiBublinaEtf() {
             <li><strong>Drželi bychom široký index na celý svět.</strong> Nikdo neví, kdo na umělé inteligenci vydělá, a index vítěze hádat nemusí.</li>
             <li><strong>Nepřidávali bychom k tomu ještě sázku na AI navíc.</strong> Ve světovém fondu drží deset největších akcií přes čtvrtinu peněz a po prudkém růstu celého odvětví podle studie často přišel krach.</li>
             <li><strong>Do akcií jen peníze, které dlouho nebudeme potřebovat.</strong> Deset let nemusí stačit – celý svět se v korunách po roce 2000 poprvé vrátil až po 14 letech.</li>
-            <li><strong>Investovali bychom pravidelně a v panice neprodávali.</strong> Kdo od roku 2000 vkládal pravidelně a v roce 2009 neprodal, má dnes podle indexu zhruba čtyř- až jedenáctinásobek vložených peněz.</li>
+            <li><strong>Investovali bychom pravidelně a v panice neprodávali.</strong> Kdo od roku 2000 vkládal pravidelně a v roce 2009 neprodal, měl k 17. 12. 2026 podle indexu zhruba čtyř- až jedenáctinásobek vložených peněz.</li>
             <li><strong>Kurz koruny bychom nehádali.</strong> Jednou ztráty zvětšil, jindy zmírnil.</li>
           </ol>
           <p>
@@ -544,7 +548,10 @@ export default function AiBublinaEtf() {
           <p>
             Koncentrace: složení S&amp;P 500 k 17. 12. 2026, MSCI World factsheet k 30. 11. 2026. CAPE: R. Shiller, měsíční
             data. Historie: A. Odlyzko (2010), S. Klepper (2001), Dimson, Marsh, Staunton – Global Investment Returns Yearbook 2026,
-            J. Siegel (2005), H. Bessembinder (2018). Cisco: ceny Yahoo Finance, výpočet etfpruvodce.cz; optická vlákna: dobový tisk (2001). Bubliny: Greenwood, Shleifer, You, JFE (2019); Bank of England FSR 7/2026;
+            J. Siegel (2005), H. Bessembinder (JFE, 2018), W. Nordhaus (NBER, 2004), R. Allen – Engelsova pauza (2009). Cisco: ceny
+            Yahoo Finance, výpočet etfpruvodce.cz; optická vlákna: dobový tisk (New York Times, 2001). AI v praxi: Google, S. Pichai
+            (4/2026, tvrzení firmy); ČSÚ (11/2026, AI ve firmách); IMO 2025. Práce a firmy: Stanford (8/2026, zaměstnanost mladých);
+            ČNB (2026); Salesforce a Adobe (Yahoo Finance, 2026); Foxconn (Lupa, 2026). Bubliny: Greenwood, Shleifer, You, JFE (2019); Bank of England FSR 7/2026;
             MMF GFSR 10/2026. Dopad AI: Acemoglu (2024), MMF WP/25/76, OECD (2024), Korinek a Suh, Brynjolfsson, Li, Raymond (QJE
             2025), Chow, Halperin, Mazlish (pracovní článek 6/2026). Předpovědi: Metaculus (čteno 18. 12. 2026), AI Impacts (Grace a kol.) – názory,
             ne měření. Japonsko: Nikkei 225, cenový index v jenech.

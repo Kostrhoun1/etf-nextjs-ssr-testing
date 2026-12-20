@@ -1549,7 +1549,7 @@ $ Treasury Bond 7-10yr EUR Hedged Dist × iShares USD Treasury Bond 7-10yr EUR H
   `etf-video-vyroba/special-ai/PODKLAD-OVERENY.md`, `doplnek/OVERENI-DOPLNEK.md` a textu videa. Neaktualizovat
   „živě“; každé číslo má u sebe datum. Stránka nemá `revalidate` (statická z buildu, žádné ISR zápisy).
 - **„10 největších akcií“, ne „firem“:** u MSCI World (factsheet 30. 11. 2026) jsou Alphabet A a C dvě položky, u S&P 500
-  sloučené. Magnificent 7 v MSCI World = 22,6 % podle fondu iShares k 17. 12. (factsheet 30. 11.: 23,4 %) – obojí uvedeno.
+  sloučené. Magnificent 7 v MSCI World = 22,6 % podle fondu iShares k 17. 12. 2026 (datum přímo v buňce tabulky).
 - **Díl 6 má v `src/lib/videa.ts` zástupné ID `ID_CEKA_NA_NAHRANI`** – dokud ho nikdo nenahradí skutečným YouTube ID,
   `jeZverejneno` vrací false i po 23. 12. 2026 (žádná stránka videa, sitemapa, JSON-LD ani sekce „Raději video?“).
   Hlídá `scripts/videa.test.mjs`. Po nahrání: ID, náhledy, přepis, délka z přehrávače.
