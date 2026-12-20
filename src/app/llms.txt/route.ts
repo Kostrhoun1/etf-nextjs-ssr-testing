@@ -45,6 +45,7 @@ export async function GET() {
 - S&P 500 vs. the whole world, returns in CZK since 2008 and 2000–2009: ${B}/sp500-nebo-cely-svet
 - How long an investment can stay below the amount invested, in CZK and after Czech inflation: ${B}/jak-dlouho-v-minusu
 - The 4 % withdrawal rule on Czech data (CZK, Czech inflation): ${B}/pravidlo-4-procent
+- AI bubble and ETFs: the dot-com investor of 2000 in CZK, AI concentration in world ETFs, five AI scenarios (data as of 17 Dec 2026): ${B}/ai-bublina-etf
 - Factor ETFs (value, small cap, quality, momentum, minimum volatility, dividends) in CZK: ${B}/faktorove-etf
 - World ETF indexes (MSCI World, FTSE All-World, ACWI, S&P 500): ${B}/svetove-etf-indexy
 - Which S&P 500 ETF (CSPX/SXR8, VUAA, VUSA, SPYL): ${B}/jaky-sp500-etf

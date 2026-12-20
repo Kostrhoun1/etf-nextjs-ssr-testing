@@ -17,7 +17,7 @@ export const DATA_CLANKU: Record<string, { publikovano: string; upraveno: string
   '/sp500-nebo-cely-svet': { publikovano: '2026-10-17', upraveno: '2026-10-19' },
   '/jak-dlouho-v-minusu': { publikovano: '2026-10-17', upraveno: '2026-10-23' },
   '/pravidlo-4-procent': { publikovano: '2026-10-17', upraveno: '2026-10-23' }, // 23. 10.: audit nástrojů (texty, předpoklady, zdroje)
-  '/co-rikaji-data': { publikovano: '2026-10-17', upraveno: '2026-10-21' }, // 21. 10.: karta Korunového stroje času
+  '/co-rikaji-data': { publikovano: '2026-10-17', upraveno: '2026-12-20' }, // 21. 10.: karta Korunového stroje času; 20. 12.: karta AI bubliny
   '/faktorove-etf': { publikovano: '2026-07-13', upraveno: '2026-10-22' }, // kolo 8: čísla z dat, fondy na stejný index
   // Detaily faktorů sdílí šablonu FactorDetail (poslední úprava výpočtů 17. 10. 2026).
   '/faktorove-etf/value': { publikovano: '2026-07-13', upraveno: '2026-10-22' },
@@ -58,12 +58,15 @@ export const DATA_CLANKU: Record<string, { publikovano: string; upraveno: string
   '/kalkulacka': { publikovano: '2026-07-03', upraveno: '2026-10-23' }, // 23. 10.: audit nástrojů (texty, předpoklady, zdroje)
   '/kurzovy-dopad': { publikovano: '2026-07-03', upraveno: '2026-12-10' },
   '/monte-carlo': { publikovano: '2026-07-03', upraveno: '2026-10-23' }, // 23. 10.: audit nástrojů (texty, předpoklady, zdroje)
+  // Článek k videospeciálu o AI (díl 6); čísla = statická historická studie k 17. 12. 2026.
+  '/ai-bublina-etf': { publikovano: '2026-12-20', upraveno: '2026-12-20' },
 };
 
 /** Stránky, které MUSÍ mít Article s datem úpravy textu (hlídá check-fund-data.mjs, blok kolo6b seo obsah). */
 export const STATICKE_CLANKY = [
   '/dane-z-etf', '/jak-zacit', '/jaky-sp500-etf', '/dip', '/fire', '/svetove-etf-indexy', '/akumulacni-vs-distribucni-etf',
   '/menove-riziko-etf', '/etf-vs-akcie', '/dca-vs-jednorazova', '/investovani-pro-deti', '/kolik-investovat-mesicne', '/pruvodce',
+  '/ai-bublina-etf',
 ];
 
 export function dataClanku(cesta: string) {

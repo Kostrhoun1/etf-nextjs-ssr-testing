@@ -1543,6 +1543,17 @@ $ Treasury Bond 7-10yr EUR Hedged Dist × iShares USD Treasury Bond 7-10yr EUR H
   rozdělený do odstavců podle kapitol; „letos/loni“ platí k datu zveřejnění (uvedeno nad přepisem). Neopravovat
   text přepisu ručně – musí odpovídat videu. Test hlídá, že se při skládání nic neztratí ani nepřibude.
 
+## Článek /ai-bublina-etf: statická čísla k 17. 12. 2026 a díl 6 se zástupným ID (20. 12. 2026)
+
+- **Čísla v /ai-bublina-etf jsou napevno, ne z DB** – historická studie k videospeciálu (díl 6), ověřená v
+  `etf-video-vyroba/special-ai/PODKLAD-OVERENY.md`, `doplnek/OVERENI-DOPLNEK.md` a textu videa. Neaktualizovat
+  „živě“; každé číslo má u sebe datum. Stránka nemá `revalidate` (statická z buildu, žádné ISR zápisy).
+- **„10 největších akcií“, ne „firem“:** u MSCI World (factsheet 30. 11. 2026) jsou Alphabet A a C dvě položky, u S&P 500
+  sloučené. Magnificent 7 v MSCI World = 22,6 % podle fondu iShares k 17. 12. (factsheet 30. 11.: 23,4 %) – obojí uvedeno.
+- **Díl 6 má v `src/lib/videa.ts` zástupné ID `ID_CEKA_NA_NAHRANI`** – dokud ho nikdo nenahradí skutečným YouTube ID,
+  `jeZverejneno` vrací false i po 23. 12. 2026 (žádná stránka videa, sitemapa, JSON-LD ani sekce „Raději video?“).
+  Hlídá `scripts/videa.test.mjs`. Po nahrání: ID, náhledy, přepis, délka z přehrávače.
+
 ## Dataset na /srovnani bez pole `license` – varování Search Console ignorovat (9. 12. 2026)
 
 - Search Console 7. 12. 2026 hlásí u strukturovaných dat „Datové sady“ **nekritický** problém „Chybí pole license“.

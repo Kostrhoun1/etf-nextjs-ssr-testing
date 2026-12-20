@@ -53,6 +53,11 @@ export type Video = VideoZaklad & {
 type Zadani = Omit<Video, 'delka' | 'delkaText'>;
 const video = (v: Zadani): Video => ({ ...v, delka: isoDelka(v.delkaS), delkaText: casText(v.delkaS) });
 
+/** Zástupné ID dílu, který ještě není nahraný na YouTube. Díl s ním se na webu nikdy neukáže (viz `jeZverejneno`). */
+export const ID_CEKA_NA_NAHRANI = 'DOPLNIT-ID-PO-NAHRANI-NA-YOUTUBE';
+/** Skutečné YouTube ID má 11 znaků [A-Za-z0-9_-]. */
+export const maPlatneId = (v: Pick<Video, 'id'>) => /^[A-Za-z0-9_-]{11}$/.test(v.id);
+
 const NE_DOPORUCENI = 'Vzdělávací video, ne investiční doporučení. Minulé výnosy nezaručují budoucí.';
 
 export const VIDEA = {
@@ -277,6 +282,69 @@ export const VIDEA = {
     ],
     upozorneni: 'Vzdělávací video, ne investiční ani daňové doporučení. Minulé výnosy nezaručují budoucí.',
   }),
+  // TODO doplnit ID po nahrání na YouTube (a náhledy public/videa/praskne-ai-bublina-yt.webp + praskne-ai-bublina.webp,
+  // přepis src/data/videa/praskne-ai-bublina.json + PREPISY v src/data/videa/index.ts, délku z přehrávače YouTube).
+  // Dokud je tu ID_CEKA_NA_NAHRANI, díl se na webu NIKDE neukáže (jeZverejneno = false i po datu zveřejnění):
+  // žádná stránka /videa/<slug>, rozcestník, sitemapa, JSON-LD ani sekce na /ai-bublina-etf. Hlídá scripts/videa.test.mjs.
+  aiBublina: video({
+    id: ID_CEKA_NA_NAHRANI,
+    slug: 'praskne-ai-bublina',
+    dil: 6,
+    nazev: 'Praskne AI bublina? Co to udělá s vaším ETF',
+    popis: 'Praskne AI bublina? Revoluce v IT už probíhá: AI dnes píše většinu nového kódu u největších firem. Otázka není, zda se svět mění, ale kdo na tom vydělá, a co to znamená pro vaše ETF.',
+    metaPopis: 'Video: praskne AI bublina? Dotcom v korunách, kolik AI akcií držíte ve světovém ETF, pět scénářů a pravidelné investování. Kapitoly, přepis, zdroje.',
+    uvod: [
+      'Od železnic po dotcom a v pěti scénářích (AI bublina, pomalá adopce, AI jako elektřina, stroje u počítače, AI předčí lidi) ukážeme, kolik AI akcií už držíte ve světovém ETF, i když je nekupujete, a jak na to u pravidelného investování v korunách.',
+    ],
+    nahled: '/videa/praskne-ai-bublina-yt.webp',
+    nahledClanek: '/videa/praskne-ai-bublina.webp',
+    // Naplánováno na YouTube na st 23. 12. 2026 7:00 (GMT+1) – 05-nazev-popis-stitky.md, rozhodnutí majitele 18. 12.
+    zverejneno: '2026-12-23T07:00:00+01:00',
+    // Finální video 17:20 (05-nazev-popis-stitky.md, „FINÁLNÍ POPIS (19. 12.)“) – po nahrání ověřit v přehrávači YouTube.
+    delkaS: 1040,
+    kapitoly: [
+      { cas: 0, nazev: 'Revoluce už běží, ale vyděláte na ní?' },
+      { cas: 69, nazev: 'Sázka na AI, kterou už držíte' },
+      { cas: 126, nazev: 'Je to drahé? Ukazatel CAPE' },
+      { cas: 165, nazev: 'Co říká historie technologických revolucí' },
+      { cas: 262, nazev: 'Dá se bublina poznat dopředu?' },
+      { cas: 314, nazev: 'Kde už revoluce probíhá' },
+      { cas: 383, nazev: 'Kolik AI přinese ekonomice' },
+      { cas: 414, nazev: 'Pět dveří: kdo vydělá' },
+      { cas: 444, nazev: 'První dveře: bublina praskne' },
+      { cas: 491, nazev: 'Druhé dveře: revoluce, jen pomalejší' },
+      { cas: 517, nazev: 'Třetí dveře: AI jako elektřina' },
+      { cas: 588, nazev: 'Čtvrté dveře: stroje u počítače' },
+      { cas: 660, nazev: 'Páté dveře: AI předčí lidi' },
+      { cas: 734, nazev: 'Co mají všechny dveře společné' },
+      { cas: 757, nazev: 'A co český investor? Koruna' },
+      { cas: 796, nazev: 'Pravidelné investování od roku 2000' },
+      { cas: 864, nazev: 'Jak dopadl investor z roku 2000' },
+      { cas: 930, nazev: 'Co bychom udělali my' },
+      { cas: 995, nazev: 'Závěr: bublina, nebo revoluce?' },
+    ],
+    zdrojeNadpis: 'Zdroje a výpočty (data k 17. 12. 2026)',
+    zdroje: [
+      { text: 'Výnosy v korunách (včetně dividend): ceny fondů a indexů (Nasdaq-100, S&P 500, MSCI World, polovodiče) přepočtené kurzy ČNB. Americké fondy a indexy jsou ilustrace, v Česku koupíte evropské obdoby (UCITS). Cisco: ceny Yahoo Finance, výpočet etfpruvodce.cz.' },
+      { text: 'Koncentrace: složení S&P 500 k 17. 12. 2026, MSCI World factsheet k 30. 11. 2026.' },
+      { text: 'CAPE: R. Shiller, měsíční data (12/2026).' },
+      { text: 'Historie: železnice A. Odlyzko (2010); automobilky S. Klepper (2001); technologie vs. trh Dimson, Marsh, Staunton, Global Investment Returns Yearbook 2026; IBM vs. Standard Oil J. Siegel (2005); vítězové mezi inovátory W. Nordhaus (NBER, 2004) a H. Bessembinder (JFE, 2018); Británie 1780–1900 R. Allen, Engelsova pauza (2009).' },
+      { text: 'Bubliny: Greenwood, Shleifer, You (JFE, 2019); Bank of England FSR 7/2026; MMF GFSR 10/2026. Vlákna 2001: New York Times 2001 (podle CSE Magazine), Merrill Lynch 3/2001.' },
+      { text: 'AI v praxi: Google, S. Pichai, 4/2026 (tvrzení firmy); METR 2025/2026 (zkušení vývojáři); Epoch AI 9/2026 (cena AI); tržby OpenAI a Anthropic (údaje firem a tisk, 2025–2026); Erdős, arXiv 2605.20695 (5/2026); IMO 2025 (zlatá medaile); ČSÚ 11/2026 (AI ve firmách).' },
+      { text: 'Dopad na HDP a práci: Wharton 2025; MMF 1/2026 (Reuters); NBER, Bloom a kol. 2026 (produktivita podle manažerů); Korinek a Suh (2024); Chow, Halperin, Mazlish (pracovní článek, 6/2026); IEA 2026 (spotřeba datacenter); Foxconn (Lupa 2026); Salesforce a Adobe (Yahoo Finance 2026); Stanford 8/2026 (zaměstnanost mladých); ČNB 2026; BCG pro MPSV 2025.' },
+      { text: 'Předpovědi: Metaculus (čteno 18. 12. 2026); AI Impacts, Grace a kol. 2026 (průzkum výzkumníků AI je názor, ne měření). Scénáře ve videu jsou ilustrace, ne předpověď.' },
+      { text: 'Japonsko: Nikkei 225, cenový index v jenech.' },
+    ],
+    souvisejici: [
+      { href: '/ai-bublina-etf', label: 'Praskne AI bublina? Článek s čísly v korunách' },
+      { href: '/jak-dlouho-v-minusu', label: 'Jak dlouho můžete být v minusu' },
+      { href: '/sp500-nebo-cely-svet', label: 'S&P 500, nebo celý svět – čísla v korunách' },
+      { href: '/menove-riziko-etf', label: 'Měnové riziko ETF' },
+      { href: '/kurzovy-dopad', label: 'Kalkulačka kurzového dopadu' },
+      { href: '/backtest', label: 'Backtest: vlastní zpětný test v korunách' },
+    ],
+    upozorneni: NE_DOPORUCENI,
+  }),
 } satisfies Record<string, Video>;
 
 /** Všechny díly od nejstaršího. */
@@ -296,8 +364,9 @@ export function okamzikZverejneni(): number {
   return Number.isFinite(t) ? t : Date.now();
 }
 
-/** Díl je venku na YouTube (k času buildu)? Díl naplánovaný do budoucna se na webu neukáže. */
-export const jeZverejneno = (v: Video, ted = okamzikZverejneni()) => Date.parse(v.zverejneno) <= ted;
+/** Díl je venku na YouTube (k času buildu)? Díl naplánovaný do budoucna se na webu neukáže – a díl bez skutečného
+ *  YouTube ID (zástupné `ID_CEKA_NA_NAHRANI`) taky ne, ani po datu zveřejnění. */
+export const jeZverejneno = (v: Video, ted = okamzikZverejneni()) => maPlatneId(v) && Date.parse(v.zverejneno) <= ted;
 export const zverejnenaVidea = (ted = okamzikZverejneni()) => VSECHNA_VIDEA.filter((v) => jeZverejneno(v, ted));
 
 export const cestaVidea = (v: Video) => `/videa/${v.slug}`;
