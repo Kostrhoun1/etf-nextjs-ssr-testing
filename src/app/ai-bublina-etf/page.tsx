@@ -349,7 +349,7 @@ export default function AiBublinaEtf() {
 
         <Sekce id="poznat-bublinu" nadpis="Dá se bublina poznat dopředu?">
           <p>
-            Ekonomové Greenwood, Shleifer a You (Journal of Financial Economics, 2019) prošli americká odvětví od roku 1926. Krach
+            Ekonomové Greenwood, Shleifer a You (Journal of Financial Economics, 2019; čísla níže z pracovní verze 2016) prošli americká odvětví od roku 1926. Krach
             pro ně znamená pád aspoň o 40 % během dvou let.
           </p>
           <ul className="space-y-1.5 list-disc pl-5">
@@ -462,7 +462,8 @@ export default function AiBublinaEtf() {
           <p>
             A co investor, který 27. 3. 2000 vložil 100 000 Kč najednou? Jeho sto tisíc v Nasdaq-100 mělo k 17. 12. 2026 hodnotu asi{' '}
             <strong>419 tisíc Kč</strong>. Nasdaq-100 tak předehnal celý vyspělý svět (MSCI World), který by ze stejných peněz udělal 318 tisíc.
-            Jenže kdo ve stejný den koupil obyčejný S&amp;P 500, měl <strong>470 tisíc</strong>.
+            Jenže kdo ve stejný den koupil obyčejný S&amp;P 500, měl <strong>470 tisíc</strong>. (Nasdaq-100 a S&amp;P 500 jsou
+            fondy QQQ a SPY po poplatku fondu, MSCI World je index bez poplatku.)
           </p>
           <p>
             Ani vítězná technologie koupená na vrcholu tedy nebyla nejlepší sázkou a zvrat z historie platí jen napůl: svět předehnal,
