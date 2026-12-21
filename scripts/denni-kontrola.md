@@ -165,6 +165,7 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
 
 ## Dočasný stav (aktualizovat)
 
+- 21. 12. 2026 18:37 UTC+1 **release na pokyn majitele** (bad5bd0, jeden build, READY ~18:45): PR 82 (stránka dílu 5), článek /ai-bublina-etf + díl 6 videa (objeví se 23. 12. 7:00, revalidate 6 h), PR 75, 84, 83. Úloha nasazeni-pr75-pr84 vypnuta. Ověřeno na produkci: /, /videa, stránka dílu 5, /ai-bublina-etf, /menove-riziko-etf 200; díl 6 před datem 404; index tříd „špatný: 0“. Po 23. 12. vrátit revalidate (ZAMERNA-ROZHODNUTI). Nové k ověření: třídy TREY × TRAY/SYBT (název indexu); XTB nová tabulka poplatků od 30. 12.
 - 21. 12. 2026 ~15:30–18:40 UTC (denní kontrola, pondělí): web 200; scraper 21. 12. zelený (5 285 fondů, výnosy 4 640 k 17. 12.,
   0 bez Kč přepočtu), sync indexů a kontrola dat 20. 12. 19:26 UTC bez poplachu. Místní běh na dnešních datech: **1 poplach,
   skutečná chyba** – iShares Treasury 20+ zajištěné Dist třídy IUSV, IDTG, AYEL: výplata ex 17. 12. (Yahoo IUSV.DE, IDTG.L) ve
