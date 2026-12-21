@@ -10,7 +10,8 @@
 
    NOVÝ DÍL: doplnit sem záznam, náhled z YouTube 1280×720 do public/videa/<slug>-yt.webp (cwebp -q 80 -m 6),
    přepis skriptem, test scripts/videa.test.mjs (očekávaná délka a datum).
-   Díl se zveřejněním v budoucnu se na webu NEUKÁŽE (viz `zverejnene`) – objeví se s prvním buildem po datu. */
+   Díl se zveřejněním v budoucnu se na webu NEUKÁŽE; objeví se sám po datu přes ISR (viz okamzikZverejneni), bez nasazení.
+   Ověřit: ID YouTube je 11 znaků (test), datum a délka podle podkladů. */
 
 import { embedUrl, type VideoZaklad } from '@/lib/videaEmbed';
 import { isoDelka, casText, type Kapitola } from '@/lib/prepis';
@@ -277,6 +278,60 @@ export const VIDEA = {
     ],
     upozorneni: 'Vzdělávací video, ne investiční ani daňové doporučení. Minulé výnosy nezaručují budoucí.',
   }),
+  menoveRizikoZajisteni: video({
+    // ID z YouTube (soukromé, naplánované na 21. 12. 2026 7:00) – JEDINÉ místo pro ID dílu 5.
+    id: 'Qfzp-W7ovoU',
+    slug: 'menove-riziko-zajisteni-do-korun',
+    dil: 5,
+    nazev: 'Měnové riziko ETF: vyplatí se zajištění do korun?',
+    popis: 'Měnové riziko ETF: vyplatí se zajištění do korun? Koupíte světové ETF a s ním i dolar. Na datech od roku 1993 ukážeme, kdy zajištění do korun pomohlo, kdy uškodilo, kolik dnes stojí a co bychom udělali my.',
+    metaPopis: 'Video: vyplatí se u ETF zajištění do korun? Data od roku 1993, cena zajištění dolaru, ETF zajištěná do korun a pozor na „EUR hedged“. Kapitoly, přepis, zdroje.',
+    uvod: [
+      'Koupíte světové ETF a s ním i dolar. Na datech od roku 1993 ukážeme, kdy zajištění do korun pomohlo, kdy uškodilo, kolik dnes stojí a co bychom udělali my.',
+    ],
+    nahled: '/videa/menove-riziko-zajisteni-do-korun-yt.webp',
+    // Snímek z videa v 6:41 (graf „Svět v Kč 12/2008 → 12/2025“ se zdrojem v patičce), bez obličeje a bez titulku.
+    nahledClanek: '/videa/menove-riziko-zajisteni-do-korun.webp',
+    // Naplánováno na YouTube na po 21. 12. 2026 7:00 (SEČ) – 05-nazev-popis-stitky.md.
+    zverejneno: '2026-12-21T07:00:00+01:00',
+    // Soubor má 759,13 s = 12:39 (ffprobe 16. 12. 2026).
+    delkaS: 759,
+    kapitoly: [
+      { cas: 0, nazev: 'Přes půl milionu korun navíc' },
+      { cas: 48, nazev: 'Co je měnové riziko ETF' },
+      { cas: 100, nazev: 'Kurz koruny jako druhý trh' },
+      { cas: 145, nazev: 'Jak funguje zajištění (forward)' },
+      { cas: 192, nazev: 'Kolik zajištění dolaru stojí' },
+      { cas: 247, nazev: 'ETF zajištěná do korun v praxi' },
+      { cas: 302, nazev: 'Jde to udělat sám?' },
+      { cas: 350, nazev: 'Zlom v roce 2009' },
+      { cas: 437, nazev: 'Dolarový polštář v krizích' },
+      { cas: 510, nazev: 'Kdy se zajištění vyplatí' },
+      { cas: 560, nazev: 'Deset tisíc možných budoucností' },
+      { cas: 601, nazev: 'Pozor na „EUR hedged“' },
+      { cas: 635, nazev: 'Co bychom udělali my' },
+      { cas: 703, nazev: 'Závěr' },
+    ],
+    zdrojeNadpis: 'Zdroje a výpočty (fakta k 10. 12. 2026)',
+    zdroje: [
+      { text: 'Akcie vyspělých zemí a USA s dividendami: Kenneth R. French Data Library, měsíčně 1/1993–10/2026.' },
+      { text: 'Kurzy koruny a forwardové body: Česká národní banka; cena zajištění dolaru k 10. 12. 2026. Do 5/2001 odhad ze sazeb OECD.' },
+      { text: 'Zajištění v simulacích: jen dolar, náklady 0,30 procentního bodu ročně, bez poplatků fondů a daní. Simulace: 10 000 cest poskládaných z dvanáctiměsíčních úseků historie. Nejde o předpověď.' },
+      { text: 'Zajištěná ETF: ceny a dokumenty emitenta, průzkum etfpruvodce.cz k 10. 12. 2026.' },
+      { text: 'MSCI World Index factsheet k 30. 11. 2026.' },
+      { text: 'ČNB, čnBlog: Komárek a Motl, 29. 9. 2021 (dlouhodobé posilování koruny).' },
+      { text: 'Videoklipy: Pexels (licence Pexels).' },
+    ],
+    souvisejici: [
+      { href: '/kurzovy-dopad', label: 'Kalkulačka kurzového dopadu' },
+      { href: '/menove-riziko-etf', label: 'Měnové riziko u ETF – potřebujete zajištěný fond?' },
+      { href: '/srovnani', label: 'Srovnání ETF s výnosy v korunách' },
+      { href: '/jaky-sp500-etf', label: 'Který S&P 500 ETF vybrat' },
+      { href: '/sp500-nebo-cely-svet', label: 'S&P 500, nebo celý svět – čísla v korunách' },
+      { href: '/dane-z-etf', label: 'Daně z ETF (časový test 3 roky)' },
+    ],
+    upozorneni: 'Vzdělávací video, ne investiční ani daňové doporučení. Minulé výnosy nezaručují budoucí.',
+  }),
 } satisfies Record<string, Video>;
 
 /** Všechny díly od nejstaršího. */
@@ -285,18 +340,21 @@ export const VSECHNA_VIDEA: Video[] = Object.values(VIDEA).sort((a, b) => a.dil 
 const BASE = 'https://etfpruvodce.cz';
 
 /**
- * Okamžik, ke kterému se posuzuje zveřejnění dílu: ČAS BUILDU (next.config.ts env.BUILD_TIME, vložený při buildu).
- * Proč ne „teď“: stránky videí jsou předgenerované jen při buildu (bez ISR). Stránky s odkazem na video (/pruvodce…)
- * se ale přes ISR přegenerují i později – kdyby se ptaly na dnešek, ukázaly by odkaz na stránku, která v nasazení
- * není (404). S časem buildu se celý web shodne. VIDEA_K_DATU = jen pro lokální ověření (simulace dne nasazení).
+ * Okamžik, ke kterému se posuzuje zveřejnění dílu: TEĎ (při buildu = čas buildu, při přegenerování ISR = čas
+ * přegenerování). Díl se tak objeví sám po datu zveřejnění BEZ dalšího nasazení (rozhodnutí 16. 12. 2026, díl 5):
+ *  - stránka dílu /videa/<slug> se předgeneruje pro VŠECHNY díly; před datem je 404 a ISR (revalidate 6 h) ji po datu
+ *    přegeneruje; totéž rozcestník /videa, sitemapa a tematické stránky s odkazem na video;
+ *  - každá z těch stránek se přegeneruje nezávisle, takže odkaz se může na několik hodin objevit dřív než stránka
+ *    dílu (rozdíl nejvýš do 6 h po datu); proto odkazy na díly zveřejněné po buildu stojí na tomtéž okamžiku.
+ * VIDEA_K_DATU (ISO čas) = jen pro lokální ověření (simulace dne).
  */
 export function okamzikZverejneni(): number {
-  const s = process.env.VIDEA_K_DATU || process.env.BUILD_TIME;
+  const s = process.env.VIDEA_K_DATU;
   const t = s ? Date.parse(s) : NaN;
   return Number.isFinite(t) ? t : Date.now();
 }
 
-/** Díl je venku na YouTube (k času buildu)? Díl naplánovaný do budoucna se na webu neukáže. */
+/** Díl je venku na YouTube (k času buildu)? Díl naplánovaný do budoucna se na webu neukáže (a ukáže se sám po datu, viz okamzikZverejneni). */
 export const jeZverejneno = (v: Video, ted = okamzikZverejneni()) => Date.parse(v.zverejneno) <= ted;
 export const zverejnenaVidea = (ted = okamzikZverejneni()) => VSECHNA_VIDEA.filter((v) => jeZverejneno(v, ted));
 

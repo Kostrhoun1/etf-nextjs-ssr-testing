@@ -19,7 +19,7 @@ const BROKERS = ['degiro', 'xtb', 'trading212', 'ibkr', 'fio', 'portu'];
 const xml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 /* Sitemapa sahá do DB → jedna URL, přegenerovat stačí raz za den (1 ISR write/den). */
-export const revalidate = 86400;
+export const revalidate = 21600; // 6 h: díl videa se v sitemapě objeví sám po datu zveřejnění (src/lib/videa.ts)
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // lastmod: dřív u VŠECH URL čas buildu – pro vyhledávače bezcenné (deep dive 17. 10. 2026).
@@ -103,7 +103,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   });
 
   // Videa (12. 2026): rozcestník + stránka každého zveřejněného dílu s rozšířením video:video (Google video sitemap).
-  // Jen díly zveřejněné k času buildu – stejná podmínka jako stránky /videa/<slug> (src/lib/videa.ts).
+  // Jen díly zveřejněné k času přegenerování (ISR 6 h) – stejná podmínka jako stránky /videa/<slug> (src/lib/videa.ts).
   // player_loc = přehrávač youtube-nocookie (jako embedUrl v JSON-LD); content_loc ne – watch URL YouTube není soubor videa.
   // lastmod = den zveřejnění (stránka videa se po zveřejnění věcně nemění).
   const videa = zverejnenaVidea();

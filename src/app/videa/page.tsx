@@ -9,6 +9,9 @@ import { titulek } from '@/lib/seoTitulek';
    stránce (tam je hlavním obsahem). Předgenerováno při buildu, bez DB a bez ISR; díl s datem zveřejnění po buildu
    se neukáže (src/lib/videa.ts zverejnenaVidea). */
 
+// 6 h: nový díl se v seznamu objeví sám po datu zveřejnění bez nasazení (src/lib/videa.ts okamzikZverejneni).
+export const revalidate = 21600;
+
 const TITULEK = 'Videa o ETF: jak vybírat fondy a co říkají data';
 const POPIS = 'Vzdělávací videa o ETF pohledem českého investora: jak vybírat fondy, co říkají dlouhá data a jak počítat v korunách. U každého videa kapitoly i celý přepis.';
 

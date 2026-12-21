@@ -30,6 +30,36 @@ test('díl se zveřejněním po buildu se neukáže', () => {
   assert.ok(slugy('2026-12-14T06:00:00Z').includes('10-mytu-o-etf'));
   // Týdenní přestavba 19. 12. 2026 (sobota 03:00 UTC): všechny čtyři díly.
   assert.equal(slugy('2026-12-19T03:00:00Z').length, 4);
+  // Díl 5 vychází 21. 12. 2026 v 7:00 SEČ = 6:00 UTC; objeví se sám (ISR), bez nasazení.
+  assert.ok(!slugy('2026-12-21T05:59:59Z').includes('menove-riziko-zajisteni-do-korun'));
+  assert.ok(slugy('2026-12-21T06:00:00Z').includes('menove-riziko-zajisteni-do-korun'));
+  assert.equal(slugy('2026-12-21T06:00:00Z').length, 5);
+});
+
+test('okamžik zveřejnění: VIDEA_K_DATU přebíjí, jinak teď (ne čas buildu – díl se objeví bez nasazení)', () => {
+  const { okamzikZverejneni } = jiti('../src/lib/videa.ts');
+  const puvodni = process.env.VIDEA_K_DATU;
+  try {
+    process.env.VIDEA_K_DATU = '2026-12-21T06:00:00Z';
+    assert.equal(okamzikZverejneni(), Date.parse('2026-12-21T06:00:00Z'));
+    delete process.env.VIDEA_K_DATU;
+    assert.ok(Math.abs(okamzikZverejneni() - Date.now()) < 5000);
+  } finally {
+    if (puvodni === undefined) delete process.env.VIDEA_K_DATU; else process.env.VIDEA_K_DATU = puvodni;
+  }
+});
+
+test('ISR bez nasazení: stránky, na kterých se díl objeví po datu, mají revalidate ≤ 6 h', () => {
+  const kod = (p) => readFileSync(fileURLToPath(new URL(`../src/app/${p}`, import.meta.url)), 'utf8');
+  for (const p of ['videa/page.tsx', 'sitemap.ts', 'menove-riziko-etf/page.tsx', 'kurzovy-dopad/page.tsx']) {
+    const m = kod(p).match(/export const revalidate = (\d+)/);
+    assert.ok(m && Number(m[1]) <= 21600, `${p}: revalidate musí být ≤ 21600`);
+  }
+  const slug = kod('videa/[slug]/page.tsx');
+  assert.match(slug, /export const revalidate = (\d+)/);
+  assert.ok(Number(slug.match(/export const revalidate = (\d+)/)[1]) <= 21600, 'stránka dílu: revalidate ≤ 21600');
+  assert.match(slug, /export const dynamicParams = false/, 'neznámé adresy bez renderu (žádné záznamy v ISR cache)');
+  assert.match(slug, /VSECHNA_VIDEA\.map/, 'generateStaticParams musí obsahovat i díly zveřejněné po buildu');
 });
 
 test('údaje videí: délka, kapitoly, datum, náhled, SEO délky', () => {
@@ -38,6 +68,7 @@ test('údaje videí: délka, kapitoly, datum, náhled, SEO délky', () => {
     'sp500-nebo-cely-svet': [529, 'PT8M49S', '8:49', '2026-12-10'],
     '10-mytu-o-etf': [628, 'PT10M28S', '10:28', '2026-12-14'],
     'akcie-nebo-dluhopisy-v-duchodu': [803, 'PT13M23S', '13:23', '2026-12-17'],
+    'menove-riziko-zajisteni-do-korun': [759, 'PT12M39S', '12:39', '2026-12-21'], // soubor 759,13 s
   };
   assert.deepEqual(VSECHNA_VIDEA.map((v) => v.slug), Object.keys(ocekavane));
   for (const v of VSECHNA_VIDEA) {
@@ -55,7 +86,8 @@ test('údaje videí: délka, kapitoly, datum, náhled, SEO délky', () => {
     assert.ok(v.metaPopis.length >= 100 && v.metaPopis.length <= 160, `${v.slug}: meta popisek ${v.metaPopis.length} znaků`);
     assert.ok(v.nazev.length <= 65, `${v.slug}: titulek ${v.nazev.length} znaků`);
   }
-  assert.equal(new Set(VSECHNA_VIDEA.map((v) => v.id)).size, 4);
+  assert.equal(new Set(VSECHNA_VIDEA.map((v) => v.id)).size, 5);
+  for (const v of VSECHNA_VIDEA) assert.match(v.id, /^[A-Za-z0-9_-]{11}$/, `${v.slug}: neplatné ID YouTube „${v.id}“ (zástupná hodnota?)`);
 });
 
 test('přepis = doslovně titulky, rozdělené podle kapitol', () => {
