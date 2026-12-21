@@ -1535,7 +1535,7 @@ $ Treasury Bond 7-10yr EUR Hedged Dist × iShares USD Treasury Bond 7-10yr EUR H
   v takové stránce končí chybou 500 (ověřeno lokálním buildem 16. 12.). Existující mechanismus `/api/revalidate` nejde
   (REVALIDATE_SECRET není nastavený, endpoint je vypnutý) a deploy hook maže cache CDN.
   **Cena v ISR:** nejvíc ~33 přegenerování denně navíc (jen když je stránky někdo načte, ~20 zápisů každé) = ~2 000 zápisů
-  za 3 dny okna kolem 21. 12.; trvale by to bylo ~20 000 / 30 dní. **Proto po zveřejnění dílu 5 vrátit** `revalidate` na
+  za 3 dny okna kolem 21. 12.; trvale by to bylo ~20 000 / 30 dní. **Proto po zveřejnění dílu 6 (23. 12.; nasazeno až 21. 12. večer spolu s článkem) vrátit** `revalidate` na
   86400 (`/videa`, sitemapa, dvě tematické stránky) a odstranit ho u `videa/[slug]` (statické, 0 zápisů) – v balíku
   po 22. 12.; další díl s budoucím datem pak buď znovu přechodně zapnout, nebo nechat až na sobotní přestavbu.
 - **Klip (kapitola) v JSON-LD odkazuje na NAŠI stránku s `?t=<sekundy>`**, ne na YouTube. Stránka podle `?t=` nastaví
@@ -1551,6 +1551,19 @@ $ Treasury Bond 7-10yr EUR Hedged Dist × iShares USD Treasury Bond 7-10yr EUR H
 - **Přepis je doslovně z titulků** (`src/data/videa/<slug>.json` ze SRT skriptem `scripts/videa-prepis.mjs`), jen
   rozdělený do odstavců podle kapitol; „letos/loni“ platí k datu zveřejnění (uvedeno nad přepisem). Neopravovat
   text přepisu ručně – musí odpovídat videu. Test hlídá, že se při skládání nic neztratí ani nepřibude.
+
+## Článek /ai-bublina-etf: statická čísla k 17. 12. 2026 a díl 6 se zástupným ID (20. 12. 2026)
+
+- **Čísla v /ai-bublina-etf jsou napevno, ne z DB** – historická studie k videospeciálu (díl 6), ověřená v
+  `etf-video-vyroba/finalni_videa/06-ai-special/podklady/PODKLAD-OVERENY.md`, `podklady/OVERENI-DOPLNEK.md` a textu videa. Neaktualizovat
+  „živě“; každé číslo má u sebe datum. `revalidate = 21600` (od 21. 12.) je jen kvůli sekci videa dílu 6, aby se
+  23. 12. objevila bez nasazení; vrátit spolu s ostatními po zveřejnění dílu 6 (s nejbližším nasazením).
+- **„10 největších akcií“, ne „firem“:** u MSCI World (factsheet 30. 11. 2026) jsou Alphabet A a C dvě položky, u S&P 500
+  sloučené. Magnificent 7 v MSCI World = 22,6 % podle fondu iShares k 17. 12. 2026 (datum přímo v buňce tabulky);
+  factsheet MSCI k 30. 11. 2026 uvádí 23,4 % (OVERENI.md A21) – obojí je v poznámce pod tabulkou, rozdíl = jiné datum.
+- **Díl 6 má v `src/lib/videa.ts` zástupné ID `ID_CEKA_NA_NAHRANI`** – dokud ho nikdo nenahradí skutečným YouTube ID,
+  `jeZverejneno` vrací false i po 23. 12. 2026 (žádná stránka videa, sitemapa, JSON-LD ani sekce „Raději video?“).
+  Hlídá `scripts/videa.test.mjs`. Po nahrání: ID, náhledy, přepis, délka z přehrávače.
 
 ## Dataset na /srovnani bez pole `license` – varování Search Console ignorovat (9. 12. 2026)
 
