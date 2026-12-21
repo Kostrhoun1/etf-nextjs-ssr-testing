@@ -9,6 +9,7 @@ import { zobrazovanyTicker, SLOUPCE_TICKERU } from '@/lib/ticker';
 import { unstable_cache } from 'next/cache';
 import { odlehleIsiny } from '@/lib/trhy';
 import { NEOVERENE_ISINY } from '@/lib/vynosNeovereny';
+import { opravIndexy } from '@/lib/opravyIndexu';
 
 /* Výnos mimo svůj trh (src/lib/vynosNeovereny.ts) – v našeptávači taky bez čísla (kolo 6b), sdílený přes datovou cache
    (1 h) – ne dotaz na každé hledání. */
@@ -75,7 +76,7 @@ export async function GET(request: NextRequest) {
       zajisteno: detectHedging(String(row.name)).isHedged,
     });
 
-    const rows = (data ?? []) as unknown as Record<string, unknown>[];
+    const rows = opravIndexy((data ?? []) as unknown as Record<string, unknown>[]);
     const skore = rows.map((row) => ({ row, s: score(row) }));
     // Přesná shoda tickeru („CSPX“) → bez fondů, které ticker jen začínají stejně (šum).
     const presna = skore.some((x) => x.s === 4) && /^[a-z0-9]{2,8}$/i.test(q);
