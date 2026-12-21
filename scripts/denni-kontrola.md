@@ -165,6 +165,17 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
 
 ## Dočasný stav (aktualizovat)
 
+- 21. 12. 2026 ~15:30–18:40 UTC (denní kontrola, pondělí): web 200; scraper 21. 12. zelený (5 285 fondů, výnosy 4 640 k 17. 12.,
+  0 bez Kč přepočtu), sync indexů a kontrola dat 20. 12. 19:26 UTC bez poplachu. Místní běh na dnešních datech: **1 poplach,
+  skutečná chyba** – iShares Treasury 20+ zajištěné Dist třídy IUSV, IDTG, AYEL: výplata ex 17. 12. (Yahoo IUSV.DE, IDTG.L) ve
+  zdroji chybí → NEOVERENE_VYNOSY, nasazeno (f119659, build 17:20 UTC) spolu s CPI 2026-11; ověřeno na produkci (detaily i
+  srovnávač „—“, SXR8 sedí s DB), smoke test a IndexNow zelené. Nezajištěnou IS04 řeší pravidlo tříd samo.
+  Varování kolo10 „produkce ještě nemá pravidlo (107 z 146)“ = srovnávač z CDN měl data ještě před ex-dny z 17. 12. **22. 12.
+  ověřit**, že po obnově cache zmizelo a velké Dist třídy sedí. VDIV: zdroj dál nemá dividendu z 2. 12. (~0,7 %), ~23. 12.
+  poplach. Bezrizikové sazby se neobnovily (zdroj 504 / timeout), zkusit příště. Usage Vercelu 30 dní: ISR Reads 908 628
+  (91 %; včera 926 500) – CPU a zápisy dnes nepřečteny (Chrome se odpojil; 20. 12. 45 % a 33 %). Nasazení smazalo cache CDN →
+  úloha nasazení PR 75 + 84 (27. 12.) si musí usage přečíst znovu. Kopie `agent-ac305f24cdf428104` (5 nesloučených commitů,
+  `vylepseni/ai-special-clanek`) ponechána.
 - 20. 12. 2026 ~11 UTC (denní kontrola, neděle): web 200, build 16. 12. 14:05. Kontrola dat 19. 12. 19:13 UTC bez poplachu (17 varování), smoke test a sync indexů zelené, scraper 18. 12. zelený (o víkendu neběží). Jediné selhání za 26 h: zlaté případy 19. 12. 10:14 UTC naklady-19 (už opraveno v 874dd39, v main; nový běh zatím neproběhl). Usage Vercelu zapsala souběžná úloha (řádek 20. 12.): ISR Reads 92,7 %, Pro nerušit.
 - 19. 12. 2026 ~12 UTC (denní kontrola, sobota): web 200, build 16. 12. 14:05 (týdenní přestavba 09:00 UTC jen poslala deploy hook, Vercel build přeskočil – produkce < 6 dní). Scraper 18. 12. zelený, kontrola dat 18. 12. 19:55 UTC zelená, smoke test zelený. **Zlaté případy 1 poplach (naklady-19, DEGIRO „Nákup za 2 000 Kč“) = falešný**: ČNB 18. 12. EUR 24,500 → web 24,5 → 25 Kč, % se počítá ze zobrazených Kč (25 / 2 000 = 1,3 %); test při jiném kurzu než zlatém bral % napevno z 22. 10. (1,2 %). Kurz i částka z ČNB sedí. Test opraven: mimo zlatý kurz se očekávané % počítá z modelových Kč (třída všech recenzí brokerů). Usage Vercelu dnes nepřečteno (Chrome v automatickém běhu nezkoušen) – poslední známé: ISR Reads 96 % (17. 12.), Pro nerušit.
 - 18. 12. 2026 ~11 UTC (denní kontrola, pátek): web 200, scraper dnes ráno v pořádku (zelený), joby zelené. Kontrola dat 17. 12. 19:52 UTC:
