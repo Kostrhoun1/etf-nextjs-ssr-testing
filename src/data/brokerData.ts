@@ -1,19 +1,22 @@
 import { Broker, CenikNakupu } from '../types/broker/index';
 
 /** Kdy byly poplatky a tvrzení níže naposledy OVĚŘENY u oficiálních ceníků brokerů (pravidlo č. 1).
- *  Ověřeno 22. 10. 2026 (audit nákladů, všechny ceníky staženy ten den z oficiálních webů):
- *   - DEGIRO: Přehled poplatků (degiro.cz/data/pdf/cs/Prehled_poplatku.pdf, „Rates from 01-01-2026“),
+ *  Ověřeno 22. 12. 2026 (všechny ceníky znovu staženy z oficiálních webů, sazby pro nákup ETF beze změny od 22. 10.):
+ *   - DEGIRO: Přehled poplatků (degiro.cz/data/pdf/cs/Prehled_poplatku.pdf, „Rates from 29-10-2026“),
  *   - XTB: Tabulka poplatků a provizí ze dne 20. 10. 2026 (xtb.com/cz/soubory/tabulkapoplatkuaprovizi20102026.pdf;
- *     nejnovější v seznamu na xtb.com/cz/obchodni-podminky),
- *   - Fio: Ceník základních služeb (fio.cz/docs/cz/C_zaklad.pdf, vyhlášen 29. 5. 2026, účinnost 1. 7. 2026),
+ *     v seznamu na xtb.com/cz/obchodni-podminky; prošlá i tabulka platná od 30. 12. 2026),
+ *   - Fio: Ceník základních služeb (fio.cz/docs/cz/C_zaklad.pdf, vyhlášen 6. 11. 2026, účinnost 9. 11. 2026; nově 1,98 EUR do 500 EUR na účtu DIP),
  *   - Trading 212: centrum nápovědy „What are the fees in the Invest, ISAs, and SIPP?“ a „What is the FX fee?“
  *     (datum platnosti neuvádí),
  *   - IBKR Ireland: commissions-stocks-europe (Německo), commissions-spot-currencies a Xetra (IBIS) Fees
  *     (datum platnosti neuvádí),
- *   - Portu: Sazebník služeb (účinnost od 1. 9. 2026) + Pravidla programu Slevy pro dlouhodobé investory (od 23. 4. 2025).
+ *   - Portu: Sazebník služeb (účinnost od 13. 12. 2026) + Pravidla programu Slevy pro dlouhodobé investory (od 23. 4. 2025).
  *  Denní kontrola (scripts/check-fund-data.mjs) varuje po 90 dnech a hlásí POPLACH, když XTB vydá tabulku poplatků
- *  novější než toto datum (blok „audit naklady“). Po novém ověření datum aktualizuj. */
-export const CENIKY_OVERENY = '2026-10-22';
+ *  novější než XTB_TABULKA_OVERENA nebo když se změní soubor ceníku DEGIRO či Fia (blok „audit naklady“). Po novém ověření datum aktualizuj. */
+export const CENIKY_OVERENY = '2026-12-22';
+/** Nejnovější tabulka XTB, kterou jsme prošli (vydává ji předem). Od 30. 12. 2026 se mění jen výstupní převod španělských
+ *  cenných papírů; nákup, směna i vklady beze změny. Denní kontrola hlásí každou novější. */
+export const XTB_TABULKA_OVERENA = '2026-12-30';
 /** „18. října 2026“ – pro texty „ceník ověřen …“ na stránkách brokerů (jediný zdroj data, ne editorial-check). */
 export const cenikyOverenyStr = new Date(`${CENIKY_OVERENY}T00:00:00Z`).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 export const cenikyOverenyIso = CENIKY_OVERENY;
@@ -25,7 +28,7 @@ export const brokers: Broker[] = [
     logo: '/lovable-uploads/f9bacf3b-7b11-4c31-917d-e16803dc0887.png',
     description: 'Populární evropský broker s nízkými poplatky a širokou nabídkou ETF. Ideální pro nákladově uvědomělé investory.',
     web: 'https://www.degiro.cz',
-    cenik: { url: 'https://www.degiro.cz/data/pdf/cs/Prehled_poplatku.pdf', nazev: 'Přehled poplatků (PDF)', platnost: 'od 1. 1. 2026' },
+    cenik: { url: 'https://www.degiro.cz/data/pdf/cs/Prehled_poplatku.pdf', nazev: 'Přehled poplatků (PDF)', platnost: 'od 29. 10. 2026' },
     regulation: 'BaFin (DE), DNB/AFM (NL)',
     protection: '100 000 EUR (DE), 90 %, max. 20 000 EUR (investice)',
     // Cenné papíry: EdB 90 % nároku, max. 20 000 EUR – degiro.de/ueber-degiro/impressum („Für den Anspruch auf Herausgabe
@@ -79,7 +82,7 @@ export const brokers: Broker[] = [
     logo: '/lovable-uploads/a7162820-5478-4cd8-9bfd-fd04b80a42ff.png',
     description: 'Polský broker kótovaný na varšavské burze (licence KNF, v ČR organizační složka), ETF bez provize do 100 000 EUR měsíčně a česká podpora v pracovní dny.',
     web: 'https://www.xtb.com/cz',
-    cenik: { url: 'https://www.xtb.com/cz/soubory/tabulkapoplatkuaprovizi20102026.pdf', nazev: 'Tabulka poplatků a provizí (PDF)', platnost: 'ze dne 20. 10. 2026' },
+    cenik: { url: 'https://www.xtb.com/cz/soubory/tabulkapoplatkuaprovizi20102026.pdf', nazev: 'Tabulka poplatků a provizí (PDF)', platnost: 'ze dne 20. 10. 2026; od 30. 12. 2026 nová, nákup ETF beze změny' },
     regulation: 'KNF (PL), v ČR organizační složka pod dohledem ČNB',
     protection: 'max. 20 100 EUR (polský systém náhrad KDPW)',
     // Garanční (kompenzační) systémy dle směrnice 97/9/ES kryjí peníze i cenné papíry klienta společným limitem.
@@ -136,7 +139,7 @@ export const brokers: Broker[] = [
     web: 'https://www.fio.cz/investice',
     // Ceník základních služeb (fio.cz/docs/cz/C_zaklad.pdf): účinnost 1. 7. 2026; převod IN z Xetry k jinému obchodníkovi
     // 25 EUR za ISIN (část N), ověřeno 22. 10. 2026.
-    cenik: { url: 'https://www.fio.cz/docs/cz/C_zaklad.pdf', nazev: 'Ceník základních služeb (PDF)', platnost: 'od 1. 7. 2026' },
+    cenik: { url: 'https://www.fio.cz/docs/cz/C_zaklad.pdf', nazev: 'Ceník základních služeb (PDF)', platnost: 'od 9. 11. 2026' },
     prevodVen: '25 EUR za každý ISIN (fondy z Xetry)',
     regulation: 'ČNB (CZ)',
     protection: '100 000 EUR (hotovost, FPV), 90 %, max. 20 000 EUR (cenné papíry, GFOCP)',
@@ -298,7 +301,7 @@ export const brokers: Broker[] = [
     // „skóre“ v tabulce brokerů, ač nejde o brokera ke svépomocnému nákupu.
     robo: true,
     web: 'https://www.portu.cz',
-    cenik: { url: 'https://www.portu.cz/smluvni-dokumentace', nazev: 'Sazebník služeb Portu', platnost: 'od 1. 9. 2026' },
+    cenik: { url: 'https://www.portu.cz/smluvni-dokumentace', nazev: 'Sazebník služeb Portu', platnost: 'od 13. 12. 2026' },
     regulation: 'ČNB (CZ)',
     protection: '90 %, max. 20 000 EUR (Garanční fond OCP)',
     // Garanční fond OCP 90 %, max. 20 000 EUR – Portu „Informace o garančním fondu obchodníků s cennými papíry“ (ověřeno 22. 10. 2026).

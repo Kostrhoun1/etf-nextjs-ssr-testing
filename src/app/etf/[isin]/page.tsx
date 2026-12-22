@@ -19,6 +19,8 @@ import GrafVykonnosti from './GrafVykonnosti';
 import GrafIndexuKc from './GrafIndexuKc';
 import { vyvojIndexuProFond } from '@/lib/vyvojIndexu';
 import HeroVynosy from './HeroVynosy';
+import CenaNakupu from './CenaNakupu';
+import { nactiKurzProDetail } from '@/lib/kurzCnb';
 import CurrencyToggle from '@/components/design-preview/CurrencyToggle';
 import { FaqSeznam } from '@/components/design-preview/brokerUI';
 import InvestmentDisclaimer from '@/components/SEO/InvestmentDisclaimer';
@@ -605,6 +607,7 @@ export default async function ETFDetailPreview(
   // „SXR8 · CSSPX · CSPX · CSP1 – který koupit?“).
   const xetra = exchanges.find((e) => /xetra/i.test(e.name));
   const hlavniListing = xetra ?? exchanges[0] ?? null;
+  const kurzNakupu = !/^CH/.test(etf.isin) && exchanges.some((e) => e.currency === 'EUR') ? await nactiKurzProDetail() : null;
   // Ticker v úvodu, <title>, FAQ a tlačítku porovnání = JEDEN zobrazovaný ticker webu (src/lib/ticker.ts) – kolo 5:
   // u zlata detail ukazoval PPFB (XETRA), zbytek webu SGLN. Burza v úvodu = první listing s tímto tickerem.
   const hlavniTicker = zobrazovanyTicker(etf as unknown as Record<string, unknown>);
@@ -1087,6 +1090,9 @@ export default async function ETFDetailPreview(
             </div>
           )}
         </section>
+
+        {/* CENA NÁKUPU – jen fond s eurovou burzou a mimo sídlo CH; bez kurzu ČNB se neukáže (CenaNakupu.tsx). */}
+        {kurzNakupu && <CenaNakupu isin={etf.isin} nazev={hlavniTicker ?? `tento ${slovoFondu === 'fondu' ? 'fond' : 'produkt'}`} kurzy={kurzNakupu} />}
 
         {/* SLOŽENÍ FONDU */}
         {(holdings.length > 0 || sectors.length > 0 || countries.length > 0) && (

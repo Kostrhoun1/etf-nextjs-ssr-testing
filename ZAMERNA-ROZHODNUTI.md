@@ -1661,3 +1661,13 @@ z burzy, očekávané dny ručně; hlídá i vypnutý přepínač). Ruční polo
   licencí, kterou bychom mohli udělit dál (zdroj a licence dat viz paměť „data licence až před prodejem“).
   Vymyšlená licence (např. CC BY) by byla nepravdivé tvrzení – porušení pravidla č. 1. Varování nebrání zobrazení
   ve Vyhledávání. **Nepřidávat `license`**, dokud nebudou data licencovaná; pak doplnit skutečnou licenci.
+
+## Detail fondu: blok „Kolik stojí koupit …“ (22. 12. 2026)
+
+- **Kurz ČNB na detailu se čte přes `nactiKurzProDetail` (`src/lib/kurzCnb.ts`), NE přes `nactiKurzCnb`.** Ten má `revalidate` 1 den
+  a zkrátil by platnost ~5 000 detailů z 30 dní na 1 den (desítky tisíc ISR zápisů). Kurz je tedy ze dne buildu a stránka ho datuje.
+- **DEGIRO má dvě ceny** („24 nebo 73 Kč“): nevíme, zda je fond ve výběru ETF Selection (Tradegate).
+- **Dostupnost fondu u brokera netvrdíme** – ověřená data nemáme. Fondy se sídlem v CH a bez eurové burzy blok nemají.
+- Když při buildu nejde načíst kurz ČNB, blok chybí (build nespadne). Denní kontrola to hlásí jako varování.
+- Ceníky všech šesti brokerů znovu ověřeny 22. 12. 2026, sazby pro nákup ETF beze změny. Nová tabulka XTB od 30. 12. 2026 je
+  prošlá (mění jen výstupní převod španělských papírů). Portu (sazebník od 13. 12. 2026) se musí kontrolovat ručně.

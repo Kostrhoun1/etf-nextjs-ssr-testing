@@ -1054,6 +1054,11 @@ export default async function CategoryDetailPreview(
                 </p>
               </details>
             )}
+            {/* Revize 22. 12. 2026: ze žebříčků šlo k nákupu nebo kvízu jen 0,7 % zobrazení (odkaz byl až na konci stránky). */}
+            <p data-sekce="dalsi-krok" className="mt-3 flex flex-col gap-x-6 rounded-xl border border-slate-200 bg-white px-4 py-1.5 text-sm sm:flex-row">
+              <Link prefetch={false} href="/kde-koupit" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-teal-700 hover:text-teal-800">Kolik stojí nákup u brokera <ArrowRight className="h-4 w-4 shrink-0" /></Link>
+              <Link prefetch={false} href="/vyber-etf" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-teal-700 hover:text-teal-800">Nevím, který vybrat: 4 otázky <ArrowRight className="h-4 w-4 shrink-0" /></Link>
+            </p>
           </section>
         )}
 
