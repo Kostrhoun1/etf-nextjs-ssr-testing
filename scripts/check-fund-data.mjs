@@ -3900,7 +3900,13 @@ const main = async () => {
           if (bezDv.length > 5) chyby.push(`Srovnávač: ${bezDv.length} fondů s výnosy k jinému dni než většina (${vetsina7}) nemá _dv – v řazení podle výnosu by se mísily dny: ${bezDv.slice(0, 4).map((r) => r.primary_ticker ?? r.isin).join(', ')}`);
         }
         if (rows.length && jantar.length / rows.length > 0.05) chyby.push(`Srovnávač: jantarový štítek u ${jantar.length} fondů (${(100 * jantar.length / rows.length).toFixed(1)} %) – má být jen u výrazně pozadu`);
-        const ter0 = rows.filter((r) => r.ter_numeric === 0 && !['Komodity', 'Krypto'].includes(r.category));
+        // Ověřená dočasná sleva na TER 0 % (22. 12. 2026): Scalable Xtrackers EUR Overnight Enhanced Swap 1C (IE000PFVZU60, SCCX) –
+        // justETF: „until 31 December 2027 TER temporarily reduced from 0.08 % to 0.00 %“ → skutečná hodnota, ne chyba zdroje;
+        // kontrola do 1. 1. 2028 jen varuje (pak zase poplach – fond má mít TER 0,08 %).
+        const TER_NULA_OVERENA = new Set(Date.now() < Date.parse('2028-01-01T00:00:00Z') ? ['IE000PFVZU60'] : []);
+        const ter0ok = rows.filter((r) => r.ter_numeric === 0 && TER_NULA_OVERENA.has(r.isin));
+        if (ter0ok.length) varovani.push({ co: 'Srovnávač: TER 0 % u fondu s ověřenou dočasnou slevou (do 31. 12. 2027, poté 0,08 %) – web ukazuje 0 % bez poznámky o konci slevy', ukazka: ter0ok.map((r) => r.isin) });
+        const ter0 = rows.filter((r) => r.ter_numeric === 0 && !TER_NULA_OVERENA.has(r.isin) && !['Komodity', 'Krypto'].includes(r.category));
         if (ter0.length) chyby.push(`Srovnávač: TER 0 % u ${ter0.length} fondů mimo komodity/krypto (chyba zdroje se má ukázat jako „—“): ${ter0.slice(0, 3).map((r) => r.isin).join(', ')}`);
       }
 
@@ -4212,7 +4218,7 @@ const main = async () => {
     const v10 = kontrolaIndexuTrid(await nactiFondyZDb(KEY), opravy10);
     if (v10.nove.length) varovani.push({ co: `Třídy téhož fondu mají u zdroje různý název indexu (${v10.nove.length}) – ověřit u emitenta; pak oprava v src/lib/opravyIndexu.ts, nebo (jen jiný zápis téhož indexu) ZNAME_SKUPINY v scripts/kontrola-index-trid.mjs`, ukazka: v10.nove.slice(0, 10) });
     if (v10.neplatne.length) varovani.push({ co: `Oprava názvu indexu (src/lib/opravyIndexu.ts) se už neuplatňuje – zdroj hodnotu změnil; ověřit a položku smazat nebo upravit (${v10.neplatne.length})`, ukazka: v10.neplatne });
-    const nacti10 = async (cesta) => { try { const r = await fetch(`${WEB_URL}${cesta}`); return r.ok ? await r.text() : ''; } catch { return ''; } };
+    const nacti10 = async (cesta) => { if (!R.povoleno(cesta)) { R.jenLokalne(`Kolo 10: detail opraveného indexu ${cesta} mimo pevnou sadu jen lokálně`); return ''; } try { const r = await fetch(`${WEB_URL}${cesta}`); return r.ok ? await r.text() : ''; } catch { return ''; } };
     const w10 = await kontrolaWebuOprav(opravy10, nacti10);
     const cekaNaNasazeni10 = Date.now() < Date.parse('2026-12-28T00:00:00Z');
     if (w10.spatne.length) (cekaNaNasazeni10 ? varovani : poplach).push({ co: `Detail fondu ukazuje špatný sledovaný index, přestože je opravený v src/lib/opravyIndexu.ts (${w10.spatne.length})${cekaNaNasazeni10 ? ' – oprava z 2. 12. čeká na nasazení (nejpozději ~27. 12.)' : ' – některé čtení fondů nejde přes opravIndex/opravIndexy'}`, ukazka: w10.spatne });
