@@ -1557,7 +1557,11 @@ const main = async () => {
           const v = vynos(rada, D, o, 4), dbV = f[`return_${o}`];
           return v == null || dbV == null ? [] : [{ o, dbV: Number(dbV), v, r: Number(dbV) - v }];
         }).sort((a, b) => a.r - b.r);
-        if (rozdily.length < 3) nejdeB.push(`${xetra}: k ${D} málo dat (${rozdily.length} období)`);
+        // 23. 12. 2026: Yahoo někdy nemá závěr Xetry přesně ke dni D (18. 12. 2026 chyběl; 21. 12. také) → bod ≤ D je starší
+        // a výnos z Xetry nesedí o pohyb mezi dny (SXR8 +3 p. b.). Porovnání s jiným dnem nic neověřuje → jen varování.
+        const eD = bod(rada, D);
+        if (eD && eD[0] !== D) nejdeB.push(`${xetra}: Xetra nemá závěr ke dni ${D} (poslední ${eD[0]})`);
+        else if (rozdily.length < 3) nejdeB.push(`${xetra}: k ${D} málo dat (${rozdily.length} období)`);
         else {
           const med = rozdily[Math.floor(rozdily.length / 2)];
           if (Math.abs(med.r) > PRAH_B) {
