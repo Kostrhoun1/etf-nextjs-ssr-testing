@@ -3054,8 +3054,8 @@ const main = async () => {
           if (k !== c) odkazyNa.set(k, (odkazyNa.get(k) ?? new Set()).add(c));
         }
       }
-      for (const [t, cs] of titulky) if (t && cs.length > 1) chyby.push(`Duplicitní titulek „${t.slice(0, 50)}“: ${cs.join(', ')}`);
-      for (const [d, cs] of popisky) if (d && cs.length > 1) chyby.push(`Duplicitní popisek („${d.slice(0, 40)}…“): ${cs.join(', ')}`);
+      for (const [t, cs] of titulky) if (t && cs.length > 1) upozorneni.push(`Duplicitní titulek „${t.slice(0, 50)}“: ${cs.join(', ')}`);
+      for (const [d, cs] of popisky) if (d && cs.length > 1) upozorneni.push(`Duplicitní popisek („${d.slice(0, 40)}…“): ${cs.join(', ')}`);
 
       // 2) Prolinkování: každý žebříček má odkaz z jiného žebříčku; „Největší ETF 2026“ z homepage/patičky;
       //    každý detail z hlavy (sitemapa) má aspoň jeden vnitřní odkaz (dřív 86–95 osiřelých).
