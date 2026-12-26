@@ -7,6 +7,7 @@ import type { ScreenerRow, ScreenerOptions } from '@/lib/etf-data';
 import { INDEXY_TRHU } from '@/lib/screenerTrhy';
 import { nastavPocetFondu } from '@/components/design-preview/PocetFondu';
 import { bezDiakritiky } from '@/lib/hledaniCz';
+import { NavrhProPrazdne } from '@/components/design-preview/NavrhHledani';
 import CompareButton from '@/components/design-preview/CompareButton';
 import CurrencyToggle from '@/components/design-preview/CurrencyToggle';
 import { useCurrency, pickReturn, curLabel } from '@/components/design-preview/currencyStore';
@@ -998,7 +999,7 @@ export default function ScreenerUI({
               <tr><td colSpan={10} className="py-10 text-center text-sm text-slate-500">
                 {cekaNaData || !full
                   ? <span className="inline-flex items-center gap-2"><Loader2 className="w-3.5 h-3.5 animate-spin text-teal-600" /> Hledám ve všech fondech…</span>
-                  : <>Žádný fond neodpovídá filtrům. <button onClick={reset} className="text-teal-700 hover:underline">Vymazat filtry</button></>}
+                  : <>Žádný fond neodpovídá filtrům. <button onClick={reset} className="text-teal-700 hover:underline">Vymazat filtry</button><NavrhProPrazdne q={q} onOprava={setQ} /></>}
               </td></tr>
             )}
           </tbody>
@@ -1085,7 +1086,7 @@ export default function ScreenerUI({
           <div className="rounded-lg border border-slate-200 bg-white py-10 text-center text-sm text-slate-500">
             {cekaNaData || !full
               ? <span className="inline-flex items-center gap-2"><Loader2 className="w-3.5 h-3.5 animate-spin text-teal-600" /> Hledám ve všech fondech…</span>
-              : <>Žádný fond neodpovídá filtrům. <button onClick={reset} className="text-teal-700 hover:underline">Vymazat filtry</button></>}
+              : <>Žádný fond neodpovídá filtrům. <button onClick={reset} className="text-teal-700 hover:underline">Vymazat filtry</button><NavrhProPrazdne q={q} onOprava={setQ} /></>}
           </div>
         )}
       </div>

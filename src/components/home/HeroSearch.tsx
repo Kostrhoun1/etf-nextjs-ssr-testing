@@ -8,6 +8,8 @@ import EmitentLogo from '@/components/home/EmitentLogo';
 import { jeDotazZacatecnika } from '@/lib/hledaniCz';
 import { mer } from '@/lib/mereni';
 import { platnyTicker } from '@/lib/ticker';
+import { AmerickyFondNavrh, OpravaHledani } from '@/components/design-preview/NavrhHledani';
+import type { NavrhUs } from '@/lib/hledaniNavrh';
 import TridaStitky from '@/components/design-preview/TridaStitky';
 import type { TridaFondu } from '@/lib/nazevFondu';
 
@@ -36,13 +38,14 @@ export default function HeroSearch({ priklady = [] }: { priklady?: string[] }) {
   const [results, setResults] = useState<Result[]>([]);
   // Žebříčky k dotazu (české hledání: „zlato“ → Nejlepší ETF na zlato) – viz src/lib/hledaniCz.ts.
   const [kategorie, setKategorie] = useState<{ href: string; label: string; typ?: string }[]>([]);
+  const [navrh, setNavrh] = useState<{ q: string; oprava?: string | null; us?: NavrhUs | null } | null>(null);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1); // -1 = žádná položka (Enter → srovnávač)
   const router = useRouter();
   const boxRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const posledniHledani = useRef<{ q: string; n: number; k: number } | null>(null);
+  const posledniHledani = useRef<{ q: string; n: number; k: number; o: number } | null>(null);
   const odeslaneHledani = useRef('');
 
   useEffect(() => {
@@ -71,8 +74,9 @@ export default function HeroSearch({ priklady = [] }: { priklady?: string[] }) {
         const data = res.ok ? await res.json() : { results: [] };
         setResults(data.results ?? []);
         setKategorie(data.kategorie ?? []);
+        setNavrh({ q: term, oprava: data.oprava, us: data.us });
         // Měření: dotaz + počet fondů (nula = slepá ulička, kterou chceme vidět). Jen ustálený dotaz.
-        posledniHledani.current = { q: term.toLowerCase().slice(0, 60), n: (data.results ?? []).length, k: (data.kategorie ?? []).length };
+        posledniHledani.current = { q: term.toLowerCase().slice(0, 60), n: data.oprava ? 0 : (data.results ?? []).length, o: data.oprava ? 1 : data.us ? 2 : 0, k: (data.kategorie ?? []).length };
         setOpen(true);
         setActive(-1);
       } catch {
@@ -90,7 +94,7 @@ export default function HeroSearch({ priklady = [] }: { priklady?: string[] }) {
       const h = posledniHledani.current;
       if (h && h.q.length >= 2 && h.q !== odeslaneHledani.current) {
         odeslaneHledani.current = h.q;
-        mer('hledani', { s: 'hero', c: h.q, v: h.n, m: { kategorie: h.k } });
+        mer('hledani', { s: 'hero', c: h.q, v: h.n, m: { kategorie: h.k, navrh: h.o } });
       }
     }, 1500);
     return () => window.clearTimeout(t);
@@ -102,8 +106,8 @@ export default function HeroSearch({ priklady = [] }: { priklady?: string[] }) {
     setOpen(false);
     // „jaké etf koupit“ apod. (i Enter dřív, než přijde nabídka) → průvodce, ne prázdný srovnávač.
     if (results.length === 0 && jeDotazZacatecnika(term)) { router.push('/vyber-etf'); return; }
-    router.push(`/srovnani?q=${encodeURIComponent(term)}`);
-  }, [query, router, results.length]);
+    router.push(`/srovnani?q=${encodeURIComponent(navrh?.q === term && navrh.oprava ? navrh.oprava : term)}`);
+  }, [query, router, results.length, navrh]);
 
   const goToEtf = useCallback((isin: string) => {
     mer('hledani_vyber', { s: 'hero', c: isin, m: { dotaz: query.trim().toLowerCase().slice(0, 60) } });
@@ -170,6 +174,8 @@ export default function HeroSearch({ priklady = [] }: { priklady?: string[] }) {
       </p>
       {open && (results.length > 0 || (query.trim().length >= 2 && !loading)) && (
         <div className="absolute left-0 top-12 md:top-14 mt-1.5 w-full min-w-[20rem] rounded-xl border border-slate-200 bg-white shadow-xl overflow-hidden z-50">
+          <AmerickyFondNavrh us={navrh?.us} onKlik={() => setOpen(false)} />
+          <OpravaHledani puvodni={navrh?.q ?? ''} oprava={navrh?.oprava} />
           {kategorie.length > 0 && (
             <ul className="border-b border-slate-100 py-1" aria-label="Žebříčky">
               {kategorie.map((k) => (
@@ -212,7 +218,7 @@ export default function HeroSearch({ priklady = [] }: { priklady?: string[] }) {
               ))}
             </ul>
           ) : (
-            kategorie.length === 0 && (
+            kategorie.length === 0 && !navrh?.us && (
               // Nikdy slepá ulička: bez shody nabídnout žebříčky.
               <div className="px-3.5 py-3 text-sm text-slate-500">
                 Žádný fond neodpovídá „{query.trim()}“. Zkuste ticker (VWCE), ISIN, nebo{' '}

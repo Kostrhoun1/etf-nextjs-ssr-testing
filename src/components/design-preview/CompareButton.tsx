@@ -32,7 +32,7 @@ export default function CompareButton({ isin, label, variant = 'button' }: { isi
         aria-label={inList ? `Odebrat ${label} z porovnání` : `Přidat ${label} do porovnání`}
         title={disabled ? `Porovnat jde nejvýš ${COMPARE_MAX} fondy – nejdřív některý odeberte` : undefined}
         className={`inline-flex items-center justify-center gap-1 whitespace-nowrap rounded-lg border h-9 sm:h-8 px-2.5 text-xs font-medium shrink-0 transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${
-          inList ? 'border-teal-600 bg-teal-600 text-white hover:bg-teal-700' : 'border-slate-300 bg-white text-slate-700 hover:border-teal-500 hover:text-teal-700'
+          inList ? 'border-teal-700 bg-teal-700 text-white hover:bg-teal-800' : 'border-slate-300 bg-white text-slate-700 hover:border-teal-500 hover:text-teal-700'
         }`}
       >
         {inList ? <><Check className="w-3.5 h-3.5" /> Vybráno</> : <><Plus className="w-3.5 h-3.5" /> Porovnat</>}

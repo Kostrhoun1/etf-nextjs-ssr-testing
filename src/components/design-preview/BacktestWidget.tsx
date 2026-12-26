@@ -1689,7 +1689,7 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
                     return (
                       <div key={r.year} title={cast ? 'Jen část roku' : undefined} className={`relative rounded-lg border px-1 py-2 sm:p-2.5 text-center ${isBest ? 'border-emerald-400 ring-1 ring-emerald-300' : isWorst ? 'border-red-400 ring-1 ring-red-300' : cast ? 'border-dashed border-slate-300 bg-white' : pos ? 'border-emerald-100 bg-emerald-50/50' : 'border-red-100 bg-red-50/50'}`}>
                         {(isBest || isWorst) && (
-                          <span className={`absolute -top-2 left-1/2 -translate-x-1/2 rounded-full px-1.5 py-0.5 text-[9px] font-medium leading-none ${isBest ? 'bg-emerald-600 text-white' : 'bg-red-600 text-white'}`}>
+                          <span className={`absolute -top-2 left-1/2 -translate-x-1/2 rounded-full px-1.5 py-0.5 text-[9px] font-medium leading-none ${isBest ? 'bg-emerald-700 text-white' : 'bg-red-600 text-white'}`}>
                             {isBest ? 'nejlepší' : 'nejhorší'}
                           </span>
                         )}

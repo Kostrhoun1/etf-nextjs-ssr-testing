@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Search, Loader2, Plus, Check } from 'lucide-react';
 import { platnyTicker } from '@/lib/ticker';
+import { AmerickyFondNavrh, OpravaHledani } from '@/components/design-preview/NavrhHledani';
+import type { NavrhUs } from '@/lib/hledaniNavrh';
 import TridaStitky from '@/components/design-preview/TridaStitky';
 import type { TridaFondu } from '@/lib/nazevFondu';
 import EmitentLogo from '@/components/home/EmitentLogo';
@@ -31,6 +33,7 @@ export default function FondHledani({
 }) {
   const [q, setQ] = useState('');
   const [vysledky, setVysledky] = useState<Vysledek[]>([]);
+  const [navrh, setNavrh] = useState<{ q: string; oprava?: string | null; us?: NavrhUs | null } | null>(null);
   const [nacitam, setNacitam] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -46,6 +49,7 @@ export default function FondHledani({
         const r = await fetch(`/api/etf/search?q=${encodeURIComponent(term)}`, { signal: ctrl.signal });
         const d = r.ok ? await r.json() : { results: [] };
         setVysledky((d.results ?? []).slice(0, 6));
+        setNavrh({ q: term, oprava: d.oprava, us: d.us });
       } catch { /* abort / síť */ } finally { setNacitam(false); }
     }, 200);
     return () => { clearTimeout(t); ctrl.abort(); };
@@ -75,6 +79,12 @@ export default function FondHledani({
         />
         {nacitam && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-teal-600" aria-hidden="true" />}
       </div>
+      {q.trim().length >= 2 && !nacitam && navrh && (navrh.oprava || navrh.us) && (
+        <div className="mt-1.5 overflow-hidden rounded-lg border border-slate-200 bg-white [&>*]:border-0">
+          <AmerickyFondNavrh us={navrh.us} />
+          <OpravaHledani puvodni={navrh.q} oprava={navrh.oprava} />
+        </div>
+      )}
       {vysledky.length > 0 && (
         <ul className="mt-1.5 max-h-72 overflow-y-auto rounded-lg border border-slate-200 bg-white divide-y divide-slate-100">
           {vysledky.map((v) => {
@@ -101,7 +111,7 @@ export default function FondHledani({
           })}
         </ul>
       )}
-      {q.trim().length >= 2 && !nacitam && vysledky.length === 0 && (
+      {q.trim().length >= 2 && !nacitam && vysledky.length === 0 && !navrh?.us && (
         <p className="mt-1.5 px-1 text-xs text-slate-500">Nic jsme nenašli – zkuste ticker nebo ISIN.</p>
       )}
     </div>

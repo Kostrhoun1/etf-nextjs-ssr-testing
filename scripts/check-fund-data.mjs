@@ -4232,6 +4232,17 @@ const main = async () => {
   }
   // --- konec kolo10 index trid ---
 
+  // --- americke fondy v hledani --- (26. 12. 2026) Evropská obdoba k SCHD, VOO…: fond musí být v databázi a jeho index sedět.
+  //  Web nesedící obdobu sám neukáže, proto jen varování. Seznam: src/lib/hledaniNavrh.ts, ručně scripts/kontrola-americke-fondy.mjs.
+  try {
+    const { AMERICKE_FONDY } = await import('../src/lib/hledaniNavrh.ts');
+    const dbUs = new Map((await nactiFondyZDb(KEY)).map((x) => [x.isin, x]));
+    const nesediUs = Object.entries(AMERICKE_FONDY).filter(([, a]) => !a.index.test(String(dbUs.get(a.isin)?.index_name ?? '').trim())).map(([t, a]) => `${t} → ${a.isin} (${dbUs.get(a.isin)?.index_name ?? 'není v databázi'})`);
+    if (nesediUs.length) varovani.push({ co: `Hledání: evropská obdoba amerického fondu už nesedí (${nesediUs.length}) – opravit v src/lib/hledaniNavrh.ts`, ukazka: nesediUs });
+  } catch (e) {
+    varovani.push({ co: `Kontrolu evropských obdob amerických fondů se nepodařilo provést: ${e.message}`, ukazka: [] });
+  }
+
   // Nezávislá kotva dividendového výnosu: výplaty za 365 dní ÷ poslední cena na Xetře (Yahoo). Shoda do 10 % (min. 0,2 p. b.).
   async function dividendaSediNaBurze(ticker, vynos) {
     try {

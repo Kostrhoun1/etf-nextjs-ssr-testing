@@ -33,7 +33,7 @@ export default function CenaNakupu({ isin, nazev, kurzy }: { isin: string; nazev
   }).sort((x, y) => x.zaklad - y.zaklad);
 
   return (
-    <section data-sekce="cena-nakupu" className="pb-10">
+    <section id="cena-nakupu" data-sekce="cena-nakupu" className="scroll-mt-28 md:scroll-mt-20 pb-10">
       <h2 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900">Kolik stojí koupit {nazev}</h2>
       <p className="mt-1 mb-4 text-sm text-slate-500 leading-relaxed">Jednorázový nákup za {CASTKA.toLocaleString('cs-CZ')}{NB}Kč na burze v eurech, včetně směny korun.</p>
       <div className="max-w-2xl rounded-xl border border-slate-200 bg-white">

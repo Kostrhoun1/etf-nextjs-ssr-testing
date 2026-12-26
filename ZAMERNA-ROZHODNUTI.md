@@ -1671,3 +1671,9 @@ z burzy, očekávané dny ručně; hlídá i vypnutý přepínač). Ruční polo
 - Když při buildu nejde načíst kurz ČNB, blok chybí (build nespadne). Denní kontrola to hlásí jako varování.
 - Ceníky všech šesti brokerů znovu ověřeny 22. 12. 2026, sazby pro nákup ETF beze změny. Nová tabulka XTB od 30. 12. 2026 je
   prošlá (mění jen výstupní převod španělských papírů). Portu (sazebník od 13. 12. 2026) se musí kontrolovat ručně.
+
+## Hledání: překlepy a americké fondy; obsah detailu na mobilu (26. 12. 2026)
+- Oprava překlepu (`src/lib/hledaniNavrh.ts`) se použije JEN, když původní dotaz nenajde žádný fond, a návštěvník ji vidí („Na „rusell 2000“ nic nemáme…“). Slova kratší než 5 písmen se neopravují (nerozeznatelné od tickeru).
+- Měření `hledani` u opraveného dotazu dál posílá počet 0 (+ `navrh: 1` oprava, `2` americký fond), aby slepé dotazy zůstaly v reportu vidět.
+- U amerických tickerů (VOO, SCHD…) web nabízí evropský fond. „Stejný index“ jen tam, kde to 26. 12. 2026 potvrdil emitent nebo SEC; jinak „podobné zaměření (jiné složení)“ – i DGRW, u něhož se shoda nepotvrdila. Když index evropského fondu v databázi přestane sedět, web obdobu neukáže a denní kontrola varuje.
+- Lišta „Výnosy · Cena nákupu · Složení · Riziko · Burzy“ na detailu je záměrně jen na mobilu (`md:hidden`).
