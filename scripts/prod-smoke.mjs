@@ -31,6 +31,9 @@ const ERROR_TEXT = /nepodařilo|cyclic|circular structure|Application error|Some
 // Smoke test nesmí kazit měření návštěvnosti: každý kontext Playwrightu by byl v GA nový uživatel (22. 10. 2026).
 const BEZ_MERENI = /googletagmanager\.com|google-analytics\.com|\/api\/ev(\?|$)/;
 
+/** Lokálně bez staženého Chromia: PW_CHANNEL=chrome použije nainstalovaný Chrome. */
+const SPUSTENI = process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {};
+
 const results = [];
 const ok = (name) => results.push({ name, ok: true });
 const fail = (name, detail) => results.push({ name, ok: false, detail });
@@ -84,7 +87,7 @@ async function checkMobilniHledani(browserType, engine) {
   const name = `MOBIL hledání (${engine})`;
   let b;
   try {
-    b = await browserType.launch();
+    b = await browserType.launch(engine === 'chromium' ? SPUSTENI : {});
   } catch (e) {
     if (engine === 'webkit') return ok(`${name} – přeskočeno, WebKit není nainstalovaný`);
     return fail(name, String(e).slice(0, 140));
@@ -238,7 +241,7 @@ async function checkPrednacitani(browser) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(SPUSTENI);
   const kontext = await browser.newContext();
   await kontext.route(BEZ_MERENI, (r) => r.abort());
   await R.hlidejKontext(kontext); // ISR: na produkci žádný prefetch/navigace na detail mimo pevnou sadu

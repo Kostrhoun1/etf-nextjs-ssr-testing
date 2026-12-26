@@ -1661,3 +1661,13 @@ z burzy, očekávané dny ručně; hlídá i vypnutý přepínač). Ruční polo
   licencí, kterou bychom mohli udělit dál (zdroj a licence dat viz paměť „data licence až před prodejem“).
   Vymyšlená licence (např. CC BY) by byla nepravdivé tvrzení – porušení pravidla č. 1. Varování nebrání zobrazení
   ve Vyhledávání. **Nepřidávat `license`**, dokud nebudou data licencovaná; pak doplnit skutečnou licenci.
+
+## Odkazy nepřednačítají stránky – `@/components/Odkaz` místo `next/link` (26. 12. 2026)
+
+- `next/link` v produkci stáhne každou odkazovanou stránku, jakmile se odkaz objeví na obrazovce, i bez kliknutí. Změřeno
+  na produkci 26. 12. 2026 (prorolování bez kliknutí): žebříček S&P 500 49 stránek, `/srovnani` 57 stránek; data jednoho
+  detailu fondu = 89 kB = ~11 jednotek čtení ISR. Odhad podílu na čteních ISR: 16–29 % (7 dní, 257 tis. jednotek).
+- Proto celý web používá **`src/components/Odkaz.tsx`**: data se stahují až po najetí myší (80 ms) nebo po kliknutí.
+  **Dotyk se záměrně nepoužívá** – `touchstart` nastane i při rolování prstem přes seznam. HTML odkazů je pro roboty stejné.
+- **Nevracet `next/link` „kvůli rychlosti“.** Hlídá `scripts/odkazy.test.mjs` (kód) a `scripts/prod-smoke.mjs`
+  („PŘEDNAČÍTÁNÍ“, skutečný prohlížeč na produkci po nasazení a každou sobotu).
