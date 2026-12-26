@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import type { ComparisonETF } from '@/lib/etf-data';
 import { Check, Minus } from 'lucide-react';
 import { repl, domicile } from '@/components/design-preview/CategoryUI';

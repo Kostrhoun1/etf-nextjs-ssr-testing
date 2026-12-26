@@ -10,7 +10,7 @@
    upozornění na celé kusy u DEGIRO a Fio; „< 0,01 %“ místo „0 %“; pole s mezemi 100–1 000 000 Kč. */
 import { useState } from 'react';
 import CisloInput, { type CisloStav } from '@/components/CisloInput';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import InfoTip from '@/components/design-preview/InfoTip';
 import { reviewHref } from '@/components/design-preview/brokerReviewHref';
 import { useFond } from '@/components/design-preview/FondKontext';

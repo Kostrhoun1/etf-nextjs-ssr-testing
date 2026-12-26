@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { User } from 'lucide-react';
 import { dataClanku, datumUpravy, denCesky } from '@/lib/redakce';
 

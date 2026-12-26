@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { Menu, X, Search } from 'lucide-react';
 import { NAV_LINKS } from '@/components/design-preview/SiteNav';
 import HeaderSearch from '@/components/design-preview/HeaderSearch';

@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { RADKU_TABULKY_VYCHOZI } from '@/lib/zebrickySouvisejici';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, ArrowDown, ArrowUp, ChevronDown, SlidersHorizontal } from 'lucide-react';
 import EmitentLogo from '@/components/home/EmitentLogo';

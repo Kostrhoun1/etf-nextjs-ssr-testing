@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { History, ArrowRight } from 'lucide-react';
 import { PortfolioCard, type HistorieMap, type ReturnsMap } from '@/components/design-preview/portfolioComponents';
 import { portfolioModels, type PortfolioRisk } from '@/components/design-preview/portfolioData';

@@ -1,6 +1,6 @@
 import { titulek } from '@/lib/seoTitulek';
 import { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { notFound, permanentRedirect } from 'next/navigation';
 import HeaderSearch from '@/components/design-preview/HeaderSearch';
 import MobileMenu from '@/components/design-preview/MobileMenu';

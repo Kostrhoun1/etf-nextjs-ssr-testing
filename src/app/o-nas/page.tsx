@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import AboutHeader from '@/components/design-preview/AboutHeader';
 import InfoTip from '@/components/design-preview/InfoTip';
 import { getETFCountLabel } from '@/lib/etf-data';

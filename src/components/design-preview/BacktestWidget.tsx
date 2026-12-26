@@ -8,7 +8,7 @@ import {
   Plus, Trash2, AlertTriangle, Zap, TrendingDown, Activity, Coins, Loader2, Info, Pencil, ArrowRight,
   Search, ChevronDown, CalendarDays,
 } from 'lucide-react';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import InfoTip from '@/components/design-preview/InfoTip';
 import CisloInput from '@/components/CisloInput';
 import { mer } from '@/lib/mereni';

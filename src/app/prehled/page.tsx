@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import {
   TrendingUp, ArrowUpRight, Home, BookOpen, Rocket, BarChart3, Trophy, Grid3x3,
   LineChart, PieChart, Landmark, Image as ImageIcon, User, Banknote, Scale,

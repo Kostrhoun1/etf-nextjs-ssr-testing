@@ -8,7 +8,7 @@
    Zda konkrétní broker fond nabízí, v datech nemáme → věta, ať si to návštěvník ověří v aplikaci brokera.
    Fond drží FondProvider (src/components/design-preview/FondKontext.tsx). */
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { ArrowLeft } from 'lucide-react';
 import { useFond } from '@/components/design-preview/FondKontext';
 

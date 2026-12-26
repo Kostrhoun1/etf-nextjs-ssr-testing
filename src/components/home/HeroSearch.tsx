@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { Search, Loader2, ArrowRight, ListOrdered } from 'lucide-react';
 import EmitentLogo from '@/components/home/EmitentLogo';
 import { jeDotazZacatecnika } from '@/lib/hledaniCz';

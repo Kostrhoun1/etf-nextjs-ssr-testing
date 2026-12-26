@@ -9,7 +9,7 @@
  * Kontrola: scripts/check-fund-data.mjs, blok „kolo8 faktory“ (statická i živá).
  */
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import AutorBox from '@/components/design-preview/AutorBox';
 import { clanekSchema, upravenoDlouze } from '@/lib/redakce';
 import {

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 
 /**
  * Stránka 404. Dřív tu nebyla a návštěvník viděl výchozí anglickou stránku Next.js

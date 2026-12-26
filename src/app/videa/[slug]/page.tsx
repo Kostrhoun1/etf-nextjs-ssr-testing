@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { notFound } from 'next/navigation';
 import { ArrowRight, ExternalLink, PlayCircle } from 'lucide-react';
 import Hlavicka from '../Hlavicka';

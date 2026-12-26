@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useRef, useEffect, useCallback, useId } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { useRouter } from 'next/navigation';
 import { Search, Loader2, ArrowRight } from 'lucide-react';
 import { platnyTicker } from '@/lib/ticker';

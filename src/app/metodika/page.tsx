@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { TrendingUp, Database, RefreshCw, CalendarDays, Coins, ShieldCheck, History, Mail, Minus } from 'lucide-react';
 import HeaderSearch from '@/components/design-preview/HeaderSearch';
 import MobileMenu from '@/components/design-preview/MobileMenu';

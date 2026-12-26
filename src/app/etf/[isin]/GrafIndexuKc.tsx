@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { ArrowRight } from 'lucide-react';
 import { cislo, NBSP } from '@/lib/formatyCisel';
 import type { VyvojIndexu } from '@/lib/vyvojIndexu';

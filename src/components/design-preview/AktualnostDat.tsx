@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { CalendarDays } from 'lucide-react';
 import { datumVynosu, type SDatemVynosu } from '@/lib/datumVynosu';
 

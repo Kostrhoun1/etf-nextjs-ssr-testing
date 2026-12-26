@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import type { ReactNode } from 'react';
 import { TrendingUp, ArrowRight, HelpCircle, ChevronDown, Info, AlertTriangle } from 'lucide-react';
 import HeaderSearch from '@/components/design-preview/HeaderSearch';

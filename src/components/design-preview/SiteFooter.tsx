@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { TrendingUp, ShieldCheck } from 'lucide-react';
 import PatickaSloupec from '@/components/design-preview/PatickaSloupec';
 

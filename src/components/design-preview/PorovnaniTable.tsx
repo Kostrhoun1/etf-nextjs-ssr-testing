@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { Check } from 'lucide-react';
 import type { ComparisonETF } from '@/lib/etf-data';
 import { useCurrency, pickReturn, curLabel } from '@/components/design-preview/currencyStore';

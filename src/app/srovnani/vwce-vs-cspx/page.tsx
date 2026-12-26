@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import { indexFonduLabel } from '@/utils/indexNormalization';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import DalsiSrovnani from '@/components/design-preview/DalsiSrovnani';
 import { autorSchema, vydavatelSchema, dataClanku, datumUpravy } from '@/lib/redakce';
 import HeaderSearch from '@/components/design-preview/HeaderSearch';

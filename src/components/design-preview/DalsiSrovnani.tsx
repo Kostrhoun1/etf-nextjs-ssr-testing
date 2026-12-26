@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { ArrowRight } from 'lucide-react';
 import { HLAVNI_DVOJICE, KURATORSKE, POPISKY_DVOJIC } from '@/lib/pairs';
 

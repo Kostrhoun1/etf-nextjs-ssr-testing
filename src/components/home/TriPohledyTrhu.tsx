@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { ArrowRight } from 'lucide-react';
 import InfoTip from '@/components/design-preview/InfoTip';
 import EmitentLogo from '@/components/home/EmitentLogo';

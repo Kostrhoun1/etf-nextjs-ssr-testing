@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { ogImage } from '@/lib/ogImage';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import AutorBox from '@/components/design-preview/AutorBox';
 import { FAKTORY, vyctiRoky } from '@/components/design-preview/FactorDetail';
 import { clanekSchema, upravenoDlouze } from '@/lib/redakce';

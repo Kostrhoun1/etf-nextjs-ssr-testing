@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { ArrowRight, History } from 'lucide-react';
 import InfoTip, { TipTlacitko } from '@/components/design-preview/InfoTip';
 import {

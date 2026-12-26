@@ -1,7 +1,7 @@
 'use client';
 
 import { Fragment, useMemo, useState, useEffect, useRef, useCallback } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { Search, ArrowUpDown, ArrowUp, ArrowDown, SlidersHorizontal, X, Loader2, Download, Info, ChevronDown, Check } from 'lucide-react';
 import type { ScreenerRow, ScreenerOptions } from '@/lib/etf-data';
 import { INDEXY_TRHU } from '@/lib/screenerTrhy';
