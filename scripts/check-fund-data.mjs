@@ -4232,6 +4232,17 @@ const main = async () => {
   }
   // --- konec kolo10 index trid ---
 
+  // --- americke fondy v hledani --- (26. 12. 2026) Evropská obdoba k SCHD, VOO…: fond musí být v databázi a jeho index sedět.
+  //  Web nesedící obdobu sám neukáže, proto jen varování. Seznam: src/lib/hledaniNavrh.ts, ručně scripts/kontrola-americke-fondy.mjs.
+  try {
+    const { AMERICKE_FONDY } = await import('../src/lib/hledaniNavrh.ts');
+    const dbUs = new Map((await nactiFondyZDb(KEY)).map((x) => [x.isin, x]));
+    const nesediUs = Object.entries(AMERICKE_FONDY).filter(([, a]) => !a.index.test(String(dbUs.get(a.isin)?.index_name ?? '').trim())).map(([t, a]) => `${t} → ${a.isin} (${dbUs.get(a.isin)?.index_name ?? 'není v databázi'})`);
+    if (nesediUs.length) varovani.push({ co: `Hledání: evropská obdoba amerického fondu už nesedí (${nesediUs.length}) – opravit v src/lib/hledaniNavrh.ts`, ukazka: nesediUs });
+  } catch (e) {
+    varovani.push({ co: `Kontrolu evropských obdob amerických fondů se nepodařilo provést: ${e.message}`, ukazka: [] });
+  }
+
   // Nezávislá kotva dividendového výnosu: výplaty za 365 dní ÷ poslední cena na Xetře (Yahoo). Shoda do 10 % (min. 0,2 p. b.).
   async function dividendaSediNaBurze(ticker, vynos) {
     try {
@@ -4731,6 +4742,7 @@ const main = async () => {
     try {
       const bd = readFileSync('src/data/brokerData.ts', 'utf8');
       const overeno = bd.match(/CENIKY_OVERENY = '(\d{4}-\d{2}-\d{2})'/)?.[1];
+      const xtbOvereno = bd.match(/XTB_TABULKA_OVERENA = '(\d{4}-\d{2}-\d{2})'/)?.[1] ?? overeno;
       // D) zdroj
       if (!/autoProcento:\s*0\.03/.test(bd)) chybyN.push('brokerData.ts: IBKR bez automatické směny 0,03 % (autoProcento) – „od“ by nebyla spodní hranice (V13)');
       if (!/burzaNakupu:\s*'Tradegate'/.test(bd)) chybyN.push('brokerData.ts: DEGIRO ETF Selection bez burzy Tradegate (S15)');
@@ -4745,8 +4757,19 @@ const main = async () => {
         const xtb = await fetch('https://www.xtb.com/cz/obchodni-podminky', { headers: { 'User-Agent': 'Mozilla/5.0 (etfpruvodce.cz kontrola ceniku)' } }).then((r) => (r.ok ? r.text() : ''));
         const data = [...xtb.matchAll(/tabulkapoplatkuaprovizi(\d{2})(\d{2})(\d{4})\.pdf/g)].map((m) => `${m[3]}-${m[2]}-${m[1]}`).sort();
         if (!data.length) varN.push('XTB: na xtb.com/cz/obchodni-podminky jsem nenašel žádnou „tabulkapoplatkuaprovizi…pdf“ – stránka se změnila, ověřit ručně');
-        else if (overeno && data[data.length - 1] > overeno) (data[data.length - 1] > new Date().toISOString().slice(0, 10) ? varovani : poplach).push({ co: `XTB vydala novou tabulku poplatků (${data[data.length - 1]}), ceníky brokerů ověřeny ${overeno} – projít změny (vklady, směna, provize) a aktualizovat src/data/brokerData.ts + CENIKY_OVERENY`, ukazka: [`https://www.xtb.com/cz/soubory/tabulkapoplatkuaprovizi${data[data.length - 1].split('-').reverse().join('')}.pdf`] });
+        else if (xtbOvereno && data[data.length - 1] > xtbOvereno) (data[data.length - 1] > new Date().toISOString().slice(0, 10) ? varovani : poplach).push({ co: `XTB vydala novou tabulku poplatků (${data[data.length - 1]}), prošlá je ${xtbOvereno} – projít změny (vklady, směna, provize) a aktualizovat src/data/brokerData.ts + XTB_TABULKA_OVERENA`, ukazka: [`https://www.xtb.com/cz/soubory/tabulkapoplatkuaprovizi${data[data.length - 1].split('-').reverse().join('')}.pdf`] });
       } catch (e) { varN.push(`XTB seznam tabulek poplatků se nepodařilo stáhnout: ${e.message}`); }
+
+      // A2) DEGIRO a Fio – soubor ceníku se změnil po ověření (22. 12. 2026: nové ceníky z 29. 10. a 9. 11. nikdo nehlásil).
+      //     Jen varování – nový soubor nemusí znamenat jinou cenu. Portu: seznam dokumentů se kreslí až v prohlížeči → ručně (90 dní).
+      for (const [jmeno, url] of [['DEGIRO', 'https://www.degiro.cz/data/pdf/cs/Prehled_poplatku.pdf'], ['Fio', 'https://www.fio.cz/docs/cz/C_zaklad.pdf']]) {
+        try {
+          const lm = (await fetch(url, { method: 'HEAD', headers: { 'User-Agent': 'Mozilla/5.0 (etfpruvodce.cz kontrola ceniku)' } })).headers.get('last-modified');
+          const den = lm ? new Date(lm).toISOString().slice(0, 10) : null;
+          if (!den) varN.push(`${jmeno}: ceník bez data změny (Last-Modified) – ověřit ručně ${url}`);
+          else if (overeno && den > overeno) varN.push(`${jmeno}: soubor ceníku změněn ${den}, ověřeno ${overeno} – projít ${url} a posunout CENIKY_OVERENY`);
+        } catch (e) { varN.push(`${jmeno}: ceník se nepodařilo zkontrolovat: ${e.message}`); }
+      }
 
       // B) a C) živý web
       const vem = async (c) => { try { const r = await fetch(`${WEB_URL}${c}`); return r.ok ? await r.text() : ''; } catch { return ''; } };
@@ -4818,6 +4841,20 @@ const main = async () => {
         }
         // Před nasazením řádek na produkci není → tiché přeskočení; po nasazení musí mít všech 5 brokerů.
         if (radky5.length && radky5.length !== 5) cil.push(`/srovnani-brokeru: řádek „Nákup za 5 000 Kč“ má ${radky5.length} brokerů místo 5`);
+      }
+      // B3) Detail fondu – blok „Kolik stojí koupit …“ (22. 12. 2026). Kurz je z buildu (≤ 30 dní) → tolerance 4 %.
+      {
+        const det = await vem('/etf/IE00BK5BQT80');
+        const ceny = [...det.matchAll(/data-cena-nakupu="([a-z0-9]+)\|([\d.]+)\|([\d.]*)"/g)];
+        const maBlok = /data-sekce="cena-nakupu"/.test(det);
+        if (det && !maBlok) varN.push('/etf/IE00BK5BQT80: chybí blok „Kolik stojí koupit“ (před nasazením, nebo při buildu nešel načíst kurz ČNB)');
+        if (maBlok && ceny.length !== 5) chybyN.push(`/etf/IE00BK5BQT80: blok ceny nákupu má ${ceny.length} brokerů místo 5`);
+        for (const [, id, cena, mimo] of ceny) {
+          const ocek = id === 'fio' ? 3.95 * EUR : model[id]?.(5000);
+          if (ocek == null) { chybyN.push(`/etf/IE00BK5BQT80: neznámý broker ${id}`); continue; }
+          if (Math.abs(Number(cena) - ocek) > Math.max(1, 0.04 * ocek)) chybyN.push(`/etf/IE00BK5BQT80 ${id}: nákup za 5 000 Kč ${cena} Kč, nezávislý vzorec ${ocek.toFixed(2)} Kč`);
+          if (id === 'degiro' && !(Math.abs(Number(mimo) - 3 * EUR) <= 0.04 * 3 * EUR)) chybyN.push(`/etf/IE00BK5BQT80 degiro mimo ETF Selection: ${mimo} Kč, vzorec ${(3 * EUR).toFixed(2)} Kč`);
+        }
       }
       if (KARTA_PLACENA.test(recXtb.replace(/&nbsp;|&#160;/g, ' '))) cil.push('/recenze/xtb: „platba kartou 0,77 %“ – vklad kartou je od 20. 10. 2026 zdarma (V14)');
       if (nasazeno && !/Tradegate/.test(recDegiro)) chybyN.push('/recenze/degiro: chybí „Tradegate“ (ETF Selection, S15)');

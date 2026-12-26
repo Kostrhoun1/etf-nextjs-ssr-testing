@@ -6,6 +6,7 @@
  * ukáže poplatky jen v EUR a částky v Kč jako „—“ – nikdy tichý fallback na natvrdo zapsaný kurz.
  */
 import type { Kurzy } from '@/data/brokerData';
+import { jednouZaBuild, vPametiNaCas } from '@/lib/buildMemo';
 
 const URL_CNB = 'https://www.cnb.cz/cs/financni-trhy/devizovy-trh/kurzy-devizoveho-trhu/kurzy-devizoveho-trhu/denni_kurz.txt';
 const MAX_STARI_DNI = 7;
@@ -40,6 +41,27 @@ export async function nactiKurzCnb(): Promise<Kurzy | null> {
     return parsujListek(await r.text());
   } catch (e) {
     console.error('[kurzCnb] kurzovní lístek ČNB se nepodařilo načíst:', e);
+    return null;
+  }
+}
+
+/**
+ * Kurz pro DETAIL FONDU (~5 000 stránek s platností 30 dní). NEPOUŽÍVAT tam nactiKurzCnb: fetch s `revalidate: 86400`
+ * by zkrátil platnost celé stránky na 1 den (Next bere nejkratší interval) = desítky tisíc ISR zápisů. Proto původní fetch
+ * mimo cache Nextu, jednou za build (runtime nejvýš 1× za 6 h na instanci). Stránka ukazuje den kurzu. Výpadek ČNB build
+ * neshodí – vrátí null a blok s cenou nákupu se nevykreslí (pravidlo č. 1).
+ */
+export async function nactiKurzProDetail(): Promise<Kurzy | null> {
+  const nacti = async (): Promise<Kurzy | null> => {
+    const f = (globalThis.fetch as unknown as { _nextOriginalFetch?: typeof fetch })._nextOriginalFetch ?? globalThis.fetch;
+    const r = await f(URL_CNB, { signal: AbortSignal.timeout(10_000) });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    return parsujListek(await r.text());
+  };
+  try {
+    return await (jednouZaBuild('kurz-cnb', nacti) ?? vPametiNaCas('kurz-cnb', 6 * 3600_000, nacti));
+  } catch (e) {
+    console.error('[kurzCnb] kurz pro detail fondu se nepodařilo načíst:', e);
     return null;
   }
 }

@@ -889,7 +889,7 @@ export default async function CategoryDetailPreview(
               <p data-odpoved="zebricek" className="max-md:inline text-sm md:text-base text-slate-800 leading-relaxed peer-checked:[&_.dalsi]:inline">{uvodA}
                 {uvodB && <span className="dalsi hidden md:inline">{uvodB}</span>}
                 {odpovedPoznamka && <span className={uvodB ? 'dalsi hidden md:inline' : ''}>{' '}<InfoTip label={odpovedPoznamka}>{null}</InfoTip></span>}</p>
-              {uvodB && <label htmlFor="odpoved-cela" data-odpoved-vice className="md:hidden peer-checked:hidden cursor-pointer whitespace-nowrap text-sm font-medium text-teal-700">… více</label>}
+              {uvodB && <label htmlFor="odpoved-cela" data-odpoved-vice className="md:hidden peer-checked:hidden relative cursor-pointer whitespace-nowrap text-sm font-medium text-teal-700 after:absolute after:-inset-2.5 after:content-['']">… více</label>}
               {uvodB && <label htmlFor="odpoved-cela" className="hidden peer-checked:inline md:!hidden cursor-pointer whitespace-nowrap text-sm font-medium text-teal-700"> méně</label>}
             </div>
           )}
@@ -1054,6 +1054,11 @@ export default async function CategoryDetailPreview(
                 </p>
               </details>
             )}
+            {/* Revize 22. 12. 2026: ze žebříčků šlo k nákupu nebo kvízu jen 0,7 % zobrazení (odkaz byl až na konci stránky). */}
+            <p data-sekce="dalsi-krok" className="mt-3 flex flex-col gap-x-6 rounded-xl border border-slate-200 bg-white px-4 py-1.5 text-sm sm:flex-row">
+              <Link prefetch={false} href="/kde-koupit" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-teal-700 hover:text-teal-800">Kolik stojí nákup u brokera <ArrowRight className="h-4 w-4 shrink-0" /></Link>
+              <Link prefetch={false} href="/vyber-etf" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-teal-700 hover:text-teal-800">Nevím, který vybrat: 4 otázky <ArrowRight className="h-4 w-4 shrink-0" /></Link>
+            </p>
           </section>
         )}
 

@@ -19,6 +19,8 @@ import GrafVykonnosti from './GrafVykonnosti';
 import GrafIndexuKc from './GrafIndexuKc';
 import { vyvojIndexuProFond } from '@/lib/vyvojIndexu';
 import HeroVynosy from './HeroVynosy';
+import CenaNakupu from './CenaNakupu';
+import { nactiKurzProDetail } from '@/lib/kurzCnb';
 import CurrencyToggle from '@/components/design-preview/CurrencyToggle';
 import { FaqSeznam } from '@/components/design-preview/brokerUI';
 import InvestmentDisclaimer from '@/components/SEO/InvestmentDisclaimer';
@@ -41,6 +43,7 @@ import { odkazDvojiceDetailu, type FondProOdkaz } from '@/lib/odkazyDvojic';
 import { isinyDetailuKPredgenerovani } from '@/lib/prerender';
 import DalsiSrovnani from '@/components/design-preview/DalsiSrovnani';
 import OdkazBurzy from './OdkazBurzy';
+import ObsahStranky from './ObsahStranky';
 import { datumVynosu, jineDatumVynosu, type SDatemVynosu } from '@/lib/datumVynosu';
 import { datumCen } from '@/lib/datumCen';
 import { titulekDetailu, popisekDetailu } from '@/lib/seoDetailu';
@@ -605,6 +608,7 @@ export default async function ETFDetailPreview(
   // „SXR8 · CSSPX · CSPX · CSP1 – který koupit?“).
   const xetra = exchanges.find((e) => /xetra/i.test(e.name));
   const hlavniListing = xetra ?? exchanges[0] ?? null;
+  const kurzNakupu = !/^CH/.test(etf.isin) && exchanges.some((e) => e.currency === 'EUR') ? await nactiKurzProDetail() : null;
   // Ticker v úvodu, <title>, FAQ a tlačítku porovnání = JEDEN zobrazovaný ticker webu (src/lib/ticker.ts) – kolo 5:
   // u zlata detail ukazoval PPFB (XETRA), zbytek webu SGLN. Burza v úvodu = první listing s tímto tickerem.
   const hlavniTicker = zobrazovanyTicker(etf as unknown as Record<string, unknown>);
@@ -870,7 +874,7 @@ export default async function ETFDetailPreview(
 
       <main id="obsah" className="max-w-6xl mx-auto px-4 pb-16">
         {/* Breadcrumb */}
-        <nav aria-label="Drobečková navigace" className="py-3 text-xs text-slate-400 flex items-center gap-1.5 min-w-0">
+        <nav aria-label="Drobečková navigace" className="py-3 text-xs text-slate-500 flex items-center gap-1.5 min-w-0">
           <Link href="/" className="hover:text-slate-600 shrink-0">Domů</Link>
           <span>/</span>
           <Link href="/srovnani" className="hover:text-slate-600 shrink-0">Srovnávač ETF</Link>
@@ -972,7 +976,7 @@ export default async function ETFDetailPreview(
                   ))}
                 </dl>
                 <div className="mt-4 grid grid-cols-2 gap-2 md:mt-auto md:pt-4 [&_a]:h-11 [&_button]:h-11 md:[&_a]:h-10 md:[&_button]:h-10 [&_a]:py-0 [&_button]:py-0 [&_a]:whitespace-nowrap [&_button]:whitespace-nowrap [&_button]:px-2 [&_a]:px-2">
-                  <Link href={`/kde-koupit?isin=${etf.isin}`} className="flex items-center justify-center gap-1.5 rounded-lg bg-teal-600 px-3 py-2.5 text-sm font-medium text-white hover:bg-teal-700">
+                  <Link href={`/kde-koupit?isin=${etf.isin}`} className="flex items-center justify-center gap-1.5 rounded-lg bg-teal-700 px-3 py-2.5 text-sm font-medium text-white hover:bg-teal-600">
                     Kde koupit <ArrowRight className="w-4 h-4" />
                   </Link>
                   <CompareButton isin={etf.isin} label={hlavniTicker ?? shortName} variant="hero" />
@@ -1001,8 +1005,16 @@ export default async function ETFDetailPreview(
           </section>
         )}
 
+        <ObsahStranky polozky={[
+          { id: 'vykonnost', text: 'Výnosy' },
+          ...(kurzNakupu ? [{ id: 'cena-nakupu', text: 'Cena nákupu' }] : []),
+          ...(holdings.length > 0 || sectors.length > 0 || countries.length > 0 ? [{ id: 'slozeni', text: 'Složení' }] : []),
+          { id: 'riziko', text: 'Riziko' },
+          ...(exchanges.length > 0 ? [{ id: 'burzy', text: 'Burzy' }] : []),
+        ]} />
+
         {/* VÝKONNOST – stejná kostra pro všechny fondy: karta grafu (čára indexu / roční sloupce) + doplňkové výnosy */}
-        <section data-sekce="vykonnost" data-graf-indexu-verze="1" className="pb-10">
+        <section id="vykonnost" data-sekce="vykonnost" data-graf-indexu-verze="1" className="scroll-mt-28 md:scroll-mt-20 pb-10">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900">Výkonnost</h2>
             {/* Nový fond má jen údaje v EUR (od vzniku, měsíce) – přepínač Kč/EUR/USD by nic nepřepnul (kolo 6b). */}
@@ -1041,7 +1053,7 @@ export default async function ETFDetailPreview(
                   <div className="mt-1 flex flex-wrap gap-x-6 gap-y-1 tabular-nums">
                     {([['3 měsíce', shortPeriods.m3], ['6 měsíců', shortPeriods.m6]] as const)
                       .filter(([, v]) => v != null).map(([k, v]) => (
-                        <span key={k}><span className="block text-[11px] text-slate-400">{k}</span><span className={`font-semibold ${v! >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>{pct(v)}</span></span>
+                        <span key={k}><span className="block text-[11px] text-slate-500">{k}</span><span className={`font-semibold ${v! >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>{pct(v)}</span></span>
                       ))}
                   </div>
                 </div>
@@ -1088,9 +1100,12 @@ export default async function ETFDetailPreview(
           )}
         </section>
 
+        {/* CENA NÁKUPU – jen fond s eurovou burzou a mimo sídlo CH; bez kurzu ČNB se neukáže (CenaNakupu.tsx). */}
+        {kurzNakupu && <CenaNakupu isin={etf.isin} nazev={hlavniTicker ?? `tento ${slovoFondu === 'fondu' ? 'fond' : 'produkt'}`} kurzy={kurzNakupu} />}
+
         {/* SLOŽENÍ FONDU */}
         {(holdings.length > 0 || sectors.length > 0 || countries.length > 0) && (
-          <section data-sekce="slozeni" className="pb-10">
+          <section id="slozeni" data-sekce="slozeni" className="scroll-mt-28 md:scroll-mt-20 pb-10">
             {/* Kolo 7 (22. 10. 2026): datum složení = holdings_as_of (zdroj: „as of 31/08/2026“), ne den výnosů ani stažení.
                 Chybí-li, přiznáme to – nikdy datum dat fondu místo data složení. Hlídá check-fund-data (kolo7 data). */}
             <div className="mb-4">
@@ -1169,7 +1184,7 @@ export default async function ETFDetailPreview(
         )}
 
         {/* RIZIKO – všechna rizika pohromadě a v jedné měně (EUR; v Kč je zdroj nemá) */}
-        <section data-sekce="riziko" className="pb-10">
+        <section id="riziko" data-sekce="riziko" className="scroll-mt-28 md:scroll-mt-20 pb-10">
           <SectionHead title="Riziko a kolísavost" />
           <div className="grid gap-4 lg:grid-cols-5">
             {rizikoPrazdne ? (
@@ -1264,7 +1279,7 @@ export default async function ETFDetailPreview(
 
           {/* Burzy – hlavní listing vidět, ostatní sbalené */}
           {exchanges.length > 0 && (
-            <div id="burzy" data-sekce="burzy" className="mt-4 scroll-mt-20 rounded-xl border border-slate-200 bg-white">
+            <div id="burzy" data-sekce="burzy" className="mt-4 scroll-mt-28 md:scroll-mt-20 rounded-xl border border-slate-200 bg-white">
               {hlavniListing && (
                 <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm">
                   <span className="text-slate-600">
@@ -1321,7 +1336,7 @@ export default async function ETFDetailPreview(
                           </span>
                           <span className="shrink-0 text-right">
                             <span className={`block text-sm font-semibold tabular-nums ${r1 == null ? 'text-slate-400' : r1 >= 0 ? 'text-emerald-700' : 'text-red-600'}`}>{pct(r1)}</span>
-                            <span className="block text-[11px] text-slate-400">1 rok v Kč</span>
+                            <span className="block text-[11px] text-slate-500">1 rok v Kč</span>
                             {jinyDen && <span data-podobny-vynosy-k={jinyDen} title={`Výnos tohoto fondu platí k ${jinyDen}${dataDate ? `, ne k ${dataDate.toLocaleDateString('cs-CZ')}` : ''} jako u fondu nahoře.`} className="mt-0.5 inline-block rounded bg-slate-100 px-1 text-[11px] font-medium text-slate-600">k {jinyDen.replace(/\s*\d{4}$/, '')}</span>}
                           </span>
                         </Link>
@@ -1365,11 +1380,11 @@ export default async function ETFDetailPreview(
         </section>
 
         {/* Zdroj dat – jednou a střídmě (revize 18. 10. 2026: justETF se na stránce jmenoval 2×). */}
-        <p className="flex items-start gap-1.5 text-xs text-slate-400 leading-relaxed">
+        <p className="flex items-start gap-1.5 text-xs text-slate-500 leading-relaxed">
           <Database className="w-3.5 h-3.5 mt-0.5 shrink-0" aria-hidden="true" />
-          <span>Data {slovoFondu}: justETF{etf.fund_provider ? `, ${etf.fund_provider}` : ''} · kurzy ČNB{dateStr ? ` · data k ${dateStr}` : ''}{isStale ? ` (před ${staleDays} dny)` : ''}. <Link href="/metodika" className="underline underline-offset-2 hover:text-slate-600">Metodika</Link> · <Link href="/o-nas" className="underline underline-offset-2 hover:text-slate-600">O webu</Link></span>
+          <span>Data {slovoFondu}: justETF{etf.fund_provider ? `, ${etf.fund_provider}` : ''} · kurzy ČNB{dateStr ? ` · data k ${dateStr}` : ''}{isStale ? ` (před ${staleDays} dny)` : ''}. <Link href="/metodika" className="inline-block py-1 underline underline-offset-2 hover:text-slate-600">Metodika</Link> · <Link href="/o-nas" className="inline-block py-1 underline underline-offset-2 hover:text-slate-600">O webu</Link></span>
         </p>
-        <InvestmentDisclaimer variant="inline" className="mt-2 !text-slate-400" />
+        <InvestmentDisclaimer variant="inline" className="mt-2 !text-slate-500" />
       </main>
 
     </div>

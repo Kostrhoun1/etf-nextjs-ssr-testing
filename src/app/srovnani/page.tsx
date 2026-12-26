@@ -121,7 +121,7 @@ export default async function SrovnaniScreenerPreview() {
             {dataDate && <AktualnostDat datum={dataDate} />}
           </div>
           <p className="mt-0.5 text-sm text-slate-600">
-            <PocetFondu vychozi={pocet} /> fondů<span className="hidden sm:inline"> dostupných z Česka</span> · výnosy přepočtené do korun
+            <PocetFondu vychozi={pocet} /> fondů<span className="hidden sm:inline"> z evropských burz</span> · výnosy přepočtené do korun
           </p>
         </section>
 

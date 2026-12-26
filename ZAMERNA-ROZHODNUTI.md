@@ -1671,3 +1671,19 @@ z burzy, očekávané dny ručně; hlídá i vypnutý přepínač). Ruční polo
   **Dotyk se záměrně nepoužívá** – `touchstart` nastane i při rolování prstem přes seznam. HTML odkazů je pro roboty stejné.
 - **Nevracet `next/link` „kvůli rychlosti“.** Hlídá `scripts/odkazy.test.mjs` (kód) a `scripts/prod-smoke.mjs`
   („PŘEDNAČÍTÁNÍ“, skutečný prohlížeč na produkci po nasazení a každou sobotu).
+
+## Detail fondu: blok „Kolik stojí koupit …“ (22. 12. 2026)
+
+- **Kurz ČNB na detailu se čte přes `nactiKurzProDetail` (`src/lib/kurzCnb.ts`), NE přes `nactiKurzCnb`.** Ten má `revalidate` 1 den
+  a zkrátil by platnost ~5 000 detailů z 30 dní na 1 den (desítky tisíc ISR zápisů). Kurz je tedy ze dne buildu a stránka ho datuje.
+- **DEGIRO má dvě ceny** („24 nebo 73 Kč“): nevíme, zda je fond ve výběru ETF Selection (Tradegate).
+- **Dostupnost fondu u brokera netvrdíme** – ověřená data nemáme. Fondy se sídlem v CH a bez eurové burzy blok nemají.
+- Když při buildu nejde načíst kurz ČNB, blok chybí (build nespadne). Denní kontrola to hlásí jako varování.
+- Ceníky všech šesti brokerů znovu ověřeny 22. 12. 2026, sazby pro nákup ETF beze změny. Nová tabulka XTB od 30. 12. 2026 je
+  prošlá (mění jen výstupní převod španělských papírů). Portu (sazebník od 13. 12. 2026) se musí kontrolovat ručně.
+
+## Hledání: překlepy a americké fondy; obsah detailu na mobilu (26. 12. 2026)
+- Oprava překlepu (`src/lib/hledaniNavrh.ts`) se použije JEN, když původní dotaz nenajde žádný fond, a návštěvník ji vidí („Na „rusell 2000“ nic nemáme…“). Slova kratší než 5 písmen se neopravují (nerozeznatelné od tickeru).
+- Měření `hledani` u opraveného dotazu dál posílá počet 0 (+ `navrh: 1` oprava, `2` americký fond), aby slepé dotazy zůstaly v reportu vidět.
+- U amerických tickerů (VOO, SCHD…) web nabízí evropský fond. „Stejný index“ jen tam, kde to 26. 12. 2026 potvrdil emitent nebo SEC; jinak „podobné zaměření (jiné složení)“ – i DGRW, u něhož se shoda nepotvrdila. Když index evropského fondu v databázi přestane sedět, web obdobu neukáže a denní kontrola varuje.
+- Lišta „Výnosy · Cena nákupu · Složení · Riziko · Burzy“ na detailu je záměrně jen na mobilu (`md:hidden`).
