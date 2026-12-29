@@ -667,5 +667,8 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
   (Chrome 131/Windows), Webglobe ~23. 12. 585. Tencent po blokaci SG/CN (20. 12.) chodí v malém z jiných zemí. Seznam má nárazy ~500/h.
 - Naše skripty (`node`, síť O2) 723 čtení za 30 dní.
 - Firewall: 1 vlastní pravidlo z 3 (Hobby); omezení počtu požadavků Hobby = 1 pravidlo, okno max. 10 min.
+- **Firewall 29. 12. (majitel „ano“): pravidlo „Limit stahovacu (ZKUSEBNE jen zapis)“, akce Log – nikoho neomezuje, nemazat ani nezapínat
+  naostro bez souhlasu majitele.** Cesty /etf/… a /srovnani/…, bez přednačítání; vyhledávače a AI roboti vyjmuti podle jména. Limit
+  40 stránek / 10 min v něm zatím není: na Pro stojí 0,50 $ / mil. požadavků (na Hobby 1 mil. v ceně). Vyhodnocení 31. 12.
 - Model okna: beze změny nikdy pod 1 mil.; jen přednačítání = na hraně; přednačítání + omezení stahovačů (~22K/den) = pod 1 mil.
   ~13.–20. 1., pod 90 % ~18.–28. 1. 2027. Do obnovení Pro 7. 1. to nevyjde. Nejistota: úspora obou zásahů je odhad.
