@@ -249,6 +249,11 @@ investora v cizí měně, březen 2020 (oslabení koruny) PŘÍZNIVÝ. Dřív to
 **Čistý plat:** zvýhodnění na děti se vyplácí jako daňový bonus (při mzdě ≥ ½ minimální mzdy);
 pracující starobní důchodce platí 0,6 % sociálního (sleva 6,5 %). Sazby a limity aktualizovat k 1. 1.
 
+### Expat Croatia CROBEX (BGCROEX03189): roční poplatek „—“ (rozhodnutí majitele 29. 12. 2026)
+Zdroj uvádí TER 6,50 %, dřív 1,38 %; u emitenta se ho nepodařilo ověřit, proto ho web neukazuje. Seznam takových fondů je
+`src/lib/terNeovereny.ts` (skrývá se vždy, i když zdroj číslo změní). Položku smazat až po ověření u emitenta. Hlídá denní
+kontrola dat, blok „ter neovereny“.
+
 ## Obsah a distribuce
 
 **`/buffettovo-portfolio` neexistuje — je tam 301 na `/backtest`.**
