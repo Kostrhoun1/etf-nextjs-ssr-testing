@@ -677,3 +677,11 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
   40 stránek / 10 min v něm zatím není: na Pro stojí 0,50 $ / mil. požadavků (na Hobby 1 mil. v ceně). Vyhodnocení 31. 12.
 - Model okna: beze změny nikdy pod 1 mil.; jen přednačítání = na hraně; přednačítání + omezení stahovačů (~22K/den) = pod 1 mil.
   ~13.–20. 1., pod 90 % ~18.–28. 1. 2027. Do obnovení Pro 7. 1. to nevyjde. Nejistota: úspora obou zásahů je odhad.
+- **Vyhodnocení zkušebního pravidla 31. 12. 2026 (nic nezapnuto, čeká na „ano“ majitele):** za poslední den zapsalo ~580 požadavků (Tencent po
+  1–4 z mnoha adres, náš `node`, jednotlivci). Přes 40 stránek / 10 min z jedné adresy za 24.–31. 12. šly jen: Contabo 27. 12. (4 adresy,
+  2 okna: 431+291 a 182+146+138+68) a **naše denní kontrola dat na GitHubu** (`node`, síť Microsoft, 117 stránek v jednom okně, každý den);
+  dřív i `node` z Macu (O2). Limit by tedy rozbil kontrolu dat → před zapnutím výjimka `^node$` (nebo vlastní User-Agent
+  „etfpruvodce…“ ve skriptech, ten už výjimku má). Vyhledávače a velcí AI roboti v zápisech nejsou; chybí jen `AzureAI-SearchBot` (4 zápisy) → doplnit.
+  Český návštěvník: celá síť O2 37 stránek za 7 dní, T-Mobile a Vodafone v žebříčku sítí níž.
+  Úspora: Contabo ~1 016 z ~1 400 stránek ≈ 20K čtení (7 % týdne); Google Cloud 17. 12. (1 adresa, 1,4K) odhadem ~1,1K stránek → dohromady
+  ~40K čtení za 30 dní ≈ 4 % limitu. Webglobe 23. 12. (nejvýš 5 na adresu) ani Tencent limit nezachytí. Samo na Hobby nevrátí.
