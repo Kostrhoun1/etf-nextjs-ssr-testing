@@ -170,7 +170,7 @@ která metrika přetekla (Usage, klouzavých 30 dní), a Pro zrušit až po náv
 | **29. 12. ~11 UTC (Pro; klouzavých 30 dní 29. 11.–29. 12.)** | 1 h 53 min / 4 h (47 %) ✓ | nepřečteno | nepřečteno | **ISR Reads 1 031 583 / 1 mil. (103 %) ✗ POPLACH** – na Pro bez následků, na Hobby pauza. Zrušit Pro: NE. Poslední nasazení 29. 12. 08:40 UTC (e6b1f04, oprava dat). |
 | **30. 12. ~20 UTC (Pro)** | nepřečteno | nepřečteno | nepřečteno | **Usage nepřečteno** – Chrome se při načítání Usage odpojil (3 pokusy). Poslední známé: ISR Reads 103 % (29. 12.), Pro nerušit. Žádné nasazení od 29. 12. 08:40 UTC (e6b1f04). |
 | **31. 12. ~11 UTC (Pro)** | nepřečteno | nepřečteno | nepřečteno | **Usage nepřečteno** – Chrome nepřipojen. Poslední známé: ISR Reads 103 % (29. 12.), Pro nerušit. Nasazení 31. 12. a15b3f9 (oprava dat, 10 dividend) smaže cache CDN → čekat vyšší čtení. |
-| **1. 1. 2027 ~11 UTC (Pro)** | nepřečteno | nepřečteno | nepřečteno | **Usage nepřečteno** (třetí den po sobě) – Chrome nepřipojen. Poslední známé: ISR Reads 103 % (29. 12.), Pro nerušit. Ostrá nasazení za 7 dní: 29. 12. e6b1f04 a 31. 12. a15b3f9 (obě oprava dat). Žádné nové nasazení 1. 1. |
+| **1. 1. 2027 ~11 UTC (Pro)** | nepřečteno | nepřečteno | nepřečteno | **Doplněno později 1. 1.: ISR Reads 30 dní (2. 12.–1. 1.) 1 060 548 / 1 mil. (106 %) ✗ POPLACH** – na Pro bez následků, na Hobby by to byla pauza; cyklus Pro od 7. 12.: CPU ~1 h, ISR zápisy 62,1K, přenos 8 GB, volání 46,2K; kredit 10,04 / 20 $. Pro nerušit. Ostrá nasazení za 7 dní: 29. 12. e6b1f04 a 31. 12. a15b3f9 (obě oprava dat). Žádné nové nasazení 1. 1. |
 
 ## Dočasný stav (aktualizovat)
 
