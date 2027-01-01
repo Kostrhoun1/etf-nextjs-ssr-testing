@@ -361,27 +361,7 @@ const main = async () => {
   // TER 0 % u akcií/dluhopisů = chyba v datech (srovnávač ho ukáže jako „—“, ale zdroj je špatně).
   const terNula = fondy.filter((x) => Number(x.ter_numeric) === 0 && ['Akcie', 'Dluhopisy'].includes(x.category));
   if (terNula.length) varovani.push({ co: `${terNula.length} akciových/dluhopisových fondů má TER 0 % (chyba u zdroje, web ukazuje „—“)`, ukazka: ukazka(terNula) });
-  // --- ter neovereny --- (29. 12. 2026) Fondy, kterým web TER záměrně neukazuje (src/lib/terNeovereny.ts): nemožná hodnota
-  // zdroje už není poplach, ale web ji nesmí ukázat; když zdroj hodnotu změní, ověřit u emitenta a položku smazat.
-  const skryteTer = new Map();
-  try {
-    for (const m of readFileSync('src/lib/terNeovereny.ts', 'utf8').matchAll(/^\s*'([A-Z]{2}[A-Z0-9]{10})': \{ ticker: '([^']*)', zdroj: ([\d.]+)/gm)) skryteTer.set(m[1], { ticker: m[2], zdroj: Number(m[3]) });
-  } catch { /* starší kód bez seznamu */ }
-  const terNove = ter.filter((x) => !skryteTer.has(x.isin));
-  if (terNove.length) poplach.push({ co: `${terNove.length} fondů s nemožným TER (< 0 nebo > 5 %)`, ukazka: ukazka(terNove, (x) => `${x.isin} TER ${x.ter_numeric}`) });
-  for (const [isin, z] of skryteTer) {
-    const f = fondy.find((x) => x.isin === isin);
-    if (f && Number(f.ter_numeric) !== z.zdroj) varovani.push({ co: `Skrytý TER ${z.ticker}: zdroj změnil hodnotu z ${z.zdroj} % – ověřit u emitenta a položku v src/lib/terNeovereny.ts smazat`, ukazka: [`${isin}: ${f.ter_numeric} %`] });
-    try {
-      const odp = await fetch(`https://etfpruvodce.cz/etf/${isin}`, { headers: { 'User-Agent': 'etfpruvodce-kontrola-dat' } });
-      if (!odp.ok) throw new Error(`HTTP ${odp.status}`);
-      const h = await odp.text();
-      const nalez = h.match(/feesAndCommissionsSpecification[^}]{0,60}?TER|TER \d+,\d+ %|roční poplatek (?:TER )?\d+,\d+ %/);
-      // Nasazení je naplánované na 2. 1. 2027 – do 3. 1. jen varování.
-      if (nalez) (Date.now() < Date.parse('2027-01-03T12:00:00Z') ? varovani : poplach).push({ co: `Web ukazuje neověřený TER fondu ${z.ticker}, který má skrývat (src/lib/terNeovereny.ts)`, ukazka: [`/etf/${isin}: „${nalez[0]}“`] });
-    } catch (e) { varovani.push({ co: `Skrytý TER ${z.ticker}: detail se nepodařilo zkontrolovat: ${e.message}`, ukazka: [] }); }
-  }
-  // --- konec ter neovereny ---
+  if (ter.length) poplach.push({ co: `${ter.length} fondů s nemožným TER (< 0 nebo > 5 %)`, ukazka: ukazka(ter, (x) => `${x.isin} TER ${x.ter_numeric}`) });
   // Největší pozice: tabulka Top 10 na justETF nemá záhlaví a scraper do 18. 10. 2026 zahazoval 1. řádek
   // (NVIDIA chyběla u S&P 500 i světa; všech 2 138 akciových fondů mělo přesně 9 pozic). Symptom: čerstvě
   // stažené akciové fondy mají 9. pozici, ale ne 10. – u plných fondů má top 10 vždy 10 řádků.

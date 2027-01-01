@@ -249,11 +249,6 @@ investora v cizí měně, březen 2020 (oslabení koruny) PŘÍZNIVÝ. Dřív to
 **Čistý plat:** zvýhodnění na děti se vyplácí jako daňový bonus (při mzdě ≥ ½ minimální mzdy);
 pracující starobní důchodce platí 0,6 % sociálního (sleva 6,5 %). Sazby a limity aktualizovat k 1. 1.
 
-### Expat Croatia CROBEX (BGCROEX03189): roční poplatek „—“ (rozhodnutí majitele 29. 12. 2026)
-Zdroj uvádí TER 6,50 %, dřív 1,38 %; u emitenta se ho nepodařilo ověřit, proto ho web neukazuje. Seznam takových fondů je
-`src/lib/terNeovereny.ts` (skrývá se vždy, i když zdroj číslo změní). Položku smazat až po ověření u emitenta. Hlídá denní
-kontrola dat, blok „ter neovereny“.
-
 ## Obsah a distribuce
 
 **`/buffettovo-portfolio` neexistuje — je tam 301 na `/backtest`.**
@@ -1713,3 +1708,10 @@ z burzy, očekávané dny ručně; hlídá i vypnutý přepínač). Ruční polo
   denní kontrola to od 20. 1. 2027 připomíná.
 - **/backtest na mobilu má portfolia dvakrát**: rychlá volba nad výsledkem (5 nejznámějších + Vlastní) a všech osm v nastavení.
   Na počítači je nastavení vedle výsledku, rychlá volba se tam nezobrazuje.
+
+## BGCROEX03189 (Expat Croatia CROBEX) – TER 6,50 % necháno (majitel 1. 1. 2027)
+
+- justETF uvádí TER 6,50 % (dřív 1,38 %), fond má 0 mil. €; skutečné TER se u emitenta neověřilo. Majitel 1. 1. 2027
+  rozhodl **nechat být** – TER se neskrývá a nic se kvůli tomu nenasazuje. Kontrola „nemožné TER (> 5 %)“ tento
+  fond hlásí dál; denní kontrola ho už nemá řešit jako otevřený problém. Vrátit se k tomu jen když fond dostane aktiva
+  nebo se TER u emitenta ověří.
