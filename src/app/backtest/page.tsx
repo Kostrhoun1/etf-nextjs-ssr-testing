@@ -5,13 +5,13 @@ import MobileMenu from '@/components/design-preview/MobileMenu';
 import SiteNav from '@/components/design-preview/SiteNav';
 import {
   TrendingUp, User, Database, Calculator,
-  Wallet, Scale, Landmark,
+  Wallet, Scale, Landmark, Receipt,
 } from 'lucide-react';
 import { SectionHead } from '@/components/design-preview/CategoryUI';
 import { FaqSeznam } from '@/components/design-preview/brokerUI';
 import InfoTip from '@/components/design-preview/InfoTip';
 import BacktestWidget from '@/components/design-preview/BacktestWidget';
-import { TELO_VYCHOZI, SCENARE_Z_ODKAZU } from '@/lib/backtest/predpocitaneScenare';
+import { TELO_VYCHOZI, SCENARE_Z_ODKAZU, PREHLED_PORTFOLII, PREHLED_START, PREHLED_VKLAD } from '@/lib/backtest/predpocitaneScenare';
 import { predpocitejProWidget } from '@/lib/backtest/predpocet';
 import InvestmentDisclaimer from '@/components/SEO/InvestmentDisclaimer';
 import { ogImage } from '@/lib/ogImage';
@@ -22,11 +22,11 @@ export const metadata: Metadata = {
   // Self-canonical: na stránku vedou odkazy s parametry (FB, presety, přesměrování) – ty
   // nemají být samostatné URL ve vyhledávači (deep dive 17. 10. 2026).
   alternates: { canonical: '/backtest' },
-  title: titulek('Backtest portfolia ETF: historický test výnosů a poklesů'),
+  title: titulek('Backtest portfolia ETF zdarma: výsledky v korunách od roku 2000'),
   description:
-    'Otestujte své ETF portfolio na reálných datech od roku 2000. Roční zhodnocení, největší pokles a kolísavost – v přepočtu na koruny, včetně grafu vývoje.',
+    'Backtest ETF portfolia zdarma a bez registrace. Výnos, největší pokles a kolísavost v korunách na skutečných datech od roku 2000, i s pravidelnými vklady.',
   openGraph: {
-    title: 'Backtest portfolia ETF: výnosy a propady v korunách',
+    title: 'Backtest portfolia ETF zdarma: výnosy a propady v korunách',
     description:
       'Otestujte své portfolio na reálných denních datech od roku 2000 – zhodnocení, největší pokles a kolísavost v Kč.',
     url: 'https://etfpruvodce.cz/backtest',
@@ -51,28 +51,66 @@ export const metadata: Metadata = {
  */
 async function predpocitejScenare() {
   const dnes = new Date().toISOString().split('T')[0];
-  const [vychozi, ...zOdkazu] = await Promise.all([
+  const [vychozi, zOdkazu, prehled] = await Promise.all([
     predpocitejProWidget(TELO_VYCHOZI, dnes),
-    ...SCENARE_Z_ODKAZU.map((s) => predpocitejProWidget(s.telo, dnes)),
+    Promise.all(SCENARE_Z_ODKAZU.map((s) => predpocitejProWidget(s.telo, dnes))),
+    Promise.all(PREHLED_PORTFOLII.map((s) => predpocitejProWidget(s.telo, dnes))),
   ]);
   const spocitane = zOdkazu.filter((x): x is NonNullable<typeof x> => x != null);
   return {
     vychozi: vychozi?.vysledek ?? null,
     // Do widgetu jen klíč a výsledek; kontrolní údaje (pro denní kontrolu) jdou do HTML zvlášť.
     zOdkazu: spocitane.map(({ klic, vysledek }) => ({ klic, vysledek })),
+    // Tabulka hotových portfolií: jen když se spočítala VŠECHNA a končí stejným dnem (jinak by řádky neměřily totéž).
+    prehled: radkyPrehledu(prehled),
     kontroly: [vychozi, ...spocitane].filter((x): x is NonNullable<typeof x> => x != null).map((x) => x.kontrola),
   };
 }
 
+type Predpocet = Awaited<ReturnType<typeof predpocitejProWidget>>;
+function radkyPrehledu(vysledky: Predpocet[]) {
+  const radky = vysledky.flatMap((x, i) => {
+    const evo = x?.vysledek.evolution;
+    const cagr = x?.vysledek.summary.cagr;
+    const pokles = x?.vysledek.risk.maxDrawdown?.depth;
+    if (!x || !evo?.length || cagr == null || pokles == null) return [];
+    const { nazev, slozeni, odkaz } = PREHLED_PORTFOLII[i];
+    return [{ nazev, slozeni, odkaz, kontrola: x.kontrola, hodnota: x.vysledek.summary.netAssetValue, cagr, pokles, od: evo[0].date.slice(0, 10), do: evo[evo.length - 1].date.slice(0, 10) }];
+  });
+  const stejneObdobi = new Set(radky.map((r) => `${r.od}|${r.do}`)).size === 1;
+  return radky.length === PREHLED_PORTFOLII.length && stejneObdobi && radky[0].od === PREHLED_START ? radky : null;
+}
+
+const den = (iso: string) => new Date(iso).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const kc = (v: number) => `${Math.round(v).toLocaleString('cs-CZ')}\u00a0Kč`;
+const pct = (v: number) => `${(v * 100).toLocaleString('cs-CZ', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).replace('-', '−')}\u00a0%`;
+
 export default async function BacktestPreview() {
-  const { vychozi, zOdkazu, kontroly } = await predpocitejScenare();
+  const { vychozi, zOdkazu, prehled, kontroly } = await predpocitejScenare();
   const posledniDen = vychozi?.evolution[vychozi.evolution.length - 1]?.date;
   const datumDat = posledniDen
     ? new Date(posledniDen).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
     : null;
 
   /* ---------- FAQ + JSON-LD ---------- */
+  const vlozeno = vychozi?.summary.amountInvested;
   const faqs = [
+    {
+      q: 'Kde si udělám backtest portfolia zdarma a v korunách?',
+      a: 'Přímo na této stránce. Backtest ETF průvodce je zdarma, v češtině a bez registrace. Výsledky počítá rovnou v korunách (přepnout je můžete na eura nebo dolary) na denních datech, v korunách od ledna 2000. Složíte si portfolio z indexů nebo z konkrétních ETF, zadáte vklady a uvidíte konečnou hodnotu, roční zhodnocení, největší pokles i kolísavost.',
+    },
+    ...(vychozi && vlozeno && posledniDen ? [{
+      q: 'Kolik bych dnes měl, kdybych pravidelně investoval do S&P 500?',
+      a: `Příklad z backtestu: 100 000 Kč na začátku a 5 000 Kč měsíčně od ledna 2005 do indexu S&P 500 znamená vloženo ${kc(vlozeno)}. K ${den(posledniDen)} by z toho bylo ${kc(vychozi.summary.netAssetValue)}, v korunách a po poplatcích fondu, před zdaněním a bez poplatků brokera. Cestou by portfolio zažilo i hluboký propad. Jiný vklad, období nebo fond si nastavíte v nástroji nahoře. Minulé výnosy nezaručují budoucí.`,
+    }] : []),
+    {
+      q: 'Můžu otestovat vlastní portfolio nebo konkrétní ETF, například VWCE?',
+      a: 'Ano. V části „Složení“ vyhledáte fond podle názvu, tickeru nebo ISIN a nastavíte váhu v procentech. Evropské fondy bývají mladé, proto backtest použije delší historii indexu, který fond sleduje, a přepočítá ji na poplatek vybraného fondu. Některé fondy otestovat nejde, protože k nim historii indexu nemáme (například MSCI World nebo měnově zajištěné třídy); nástroj to u nich napíše.',
+    },
+    {
+      q: 'Proč na korunách záleží?',
+      a: 'Stejné portfolio má v korunách jiný výnos než v dolarech nebo eurech, protože se mezitím mění i kurz. Zahraniční nástroje často ukazují výsledek v dolarech nebo eurech. Tady se každý den historie přepočítává tehdejším kurzem, takže vidíte, kolik by měl český investor.',
+    },
     {
       q: 'Co je backtest portfolia?',
       a: 'Backtest je historický test investiční strategie – ukáže, jak by se vaše portfolio chovalo v minulosti na reálných tržních datech: jakým tempem rostlo, jak silně kolísalo a jaké zažilo propady. Minulá výkonnost nezaručuje budoucí výnosy.',
@@ -123,6 +161,25 @@ export default async function BacktestPreview() {
       acceptedAnswer: { '@type': 'Answer', text: f.a },
     })),
   };
+  /* Nástroj jako webová aplikace zdarma (1. 1. 2027): AI asistenti nevěděli, že je zdarma a počítá v Kč. Jen fakta ze stránky,
+     žádné hodnocení ani počty uživatelů. */
+  const appSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Backtest portfolia ETF – ETF průvodce.cz',
+    url: 'https://etfpruvodce.cz/backtest',
+    applicationCategory: 'FinanceApplication',
+    operatingSystem: 'Web',
+    inLanguage: 'cs-CZ',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'CZK' },
+    description: 'Backtest portfolia z ETF a indexů zdarma a bez registrace, výsledky v korunách (CZK), eurech nebo dolarech.',
+    featureList: [
+      'Výsledky v korunách (CZK), eurech nebo dolarech', 'Denní data, v korunách od ledna 2000', 'Jednorázový i pravidelný vklad',
+      'Vlastní složení portfolia nebo konkrétní ETF', 'Největší pokles, kolísavost a roční zhodnocení', 'Porovnání až tří portfolií', 'Výnos po české inflaci',
+    ],
+    publisher: { '@id': 'https://etfpruvodce.cz/#organization' },
+  };
   const breadcrumbSchema = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -137,6 +194,8 @@ export default async function BacktestPreview() {
     <div className="min-h-screen bg-slate-50 text-slate-900 antialiased">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }} />
+
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(appSchema) }} />
 
       {/* Header */}
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
@@ -166,10 +225,10 @@ export default async function BacktestPreview() {
         {/* ÚVOD – nadpis + jedna věta. Dřív tmavý hero s tlačítkem „Spustit backtest“ a nástroj až
             na druhé obrazovce (revize 18. 10. 2026). Výsledek je teď hned pod nadpisem. */}
         <section data-sekce="backtest-uvod" className="pb-5">
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-slate-900">Backtest portfolia ETF</h1>
-          <p className="mt-1.5 text-sm md:text-base text-slate-600 max-w-3xl leading-relaxed">
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-slate-900">Backtest portfolia ETF zdarma a v korunách</h1>
+          <p data-odpoved="backtest" className="mt-1.5 text-sm md:text-base text-slate-600 max-w-3xl leading-relaxed">
             {/* nowrap: závorka se na mobilu odtrhávala od pojmu s ⓘ */}
-            Jak by vaše portfolio obstálo v minulosti <span className="whitespace-nowrap">(<InfoTip label="Backtest = historický test strategie na skutečných datech: kolik by vydělala, jak kolísala a jak hluboko klesala.">backtest</InfoTip>)</span> – výnos i propady v korunách, na reálných datech od roku 2000.
+            Jak by vaše portfolio obstálo v minulosti <span className="whitespace-nowrap">(<InfoTip label="Backtest = historický test strategie na skutečných datech: kolik by vydělala, jak kolísala a jak hluboko klesala.">backtest</InfoTip>)</span> – výnos i propady v korunách, na skutečných datech od roku 2000. Zdarma a bez registrace.
           </p>
         </section>
 
@@ -179,6 +238,42 @@ export default async function BacktestPreview() {
           {/* Kontrolní údaje předpočtů: denní kontrola (check-fund-data.mjs, kolo5 A) je porovná s živým API. */}
           {kontroly.map((k) => <span key={k} hidden data-kontrola-backtest={k} />)}
         </section>
+
+        {/* UKÁZKA V KORUNÁCH – čitelná i bez spuštění nástroje (vyhledávače a AI nástroj nespouštějí) */}
+        {prehled && (
+          <section data-sekce="prehled-portfolii" className="pb-10">
+            <SectionHead title={`Kolik by dnes bylo ze ${kc(PREHLED_VKLAD)}`} desc={`Pět hotových portfolií na stejném období: jednorázový vklad ${den(prehled[0].od)}, stav k ${den(prehled[0].do)}. Vše v korunách, po poplatcích fondů, před daní a bez poplatků brokera.`} />
+            <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table className="w-full text-sm">
+                <caption className="sr-only">Backtest pěti portfolií v korunách, vklad {kc(PREHLED_VKLAD)}, {den(prehled[0].od)} až {den(prehled[0].do)}</caption>
+                <thead>
+                  <tr className="border-b border-slate-200 text-xs text-slate-500">
+                    <th scope="col" className="px-3 md:px-4 py-2.5 text-left font-medium">Portfolio</th>
+                    <th scope="col" className="px-2 md:px-4 py-2.5 text-right font-medium">Hodnota</th>
+                    <th scope="col" className="px-2 md:px-4 py-2.5 text-right font-medium">Ročně</th>
+                    <th scope="col" className="px-3 md:px-4 py-2.5 text-right font-medium">Největší pokles</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {prehled.map((p) => (
+                    <tr key={p.nazev} data-kontrola-backtest={p.kontrola}>
+                      <th scope="row" className="px-3 md:px-4 py-2.5 text-left font-normal">
+                        <a href={p.odkaz} className="font-medium text-teal-700 hover:underline">{p.nazev}</a>
+                        <span className="block text-xs text-slate-500 leading-snug">{p.slozeni}</span>
+                      </th>
+                      <td className="px-2 md:px-4 py-2.5 text-right font-semibold tabular-nums whitespace-nowrap">{kc(p.hodnota)}</td>
+                      <td className="px-2 md:px-4 py-2.5 text-right tabular-nums whitespace-nowrap">{pct(p.cagr)}</td>
+                      <td className="px-3 md:px-4 py-2.5 text-right tabular-nums whitespace-nowrap">{pct(p.pokles)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="mt-2 text-xs text-slate-500 leading-relaxed">
+              Období začíná dnem, od kterého má data fond celého světa. Začíná před krizí 2008–2009, proto zahrnuje i velký propad. Pořadí není žebříček ani doporučení; minulé výnosy nezaručují budoucí.
+            </p>
+          </section>
+        )}
 
         {/* FAQ (sem se přesunulo i „Jak výsledky správně číst“) */}
         <section data-sekce="faq" className="pb-10">
@@ -195,7 +290,7 @@ export default async function BacktestPreview() {
               ['/investicni-kalkulacka', 'Investiční kalkulačka', Calculator],
               ['/kalkulacka', 'Kalkulačka poplatků', Wallet],
               ['/portfolio-strategie', 'Modelová portfolia', Scale],
-              ['/srovnani', 'Srovnání ETF', TrendingUp],
+              ['/dane-z-etf', 'Daně z ETF', Receipt],
               ['/kde-koupit', 'Kde koupit ETF', Landmark],
             ] as [string, string, typeof Wallet][]).map(([href, label, Icon]) => (
               <Link key={href} href={href} className="group flex items-center gap-2.5 rounded-lg border border-slate-200 bg-white px-3 py-2.5 hover:border-teal-300 hover:bg-teal-50/40 transition-all">

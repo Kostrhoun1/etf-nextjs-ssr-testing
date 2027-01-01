@@ -1278,7 +1278,8 @@ export default async function ETFDetailPreview(
                   : typ === 'dluhopisy' ? 'Fond úroky reinvestuje – na účet nic nechodí a do prodeje nic nedaníte.'
                   : 'Fond dividendy reinvestuje – na účet nic nechodí a do prodeje nic nedaníte.'
                 : <>Fond vyplácí {vyplataDluhopisu ? 'výnos z úroků' : 'dividendy'} na účet{divKcText ? <> – při současném výnosu {procenta(divYield, 2, false)} je to <strong className="font-semibold text-slate-900 whitespace-nowrap">{divKcText}</strong> (orientačně{dateStr ? `, data k ${dateStr}` : ''})</> : null}. V Česku je zdaníte 15 %.</>}{' '}
-              <Link href="/akumulacni-vs-distribucni-etf" className="font-medium text-teal-700 underline underline-offset-2 hover:text-teal-800">Akumulační, nebo distribuční?</Link>
+              <Link href="/akumulacni-vs-distribucni-etf" className="font-medium text-teal-700 underline underline-offset-2 hover:text-teal-800">Akumulační, nebo distribuční?</Link>{' · '}
+              <Link href="/dane-z-etf" className="font-medium text-teal-700 underline underline-offset-2 hover:text-teal-800">Jak se ETF daní</Link>
             </p>
           )}
 

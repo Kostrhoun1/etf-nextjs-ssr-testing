@@ -156,7 +156,7 @@ const FAQ: { q: string; a: ReactNode; plain: string; href: string }[] = [
     q: 'Jak se ETF v Česku daní?',
     a: <>Zisk z prodeje je osvobozen, pokud fond držíte déle než 3 roky <span className="whitespace-nowrap">(<InfoTip label="Časový test: po 3 letech držení je zisk z prodeje cenných papírů v ČR osvobozen od daně z příjmu. Od roku 2026 bez horního limitu.">časový test</InfoTip>)</span>, nebo když <strong>úhrn vašich prodejů</strong> za rok nepřekročí 100 000 Kč (hodnotový test – jde o hrubé příjmy, ne zisk). Jinak se zisk daní 15 % (u vysokých příjmů 23 %). Dividendy se daní 15 % – u akumulačních fondů to ale řešit nemusíte, reinvestují se uvnitř fondu.</>,
     plain: 'Zisk z prodeje ETF je v ČR osvobozen po 3 letech držení (časový test, od 2026 bez limitu) nebo když úhrn prodejů za rok nepřekročí 100 000 Kč hrubých příjmů (ne zisku). Jinak se daní 15 %, u vysokých příjmů 23 %. Dividendy se daní 15 %; u akumulačních fondů se reinvestují uvnitř fondu a daň neřešíte.',
-    href: '/pruvodce',
+    href: '/dane-z-etf',
   },
   {
     q: 'Akumulační, nebo distribuční fond?',
@@ -197,7 +197,7 @@ const FAQ: { q: string; a: ReactNode; plain: string; href: string }[] = [
   },
 ];
 
-const FAQ_ODKAZ: Record<string, string> = { '/pruvodce': 'Číst víc v průvodci', '/kde-koupit': 'Srovnání brokerů', '/srovnani': 'Otevřít srovnávač', '/jak-dlouho-v-minusu': 'Data o propadech', '/kolik-vydelaly-etf': 'Kolik vydělaly ETF v korunách' };
+const FAQ_ODKAZ: Record<string, string> = { '/dane-z-etf': 'Daně z ETF a postup do přiznání', '/pruvodce': 'Číst víc v průvodci', '/kde-koupit': 'Srovnání brokerů', '/srovnani': 'Otevřít srovnávač', '/jak-dlouho-v-minusu': 'Data o propadech', '/kolik-vydelaly-etf': 'Kolik vydělaly ETF v korunách' };
 
 export default async function DesignPreviewV2() {
   // Homepage = SROVNÁVAČ ETF (majitel 18. 10. 2026). Koncept 9/10 (nezávislý expert): hero s hledáním

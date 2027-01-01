@@ -64,7 +64,7 @@ const GROUPS: Group[] = [
       {
         href: '/backtest',
         title: 'Backtest portfolia',
-        desc: 'Otestujte složení portfolia na historických datech trhu.',
+        desc: 'Zdarma otestujte portfolio na historických datech, výsledky v korunách.',
         detail: 'Složíte portfolio z indexů a nastavíte vklady a vyvažování. Spočítá vývoj v korunách na skutečných historických datech – roční zhodnocení, největší propady a kolísavost.',
         icon: History,
       },

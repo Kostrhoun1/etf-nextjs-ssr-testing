@@ -26,7 +26,7 @@ export async function GET() {
 - Homepage: ${B}/
 - ETF screener (filter and compare all funds, returns in CZK): ${B}/srovnani
 - ETF rankings by category, index and theme: ${B}/zebricky
-- Portfolio backtest on historical data in CZK: ${B}/backtest
+- Portfolio backtest in CZK – free, no registration, in Czech; results in Czech crowns (or EUR/USD), daily data, in CZK since January 2000, one-off and regular contributions, custom portfolios and individual ETFs: ${B}/backtest
 - Data-driven answers for investors (returns in CZK, currency risk, lump sum vs. DCA, accumulating vs. distributing): ${B}/co-rikaji-data
 - Model portfolios: ${B}/portfolio-strategie
 - Calculators: ${B}/kalkulacky
