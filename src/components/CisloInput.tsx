@@ -104,7 +104,7 @@ export default function CisloInput({
     mazalMinus.current = !zapornaOk && (/^\s*[-−]/.test(e.target.value) || (mazalMinus.current && e.target.value.trim() !== ''));
     let t = e.target.value.replace(zapornaOk ? /[^0-9\s  ,.\-]/g : /[^0-9\s  ,.]/g, '');
     // Jen písmena („abc“): pole necháme beze změny a řekneme proč – dřív se vymazalo a počítalo se s nulou.
-    if (t.trim() === '' && e.target.value.trim() !== '' && !/^\s*[-−]\s*$/.test(e.target.value)) { onStav?.('neplatne'); setPreskoceno((x) => x + 1); return; }
+    if (t.trim() === '' && e.target.value.trim() !== '' && !/^\s*[-−]\s*$/.test(e.target.value)) { onStav?.('neplatne'); setPreskoceno((x) => x + 1); const pole = e.target; requestAnimationFrame(() => pole.select()); return; } // znovu označit: další číslice číslo přepíše, nepřipíše se
     if (t.length > 20) t = t.slice(0, 20);
     setText(t);
     const { n, chyba } = rozbor(t);
