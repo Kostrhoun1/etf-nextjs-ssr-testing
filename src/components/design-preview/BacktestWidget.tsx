@@ -437,12 +437,19 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
     setContributionAmount(0);
   };
 
+  const zadaneCastky = useRef<{ mena: Currency; castky: [number, number]; po: [number, number] } | null>(null);
   const zmenMenu = (nova: Currency) => {
     if (nova === currency) return;
-    const prevod = (x: number) => Math.round((x * KORUN_ZA[currency]) / KORUN_ZA[nova]);
+    // Návrat do měny, kde částky člověk zadal: přesně jeho čísla, ne dvakrát zaokrouhlený převod (12 345 → 12 350).
+    const puvodni = zadaneCastky.current;
+    const nezmeneno = puvodni && puvodni.po[0] === initialAmount && puvodni.po[1] === contributionAmount;
+    const zdroj = nezmeneno ? puvodni : { mena: currency, castky: [initialAmount, contributionAmount] as [number, number] };
+    const prevod = (x: number) => zdroj.mena === nova ? x : Math.round((x * KORUN_ZA[zdroj.mena]) / KORUN_ZA[nova]);
+    const po: [number, number] = [prevod(zdroj.castky[0]), prevod(zdroj.castky[1])];
+    zadaneCastky.current = { mena: zdroj.mena, castky: zdroj.castky, po };
     setCurrency(nova);
-    setInitialAmount(prevod(initialAmount));
-    setContributionAmount(prevod(contributionAmount));
+    setInitialAmount(po[0]);
+    setContributionAmount(po[1]);
     // Přes ref: výpočet musí číst už převedené částky i novou měnu.
     if (result) setTimeout(() => runBacktestRef.current(), 90);
   };
@@ -1105,7 +1112,7 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
 
                 {result.risk.maxDrawdown.depth < 0 && (
                   <p data-propad-veta className="mt-1 text-sm text-slate-600">
-                    Největší propad <span className="font-semibold tabular-nums text-red-600">{fmtPct(result.risk.maxDrawdown.depth * 100)}</span>: klesat začal {fmtMes(result.risk.maxDrawdown.startDate)}, {result.risk.maxDrawdown.recovered && result.risk.maxDrawdown.endDate ? <>zpět na svém byl {fmtMes(result.risk.maxDrawdown.endDate)}</> : 'na předchozí vrchol se zatím nevrátil'}.
+                    Největší propad <span className="font-semibold tabular-nums text-red-600">{fmtPct(result.risk.maxDrawdown.depth * 100)}</span>: klesat začal {fmtMes(result.risk.maxDrawdown.startDate)}, {result.risk.maxDrawdown.recovered && result.risk.maxDrawdown.endDate ? <>zpět na svém byl {fmtMes(result.risk.maxDrawdown.endDate)}</> : 'na předchozí vrchol se zatím nevrátil'}{result.risk.maxDrawdown.recovered && result.risk.maxDrawdown.endDate ? ` (celkem ${delkaObdobi(result.risk.maxDrawdown.startDate, result.risk.maxDrawdown.endDate)})` : ''}.
                   </p>
                 )}
                 {comparison && comparison.length > 0 && (
@@ -1483,7 +1490,7 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
 
           {/* Období jedním klepnutím (1. 1. 2027) – přesné datum zůstává v rozkliku níže */}
           <div className="mb-4">
-            <p className="mb-1 flex items-baseline justify-between gap-2 text-sm text-slate-600">Období {!chybaData && <span className="text-xs text-slate-500 tabular-nums">od {fmtMes(startZobrazeny)}{posunStartu && !zastaraly && !loading ? ' – starší data nejsou' : ''}</span>}</p>
+            <p className="mb-1 flex items-baseline justify-between gap-2 text-sm text-slate-600">Období {!chybaData && <span className="text-xs text-slate-500 tabular-nums">od {fmtMes(startZobrazeny)}{posunStartu && !zastaraly && !loading ? ` – starší data nejsou, počítáme ${delkaObdobi(prvni, posledni)}` : ''}</span>}</p>
             <div role="group" aria-label="Délka období" className="grid grid-cols-3 gap-1.5">
               {([['10 let', zacatekPredLety(10)], ['20 let', zacatekPredLety(20)], ['Co nejdéle', currency === 'USD' ? '1993-01-29' : '2000-01-03']] as [string, string][]).map(([t, od]) => (
                 <button key={t} type="button" aria-pressed={startDate === od} data-track={`obdobi:${t}`}
@@ -2022,6 +2029,7 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
     rozepsaný text („7,“), číslo předává až platné; mimo fokus ukazuje české formátování. */
 function VahaPole({ value, onChange, label }: { value: number; onChange: (v: number) => void; label: string }) {
   const [text, setText] = useState<string | null>(null);
+  const vstup = useRef(false); // první klepnutí označí celé číslo
   const zobrazeno = text ?? value.toLocaleString('cs-CZ', { maximumFractionDigits: 2 });
   return (
     <div className="relative w-20 sm:w-24 shrink-0">
@@ -2030,13 +2038,15 @@ function VahaPole({ value, onChange, label }: { value: number; onChange: (v: num
         inputMode="decimal"
         aria-label={label}
         value={zobrazeno}
-        onFocus={() => setText(value.toLocaleString('cs-CZ', { maximumFractionDigits: 2 }))}
-        onBlur={() => setText(null)}
+        onFocus={(e) => { vstup.current = true; setText(value.toLocaleString('cs-CZ', { maximumFractionDigits: 2 })); e.target.select(); }}
+        onClick={(e) => { if (vstup.current) { vstup.current = false; const t = e.currentTarget; if (t.selectionStart === t.selectionEnd) t.setSelectionRange(0, t.value.length); } }}
+        onBlur={() => { vstup.current = false; setText(null); }}
         onChange={(e) => {
           const t = e.target.value.replace(/[^0-9,.]/g, '').replace('.', ',');
           setText(t);
           const n = Number(t.replace(',', '.'));
-          if (t !== '' && Number.isFinite(n)) onChange(Math.round(n * 100) / 100);
+          if (n > 100) setText('100'); // počítá se nejvýš 100 %, pole musí ukazovat totéž
+          if (t !== '' && Number.isFinite(n)) onChange(Math.min(100, Math.round(n * 100) / 100));
           else if (t === '') onChange(0);
         }}
         className="w-full h-11 lg:h-10 rounded-lg border border-slate-200 bg-white pl-2 pr-7 text-right text-slate-900 tabular-nums focus:border-teal-500 focus:ring-2 focus:ring-teal-100 focus:outline-none"
@@ -2044,6 +2054,16 @@ function VahaPole({ value, onChange, label }: { value: number; onChange: (v: num
       <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-500">%</span>
     </div>
   );
+}
+
+/** „18,5 roku“, „13 měsíců“ – délka mezi dvěma dny pro větu u výsledku. */
+function delkaObdobi(od?: string, doDne?: string): string {
+  if (!od || !doDne) return '';
+  const mes = Math.round((Date.parse(doDne) - Date.parse(od)) / (30.4375 * 864e5));
+  if (mes < 1) return 'necelý měsíc';
+  if (mes < 24) return `${mes} ${mes === 1 ? 'měsíc' : mes < 5 ? 'měsíce' : 'měsíců'}`;
+  const r = Math.round((mes / 12) * 10) / 10;
+  return Number.isInteger(r) ? `${r} ${r < 5 ? 'roky' : 'let'}` : `${r.toLocaleString('cs-CZ')} roku`;
 }
 
 /** Dnešní den před N lety (29. 2. → 28. 2.). */

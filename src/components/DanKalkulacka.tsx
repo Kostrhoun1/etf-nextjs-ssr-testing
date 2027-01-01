@@ -62,6 +62,7 @@ export default function DanKalkulacka({ vychozi }: { vychozi: { nakup: number; p
                 {([['ř. 207 – příjmy', v.radky.r207], ['ř. 208 – výdaje', v.radky.r208], ['ř. 209 – základ daně (přenáší se na ř. 40)', v.radky.r209]] as [string, number][]).map(([t, n]) => (
                   <div key={t} className="flex justify-between gap-3"><dt className="text-slate-600">{t}</dt><dd className="whitespace-nowrap font-medium tabular-nums text-slate-900">{kc(n)}</dd></div>
                 ))}
+                {nakup != null && v.radky.r208 < nakup && <p className="pt-1 text-xs text-slate-500">Výdaje se do přiznání píšou nejvýš do výše příjmů, proto je na ř. 208 méně, než kolik vás nákup stál.</p>}
               </dl>
             )}
           </>

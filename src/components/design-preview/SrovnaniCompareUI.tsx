@@ -75,7 +75,8 @@ export function SrovnaniSoubojKarta({
 }) {
   const r5 = odlehly ? null : etf.return_5y_czk;
   const r3 = odlehly ? null : etf.return_3y_czk;
-  const vynos = r5 != null ? { label: '5 let v Kč', v: r5 } : { label: '3 roky v Kč', v: r3 };
+  const vynos = r5 != null || odlehly ? // skrytý výnos: stejný popisek jako u druhého fondu, důvod je pod kartami
+    { label: '5 let v Kč', v: r5 } : { label: '3 roky v Kč', v: r3 };
   return (
     <div className="min-w-0 flex-1 rounded-xl bg-white/[0.06] ring-1 ring-white/10 p-3 md:px-5 md:py-4">
       <div className="flex items-center gap-2 min-w-0">

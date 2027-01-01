@@ -69,12 +69,15 @@ export interface CisloInputProps
 export type CisloStav = 'ok' | 'prazdne' | 'mimo' | 'orez' | 'zaporne' | CisloChyba;
 
 export default function CisloInput({
-  value, onValue, min, max, desetinna: desetinnaProp = false, tisice = true, onStav, prazdne, halere = false, onBlur, onFocus, onKeyDown, className, ...rest
+  value, onValue, min, max, desetinna: desetinnaProp = false, tisice = true, onStav, prazdne, halere = false, onBlur, onFocus, onClick, onKeyDown, className, ...rest
 }: CisloInputProps) {
   const desetinna = desetinnaProp || halere;
   const rozbor = (t: string) => (halere ? rozborCastky(t) : rozborCisla(t, desetinna, max));
   // Napsané minus v poli bez záporných čísel: dřív zmizelo beze slova („-5“ → 5). Hodnota je stejná, ale řekneme to.
   const mazalMinus = useRef(false);
+  // Klepnutí do pole označí celé číslo, psaní ho přepíše (test 1. 1. 2027: z 5 000 vzniklo 50 003 000). Druhé klepnutí
+  // už jen umístí kurzor, takže jde opravit i jedna číslice.
+  const praveVstoupil = useRef(false);
   const fmt = (v: number | null) => (prazdne != null && v === prazdne ? '' : formatCislo(v, desetinna, tisice));
   const [text, setText] = useState(() => fmt(value));
   // Poslední hodnota, kterou pole poslalo ven (nebo dostalo zvenku). Když se `value` změní na něco
@@ -104,7 +107,7 @@ export default function CisloInput({
     const { n, chyba } = rozbor(t);
     const platne = n != null && vRozsahu(n, min, max);
     // Chybu hlásíme už během psaní, jen když text nemůže být rozepsaným číslem s tisíci („2,5“ → „2,500“).
-    const stavPsani: CisloStav = chyba && !(chyba === 'necele' && moznaNedopsaneTisice(t)) ? chyba : 'prazdne';
+    const stavPsani: CisloStav = chyba && !(chyba === 'necele' && moznaNedopsaneTisice(t)) ? chyba : t.trim() === '' && e.target.value.trim() !== '' ? 'neplatne' : 'prazdne'; // „abc“ se smaže – řekneme proč
     onStav?.(platne ? (mazalMinus.current ? 'zaporne' : 'ok') : n != null ? 'mimo' : stavPsani);
     if (prazdne != null) {
       if (t.replace(MEZERY, '') === '') posli(prazdne);
@@ -152,8 +155,9 @@ export default function CisloInput({
       {...rest}
       value={text}
       onChange={handleChange}
-      onFocus={onFocus}
-      onBlur={(e) => { potvrdit(); onBlur?.(e); }}
+      onFocus={(e) => { praveVstoupil.current = true; e.target.select(); onFocus?.(e); }}
+      onClick={(e) => { if (praveVstoupil.current) { praveVstoupil.current = false; const t = e.currentTarget; if (t.selectionStart === t.selectionEnd) t.setSelectionRange(0, t.value.length); } onClick?.(e); }}
+      onBlur={(e) => { praveVstoupil.current = false; potvrdit(); onBlur?.(e); }}
       onKeyDown={(e) => {
         if (e.key === 'Enter') { potvrdit(); (e.target as HTMLInputElement).blur(); }
         onKeyDown?.(e);
@@ -238,7 +242,7 @@ export function CisloHlaska({ stav, rozsah, className = '' }: { stav: CisloStav;
         : stav === 'necele' ? 'Zadejte celé číslo, např. 15 000 (tečka nebo čárka jen mezi tisíci).'
           : stav === 'nejasne' ? 'Nejednoznačné číslo – napište ho bez teček (1000), nebo s desetinnou čárkou (1,5).'
             : stav === 'zaporne' ? 'Záporné číslo sem zadat nejde, počítáme bez znaménka minus.'
-            : stav === 'neplatne' ? 'Tohle není číslo – zkontrolujte tečky a čárky.'
+            : stav === 'neplatne' ? 'Tohle není číslo. Zadejte jen číslice, třeba 15 000.'
               : null;
   if (!text) return null;
   return <p className={`mt-1 text-xs text-amber-700 leading-snug ${className}`} role="status" data-cislo-hlaska={stav}>{text}</p>;

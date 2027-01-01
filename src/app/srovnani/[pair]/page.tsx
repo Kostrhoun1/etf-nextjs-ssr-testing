@@ -1,3 +1,4 @@
+import { VYNOS_NEOVERENY_TEXT } from '@/lib/vynosNeovereny';
 import { titulek } from '@/lib/seoTitulek';
 import { Metadata } from 'next';
 import Link from '@/components/Odkaz';
@@ -282,6 +283,12 @@ export default async function PairComparePage(
               <SrovnaniSoubojKarta etf={etf1} ticker={cz1} podtitul={ix1 ?? etf1.name} barva={barvaFondu(0)} odlehly={!!dp1?.odlehly} />
               <SrovnaniSoubojKarta etf={etf2} ticker={cz2} podtitul={ix2 ?? etf2.name} barva={barvaFondu(1)} odlehly={!!dp2?.odlehly} />
             </div>
+            {([[cz1, dp1], [cz2, dp2]] as const).filter(([, d]) => d?.odlehly).map(([t]) => (
+              <p key={`skryto-${t}`} data-vynos-skryt className="mt-3 flex items-start gap-1.5 text-sm text-slate-200 leading-relaxed">
+                <Info className="w-3.5 h-3.5 mt-1 shrink-0" aria-hidden="true" />
+                <span>{VYNOS_NEOVERENY_TEXT.replace(/^Výnosy/, `Výnosy ${t}`)}</span>
+              </p>
+            ))}
             {aliasy.map(([u, c, e]) => (
               <p key={u} className="mt-3 flex items-start gap-1.5 text-sm text-slate-200 leading-relaxed">
                 <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" aria-hidden="true" />
