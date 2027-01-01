@@ -5267,6 +5267,12 @@ async function kontrolaKolo8Faktory(poplach, varovani) {
       // nactiFondyFaktoru se nepolyká přes .catch(() => null), při null stránka vyhodí výjimku.
       if (/nactiFondyFaktoru\(\)\s*\.catch/.test(zdroj)) staticke.push(`${s}: nactiFondyFaktoru().catch(…) – výpadek DB by se uložil do ISR cache; při chybě vyhodit výjimku`);
     }
+    // Totéž výpočet čísel (1. 1. 2027: /faktorove-etf/dividendove-akcie se při sestavení uložila bez čísel). .catch smí mít jen metadata.
+    for (const s of ['src/app/faktorove-etf/page.tsx', 'src/components/design-preview/FactorDetail.tsx', 'src/lib/faktory/vypocet.ts']) {
+      const z = readFileSync(s, 'utf8');
+      const spolknute = z.split('\n').filter((r) => /(nactiFaktory|nactiKontext|spocitejFaktor|spocitejValueGrowth)\([^)]*\)\s*\.catch/.test(r) && !/^\s*const [kv] = await \w+\([^)]*\)\.catch\(\(\) => null\);$/.test(r));
+      if (spolknute.length) staticke.push(`${s}: výpočet faktorů spolkne chybu (.catch) – stránka by se uložila bez čísel`);
+    }
 
     // 2) Živá kontrola.
     const vem = async (cesta) => { try { const r = await fetch(`${WEB_URL}${cesta}`); return { status: r.status, html: (await r.text()).replace(/<!-- -->/g, '') }; } catch { return { status: 0, html: '' }; } };

@@ -329,6 +329,8 @@ naopak jen skryje, když jsou data starší 7 dní.
 Totéž od 10. 11. 2026 `/faktorove-etf` a jeho 6 detailů: když se nenačtou fondy (`nactiFondyFaktoru`), stránka
 vyhodí výjimku. 9. 11. 2026 se jinak hláška „Údaje o fondech se teď nepodařilo načíst“ uložila do ISR cache
 na celý den u 3 detailů. Hlídá statická kontrola kolo 8 v `scripts/check-fund-data.mjs`.
+Od 1. 1. 2027 platí i pro výpočet čísel (`nactiFaktory`): opakuje se 3×, pak výjimka. Zkušební sestavení jinak uložilo
+`/faktorove-etf/dividendove-akcie` bez čísel (a potichu – ostrý build maže `console.error`).
 
 Totéž od 12. 11. 2026 žebříčky `/nejlepsi-etf/[slug]`: když se nenačte den dat (`getDataDatum()` = null), stránka vyhodí
 výjimku. 11. 11. 2026 se žebříček vládních dluhopisů vykreslil bez „Data k“, bez odpovědi nahoře a s obecným popiskem

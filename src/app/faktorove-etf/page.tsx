@@ -15,7 +15,7 @@ import { SectionHead } from '@/components/design-preview/CategoryUI';
 import InvestmentDisclaimer from '@/components/SEO/InvestmentDisclaimer';
 import { titulek } from '@/lib/seoTitulek';
 import SouvisejiciZebricky from '@/components/design-preview/SouvisejiciZebricky';
-import { nactiFaktory, porazily, FAKTORY_DEF, POCATECNI, PRODLOUZENI, SHODA, type FaktoryVysledek, type FaktorVysledek, type FaktorSlug } from '@/lib/faktory/vypocet';
+import { nactiFaktory, porazily, FAKTORY_DEF, POCATECNI, PRODLOUZENI, SHODA, type FaktorVysledek, type FaktorSlug } from '@/lib/faktory/vypocet';
 import { nactiFondyFaktoru, nactiTerSp500 } from '@/lib/faktory/fondy';
 import { pct, pctBez, pb, kc, kcKratce, den, mesic, ter } from '@/lib/faktory/format';
 
@@ -60,7 +60,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function FaktoroveEtf() {
   const upraveno = upravenoDlouze('/faktorove-etf'); // datum úpravy TEXTU (redakce.ts), ne den dat
   const [v, fondy, terSp] = await Promise.all([
-    nactiFaktory().catch((e) => { console.error('[faktory] výpočet selhal:', e); return null as FaktoryVysledek | null; }),
+    nactiFaktory(), // chyba = výjimka (ZAMERNA-ROZHODNUTI.md „Články z dat“)
     nactiFondyFaktoru(),
     nactiTerSp500().catch(() => null),
   ]);

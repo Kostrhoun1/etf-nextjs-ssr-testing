@@ -309,7 +309,7 @@ async function nactiVseStrankovane<R>(
       try {
         const r = await dotaz(od, od + STRANKA - 1)
         data = r.data
-        chyba = r.error ? r.error.message : null
+        chyba = r.error ? r.error.message : r.data ? null : 'odpověď bez dat' // nikdy tichá useknutá řada
       } catch (e) {
         chyba = e instanceof Error ? e.message : String(e)
       }
