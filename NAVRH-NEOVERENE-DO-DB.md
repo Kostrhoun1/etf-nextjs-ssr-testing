@@ -98,6 +98,6 @@ u skoků a děr). To odstraní příčinu, ne příznak; řeší se jako PR v `e
 
 ## 6. Otevřené otázky pro majitele
 
-1. Schvalujete dávkování drobných chyb do soboty jako přechodné opatření (bod 4.1)?
+1. ~~Dávkování drobných chyb do soboty (bod 4.1)~~ – SCHVÁLENO majitelem 1. 1. 2027, platí od teď.
 2. Plná automatika zápisu dividendových položek (3.4), nebo vždy ruční potvrzení přes denní kontrolu?
 3. Schvalujete nastavení `REVALIDATE_SECRET` na Vercelu (3.3)?

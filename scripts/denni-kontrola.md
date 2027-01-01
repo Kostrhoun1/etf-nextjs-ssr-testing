@@ -56,6 +56,14 @@ gh run list --repo Kostrhoun1/etf-astro --workflow scrape.yml --limit 3     # sc
   nejvýš 1–2× týdně) a ověřit na produkci (pevná sada stránek). Mimo pravidla → zeptat se majitele.
 - Nikdy: placený plán, mazání dat, force push, zásah do pracovního adresáře `etf-astro` (jen worktree + PR).
 
+### Pravidlo dávkování oprav dat (majitel 1. 1. 2027)
+
+- **Drobné chyby zdroje pod ~1 p. b.** (typicky chybějící dividenda po ex-dnu) se NENASAZUJÍ hned: ověřit nezávisle (Yahoo),
+  připravit položku v `src/lib/vynosNeovereny.ts` na větvi a nasadit s nejbližší sobotní přestavbou (03:00 UTC). Do té doby
+  kontrola kolo14 hlásí poplach dál – je to známé, v denní zprávě jen jednou větou.
+- **Velké chyby** (desítky p. b., bitcoin/zlato/skok v řadě) jdou ven hned jako dosud (výjimka „chyba v datech“ z CLAUDE.md).
+- Trvalé řešení (seznam v DB bez nasazení): `NAVRH-NEOVERENE-DO-DB.md`.
+
 ## 3a. Jednou týdně (v pondělí): úklid kopií repa po agentech
 
 - `bash scripts/uklid-worktree.sh --smazat` – odstraní jen čisté kopie, jejichž větev je celá v origin/main (přes
