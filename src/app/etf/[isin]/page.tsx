@@ -36,7 +36,7 @@ import { prirazeniFondu, type FondProPrirazeni } from '@/lib/backtest/fondNaInde
 import { INDEX_BY_CODE } from '@/lib/backtest/indexes';
 import { nactiTrhy, odlehleIsiny, tridyVynosNesedi } from '@/lib/trhy';
 import { vynosTridText } from '@/lib/tridyFondu';
-import { dividendaChybi, duvodNeovereni, rizikoSkokem, rokNeovereny, ROK_NEOVERENY_TEXT } from '@/lib/vynosNeovereny';
+import { dividendaChybi, duvodNeovereni, rizikoSkokem, rokNeovereny, ROK_NEOVERENY_TEXT, sNeoverenymi } from '@/lib/vynosNeovereny';
 import { opravIndex } from '@/lib/opravyIndexu';
 import { TRHY } from '@/data/trhyDvojcata';
 import { platnyTicker, zobrazovanyTicker } from '@/lib/ticker';
@@ -1112,7 +1112,7 @@ export default async function ETFDetailPreview(
           <ul className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
             {([
               // Soupeř se skrytým výnosem (neprošel kontrolou) → kurátorské srovnání, kde je co porovnat.
-              souper && souper.return_1y_czk == null && kuratorskaSrovnani.length ? { href: `/srovnani/${kuratorskaSrovnani[0]}`, nadpis: `Srovnání ${kuratorskaSrovnani[0].toUpperCase().replace('-VS-', ' vs ')}`, popis: 'Poplatek, velikost a výnos v Kč vedle sebe' } : parHref && souper && tickerSouper && tickerSouper !== tkHlavni ? { href: parHref, nadpis: `Srovnat s ${tickerSouper}`, popis: 'Poplatek, velikost a výnos v Kč vedle sebe' } : null,
+              souper && sNeoverenymi(odlehleIsin).has(souper.isin) && kuratorskaSrovnani.length ? { href: `/srovnani/${kuratorskaSrovnani[0]}`, nadpis: `Srovnání ${kuratorskaSrovnani[0].toUpperCase().replace('-VS-', ' vs ')}`, popis: 'Poplatek, velikost a výnos v Kč vedle sebe' } : parHref && souper && tickerSouper && tickerSouper !== tkHlavni ? { href: parHref, nadpis: `Srovnat s ${tickerSouper}`, popis: 'Poplatek, velikost a výnos v Kč vedle sebe' } : null,
               (btCode === 'sp500' || btCode === 'ftse_all_world') && typ === 'akcie' ? { href: `/backtest?slozeni=${btCode}:80,eur_govt_bond:20&porovnat=${btCode === 'sp500' ? 'sp500-100' : 'cely-svet'}&run=1`, nadpis: 'Jak by výsledek změnilo 20\u00a0% dluhopisů', popis: 'Historie v Kč vedle sebe: bez dluhopisů a s nimi' } : null,
               { href: '/dane-z-etf#kalkulacka', nadpis: 'Kolik zaplatíte na dani při prodeji', popis: 'Kalkulačka a postup do přiznání' },
             ].filter(Boolean) as { href: string; nadpis: string; popis: string }[]).map((k) => (

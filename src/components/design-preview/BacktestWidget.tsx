@@ -1325,7 +1325,7 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
                 <button type="button" data-track="vahy:rovnomerne" onClick={() => { setActivePreset(null); setActiveStyle(null); setSelectedETFs((prev) => rovnomerne(prev)); }}
                   className="mr-auto inline-flex min-h-11 items-center rounded-lg border border-slate-200 bg-white px-3 text-sm font-medium text-teal-700 hover:border-teal-300">Rozdělit rovnoměrně</button>
               )}
-              <span className={`text-sm font-semibold tabular-nums ${totalWeight === 100 ? 'text-emerald-700' : 'text-amber-700'}`}>Součet: {totalWeightText}&nbsp;%</span>
+              {selectedETFs.length > 0 && <span className={`text-sm font-semibold tabular-nums ${totalWeight === 100 ? 'text-emerald-700' : 'text-amber-700'}`}>Součet: {totalWeightText}&nbsp;%</span>}
             </div>
             {!selectedETFs.length && <p data-prazdne-slozeni className="rounded-lg bg-teal-50 px-3 py-2.5 text-sm text-teal-900">Přidejte první fond nebo třídu aktiv níže. Podíly pak rozdělíme rovnoměrně a můžete je přepsat.</p>}
             <div className="space-y-2">
@@ -1383,7 +1383,7 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
                   onChange={(e) => { if (e.target.value) addETF(e.target.value); }}
                   className="vyber flex-1 min-w-0 w-full h-11 lg:h-10 rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 focus:outline-none"
                 >
-                  <option value="">Přidat další třídu aktiv…</option>
+                  <option value="">{selectedETFs.length ? 'Přidat další třídu aktiv' : 'Přidat třídu aktiv (akcie, zlato)'}…</option>
                   {['Akcie', 'Akcie – faktory', 'Dluhopisy EUR', 'Dluhopisy USD', 'Komodity'].map((cat) => (
                     <optgroup key={cat} label={cat}>
                       {availableToAdd.filter((i) => i.category === cat).map((i) => (
