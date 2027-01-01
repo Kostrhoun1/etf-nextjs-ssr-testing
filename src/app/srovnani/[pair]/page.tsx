@@ -280,10 +280,10 @@ export default async function PairComparePage(
               Poplatky, výnos přepočtený do korun a riziko obou fondů vedle sebe.{dateStr && <> <span className="text-slate-400">Data k {dateStr}.</span></>}
             </p>
             <div className="mt-4 grid grid-cols-2 gap-2.5 md:gap-4">
-              <SrovnaniSoubojKarta etf={etf1} ticker={cz1} podtitul={ix1 ?? etf1.name} barva={barvaFondu(0)} odlehly={!!dp1?.odlehly} />
-              <SrovnaniSoubojKarta etf={etf2} ticker={cz2} podtitul={ix2 ?? etf2.name} barva={barvaFondu(1)} odlehly={!!dp2?.odlehly} />
+              <SrovnaniSoubojKarta etf={etf1} ticker={cz1} podtitul={ix1 ?? etf1.name} barva={barvaFondu(0)} odlehly={!!dp1?.odlehly || !!etf1._vynosNeovereny} />
+              <SrovnaniSoubojKarta etf={etf2} ticker={cz2} podtitul={ix2 ?? etf2.name} barva={barvaFondu(1)} odlehly={!!dp2?.odlehly || !!etf2._vynosNeovereny} />
             </div>
-            {([[cz1, dp1], [cz2, dp2]] as const).filter(([, d]) => d?.odlehly).map(([t]) => (
+            {([[cz1, etf1, dp1], [cz2, etf2, dp2]] as const).filter(([, e, d]) => e._vynosNeovereny || d?.odlehly).map(([t]) => (
               <p key={`skryto-${t}`} data-vynos-skryt className="mt-3 flex items-start gap-1.5 text-sm text-slate-200 leading-relaxed">
                 <Info className="w-3.5 h-3.5 mt-1 shrink-0" aria-hidden="true" />
                 <span>{VYNOS_NEOVERENY_TEXT.replace(/^Výnosy/, `Výnosy ${t}`)}</span>
