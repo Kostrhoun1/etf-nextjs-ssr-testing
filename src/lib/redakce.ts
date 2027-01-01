@@ -31,13 +31,13 @@ export const DATA_CLANKU: Record<string, { publikovano: string; upraveno: string
   '/portfolio-strategie/*': { publikovano: '2026-07-03', upraveno: '2026-10-22' },
   '/kde-koupit': { publikovano: '2026-07-03', upraveno: '2026-10-20' }, // 20. 10.: odpověď nahoře (nejlevnější nákup za 2 000 Kč)
   // Ceníky ověřeny 18. 10. 2026 (CENIKY_OVERENY v brokerData.ts), poslední věcná změna textu 19. 10. (zrušené skóre).
-  '/srovnani-brokeru': { publikovano: '2025-10-01', upraveno: '2026-10-22' },
+  '/srovnani-brokeru': { publikovano: '2025-10-01', upraveno: '2026-12-22' },
   '/srovnani/vwce-vs-cspx': { publikovano: '2026-07-03', upraveno: '2026-10-20' },
   '/metodika': { publikovano: '2026-10-20', upraveno: '2026-10-23' }, // 21. 10.: „Data k“ = den konečných výnosů (c8169fa); 23. 10.: měsíční inflace ČSÚ od 1996, Sharpe podle měny
   // Statické průvodce a nástroje (SEO audit 6b, 21. 10. 2026): „Aktualizováno“ = datum úpravy TEXTU odsud, ne den dat
   // fondů (ten se posouval denně a tvrdil čerstvou úpravu, která neproběhla). První/poslední commit souboru stránky.
-  '/dane-z-etf': { publikovano: '2026-07-06', upraveno: '2026-10-21' },
-  '/jak-zacit': { publikovano: '2026-07-03', upraveno: '2026-10-21' },
+  '/dane-z-etf': { publikovano: '2026-07-06', upraveno: '2027-01-01' }, // 1. 1. 2027: postup do přiznání za 2026, kalkulačka, oznámení 5 mil. za každý příjem
+  '/jak-zacit': { publikovano: '2026-07-03', upraveno: '2026-12-22' },
   '/jaky-sp500-etf': { publikovano: '2026-07-07', upraveno: '2026-10-21' },
   '/dip': { publikovano: '2026-07-18', upraveno: '2026-10-23' }, // 23. 10.: audit nástrojů (texty, předpoklady, zdroje)
   '/fire': { publikovano: '2026-07-05', upraveno: '2026-10-23' }, // 23. 10.: audit nástrojů (texty, předpoklady, zdroje)

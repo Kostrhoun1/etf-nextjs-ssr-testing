@@ -1,5 +1,6 @@
+import { ROK_TEXTU } from '@/lib/rokDat';
 import { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import {
   TrendingUp, ArrowUpRight, Home, BookOpen, Rocket, BarChart3, Trophy, Grid3x3,
   LineChart, PieChart, Landmark, Image as ImageIcon, User, Banknote, Scale,
@@ -52,7 +53,7 @@ const GROUPS: { title: string; intro: string; items: Item[] }[] = [
       { href: '/backtest', label: 'Backtest portfolia', desc: 'Test na historických datech.', icon: History },
       { href: '/fire-kalkulacka', label: 'FIRE kalkulačka', desc: 'Finanční nezávislost.', icon: Flame },
       { href: '/nouzova-rezerva', label: 'Nouzová rezerva', desc: 'Kolik mít stranou.', icon: ShieldAlert },
-      { href: '/cisty-plat', label: 'Čistá mzda 2025', desc: 'Hrubá → čistá.', icon: Receipt },
+      { href: '/cisty-plat', label: `Čistá mzda ${ROK_TEXTU}`, desc: 'Hrubá → čistá.', icon: Receipt },
       { href: '/hypotecni-kalkulacka', label: 'Hypoteční kalkulačka', desc: 'Splátka a přeplatek.', icon: Landmark },
       { href: '/uverova-kalkulacka', label: 'Úvěrová kalkulačka', desc: 'Spotřebitelský úvěr.', icon: Wallet },
     ],

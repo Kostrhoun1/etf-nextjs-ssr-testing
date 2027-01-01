@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import Hlavicka from './Hlavicka';
 import { cestaVidea, zverejnenaVidea } from '@/lib/videa';
 import { drobeckySchema } from '@/lib/redakce';

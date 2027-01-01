@@ -249,6 +249,11 @@ investora v cizí měně, březen 2020 (oslabení koruny) PŘÍZNIVÝ. Dřív to
 **Čistý plat:** zvýhodnění na děti se vyplácí jako daňový bonus (při mzdě ≥ ½ minimální mzdy);
 pracující starobní důchodce platí 0,6 % sociálního (sleva 6,5 %). Sazby a limity aktualizovat k 1. 1.
 
+### Expat Croatia CROBEX (BGCROEX03189): roční poplatek „—“ (rozhodnutí majitele 29. 12. 2026)
+Zdroj uvádí TER 6,50 %, dřív 1,38 %; u emitenta se ho nepodařilo ověřit, proto ho web neukazuje. Seznam takových fondů je
+`src/lib/terNeovereny.ts` (skrývá se vždy, i když zdroj číslo změní). Položku smazat až po ověření u emitenta. Hlídá denní
+kontrola dat, blok „ter neovereny“.
+
 ## Obsah a distribuce
 
 **`/buffettovo-portfolio` neexistuje — je tam 301 na `/backtest`.**
@@ -324,6 +329,8 @@ naopak jen skryje, když jsou data starší 7 dní.
 Totéž od 10. 11. 2026 `/faktorove-etf` a jeho 6 detailů: když se nenačtou fondy (`nactiFondyFaktoru`), stránka
 vyhodí výjimku. 9. 11. 2026 se jinak hláška „Údaje o fondech se teď nepodařilo načíst“ uložila do ISR cache
 na celý den u 3 detailů. Hlídá statická kontrola kolo 8 v `scripts/check-fund-data.mjs`.
+Od 1. 1. 2027 platí i pro výpočet čísel (`nactiFaktory`): opakuje se 3×, pak výjimka. Zkušební sestavení jinak uložilo
+`/faktorove-etf/dividendove-akcie` bez čísel (a potichu – ostrý build maže `console.error`).
 
 Totéž od 12. 11. 2026 žebříčky `/nejlepsi-etf/[slug]`: když se nenačte den dat (`getDataDatum()` = null), stránka vyhodí
 výjimku. 11. 11. 2026 se žebříček vládních dluhopisů vykreslil bez „Data k“, bez odpovědi nahoře a s obecným popiskem
@@ -1661,3 +1668,48 @@ z burzy, očekávané dny ručně; hlídá i vypnutý přepínač). Ruční polo
   licencí, kterou bychom mohli udělit dál (zdroj a licence dat viz paměť „data licence až před prodejem“).
   Vymyšlená licence (např. CC BY) by byla nepravdivé tvrzení – porušení pravidla č. 1. Varování nebrání zobrazení
   ve Vyhledávání. **Nepřidávat `license`**, dokud nebudou data licencovaná; pak doplnit skutečnou licenci.
+
+## Odkazy nepřednačítají stránky – `@/components/Odkaz` místo `next/link` (26. 12. 2026)
+
+- `next/link` v produkci stáhne každou odkazovanou stránku, jakmile se odkaz objeví na obrazovce, i bez kliknutí. Změřeno
+  na produkci 26. 12. 2026 (prorolování bez kliknutí): žebříček S&P 500 49 stránek, `/srovnani` 57 stránek; data jednoho
+  detailu fondu = 89 kB = ~11 jednotek čtení ISR. Odhad podílu na čteních ISR: 16–29 % (7 dní, 257 tis. jednotek).
+- Proto celý web používá **`src/components/Odkaz.tsx`**: data se stahují až po najetí myší (80 ms) nebo po kliknutí.
+  **Dotyk se záměrně nepoužívá** – `touchstart` nastane i při rolování prstem přes seznam. HTML odkazů je pro roboty stejné.
+- **Nevracet `next/link` „kvůli rychlosti“.** Hlídá `scripts/odkazy.test.mjs` (kód) a `scripts/prod-smoke.mjs`
+  („PŘEDNAČÍTÁNÍ“, skutečný prohlížeč na produkci po nasazení a každou sobotu).
+
+## Detail fondu: blok „Kolik stojí koupit …“ (22. 12. 2026)
+
+- **Kurz ČNB na detailu se čte přes `nactiKurzProDetail` (`src/lib/kurzCnb.ts`), NE přes `nactiKurzCnb`.** Ten má `revalidate` 1 den
+  a zkrátil by platnost ~5 000 detailů z 30 dní na 1 den (desítky tisíc ISR zápisů). Kurz je tedy ze dne buildu a stránka ho datuje.
+- **DEGIRO má dvě ceny** („24 nebo 73 Kč“): nevíme, zda je fond ve výběru ETF Selection (Tradegate).
+- **Dostupnost fondu u brokera netvrdíme** – ověřená data nemáme. Fondy se sídlem v CH a bez eurové burzy blok nemají.
+- Když při buildu nejde načíst kurz ČNB, blok chybí (build nespadne). Denní kontrola to hlásí jako varování.
+- Ceníky všech šesti brokerů znovu ověřeny 22. 12. 2026, sazby pro nákup ETF beze změny. Nová tabulka XTB od 30. 12. 2026 je
+  prošlá (mění jen výstupní převod španělských papírů). Portu (sazebník od 13. 12. 2026) se musí kontrolovat ručně.
+
+## Hledání: překlepy a americké fondy; obsah detailu na mobilu (26. 12. 2026)
+- Oprava překlepu (`src/lib/hledaniNavrh.ts`) se použije JEN, když původní dotaz nenajde žádný fond, a návštěvník ji vidí („Na „rusell 2000“ nic nemáme…“). Slova kratší než 5 písmen se neopravují (nerozeznatelné od tickeru).
+- Měření `hledani` u opraveného dotazu dál posílá počet 0 (+ `navrh: 1` oprava, `2` americký fond), aby slepé dotazy zůstaly v reportu vidět.
+- U amerických tickerů (VOO, SCHD…) web nabízí evropský fond. „Stejný index“ jen tam, kde to 26. 12. 2026 potvrdil emitent nebo SEC; jinak „podobné zaměření (jiné složení)“ – i DGRW, u něhož se shoda nepotvrdila. Když index evropského fondu v databázi přestane sedět, web obdobu neukáže a denní kontrola varuje.
+- Lišta „Výnosy · Cena nákupu · Složení · Riziko · Burzy“ na detailu je záměrně jen na mobilu (`md:hidden`).
+
+## Přelom roku: rok dat ≠ dnešní rok (1. 1. 2027)
+- Výnos „od začátku roku“ nese letopočet DNE VÝNOSŮ (`src/lib/rokDat.ts`). Slovo „letos“ web u výnosů NEPOUŽÍVÁ, vždy konkrétní rok (majitel 1. 1. 2027); než přijdou data z ledna, je to 2026 – záměr. Sloupec uzavřeného roku 2026 se ukáže až s daty z roku 2027.
+- Titulky průvodců, brokerů a „Nejlepší ETF“ berou dnešní rok (`ROK_TEXTU`); ostatní žebříčky rok dat, přepnou se samy.
+- Adresa `/nejlepsi-etf/nejlepsi-etf-2026` zůstává i s titulkem „Nejlepší ETF 2027“ (rozhodnutí majitele 1. 1. 2027) – kvůli Googlu neměnit.
+- Hlídá `scripts/rokDat.test.mjs` a blok „rok dat“ v `scripts/check-fund-data.mjs`.
+
+## Daně z ETF: postup do přiznání a zjednodušený backtest na mobilu (1. 1. 2027)
+
+- **Hranice 20 000 Kč (ne 40 000) pro zaměstnance je za rok 2026 správně.** 40 000 Kč platí až pro příjmy roku 2027
+  (zák. 180/2026 Sb., přechodné ustanovení). Ověřeno v obou zněních § 38g odst. 2.
+- **Oznámení nad 5 mil. Kč se posuzuje u každého příjmu zvlášť**, ne za rok v součtu (sdělení Finanční správy 26. 10. 2026).
+- **Do limitu 100 000 Kč kalkulačka počítá všechny prodeje cenných papírů**, i osvobozené po 3 letech – doslovné znění § 4 odst. 1
+  písm. t). Výslovné stanovisko FS nemáme.
+- **FIFO ani průměr stránka nepředepisuje** – zákon metodu neurčuje.
+- **Jednotný kurz za 2026 chybí záměrně**, dokud ho GFŘ nevydá (loni 14. 1.). Neodhadovat. Doplnit do `PRIZNANI` v `src/lib/danZProdeje.ts`;
+  denní kontrola to od 20. 1. 2027 připomíná.
+- **/backtest na mobilu má portfolia dvakrát**: rychlá volba nad výsledkem (5 nejznámějších + Vlastní) a všech osm v nastavení.
+  Na počítači je nastavení vedle výsledku, rychlá volba se tam nezobrazuje.

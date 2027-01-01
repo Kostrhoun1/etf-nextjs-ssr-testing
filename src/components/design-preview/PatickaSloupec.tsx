@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { ChevronDown } from 'lucide-react';
 
 /* Odkazový sloupec patičky (3.8, 11. 11. 2026). Na mobilu sbalený do řádku s tlačítkem (patička

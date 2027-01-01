@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { usePathname } from 'next/navigation';
 import { Scale, X, ArrowRight, Plus } from 'lucide-react';
 import { getCompare, subscribeCompare, removeCompare, clearCompare, toggleCompare, COMPARE_MAX, type CompareItem } from '@/components/design-preview/compareStore';

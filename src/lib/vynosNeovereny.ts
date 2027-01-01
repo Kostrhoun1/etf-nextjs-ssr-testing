@@ -164,6 +164,7 @@ export const NEOVERENE_VYNOSY: Readonly<Record<string, NeoverenyVynos>> = {
   // burzou (Yahoo, události výplat) proti seznamu výplat zdroje (features=DIVIDENDS); podíl = výplata / poslední cena.
   'CH0019852802': { ticker: 'CSSMIM', druh: 'dividenda', den: '2026-04-02', overeno: '2026-12-02', dukaz: 'iShares SMIM (CH) (1,4 mld. €): Yahoo CSSMIM.SW výplaty 2. 4. 2026 0,92 CHF a 13. 4. 2026 1,22 CHF (≈ 0,27 + 0,36 %) zdroj nevede – jeho seznam za rok 2026 má jen 21. 4., 27. 5. a 21. 7.' },
   // 3. 12. 2026: našla nová kontrola kalendáře výplat (kolo10 c, „po stropu“) – zdroj výplaty tohoto fondu trvale nevede.
+  'DE000ETFL029': { ticker: 'EL4B', druh: 'dividenda', den: '2026-12-10', overeno: '2027-01-01', dukaz: 'Deka EURO STOXX 50 (1,5 mld. €): Yahoo EL4B.DE výplata 10. 12. 2026 0,16 € (≈ 0,25 % ceny 63,77 €); seznam zdroje končí 10. 9. 2026 (za 12 měsíců 1,28 €, správně 1,44 €)' },
   'IE00B6YX5F63': { ticker: 'SYB3', druh: 'dividenda', den: '2026-08-03', overeno: '2026-12-03', dukaz: 'State Street SPDR Bloomberg 1-3 Year Euro Government Bond (786 mil. €): Yahoo GOVS.MI výplaty 4. 8. 2025 0,6205 €, 2. 2. 2026 0,571 € a 3. 8. 2026 0,5726 € (≈ 1,09 % ceny); seznam zdroje má od 6/2023 jedinou – 2. 2. 2026; 1R k 30. 11. 2026 zdroj −0,48 %, burza s výplatami +0,65 %; 6M −0,77 % vs. +0,33 %' },
   // Kolo 8 (22. 10. 2026): výnos nesedí s cenou na burze a s jinou třídou téhož fondu, třídy mají výnosy k RŮZNÝM dnům
   // (pravidlo tříd v src/lib/tridyFondu.ts je proto nechytí) nebo fond nemá sourozence se stejným dnem.

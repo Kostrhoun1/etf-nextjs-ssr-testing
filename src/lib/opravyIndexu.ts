@@ -23,6 +23,8 @@
  * nevadí: dotaz na podobné fondy se ptá už opraveným názvem a kandidáty opraví po načtení. U nové položky to ověřit.
  * FORMÁT: jeden fond = jeden řádek (čte ho i scripts/kontrola-index-trid.mjs). Hlídá denní kontrola, blok „kolo10“.
  */
+import { skryjTer } from '@/lib/terNeovereny';
+
 export interface OpravaIndexu {
   /** Ticker jen pro čtení seznamu (zdroj pravdy je ISIN). */
   ticker: string;
@@ -51,8 +53,10 @@ export function opravenyIndexName(isin: string | null | undefined, indexName: st
   return o && cisty(indexName) === o.spatne ? o.index : indexName;
 }
 
-/** Jeden řádek fondu: kopie s opraveným `index_name` (jen když se mění), jinak tentýž objekt. Bezpečné volat opakovaně. */
-export function opravIndex<T>(radek: T): T {
+/** Jeden řádek fondu: kopie s opraveným `index_name` a bez neověřeného TER (jen když se mění), jinak tentýž objekt.
+ *  Bezpečné volat opakovaně. */
+export function opravIndex<T>(puvodni: T): T {
+  const radek = skryjTer(puvodni); // neověřený poplatek → null (src/lib/terNeovereny.ts)
   if (!radek || typeof radek !== 'object') return radek;
   const r = radek as { isin?: unknown; index_name?: unknown };
   if (typeof r.isin !== 'string' || typeof r.index_name !== 'string') return radek;

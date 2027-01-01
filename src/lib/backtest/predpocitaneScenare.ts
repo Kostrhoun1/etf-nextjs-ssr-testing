@@ -69,3 +69,30 @@ export const TELO_BUFFETT: TeloScenare = {
 export const SCENARE_Z_ODKAZU: { id: string; odkaz: string; telo: TeloScenare }[] = [
   { id: 'buffett-90-10', odkaz: ODKAZ_BUFFETT, telo: TELO_BUFFETT },
 ]
+
+/**
+ * Tabulka „Ukázka: 100 000 Kč v hotových portfoliích“ na /backtest (1. 1. 2027): jednorázový vklad bez dalších vkladů od
+ * prvního dne dat fondu „Celý svět“ (VT, 26. 6. 2008), aby všechna portfolia měřila totéž období. Složení = předvolby
+ * widgetu (shodu hlídá scripts/backtestPrehled.test.mjs). Pořadí je pevné, NENÍ podle výnosu (žádné doporučení).
+ * Spočítá se při renderu stejnou cestou jako API; každý řádek nese `data-kontrola-backtest` (denní kontrola).
+ */
+export const PREHLED_START = '2008-06-26'
+export const PREHLED_VKLAD = 100000
+const PREHLED: { id: string; nazev: string; slozeni: string; vahy: [string, number][] }[] = [
+  { id: 'sp500-100', nazev: 'S&P 500', slozeni: '100 % akcie USA', vahy: [['sp500', 1]] },
+  { id: 'cely-svet', nazev: 'Celý svět', slozeni: '100 % akcie celého světa', vahy: [['ftse_all_world', 1]] },
+  { id: '60-40', nazev: '60/40', slozeni: '60 % akcie světa, 40 % státní dluhopisy eurozóny', vahy: [['ftse_all_world', 0.6], ['eur_govt_bond', 0.4]] },
+  { id: 'buffett-90-10', nazev: 'Buffett 90/10', slozeni: '90 % S&P 500, 10 % krátké státní dluhopisy USA', vahy: [['sp500', 0.9], ['us_treasury_1_3y', 0.1]] },
+  { id: 'permanent', nazev: 'Permanentní', slozeni: 'po 25 % akcie, dlouhé dluhopisy, krátké dluhopisy a zlato', vahy: [['ftse_all_world', 0.25], ['us_treasury_20y', 0.25], ['us_treasury_1_3y', 0.25], ['gold', 0.25]] },
+]
+export const PREHLED_PORTFOLII: { id: string; nazev: string; slozeni: string; odkaz: string; telo: TeloScenare }[] = PREHLED.map(({ vahy, ...p }) => ({
+  ...p,
+  odkaz: `/backtest?portfolio=${p.id}&start=${PREHLED_START}&amount=${PREHLED_VKLAD}&contrib=none&run=1`,
+  telo: {
+    portfolio: vahy.map(([k, w]) => ({ isin: k, name: k, weight: w, ter: 0, indexCode: k })),
+    startDate: PREHLED_START,
+    initialAmount: PREHLED_VKLAD,
+    rebalancingStrategy: 'yearly',
+    currency: 'CZK',
+  },
+}))

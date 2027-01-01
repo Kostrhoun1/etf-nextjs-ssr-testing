@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import { ogImage } from '@/lib/ogImage';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import AutorBox from '@/components/design-preview/AutorBox';
 import { clanekSchema, drobeckySchema } from '@/lib/redakce';
 import HeaderSearch from '@/components/design-preview/HeaderSearch';

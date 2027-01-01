@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { ArrowRight } from 'lucide-react';
 import { nazevZebricku } from '@/lib/zebrickySouvisejici';
 

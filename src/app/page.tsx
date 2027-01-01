@@ -1,6 +1,7 @@
+import { ROK_TEXTU } from '@/lib/rokDat';
 import { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import HeroSearch from '@/components/home/HeroSearch';
 import MobileMenu from '@/components/design-preview/MobileMenu';
 import SiteNav from '@/components/design-preview/SiteNav';
@@ -33,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
     // + USP „výnosy v Kč“ místo obecných frází; bez ★ znaků, které Google trestá přepsáním snippetu.
     title: `Srovnání ${pocet} ETF fondů, výnosy v Kč – ETF průvodce.cz`,
     description:
-      `Kolik reálně vydělaly ETF? Výnosy ${pocet} fondů přepočtené do korun, žebříčky pro rok 2026, backtest portfolia a investiční kalkulačky. Zdarma a česky.`,
+      `Kolik reálně vydělaly ETF? Výnosy ${pocet} fondů přepočtené do korun, žebříčky pro rok ${ROK_TEXTU}, backtest portfolia a investiční kalkulačky. Zdarma a česky.`,
     alternates: { canonical: '/' },
     // Vlastní openGraph (layout už og:url/title nedává – viz layout.tsx). Obrázek musí být i tady:
     // openGraph stránky nahrazuje celý openGraph layoutu.
@@ -86,7 +87,7 @@ const HERO_ZEBRICKY = [
   // „Oblíbené žebříčky“ = nejklikanější z homepage podle GA4 (90 dní). Dřív „Další žebříčky“ – v hero
   // nedávalo smysl, nad nimi žádné nejsou (majitel 18. 10. 2026).
   // SEO audit 6b: „Největší ETF 2026“ = nejnavštěvovanější žebříček z vyhledávačů (Bing), z homepage dřív bez odkazu.
-  { href: '/nejlepsi-etf/nejlepsi-etf-2026', label: 'Největší ETF 2026' },
+  { href: '/nejlepsi-etf/nejlepsi-etf-2026', label: `Největší ETF ${ROK_TEXTU}` },
   { href: '/nejlepsi-etf/nejlepsi-celosvetove-etf', label: 'Celosvětové ETF' },
   { href: '/nejlepsi-etf/nejlepsi-evropske-etf', label: 'Evropské ETF' },
   { href: '/nejlepsi-etf/nejlepsi-emerging-markets-etf', label: 'Rozvíjející se trhy' },
@@ -155,7 +156,7 @@ const FAQ: { q: string; a: ReactNode; plain: string; href: string }[] = [
     q: 'Jak se ETF v Česku daní?',
     a: <>Zisk z prodeje je osvobozen, pokud fond držíte déle než 3 roky <span className="whitespace-nowrap">(<InfoTip label="Časový test: po 3 letech držení je zisk z prodeje cenných papírů v ČR osvobozen od daně z příjmu. Od roku 2026 bez horního limitu.">časový test</InfoTip>)</span>, nebo když <strong>úhrn vašich prodejů</strong> za rok nepřekročí 100 000 Kč (hodnotový test – jde o hrubé příjmy, ne zisk). Jinak se zisk daní 15 % (u vysokých příjmů 23 %). Dividendy se daní 15 % – u akumulačních fondů to ale řešit nemusíte, reinvestují se uvnitř fondu.</>,
     plain: 'Zisk z prodeje ETF je v ČR osvobozen po 3 letech držení (časový test, od 2026 bez limitu) nebo když úhrn prodejů za rok nepřekročí 100 000 Kč hrubých příjmů (ne zisku). Jinak se daní 15 %, u vysokých příjmů 23 %. Dividendy se daní 15 %; u akumulačních fondů se reinvestují uvnitř fondu a daň neřešíte.',
-    href: '/pruvodce',
+    href: '/dane-z-etf',
   },
   {
     q: 'Akumulační, nebo distribuční fond?',
@@ -196,7 +197,7 @@ const FAQ: { q: string; a: ReactNode; plain: string; href: string }[] = [
   },
 ];
 
-const FAQ_ODKAZ: Record<string, string> = { '/pruvodce': 'Číst víc v průvodci', '/kde-koupit': 'Srovnání brokerů', '/srovnani': 'Otevřít srovnávač', '/jak-dlouho-v-minusu': 'Data o propadech', '/kolik-vydelaly-etf': 'Kolik vydělaly ETF v korunách' };
+const FAQ_ODKAZ: Record<string, string> = { '/dane-z-etf': 'Daně z ETF a postup do přiznání', '/pruvodce': 'Číst víc v průvodci', '/kde-koupit': 'Srovnání brokerů', '/srovnani': 'Otevřít srovnávač', '/jak-dlouho-v-minusu': 'Data o propadech', '/kolik-vydelaly-etf': 'Kolik vydělaly ETF v korunách' };
 
 export default async function DesignPreviewV2() {
   // Homepage = SROVNÁVAČ ETF (majitel 18. 10. 2026). Koncept 9/10 (nezávislý expert): hero s hledáním

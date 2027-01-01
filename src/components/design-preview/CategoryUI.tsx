@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import type { ETFBasicInfo, FlagshipComposition, CompositionSlice } from '@/lib/etf-data';
 import type { IndexInfo } from '@/components/design-preview/indexDescriptions';
 import { ArrowRight, TrendingUp, TrendingDown, Globe2, PieChart, Layers, Info } from 'lucide-react';

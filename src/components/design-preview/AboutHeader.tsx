@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { TrendingUp, Menu, X } from 'lucide-react';
 import SiteNav, { NAV_LINKS } from '@/components/design-preview/SiteNav';
 

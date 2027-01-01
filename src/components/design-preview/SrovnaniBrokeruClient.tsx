@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { Check, X, ArrowRight } from 'lucide-react';
 import { TipZaTextem } from '@/components/design-preview/brokerUI';
 import {

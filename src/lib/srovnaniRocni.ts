@@ -4,6 +4,8 @@
  * stáří dat se měří scraping_date, ne globálním datem). getComparisonETFData tyto sloupce nenačítá.
  */
 import { KALENDARNI_ROKY } from '@/lib/kalendarniRoky';
+import { datumVynosu, type SDatemVynosu } from '@/lib/datumVynosu';
+import { rokDatVynosu } from '@/lib/rokDat';
 import { rokNeovereny } from '@/lib/vynosNeovereny';
 import { supabaseAdmin } from '@/lib/supabase';
 import { nactiTrhy } from '@/lib/trhy';
@@ -43,14 +45,15 @@ export async function nactiDoplnkyFondu(isins: string[]): Promise<Record<string,
     for (const radek of data as unknown as Record<string, unknown>[]) {
       const isin = String(radek.isin);
       const odlehly = odlehle.has(isin);
-      const roky: RokVynosu[] = ROKY.map((rok) => ({
+      // Rok VÝNOSŮ fondu, ne dneška (1. 1. 2027, src/lib/rokDat.ts); uzavřené jsou jen roky před ním.
+      const rokDat = rokDatVynosu(datumVynosu(radek as SDatemVynosu));
+      const roky: RokVynosu[] = ROKY.filter((rok) => rok < rokDat).map((rok) => ({
         rok,
         // Bez přepočtu NEukazovat EUR jako Kč/USD (stejně jako detail fondu). Rok chybný u zdroje (seznam C) → null.
         v: rokNeovereny(isin, rok, num(radek[`return_${rok}`])) ? { EUR: null, CZK: null, USD: null }
           : { EUR: num(radek[`return_${rok}`]), CZK: num(radek[`return_${rok}_czk`]), USD: num(radek[`return_${rok}_usd`]) },
       }));
-      const letos = new Date().getFullYear();
-      if (!odlehly) roky.push({ rok: letos, ytd: true, v: { EUR: num(radek.return_ytd), CZK: num(radek.return_ytd_czk), USD: num(radek.return_ytd_usd) } });
+      if (!odlehly) roky.push({ rok: rokDat, ytd: true, v: { EUR: num(radek.return_ytd), CZK: num(radek.return_ytd_czk), USD: num(radek.return_ytd_usd) } });
       const zeme = [1, 2, 3, 4, 5]
         .map((i) => ({ nazev: String(radek[`country_${i}_name`] ?? '').trim(), vaha: num(radek[`country_${i}_weight`]) ?? 0 }))
         .filter((z) => z.nazev && z.vaha > 0);

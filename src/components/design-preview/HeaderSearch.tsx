@@ -1,10 +1,12 @@
 'use client';
 
 import { useState, useRef, useEffect, useCallback, useId } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { useRouter } from 'next/navigation';
 import { Search, Loader2, ArrowRight } from 'lucide-react';
 import { platnyTicker } from '@/lib/ticker';
+import { AmerickyFondNavrh, OpravaHledani } from '@/components/design-preview/NavrhHledani';
+import type { NavrhUs } from '@/lib/hledaniNavrh';
 import TridaStitky from '@/components/design-preview/TridaStitky';
 import type { TridaFondu } from '@/lib/nazevFondu';
 
@@ -37,6 +39,7 @@ export default function HeaderSearch({ varianta = 'desktop', onHotovo }: Props =
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<Result[]>([]);
   const [kategorie, setKategorie] = useState<{ href: string; label: string; typ?: string }[]>([]); // české hledání → žebříčky
+  const [navrh, setNavrh] = useState<{ q: string; oprava?: string | null; us?: NavrhUs | null } | null>(null);
   const [loading, setLoading] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1); // -1 = žádná položka (Enter → screener)
@@ -77,6 +80,7 @@ export default function HeaderSearch({ varianta = 'desktop', onHotovo }: Props =
         const data = res.ok ? await res.json() : { results: [] };
         setResults(data.results ?? []);
         setKategorie(data.kategorie ?? []);
+        setNavrh({ q: term, oprava: data.oprava, us: data.us });
         setOpen(true);
         setActive(-1);
       } catch {
@@ -92,9 +96,9 @@ export default function HeaderSearch({ varianta = 'desktop', onHotovo }: Props =
     const term = query.trim();
     if (!term) return;
     setOpen(false);
-    router.push(`/srovnani?q=${encodeURIComponent(term)}`);
+    router.push(`/srovnani?q=${encodeURIComponent(navrh?.q === term && navrh.oprava ? navrh.oprava : term)}`);
     onHotovo?.();
-  }, [query, router, onHotovo]);
+  }, [query, router, onHotovo, navrh]);
 
   const goToEtf = useCallback((isin: string) => {
     setOpen(false);
@@ -172,6 +176,8 @@ export default function HeaderSearch({ varianta = 'desktop', onHotovo }: Props =
             ? 'mt-2 rounded-xl border border-slate-200 bg-white overflow-hidden'
             : 'absolute right-0 top-full mt-1.5 w-[26rem] max-w-[80vw] rounded-xl border border-slate-200 bg-white shadow-lg overflow-hidden z-50'}
         >
+          <AmerickyFondNavrh us={navrh?.us} onKlik={zavritPoOdkazu} />
+          <OpravaHledani puvodni={navrh?.q ?? ''} oprava={navrh?.oprava} />
           {kategorie.length > 0 && (
             <ul className="border-b border-slate-100 py-1" aria-label="Žebříčky">
               {kategorie.map((k) => (
@@ -207,7 +213,7 @@ export default function HeaderSearch({ varianta = 'desktop', onHotovo }: Props =
               ))}
             </ul>
           ) : (
-            kategorie.length === 0 && (
+            kategorie.length === 0 && !navrh?.us && (
               <div className="px-3.5 py-3 text-sm text-slate-500">
                 Žádný fond neodpovídá „{query.trim()}“.{' '}
                 <Link href="/zebricky" onClick={zavritPoOdkazu} className="font-medium text-teal-700 hover:underline">Žebříčky podle trhu</Link>

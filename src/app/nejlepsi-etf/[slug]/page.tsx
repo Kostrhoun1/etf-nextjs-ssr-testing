@@ -1,6 +1,6 @@
 import { Metadata } from 'next';
 import { cache as reactCache } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import HeaderSearch from '@/components/design-preview/HeaderSearch';
 import { notFound } from 'next/navigation';
 import MobileMenu from '@/components/design-preview/MobileMenu';
@@ -720,6 +720,7 @@ export default async function CategoryDetailPreview(
   const tickery = tickeryBezDuplicit([...etfs, ...recos.map((r) => r.etf).filter((e) => !etfs.some((x) => x.isin === e.isin))]);
   const nazvy = kratkeNazvy(etfs.map((e) => ({ name: e.name, distribution_policy: e.distribution_policy, ticker: tickery.get(e.isin) ?? null })));
   const r1d = (v: unknown) => { const x = num(v as number | null); return x == null ? null : Math.round(x * 10) / 10; };
+  const triNejvetsi = [...etfs].filter((e) => e.fund_size_numeric != null).sort((x, y) => Number(y.fund_size_numeric) - Number(x.fund_size_numeric)).slice(0, 3);
   const radky: RadekFondu[] = etfs.map((e, i) => {
     const k = distKind(e.distribution_policy);
     return {
@@ -889,7 +890,7 @@ export default async function CategoryDetailPreview(
               <p data-odpoved="zebricek" className="max-md:inline text-sm md:text-base text-slate-800 leading-relaxed peer-checked:[&_.dalsi]:inline">{uvodA}
                 {uvodB && <span className="dalsi hidden md:inline">{uvodB}</span>}
                 {odpovedPoznamka && <span className={uvodB ? 'dalsi hidden md:inline' : ''}>{' '}<InfoTip label={odpovedPoznamka}>{null}</InfoTip></span>}</p>
-              {uvodB && <label htmlFor="odpoved-cela" data-odpoved-vice className="md:hidden peer-checked:hidden cursor-pointer whitespace-nowrap text-sm font-medium text-teal-700">… více</label>}
+              {uvodB && <label htmlFor="odpoved-cela" data-odpoved-vice className="md:hidden peer-checked:hidden relative cursor-pointer whitespace-nowrap text-sm font-medium text-teal-700 after:absolute after:-inset-2.5 after:content-['']">… více</label>}
               {uvodB && <label htmlFor="odpoved-cela" className="hidden peer-checked:inline md:!hidden cursor-pointer whitespace-nowrap text-sm font-medium text-teal-700"> méně</label>}
             </div>
           )}
@@ -1054,6 +1055,16 @@ export default async function CategoryDetailPreview(
                 </p>
               </details>
             )}
+            {/* Revize 22. 12. 2026: ze žebříčků šlo k nákupu nebo kvízu jen 0,7 % zobrazení (odkaz byl až na konci stránky). */}
+            <p data-sekce="dalsi-krok" className="mt-3 flex flex-col gap-x-6 rounded-xl border border-slate-200 bg-white px-4 py-1.5 text-sm sm:flex-row">
+              {/* 1. 1. 2027: lidé přecházejí žebříček → fond → žebříček → další fond (GA4), na mobilu přitom porovnání nemělo žádný
+                  viditelný vstup. Jedna pevná adresa na žebříček (ne kombinace) → čtení ISR cache neroste. */}
+              {triNejvetsi.length >= 2 && (
+                <Link prefetch={false} rel="nofollow" href={`/srovnani/porovnani?isins=${triNejvetsi.map((e) => e.isin).join(',')}`} className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-teal-700 hover:text-teal-800">Porovnat {triNejvetsi.length === 2 ? 'dva' : 'tři'} největší vedle sebe <ArrowRight className="h-4 w-4 shrink-0" /></Link>
+              )}
+              <Link prefetch={false} href="/kde-koupit" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-teal-700 hover:text-teal-800">Kolik stojí nákup u brokera <ArrowRight className="h-4 w-4 shrink-0" /></Link>
+              <Link prefetch={false} href="/vyber-etf" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-teal-700 hover:text-teal-800">Nevím, který vybrat: 4 otázky <ArrowRight className="h-4 w-4 shrink-0" /></Link>
+            </p>
           </section>
         )}
 
@@ -1154,6 +1165,8 @@ export default async function CategoryDetailPreview(
           <div className="flex flex-wrap gap-3">
             <Link href={srovnavac.href} className="inline-flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-teal-800">Porovnat fondy <ArrowRight className="w-4 h-4" /></Link>
             <Link href="/kde-koupit" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:border-slate-400"><Coins className="w-4 h-4" /> Kde koupit</Link>
+            <Link href="/backtest" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:border-slate-400">Backtest portfolia v Kč</Link>
+            <Link href="/dane-z-etf" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:border-slate-400">Jak se ETF daní</Link>
             <Link href="/zebricky" className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:border-slate-400"><ArrowLeft className="w-4 h-4" /> Všechny žebříčky</Link>
           </div>
         </section>

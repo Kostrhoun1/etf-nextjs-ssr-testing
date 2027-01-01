@@ -1,6 +1,7 @@
+import { ROK_TEXTU } from '@/lib/rokDat';
 import { Metadata } from 'next';
 import { ogImage } from '@/lib/ogImage';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import HeaderSearch from '@/components/design-preview/HeaderSearch';
 import MobileMenu from '@/components/design-preview/MobileMenu';
 import SiteNav from '@/components/design-preview/SiteNav';
@@ -310,7 +311,7 @@ export default async function KolikInvestovat() {
               ['/kalkulacka', 'Kalkulačka poplatků', 'Kolik ukrojí TER za desítky let', Wallet],
               ['/investovani-pro-deti', 'Investování pro děti', 'Kolik naspoříte dítěti do 18 let', PiggyBank],
               // SEO audit kola 7: slabě prolinkované stránky; 12 položek = mřížka 2 i 3 sloupce bez díry.
-              ['/cisty-plat', 'Čistá mzda 2026', 'Kolik vám z hrubé mzdy zbude k investování', Coins],
+              ['/cisty-plat', `Čistá mzda ${ROK_TEXTU}`, 'Kolik vám z hrubé mzdy zbude k investování', Coins],
               ['/nouzova-rezerva', 'Nouzová rezerva', 'Kolik mít stranou, než začnete investovat', ShieldCheck],
               ['/dca-vs-jednorazova', 'Pravidelně, nebo najednou?', 'DCA vs. jednorázově: co říkají data', Clock],
               ['/jak-dlouho-v-minusu', 'Jak dlouho v minusu', 'Jak dlouho trvaly propady trhu v korunách', AlertTriangle],

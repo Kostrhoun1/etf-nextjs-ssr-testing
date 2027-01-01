@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { TrendingUp, ArrowUpRight } from 'lucide-react';
 import AutorBox from '@/components/design-preview/AutorBox';
 import { clanekSchema, drobeckySchema } from '@/lib/redakce';
@@ -26,7 +26,7 @@ const SKUPINY: { nadpis: string; popis: string; polozky: { href: string; titulek
     polozky: [
       { href: '/stroj-casu', titulek: 'Korunový stroj času', text: 'Kolik byste dnes měli, kdybyste začali investovat v roce 2000, 2008, 2010, 2020 nebo jiném – v korunách.' },
       { href: '/kolik-vydelaly-etf', titulek: 'Kolik vydělaly ETF a akcie', text: 'Datový rozbor výnosů hlavních trhů v korunách za posledních zhruba 18 let.' },
-      { href: '/backtest', titulek: 'Backtest portfolia', text: 'Otestujte vlastní složení na historických datech – výnos, propady a krize v Kč.' },
+      { href: '/backtest', titulek: 'Backtest portfolia', text: 'Zdarma otestujte vlastní složení na historických datech – výnos, propady a krize v Kč.' },
       { href: '/infografiky', titulek: 'Infografiky', text: 'Výkonnost, poplatky a tržní heatmapa na jeden pohled.' },
     ],
   },

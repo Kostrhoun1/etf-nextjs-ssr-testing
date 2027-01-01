@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { Compass, ArrowRight, ArrowLeft, RefreshCw, Sparkles, ShieldCheck, Info, Wallet, Filter, Scale, TrendingDown } from 'lucide-react';
 import InvestmentDisclaimer from '@/components/SEO/InvestmentDisclaimer';
 

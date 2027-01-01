@@ -15,6 +15,7 @@
  * a z Kenneth R. French Data Library (momentum/quality před 2013) – skript a výsledky v PR popisu kola 8.
  */
 import { cache } from 'react';
+import { sOpakovanim } from '@/lib/buildMemo';
 import { runBacktest } from '@/lib/backtest/engine';
 import { calculateRollingReturns, calculateStressPeriods } from '@/lib/backtest/calculations';
 import { INDEX_BY_CODE } from '@/lib/backtest/indexes';
@@ -202,16 +203,15 @@ async function spocitejFaktor(def: FaktorDef): Promise<FaktorVysledek | null> {
   // Kontrola zarovnání – raději žádné číslo než srovnání na různých oknech (pravidlo č. 1).
   if (fac.marketNav[0].date.getTime() !== spx.marketNav[0].date.getTime()
     || fac.marketNav[fac.marketNav.length - 1].date.getTime() !== spx.marketNav[spx.marketNav.length - 1].date.getTime()) {
-    console.error(`[faktory] ${def.slug}: okna faktoru a S&P 500 se neshodují`);
-    return null;
+    throw new Error(`[faktory] ${def.slug}: okna faktoru a S&P 500 se neshodují`);
   }
 
-  const [dcaF, dcaS] = await Promise.all([beh(def.indexCode, prvni, konec, true), beh('sp500', prvni, konec, true)]).catch(() => [null, null]);
-  const [usdF, usdS] = await Promise.all([beh(def.indexCode, prvni, konec, false, 'USD'), beh('sp500', prvni, konec, false, 'USD')]).catch(() => [null, null]);
+  const [dcaF, dcaS] = await Promise.all([beh(def.indexCode, prvni, konec, true), beh('sp500', prvni, konec, true)]);
+  const [usdF, usdS] = await Promise.all([beh(def.indexCode, prvni, konec, false, 'USD'), beh('sp500', prvni, konec, false, 'USD')]);
   let jenEtf: FaktorVysledek['jenEtf'] = null;
   const etfOd = ind.splicedFrom ? PRVNI_DEN_ETF[def.indexCode] ?? ind.splicedFrom : null;
   if (etfOd) {
-    const [eF, eS] = await Promise.all([beh(def.indexCode, new Date(etfOd), konec), beh('sp500', new Date(etfOd), konec)]).catch(() => [null, null]);
+    const [eF, eS] = await Promise.all([beh(def.indexCode, new Date(etfOd), konec), beh('sp500', new Date(etfOd), konec)]);
     if (eF && eS && eF.marketNav[0].date.getTime() === eS.marketNav[0].date.getTime()) jenEtf = { od: iso(eF.marketNav[0].date), cagr: eF.summary.cagr, spCagr: eS.summary.cagr };
   }
 
@@ -340,10 +340,9 @@ async function spocitejValueGrowth(): Promise<ValueGrowth | null> {
 }
 
 export const nactiFaktory = cache(async (): Promise<FaktoryVysledek> => {
-  const vysledky = await Promise.all(FAKTORY_DEF.map((d) => spocitejFaktor(d).catch((e) => {
-    console.error(`[faktory] ${d.slug} selhal:`, e);
-    return null;
-  })));
+  // Chyba se NEPOLYKÁ (1. 1. 2027): při sestavení jednou selhal výpočet dividend a stránka se uložila na celý den bez čísel,
+  // navíc potichu (ostrý build maže console.error). Zopakovat, pak výjimka → ISR nechá poslední dobrou verzi, build spadne.
+  const vysledky = await Promise.all(FAKTORY_DEF.map((d) => sOpakovanim(`faktor ${d.slug}`, () => spocitejFaktor(d))));
   const faktory: Partial<Record<FaktorSlug, FaktorVysledek>> = {};
   vysledky.forEach((v, i) => { if (v) faktory[FAKTORY_DEF[i].slug] = v; });
   const kompletni = FAKTORY_DEF.every((d) => faktory[d.slug]);
@@ -364,7 +363,7 @@ export const nactiFaktory = cache(async (): Promise<FaktoryVysledek> => {
     }
   }
   const konce = Object.values(faktory).map((v) => v!.do).sort();
-  const valueGrowth = await spocitejValueGrowth().catch((e) => { console.error('[faktory] value/growth selhal:', e); return null; });
+  const valueGrowth = await sOpakovanim('faktory value/growth', spocitejValueGrowth);
   return {
     faktory,
     kompletni,

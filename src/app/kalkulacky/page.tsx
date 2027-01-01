@@ -1,5 +1,5 @@
 import { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import HeaderSearch from '@/components/design-preview/HeaderSearch';
 import MobileMenu from '@/components/design-preview/MobileMenu';
 import SiteNav from '@/components/design-preview/SiteNav';
@@ -64,7 +64,7 @@ const GROUPS: Group[] = [
       {
         href: '/backtest',
         title: 'Backtest portfolia',
-        desc: 'Otestujte složení portfolia na historických datech trhu.',
+        desc: 'Zdarma otestujte portfolio na historických datech, výsledky v korunách.',
         detail: 'Složíte portfolio z indexů a nastavíte vklady a vyvažování. Spočítá vývoj v korunách na skutečných historických datech – roční zhodnocení, největší propady a kolísavost.',
         icon: History,
       },

@@ -2,7 +2,7 @@
  * Serverové komponenty – žádný 'use client' (InfoTip je klientský list, to nevadí).
  * Jeden zdroj doporučení i spočítaných nákladů, ať si stránky neodporují (revize 18. 10. 2026). */
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { ArrowRight, ChevronDown, Sparkles, Coins, Layers, Globe, Landmark, Bot } from 'lucide-react';
 import InfoTip from '@/components/design-preview/InfoTip';
 import { reviewHref } from '@/components/design-preview/brokerReviewHref';

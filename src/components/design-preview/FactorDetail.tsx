@@ -9,7 +9,7 @@
  * Kontrola: scripts/check-fund-data.mjs, blok „kolo8 faktory“ (statická i živá).
  */
 import type { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import AutorBox from '@/components/design-preview/AutorBox';
 import { clanekSchema, upravenoDlouze } from '@/lib/redakce';
 import {
@@ -225,7 +225,7 @@ export function FondyBlok({ fondy, indexDat, kratce }: { fondy: FondyFaktoru | n
 }
 
 export default async function FactorDetail({ cfg }: { cfg: FactorConfig }) {
-  const k = await nactiKontext(cfg.slug).catch((e) => { console.error('[faktory] kontext selhal:', e); return null; });
+  const k = await nactiKontext(cfg.slug); // chyba = výjimka, ne hláška uložená na den (ZAMERNA-ROZHODNUTI.md „Články z dat“)
   const def = FAKTORY_DEF.find((d) => d.slug === cfg.slug)!;
   const upraveno = upravenoDlouze(`/faktorove-etf/${cfg.slug}`);
   const h1 = cfg.h1(k);

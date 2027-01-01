@@ -1,5 +1,6 @@
+import { ROK_TEXTU } from '@/lib/rokDat';
 import { Metadata } from 'next';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import HeaderSearch from '@/components/design-preview/HeaderSearch';
 import MobileMenu from '@/components/design-preview/MobileMenu';
 import SiteNav from '@/components/design-preview/SiteNav';
@@ -22,7 +23,7 @@ import SouvisejiciZebricky from '@/components/design-preview/SouvisejiciZebricky
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: titulek('Jak začít investovat do ETF: 7 kroků pro začátečníky 2026'),
+  title: titulek(`Jak začít investovat do ETF: 7 kroků pro začátečníky ${ROK_TEXTU}`),
   description:
     'Praktická roadmapa pro úplného začátečníka: od finanční rezervy přes výběr fondu a brokera až po první nákup. 7 kroků, časté chyby a jak nepanikařit.',
   alternates: { canonical: '/jak-zacit' },
@@ -158,7 +159,7 @@ export default async function HowToStartPreview() {
         </>
       ),
       items: [
-        { icon: TrendingUp, text: <>Pokles ceny není ztráta, dokud neprodáte – držte se plánu a investujte dál.</> },
+        { icon: TrendingUp, text: <>Při propadu má vaše investice opravdu nižší hodnotu. Široké světové indexy se zatím z propadů vždy zotavily, někdy ale až po mnoha letech a záruka to není. Počítejte s tím předem a držte se plánu.</> },
         { icon: RefreshCw, text: <>Jednou za čas (např. ročně){' '}
           <InfoTip label="Rebalancing: vrácení portfolia k původnímu poměru, když některá složka přeroste. U jednoho fondu řešit nemusíte.">
             vyvažte portfolio

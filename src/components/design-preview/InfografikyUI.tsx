@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import type { ETFBasicInfo } from '@/lib/etf-data';
 import { ArrowRight, ArrowUpRight, TrendingUp, TrendingDown } from 'lucide-react';
 import { pct, shortName } from '@/components/design-preview/CategoryUI';

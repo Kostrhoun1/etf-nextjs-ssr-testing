@@ -361,7 +361,27 @@ const main = async () => {
   // TER 0 % u akcií/dluhopisů = chyba v datech (srovnávač ho ukáže jako „—“, ale zdroj je špatně).
   const terNula = fondy.filter((x) => Number(x.ter_numeric) === 0 && ['Akcie', 'Dluhopisy'].includes(x.category));
   if (terNula.length) varovani.push({ co: `${terNula.length} akciových/dluhopisových fondů má TER 0 % (chyba u zdroje, web ukazuje „—“)`, ukazka: ukazka(terNula) });
-  if (ter.length) poplach.push({ co: `${ter.length} fondů s nemožným TER (< 0 nebo > 5 %)`, ukazka: ukazka(ter, (x) => `${x.isin} TER ${x.ter_numeric}`) });
+  // --- ter neovereny --- (29. 12. 2026) Fondy, kterým web TER záměrně neukazuje (src/lib/terNeovereny.ts): nemožná hodnota
+  // zdroje už není poplach, ale web ji nesmí ukázat; když zdroj hodnotu změní, ověřit u emitenta a položku smazat.
+  const skryteTer = new Map();
+  try {
+    for (const m of readFileSync('src/lib/terNeovereny.ts', 'utf8').matchAll(/^\s*'([A-Z]{2}[A-Z0-9]{10})': \{ ticker: '([^']*)', zdroj: ([\d.]+)/gm)) skryteTer.set(m[1], { ticker: m[2], zdroj: Number(m[3]) });
+  } catch { /* starší kód bez seznamu */ }
+  const terNove = ter.filter((x) => !skryteTer.has(x.isin));
+  if (terNove.length) poplach.push({ co: `${terNove.length} fondů s nemožným TER (< 0 nebo > 5 %)`, ukazka: ukazka(terNove, (x) => `${x.isin} TER ${x.ter_numeric}`) });
+  for (const [isin, z] of skryteTer) {
+    const f = fondy.find((x) => x.isin === isin);
+    if (f && Number(f.ter_numeric) !== z.zdroj) varovani.push({ co: `Skrytý TER ${z.ticker}: zdroj změnil hodnotu z ${z.zdroj} % – ověřit u emitenta a položku v src/lib/terNeovereny.ts smazat`, ukazka: [`${isin}: ${f.ter_numeric} %`] });
+    try {
+      const odp = await fetch(`https://etfpruvodce.cz/etf/${isin}`, { headers: { 'User-Agent': 'etfpruvodce-kontrola-dat' } });
+      if (!odp.ok) throw new Error(`HTTP ${odp.status}`);
+      const h = await odp.text();
+      const nalez = h.match(/feesAndCommissionsSpecification[^}]{0,60}?TER|TER \d+,\d+ %|roční poplatek (?:TER )?\d+,\d+ %/);
+      // Nasazení je naplánované na 2. 1. 2027 – do 3. 1. jen varování.
+      if (nalez) (Date.now() < Date.parse('2027-01-03T12:00:00Z') ? varovani : poplach).push({ co: `Web ukazuje neověřený TER fondu ${z.ticker}, který má skrývat (src/lib/terNeovereny.ts)`, ukazka: [`/etf/${isin}: „${nalez[0]}“`] });
+    } catch (e) { varovani.push({ co: `Skrytý TER ${z.ticker}: detail se nepodařilo zkontrolovat: ${e.message}`, ukazka: [] }); }
+  }
+  // --- konec ter neovereny ---
   // Největší pozice: tabulka Top 10 na justETF nemá záhlaví a scraper do 18. 10. 2026 zahazoval 1. řádek
   // (NVIDIA chyběla u S&P 500 i světa; všech 2 138 akciových fondů mělo přesně 9 pozic). Symptom: čerstvě
   // stažené akciové fondy mají 9. pozici, ale ne 10. – u plných fondů má top 10 vždy 10 řádků.
@@ -1128,6 +1148,17 @@ const main = async () => {
     const a0 = bez?.summary?.netAssetValue, b0 = s0?.summary?.netAssetValue;
     if (!(Number.isFinite(a0) && Number.isFinite(b0)) || Math.abs(a0 - b0) > 0.01) {
       poplach.push({ co: 'Backtest: složka s vahou 0 % mění výsledek (má být stejný jako bez ní)', ukazka: [`bez ${a0} · se složkou 0 % ${b0}`] });
+    }
+    // e) první den (1. 1. 2027): 60/40 začíná 26. 6. 2008 (první den dat „Celý svět“). Zadaný začátek před tím dnem, nebo přesně
+    //    v něm musí dát TOTÉŽ a první bod = vklad. Dřív se připsal růst dluhopisů za předchozí den (+0,2 %, pod tolerancí zlatých případů).
+    const sim2 = (startDate) => fetch(`${WEB_URL}/api/backtest/simulate`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ portfolio: [p('ftse_all_world', 0.6), p('eur_govt_bond', 0.4)], startDate, endDate: '2020-12-31', initialAmount: 100000, currency: 'CZK', rebalancingStrategy: 'yearly' }),
+    }).then((r) => r.json()).catch(() => null);
+    const [driv, presne] = await Promise.all([sim2('2005-01-03'), sim2('2008-06-26')]);
+    const e1 = driv?.summary?.netAssetValue, e2 = presne?.summary?.netAssetValue, prvniBod = driv?.evolution?.[0]?.value;
+    if (!(Math.abs(e1 - e2) <= 0.01) || !(Math.abs(prvniBod - 100000) <= 0.01)) {
+      poplach.push({ co: 'Backtest: 60/40 dává jiný výsledek podle zadaného začátku před prvním dnem dat (první bod má být přesně vklad)', ukazka: [`od 2005 ${e1} · od 26. 6. 2008 ${e2} · první bod ${prvniBod}`] });
     }
   } catch (e) {
     varovani.push({ co: `Kontrolu kolo5 A (konečné hodnoty, kurzy předpočtu) se nepodařilo provést: ${e.message}`, ukazka: [] });
@@ -2030,6 +2061,20 @@ const main = async () => {
       }
       if (/data-odpoved="dane"/.test(t)) for (const f of [/3 (let|roky|letech)/, /100 000 Kč/, /dividendy 15 %/, /5 mil\. Kč/]) if (!f.test(popisek)) chyby.push(`popisek bez ${f}`);
       if (chyby.length) poplach.push({ co: '/dane-z-etf: popisek/OG neodpovídá ověřeným daňovým faktům', ukazka: chyby });
+      // DANĚ PŘIZNÁNÍ (1. 1. 2027): postup do přiznání nese úředně ověřená fakta a nesmí zastarat.
+      if (/data-sekce="priznani"/.test(t)) {
+        const tx = t.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<!-- -->/g, '').replace(/<[^>]+>/g, ' ').replace(/[\u00a0\s]+/g, ' ');
+        const rok = Number(tx.match(/Jak dát ETF do daňového přiznání za rok (\d{4})/)?.[1]);
+        const vady = [];
+        const FAKTA_PRIZNANI = { 2026: [/20 000 Kč/, /do 1\. 4\. 2027/, /do 3\. 5\. 2027/, /do 1\. 7\. 2027/, /Příloh[ay] č\. 2/, /401a/, /24,66/, /21,84/] };
+        for (const f of FAKTA_PRIZNANI[rok] ?? []) if (!f.test(tx)) vady.push(`chybí ověřený údaj ${f}`);
+        if (!FAKTA_PRIZNANI[rok]) vady.push(`rok přiznání „${rok}“ nemá v kontrole ověřená fakta – doplnit z tiskopisů FS a kalendáře MF`);
+        if (!/data-dan-vysledek[^>]*>9 000 Kč/.test(t.replace(/\u00a0/g, ' ').replace(/<!-- -->/g, ''))) vady.push('výsledek vzorového příkladu kalkulačky není 9 000 Kč');
+        if (vady.length) poplach.push({ co: '/dane-z-etf: postup do přiznání nesedí s ověřenými fakty', ukazka: vady });
+        const dnes = new Date();
+        if (rok && dnes > new Date(Date.UTC(rok + 1, 9, 1))) varovani.push({ co: `/dane-z-etf: postup je za rok ${rok}, lhůty minuly – připravit další rok (src/lib/danZProdeje.ts PRIZNANI)`, ukazka: [] });
+        if (rok === 2026 && dnes > new Date(Date.UTC(2027, 0, 20)) && /za rok 2026 Finanční správa k 1\. 1\. 2027 ještě nezveřejnila/.test(tx)) varovani.push({ co: '/dane-z-etf: doplnit jednotný kurz za rok 2026 (pokyn GFŘ ve Finančním zpravodaji, loni vyšel 14. 1.) do PRIZNANI.jednotnyKurz', ukazka: [] });
+      }
     } catch (e) {
       varovani.push({ co: `Kontrolu popisku /dane-z-etf (kolo6 seo) se nepodařilo provést: ${e.message}`, ukazka: [] });
     }
@@ -3972,7 +4017,8 @@ const main = async () => {
   await kontrolaPorovnaniCdn(poplach, varovani); // blok „porovnání z CDN“ (12. 11. 2026) – definice na konci souboru
   await kontrolaEgressSupabase(poplach); // blok „egress Supabase“ (19. 11. 2026) – definice na konci souboru
   await kontrolaVahyStranek(varovani); // blok „váha stránek“ (21. 11. 2026) – definice na konci souboru
-  await kontrolaSkokyIndexu(poplach, varovani); // blok „skoky indexů“ (split MTUM/QUAL, 11. 11. 2026) – definice na konci souboru
+  await kontrolaSkokyIndexu(poplach, varovani);
+  await kontrolaRokuDat(poplach, varovani); // blok „skoky indexů“ (split MTUM/QUAL, 11. 11. 2026) – definice na konci souboru
 
   // --- kolo8 zebricky --- (kolo 8, 22. 10. 2026; pravidlo č. 1, bod 4 – každá oprava má kontrolu)
   //  A) KATEGORIE ŽEBŘÍČKŮ: filtry názvem chytaly cizí fondy („US “ v „PLUS “/„Focus “, „Latin“ v „Accumulating“, S&P Global
@@ -4231,6 +4277,17 @@ const main = async () => {
     varovani.push({ co: `Kontrolu „třídy téhož fondu = stejný index“ (kolo10) se nepodařilo provést: ${e.message}`, ukazka: [] });
   }
   // --- konec kolo10 index trid ---
+
+  // --- americke fondy v hledani --- (26. 12. 2026) Evropská obdoba k SCHD, VOO…: fond musí být v databázi a jeho index sedět.
+  //  Web nesedící obdobu sám neukáže, proto jen varování. Seznam: src/lib/hledaniNavrh.ts, ručně scripts/kontrola-americke-fondy.mjs.
+  try {
+    const { AMERICKE_FONDY } = await import('../src/lib/hledaniNavrh.ts');
+    const dbUs = new Map((await nactiFondyZDb(KEY)).map((x) => [x.isin, x]));
+    const nesediUs = Object.entries(AMERICKE_FONDY).filter(([, a]) => !a.index.test(String(dbUs.get(a.isin)?.index_name ?? '').trim())).map(([t, a]) => `${t} → ${a.isin} (${dbUs.get(a.isin)?.index_name ?? 'není v databázi'})`);
+    if (nesediUs.length) varovani.push({ co: `Hledání: evropská obdoba amerického fondu už nesedí (${nesediUs.length}) – opravit v src/lib/hledaniNavrh.ts`, ukazka: nesediUs });
+  } catch (e) {
+    varovani.push({ co: `Kontrolu evropských obdob amerických fondů se nepodařilo provést: ${e.message}`, ukazka: [] });
+  }
 
   // Nezávislá kotva dividendového výnosu: výplaty za 365 dní ÷ poslední cena na Xetře (Yahoo). Shoda do 10 % (min. 0,2 p. b.).
   async function dividendaSediNaBurze(ticker, vynos) {
@@ -4731,6 +4788,7 @@ const main = async () => {
     try {
       const bd = readFileSync('src/data/brokerData.ts', 'utf8');
       const overeno = bd.match(/CENIKY_OVERENY = '(\d{4}-\d{2}-\d{2})'/)?.[1];
+      const xtbOvereno = bd.match(/XTB_TABULKA_OVERENA = '(\d{4}-\d{2}-\d{2})'/)?.[1] ?? overeno;
       // D) zdroj
       if (!/autoProcento:\s*0\.03/.test(bd)) chybyN.push('brokerData.ts: IBKR bez automatické směny 0,03 % (autoProcento) – „od“ by nebyla spodní hranice (V13)');
       if (!/burzaNakupu:\s*'Tradegate'/.test(bd)) chybyN.push('brokerData.ts: DEGIRO ETF Selection bez burzy Tradegate (S15)');
@@ -4745,8 +4803,19 @@ const main = async () => {
         const xtb = await fetch('https://www.xtb.com/cz/obchodni-podminky', { headers: { 'User-Agent': 'Mozilla/5.0 (etfpruvodce.cz kontrola ceniku)' } }).then((r) => (r.ok ? r.text() : ''));
         const data = [...xtb.matchAll(/tabulkapoplatkuaprovizi(\d{2})(\d{2})(\d{4})\.pdf/g)].map((m) => `${m[3]}-${m[2]}-${m[1]}`).sort();
         if (!data.length) varN.push('XTB: na xtb.com/cz/obchodni-podminky jsem nenašel žádnou „tabulkapoplatkuaprovizi…pdf“ – stránka se změnila, ověřit ručně');
-        else if (overeno && data[data.length - 1] > overeno) (data[data.length - 1] > new Date().toISOString().slice(0, 10) ? varovani : poplach).push({ co: `XTB vydala novou tabulku poplatků (${data[data.length - 1]}), ceníky brokerů ověřeny ${overeno} – projít změny (vklady, směna, provize) a aktualizovat src/data/brokerData.ts + CENIKY_OVERENY`, ukazka: [`https://www.xtb.com/cz/soubory/tabulkapoplatkuaprovizi${data[data.length - 1].split('-').reverse().join('')}.pdf`] });
+        else if (xtbOvereno && data[data.length - 1] > xtbOvereno) (data[data.length - 1] > new Date().toISOString().slice(0, 10) ? varovani : poplach).push({ co: `XTB vydala novou tabulku poplatků (${data[data.length - 1]}), prošlá je ${xtbOvereno} – projít změny (vklady, směna, provize) a aktualizovat src/data/brokerData.ts + XTB_TABULKA_OVERENA`, ukazka: [`https://www.xtb.com/cz/soubory/tabulkapoplatkuaprovizi${data[data.length - 1].split('-').reverse().join('')}.pdf`] });
       } catch (e) { varN.push(`XTB seznam tabulek poplatků se nepodařilo stáhnout: ${e.message}`); }
+
+      // A2) DEGIRO a Fio – soubor ceníku se změnil po ověření (22. 12. 2026: nové ceníky z 29. 10. a 9. 11. nikdo nehlásil).
+      //     Jen varování – nový soubor nemusí znamenat jinou cenu. Portu: seznam dokumentů se kreslí až v prohlížeči → ručně (90 dní).
+      for (const [jmeno, url] of [['DEGIRO', 'https://www.degiro.cz/data/pdf/cs/Prehled_poplatku.pdf'], ['Fio', 'https://www.fio.cz/docs/cz/C_zaklad.pdf']]) {
+        try {
+          const lm = (await fetch(url, { method: 'HEAD', headers: { 'User-Agent': 'Mozilla/5.0 (etfpruvodce.cz kontrola ceniku)' } })).headers.get('last-modified');
+          const den = lm ? new Date(lm).toISOString().slice(0, 10) : null;
+          if (!den) varN.push(`${jmeno}: ceník bez data změny (Last-Modified) – ověřit ručně ${url}`);
+          else if (overeno && den > overeno) varN.push(`${jmeno}: soubor ceníku změněn ${den}, ověřeno ${overeno} – projít ${url} a posunout CENIKY_OVERENY`);
+        } catch (e) { varN.push(`${jmeno}: ceník se nepodařilo zkontrolovat: ${e.message}`); }
+      }
 
       // B) a C) živý web
       const vem = async (c) => { try { const r = await fetch(`${WEB_URL}${c}`); return r.ok ? await r.text() : ''; } catch { return ''; } };
@@ -4818,6 +4887,20 @@ const main = async () => {
         }
         // Před nasazením řádek na produkci není → tiché přeskočení; po nasazení musí mít všech 5 brokerů.
         if (radky5.length && radky5.length !== 5) cil.push(`/srovnani-brokeru: řádek „Nákup za 5 000 Kč“ má ${radky5.length} brokerů místo 5`);
+      }
+      // B3) Detail fondu – blok „Kolik stojí koupit …“ (22. 12. 2026). Kurz je z buildu (≤ 30 dní) → tolerance 4 %.
+      {
+        const det = await vem('/etf/IE00BK5BQT80');
+        const ceny = [...det.matchAll(/data-cena-nakupu="([a-z0-9]+)\|([\d.]+)\|([\d.]*)"/g)];
+        const maBlok = /data-sekce="cena-nakupu"/.test(det);
+        if (det && !maBlok) varN.push('/etf/IE00BK5BQT80: chybí blok „Kolik stojí koupit“ (před nasazením, nebo při buildu nešel načíst kurz ČNB)');
+        if (maBlok && ceny.length !== 5) chybyN.push(`/etf/IE00BK5BQT80: blok ceny nákupu má ${ceny.length} brokerů místo 5`);
+        for (const [, id, cena, mimo] of ceny) {
+          const ocek = id === 'fio' ? 3.95 * EUR : model[id]?.(5000);
+          if (ocek == null) { chybyN.push(`/etf/IE00BK5BQT80: neznámý broker ${id}`); continue; }
+          if (Math.abs(Number(cena) - ocek) > Math.max(1, 0.04 * ocek)) chybyN.push(`/etf/IE00BK5BQT80 ${id}: nákup za 5 000 Kč ${cena} Kč, nezávislý vzorec ${ocek.toFixed(2)} Kč`);
+          if (id === 'degiro' && !(Math.abs(Number(mimo) - 3 * EUR) <= 0.04 * 3 * EUR)) chybyN.push(`/etf/IE00BK5BQT80 degiro mimo ETF Selection: ${mimo} Kč, vzorec ${(3 * EUR).toFixed(2)} Kč`);
+        }
       }
       if (KARTA_PLACENA.test(recXtb.replace(/&nbsp;|&#160;/g, ' '))) cil.push('/recenze/xtb: „platba kartou 0,77 %“ – vklad kartou je od 20. 10. 2026 zdarma (V14)');
       if (nasazeno && !/Tradegate/.test(recDegiro)) chybyN.push('/recenze/degiro: chybí „Tradegate“ (ETF Selection, S15)');
@@ -5183,6 +5266,12 @@ async function kontrolaKolo8Faktory(poplach, varovani) {
       // Výpadek načtení fondů nesmí skončit v ISR cache jako hláška (9. 11. 2026: 3 detaily den bez fondů) –
       // nactiFondyFaktoru se nepolyká přes .catch(() => null), při null stránka vyhodí výjimku.
       if (/nactiFondyFaktoru\(\)\s*\.catch/.test(zdroj)) staticke.push(`${s}: nactiFondyFaktoru().catch(…) – výpadek DB by se uložil do ISR cache; při chybě vyhodit výjimku`);
+    }
+    // Totéž výpočet čísel (1. 1. 2027: /faktorove-etf/dividendove-akcie se při sestavení uložila bez čísel). .catch smí mít jen metadata.
+    for (const s of ['src/app/faktorove-etf/page.tsx', 'src/components/design-preview/FactorDetail.tsx', 'src/lib/faktory/vypocet.ts']) {
+      const z = readFileSync(s, 'utf8');
+      const spolknute = z.split('\n').filter((r) => /(nactiFaktory|nactiKontext|spocitejFaktor|spocitejValueGrowth)\([^)]*\)\s*\.catch/.test(r) && !/^\s*const [kv] = await \w+\([^)]*\)\.catch\(\(\) => null\);$/.test(r));
+      if (spolknute.length) staticke.push(`${s}: výpočet faktorů spolkne chybu (.catch) – stránka by se uložila bez čísel`);
     }
 
     // 2) Živá kontrola.
@@ -5604,3 +5693,32 @@ async function kontrolaSkokyIndexu(poplach, varovani) {
   }
 }
 // --- konec skoky indexů ---
+
+// --- ROK DAT (1. 1. 2027) ---
+// Výnos „od začátku roku“ patří k roku dne výnosů, ne k dnešku (src/lib/rokDat.ts). 1. 1. 2027 by graf detailu s daty
+// k 29. 12. 2026 psal „letos = od 1. 1. 2027: +20,4 %“ → POPLACH. Loňský rok v titulcích = varování.
+// Pevná sada 2 detailů a 3 textových stránek (žádné nové zápisy ISR).
+async function kontrolaRokuDat(poplach, varovani) {
+  const chyby = [], texty = [];
+  try {
+    const text = async (c) => { const r = await fetch(`${WEB_URL}${c}`); if (!r.ok) throw new Error(`${c}: HTTP ${r.status}`); return (await r.text()).replace(/<!-- -->/g, '').replace(/&nbsp;|\u00a0/g, ' '); };
+    for (const isin of ['IE00B5BMR087', 'IE00BK5BQT80']) {
+      const html = await text(`/etf/${isin}`);
+      const den = html.match(/data-vynosy-k="(\d{4})-/)?.[1];
+      const roky = [...html.replace(/<script[\s\S]*?<\/script>/g, '').matchAll(/(?:letos|20\d\d) = od 1\. 1\. (\d{4})|od 1\. 1\. (\d{4}) do /g)].map((m) => m[1] ?? m[2]);
+      if (!den || !roky.length) { texty.push(`/etf/${isin}: den výnosů nebo období „od 1. 1.“ na stránce nenalezeno`); continue; }
+      for (const r of roky) if (r !== den) chyby.push(`/etf/${isin}: výnos od začátku roku označen rokem ${r}, data jsou z roku ${den}`);
+    }
+    const rok = Number(new Intl.DateTimeFormat('en', { timeZone: 'Europe/Prague', year: 'numeric' }).format(new Date()));
+    for (const c of ['/jak-zacit', '/pruvodce', '/srovnani-brokeru']) {
+      const t = (await text(c)).match(/<title>([^<]*)/)?.[1] ?? '';
+      const r = t.match(/\b20\d\d\b/)?.[0];
+      if (r && Number(r) < rok) texty.push(`${c}: titulek má rok ${r}`);
+    }
+    if (chyby.length) poplach.push({ co: 'Výnos od začátku roku má na webu letopočet, který neodpovídá dni dat', ukazka: chyby });
+    if (texty.length) varovani.push({ co: 'Přelom roku: loňský letopočet v titulku nebo nečitelné období výnosu', ukazka: texty });
+  } catch (e) {
+    varovani.push({ co: `Kontrola letopočtu dat neproběhla: ${e.message}`, ukazka: [] });
+  }
+}
+// --- konec rok dat ---

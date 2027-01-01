@@ -5,7 +5,7 @@ import { simulateAndSerialize, pripravPozadavek, type SimulateRequestBody } from
 function srozumitelne(e: unknown): string {
   const m = e instanceof Error ? e.message : ''
   if (/No overlapping data|No valid ETF data/i.test(m))
-    return 'Pro zvolené období nemají všechny složky data. Zkuste pozdější počáteční datum – každý index začíná jinak.'
+    return 'Pro zvolené období nemají všechny složky data. Zkuste jiné období – každý index začíná jinak.'
   return 'Výpočet se nepodařil. Zkuste prosím jiné období nebo složení.'
 }
 

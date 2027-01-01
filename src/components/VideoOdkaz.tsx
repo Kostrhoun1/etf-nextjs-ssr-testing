@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { cestaVidea, type Video } from '@/lib/videa';
 
 /** Odkaz z tematické stránky na stránku videa (kapitoly, přepis). Server – žádný JavaScript navíc. */

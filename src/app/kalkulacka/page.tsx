@@ -1,6 +1,7 @@
+import { ROK_TEXTU } from '@/lib/rokDat';
 import { Metadata } from 'next';
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import HeaderSearch from '@/components/design-preview/HeaderSearch';
 import MobileMenu from '@/components/design-preview/MobileMenu';
 import SiteNav from '@/components/design-preview/SiteNav';
@@ -451,7 +452,7 @@ export default async function FeeCalculatorPreview() {
               ['/nejlepsi-etf/nejlevnejsi-etf', 'Nejlevnější ETF', Wallet],
               ['/srovnani', 'Srovnání ETF', Scale],
               ['/kde-koupit', 'Kde koupit ETF', Landmark],
-              ['/nejlepsi-etf/nejlepsi-etf-2026', 'Nejlepší ETF 2026', TrendingUp],
+              ['/nejlepsi-etf/nejlepsi-etf-2026', `Nejlepší ETF ${ROK_TEXTU}`, TrendingUp],
               ['/pruvodce', 'Co jsou ETF', BookOpen],
               ['/kalkulacky', 'Další kalkulačky', Calculator],
             ] as [string, string, typeof Wallet][]).map(([href, label, Icon]) => (

@@ -1,4 +1,5 @@
-import Link from 'next/link';
+import { ROK_TEXTU } from '@/lib/rokDat';
+import Link from '@/components/Odkaz';
 import { TrendingUp, ShieldCheck } from 'lucide-react';
 import PatickaSloupec from '@/components/design-preview/PatickaSloupec';
 
@@ -34,7 +35,7 @@ const COLUMNS: { heading: string; links: { href: string; label: string }[] }[] =
     // SEO audit 6b (21. 10. 2026): hlavní žebříčky měly jen 1–2 vnitřní odkazy (z rozcestníku) → patička na každé stránce.
     heading: 'Žebříčky ETF',
     links: [
-      { href: '/nejlepsi-etf/nejlepsi-etf-2026', label: 'Největší ETF 2026' },
+      { href: '/nejlepsi-etf/nejlepsi-etf-2026', label: `Největší ETF ${ROK_TEXTU}` },
       { href: '/nejlepsi-etf/nejlepsi-sp500-etf', label: 'S&P 500 ETF' },
       { href: '/nejlepsi-etf/nejlepsi-msci-world-etf', label: 'MSCI World ETF' },
       { href: '/nejlepsi-etf/nejlepsi-celosvetove-etf', label: 'ETF na celý svět' },

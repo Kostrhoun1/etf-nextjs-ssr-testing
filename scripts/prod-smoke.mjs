@@ -31,6 +31,9 @@ const ERROR_TEXT = /nepodařilo|cyclic|circular structure|Application error|Some
 // Smoke test nesmí kazit měření návštěvnosti: každý kontext Playwrightu by byl v GA nový uživatel (22. 10. 2026).
 const BEZ_MERENI = /googletagmanager\.com|google-analytics\.com|\/api\/ev(\?|$)/;
 
+/** Lokálně bez staženého Chromia: PW_CHANNEL=chrome použije nainstalovaný Chrome. */
+const SPUSTENI = process.env.PW_CHANNEL ? { channel: process.env.PW_CHANNEL } : {};
+
 const results = [];
 const ok = (name) => results.push({ name, ok: true });
 const fail = (name, detail) => results.push({ name, ok: false, detail });
@@ -84,7 +87,7 @@ async function checkMobilniHledani(browserType, engine) {
   const name = `MOBIL hledání (${engine})`;
   let b;
   try {
-    b = await browserType.launch();
+    b = await browserType.launch(engine === 'chromium' ? SPUSTENI : {});
   } catch (e) {
     if (engine === 'webkit') return ok(`${name} – přeskočeno, WebKit není nainstalovaný`);
     return fail(name, String(e).slice(0, 140));
@@ -204,8 +207,41 @@ async function checkVideoStranka(browser) {
   }
 }
 
+// Přednačítání odkazů (26. 12. 2026, src/components/Odkaz.tsx): prorolování stránky se seznamem fondů NESMÍ stáhnout žádnou
+// další stránku. Dřív `next/link` na žebříčku S&P 500 bez kliknutí stáhl 26 stránek (až 280 jednotek čtení ISR z limitu
+// 1 mil. / 30 dní). Najetí myší na odkaz stáhnout smí – to se tu nezkouší.
+// Počítají se i požadavky, které pojistka hlidejKontext() zruší (událost „request“ nastane před zrušením).
+const STRANKY_S_FONDY = ['/nejlepsi-etf/nejlepsi-sp500-etf', '/srovnani'];
+
+async function checkPrednacitani(browser) {
+  for (const path of STRANKY_S_FONDY) {
+    const name = `PŘEDNAČÍTÁNÍ ${path}`;
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    try {
+      await ctx.route(BEZ_MERENI, (r) => r.abort());
+      await R.hlidejKontext(ctx);
+      const rsc = [];
+      ctx.on('request', (r) => { if (r.headers().rsc === '1' || /[?&]_rsc=/.test(r.url())) rsc.push(new URL(r.url()).pathname); });
+      const page = await ctx.newPage();
+      page.setDefaultTimeout(30000);
+      await page.goto(BASE + path, { waitUntil: 'load', timeout: 30000 });
+      await page.waitForTimeout(1500);
+      const odkazu = await page.locator('a[href^="/etf/"]').count();
+      if (odkazu < 5) { fail(name, `na stránce je jen ${odkazu} odkazů na fondy – test nic neověřuje`); continue; }
+      for (let i = 0; i < 6; i++) { await page.evaluate(() => window.scrollBy(0, 800)); await page.waitForTimeout(300); }
+      await page.waitForTimeout(1000);
+      if (rsc.length) { fail(name, `bez kliknutí se stáhlo ${rsc.length} stránek (${[...new Set(rsc)].slice(0, 3).join(', ')}…) – odkaz přes next/link místo @/components/Odkaz?`); continue; }
+      ok(name);
+    } catch (e) {
+      fail(name, String(e).slice(0, 140));
+    } finally {
+      await ctx.close();
+    }
+  }
+}
+
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch(SPUSTENI);
   const kontext = await browser.newContext();
   await kontext.route(BEZ_MERENI, (r) => r.abort());
   await R.hlidejKontext(kontext); // ISR: na produkci žádný prefetch/navigace na detail mimo pevnou sadu
@@ -217,6 +253,7 @@ async function checkVideoStranka(browser) {
   await checkBacktest(page);
   await checkVideoFasada(browser);
   await checkVideoStranka(browser);
+  await checkPrednacitani(browser);
   await browser.close();
   await checkMobilniHledani(chromium, 'chromium');
   await checkMobilniHledani(webkit, 'webkit');

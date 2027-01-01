@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import CisloInput, { CisloHlaska, type CisloStav } from '@/components/CisloInput';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { ArrowRight, Share2, Check, History, Minus, Plus } from 'lucide-react';
 import { STROJ_PRESETY, spocitejStroj, spocitejStrojRealne, slozeniProStart, type StrojRada } from '@/lib/strojCasuVypocet';
 import { CPI_LAST_MONTH, cpiMesic } from '@/lib/backtest/inflation';

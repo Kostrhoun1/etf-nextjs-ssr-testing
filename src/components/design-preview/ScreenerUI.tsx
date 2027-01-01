@@ -1,12 +1,13 @@
 'use client';
 
 import { Fragment, useMemo, useState, useEffect, useRef, useCallback } from 'react';
-import Link from 'next/link';
+import Link from '@/components/Odkaz';
 import { Search, ArrowUpDown, ArrowUp, ArrowDown, SlidersHorizontal, X, Loader2, Download, Info, ChevronDown, Check } from 'lucide-react';
 import type { ScreenerRow, ScreenerOptions } from '@/lib/etf-data';
 import { INDEXY_TRHU } from '@/lib/screenerTrhy';
 import { nastavPocetFondu } from '@/components/design-preview/PocetFondu';
 import { bezDiakritiky } from '@/lib/hledaniCz';
+import { NavrhProPrazdne } from '@/components/design-preview/NavrhHledani';
 import CompareButton from '@/components/design-preview/CompareButton';
 import CurrencyToggle from '@/components/design-preview/CurrencyToggle';
 import { useCurrency, pickReturn, curLabel } from '@/components/design-preview/currencyStore';
@@ -115,7 +116,7 @@ const FACTORS: { value: string; label: string; match: string[]; exclude?: string
 const VYSVETLIVKY: Record<string, string> = {
   ter: 'TER = roční poplatek za správu fondu. Strhává se automaticky z hodnoty fondu, nikam ho neplatíte. Čím nižší, tím lépe. „0,00 %*“ = u ETC a krypto ETP jsou náklady mimo TER, proto jsou v řazení podle TER na konci.',
   size: 'Kolik peněz fond spravuje (v eurech). Větší fond = obvykle nižší náklady na obchodování a menší riziko, že ho emitent zruší.',
-  ytd: 'Výnos od 1. ledna letošního roku do data dat, přepočtený do zvolené měny.',
+  ytd: 'Výnos od 1. ledna roku, ve kterém jsou data, do data dat, přepočtený do zvolené měny.',
   r1: 'Výnos za posledních 12 měsíců, přepočtený do zvolené měny (v korunách včetně vlivu kurzu). Podtržená „—“ = výnos fondu se o víc než 1,5 p. b. liší od ostatních fondů na stejný trh (nejčastěji opožděná cena u zdroje dat), proto ho neukazujeme. Šedé „k 16. 10.“ u fondu = jeho výnosy platí k tomuto dni; při řazení podle výnosu jsou takové fondy až na konci.',
   r3: 'Výnos za poslední 3 roky celkem (ne za rok), přepočtený do zvolené měny.',
   r5: 'Výnos za posledních 5 let celkem (ne za rok), přepočtený do zvolené měny. Řekne o fondu víc než jeden rok.',
@@ -130,7 +131,7 @@ const SORT_VOLBY: { v: string; label: string }[] = [
   { v: 'r1:desc', label: 'Výnos za 1 rok' },
   { v: 'r3:desc', label: 'Výnos za 3 roky' },
   { v: 'r5:desc', label: 'Výnos za 5 let' },
-  { v: 'ytd:desc', label: 'Výnos letos (YTD)' },
+  { v: 'ytd:desc', label: 'Výnos od začátku roku' },
   { v: 'div:desc', label: 'Dividendový výnos' },
   { v: 'vol:asc', label: 'Nejnižší kolísavost' },
   { v: 'name:asc', label: 'Název (A–Z)' },
@@ -390,12 +391,15 @@ export default function ScreenerUI({
   total,
   options,
   dataDate = '',
+  rokDat,
 }: {
   initialRows: ScreenerRow[];
   total: number;
   options: ScreenerOptions;
   /** Datum dat – jde do hlavičky exportovaného CSV, aby výstup šlo doložit. */
   dataDate?: string;
+  /** Rok dne výnosů (src/lib/rokDat.ts) – sloupec od 1. 1. nese vždy rok, nikdy „letos“. */
+  rokDat: number;
 }) {
   const [q, setQ] = useState('');
   const [category, setCategory] = useState('all');
@@ -806,7 +810,7 @@ export default function ScreenerUI({
     <select id={id} aria-label="Řadit podle" value={`${sortKey}:${sortDir}`} onChange={(e) => nastavRazeni(e.target.value)}
       className={panelovy ? selCls : 'vyber h-11 max-w-[13rem] rounded-lg border border-slate-200 bg-white pl-2 text-sm font-medium text-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 focus:outline-none'}>
       {!SORT_VOLBY.some((s) => s.v === `${sortKey}:${sortDir}`) && <option value={`${sortKey}:${sortDir}`}>{SORT_VOLBY.find((s) => s.v.startsWith(`${sortKey}:`))?.label ?? sortKey} ({sortDir === 'asc' ? 'vzestupně' : 'sestupně'})</option>}
-      {SORT_VOLBY.map((s) => <option key={s.v} value={s.v}>{s.label}</option>)}
+      {SORT_VOLBY.map((s) => <option key={s.v} value={s.v}>{s.v === 'ytd:desc' ? `Výnos od 1. 1. ${rokDat}` : s.label}</option>)}
     </select>
   );
 
@@ -942,7 +946,7 @@ export default function ScreenerUI({
               <th rowSpan={2} className={`py-2.5 px-2 font-medium text-center rounded-tr-xl ${POROVNAT_SLOUPEC} bg-slate-50`}><span className="sr-only">Porovnat</span></th>
             </tr>
             <tr className="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wide">
-              <SortH k="ytd" right tip="ytd" cls={`${SKUPINA} bg-teal-50 border-b border-slate-200`} sortKey={sortKey} sortDir={sortDir} toggleSort={toggleSort}>Letos</SortH>
+              <SortH k="ytd" right tip="ytd" cls={`${SKUPINA} bg-teal-50 border-b border-slate-200`} sortKey={sortKey} sortDir={sortDir} toggleSort={toggleSort}>{rokDat}</SortH>
               <SortH k="r1" right tip="r1" cls="bg-teal-50 border-b border-slate-200" sortKey={sortKey} sortDir={sortDir} toggleSort={toggleSort}>1 rok</SortH>
               <SortH k="r3" right tip="r3" cls="bg-teal-50 border-b border-slate-200" sortKey={sortKey} sortDir={sortDir} toggleSort={toggleSort}>3 roky</SortH>
               <SortH k="r5" right tip="r5" cls="bg-teal-50 border-b border-slate-200" sortKey={sortKey} sortDir={sortDir} toggleSort={toggleSort}>5 let</SortH>
@@ -998,7 +1002,7 @@ export default function ScreenerUI({
               <tr><td colSpan={10} className="py-10 text-center text-sm text-slate-500">
                 {cekaNaData || !full
                   ? <span className="inline-flex items-center gap-2"><Loader2 className="w-3.5 h-3.5 animate-spin text-teal-600" /> Hledám ve všech fondech…</span>
-                  : <>Žádný fond neodpovídá filtrům. <button onClick={reset} className="text-teal-700 hover:underline">Vymazat filtry</button></>}
+                  : <>Žádný fond neodpovídá filtrům. <button onClick={reset} className="text-teal-700 hover:underline">Vymazat filtry</button><NavrhProPrazdne q={q} onOprava={setQ} /></>}
               </td></tr>
             )}
           </tbody>
@@ -1085,7 +1089,7 @@ export default function ScreenerUI({
           <div className="rounded-lg border border-slate-200 bg-white py-10 text-center text-sm text-slate-500">
             {cekaNaData || !full
               ? <span className="inline-flex items-center gap-2"><Loader2 className="w-3.5 h-3.5 animate-spin text-teal-600" /> Hledám ve všech fondech…</span>
-              : <>Žádný fond neodpovídá filtrům. <button onClick={reset} className="text-teal-700 hover:underline">Vymazat filtry</button></>}
+              : <>Žádný fond neodpovídá filtrům. <button onClick={reset} className="text-teal-700 hover:underline">Vymazat filtry</button><NavrhProPrazdne q={q} onOprava={setQ} /></>}
           </div>
         )}
       </div>
