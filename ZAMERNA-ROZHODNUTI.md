@@ -1550,3 +1550,10 @@ $ Treasury Bond 7-10yr EUR Hedged Dist × iShares USD Treasury Bond 7-10yr EUR H
   licencí, kterou bychom mohli udělit dál (zdroj a licence dat viz paměť „data licence až před prodejem“).
   Vymyšlená licence (např. CC BY) by byla nepravdivé tvrzení – porušení pravidla č. 1. Varování nebrání zobrazení
   ve Vyhledávání. **Nepřidávat `license`**, dokud nebudou data licencovaná; pak doplnit skutečnou licenci.
+
+## BGCROEX03189 (Expat Croatia CROBEX) – TER 6,50 % necháno (majitel 1. 1. 2027)
+
+- justETF uvádí TER 6,50 % (dřív 1,38 %), fond má 0 mil. €; skutečné TER se u emitenta neověřilo. Majitel 1. 1. 2027
+  rozhodl **nechat být** – TER se neskrývá a nic se kvůli tomu nenasazuje. Kontrola „nemožné TER (> 5 %)“ tento
+  fond hlásí dál; denní kontrola ho už nemá řešit jako otevřený problém. Vrátit se k tomu jen když fond dostane aktiva
+  nebo se TER u emitenta ověří.
