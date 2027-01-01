@@ -49,7 +49,7 @@ export default function DanKalkulacka({ vychozi }: { vychozi: { nakup: number; p
           <>
             <p className="text-sm text-slate-600">Daň z prodeje</p>
             <p data-dan-vysledek className={`mt-0.5 text-3xl font-bold tabular-nums ${v.dan > 0 ? 'text-slate-900' : 'text-emerald-700'}`}>{v.nejmene ? 'nejméně ' : ''}{kc(v.dan)}</p>
-            <p className="mt-1 text-sm text-slate-600">{v.zisk >= 0 ? 'Zisk' : 'Ztráta'} po poplatcích: <strong className="font-semibold text-slate-900">{kc(Math.abs(v.zisk))}</strong></p>
+            <p className="mt-1 text-sm text-slate-600">{v.zisk >= 0 ? 'Zisk' : 'Ztráta'} po poplatcích: <strong className="font-semibold text-slate-900">{kc(Math.abs(v.radky && v.zisk > 0 ? v.radky.r209 : v.zisk))}</strong></p>
             <p className="mt-3 text-sm leading-relaxed text-slate-700">
               {v.duvod === 'casovy' && `Osvobozeno díky časovému testu. Prodej do přiznání neuvádíte.${v.oznamit ? ' Příjem nad 5\u00a0000\u00a0000\u00a0Kč ale musíte oznámit finančnímu úřadu ve lhůtě pro přiznání.' : ''}`}
               {v.duvod === 'hodnotovy' && `Osvobozeno: všechny vaše prodeje cenných papírů v roce nepřesáhly ${kc(LIMIT_HODNOTOVY)}. Do přiznání je neuvádíte.`}

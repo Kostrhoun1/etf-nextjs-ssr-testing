@@ -260,7 +260,7 @@ const fmtMoney = (v: number | null | undefined, currency: Currency) =>
 
 const fmtPct = (v: number | null | undefined, digits = 1) =>
   v == null || !Number.isFinite(v) ? '—'
-    : `${v.toLocaleString('cs-CZ', { minimumFractionDigits: digits, maximumFractionDigits: digits }).replace('-', '−')}\u00a0%`;
+    : `${v.toLocaleString('cs-CZ', { minimumFractionDigits: digits, maximumFractionDigits: digits }).replace(/^-(?=0(?:,0+)?$)/, '').replace('-', '−')}\u00a0%`;
 
 
 /** „16. 10. 2026“ – datum posledního bodu dat (každé číslo má datum). */
@@ -1212,7 +1212,7 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
                       <InfoTip label="Největší propad od vrcholu po dno kdykoli v období – z denních dat časově vážené hodnoty portfolia (vklady ho nemaskují). „Návrat“ = za jak dlouho od dna se hodnota vrátila na předchozí vrchol."><span className="sr-only">vysvětlení</span></InfoTip>
                     </p>
                     <p className="mt-0.5 text-lg md:text-xl font-bold tabular-nums text-red-600">{fmtPct(result.risk.maxDrawdown.depth * 100)}</p>
-                    <p className="text-[11px] sm:text-xs text-slate-500 leading-snug">dno {fmtMes(result.risk.maxDrawdown.troughDate)} · <span className={result.risk.maxDrawdown.recovered ? 'text-emerald-700' : 'text-amber-700'}>{navratPoPropadu(result.risk.maxDrawdown)}</span></p>
+                    <p className="text-[11px] sm:text-xs text-slate-500 leading-snug">dno {fmtMes(result.risk.maxDrawdown.troughDate)}{!result.risk.maxDrawdown.recovered && <> · <span className="text-amber-700">zatím bez návratu</span></>}</p>
                   </div>
                   <div className="sm:pl-3">
                     <p className="text-xs text-slate-500 flex items-center gap-0.5">
@@ -1457,7 +1457,12 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
           {/* ===== ZÁKLADNÍ: částky ===== */}
           <div id="vklady" className="space-y-3 mb-4 pt-4 border-t border-slate-100 scroll-mt-20">
             <div>
-              <label htmlFor="bt-initial" className="block text-sm text-slate-600 mb-1">Jednorázově na začátku</label>
+              <div className="mb-1 flex items-center justify-between gap-2">
+              <label htmlFor="bt-initial" className="block text-sm text-slate-600">Jednorázově na začátku</label>
+              {initialAmount > 0 && contributionFrequency !== 'none' && contributionAmount > 0 && (
+                <button type="button" data-track="vklad:jen-pravidelne" onClick={() => setInitialAmount(0)} className="-my-2 inline-flex min-h-11 items-center text-sm font-medium text-teal-700 hover:text-teal-800">Jen pravidelně</button>
+              )}
+              </div>
               <div className="relative">
                 {/* Sdílené číselné pole (22. 10. 2026): dřív se čárka zahodila („5000,5“ → 50 005). Prázdné = 0 (zástupný text „0“). */}
                 <CisloInput id="bt-initial" halere onStav={setStavPocatecni} value={initialAmount} prazdne={0} min={0} max={1_000_000_000} placeholder="0"
@@ -2061,7 +2066,7 @@ function VahaPole({ value, onChange, label }: { value: number; onChange: (v: num
           const n = Number(t.replace(',', '.'));
           if (n > 100) setText('100'); // počítá se nejvýš 100 %, pole musí ukazovat totéž
           if (t !== '' && Number.isFinite(n)) onChange(Math.min(100, Math.round(n * 100) / 100));
-          else if (t === '') onChange(0);
+          // Prázdné pole = člověk teprve píše: výsledek zůstává, po opuštění se vrátí původní váha.
         }}
         className="w-full h-11 lg:h-10 rounded-lg border border-slate-200 bg-white pl-2 pr-7 text-right text-slate-900 tabular-nums focus:border-teal-500 focus:ring-2 focus:ring-teal-100 focus:outline-none"
       />

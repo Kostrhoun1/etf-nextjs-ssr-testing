@@ -1149,6 +1149,17 @@ const main = async () => {
     if (!(Number.isFinite(a0) && Number.isFinite(b0)) || Math.abs(a0 - b0) > 0.01) {
       poplach.push({ co: 'Backtest: složka s vahou 0 % mění výsledek (má být stejný jako bez ní)', ukazka: [`bez ${a0} · se složkou 0 % ${b0}`] });
     }
+    // e) první den (1. 1. 2027): 60/40 začíná 26. 6. 2008 (první den dat „Celý svět“). Zadaný začátek před tím dnem, nebo přesně
+    //    v něm musí dát TOTÉŽ a první bod = vklad. Dřív se připsal růst dluhopisů za předchozí den (+0,2 %, pod tolerancí zlatých případů).
+    const sim2 = (startDate) => fetch(`${WEB_URL}/api/backtest/simulate`, {
+      method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ portfolio: [p('ftse_all_world', 0.6), p('eur_govt_bond', 0.4)], startDate, endDate: '2020-12-31', initialAmount: 100000, currency: 'CZK', rebalancingStrategy: 'yearly' }),
+    }).then((r) => r.json()).catch(() => null);
+    const [driv, presne] = await Promise.all([sim2('2005-01-03'), sim2('2008-06-26')]);
+    const e1 = driv?.summary?.netAssetValue, e2 = presne?.summary?.netAssetValue, prvniBod = driv?.evolution?.[0]?.value;
+    if (!(Math.abs(e1 - e2) <= 0.01) || !(Math.abs(prvniBod - 100000) <= 0.01)) {
+      poplach.push({ co: 'Backtest: 60/40 dává jiný výsledek podle zadaného začátku před prvním dnem dat (první bod má být přesně vklad)', ukazka: [`od 2005 ${e1} · od 26. 6. 2008 ${e2} · první bod ${prvniBod}`] });
+    }
   } catch (e) {
     varovani.push({ co: `Kontrolu kolo5 A (konečné hodnoty, kurzy předpočtu) se nepodařilo provést: ${e.message}`, ukazka: [] });
   }

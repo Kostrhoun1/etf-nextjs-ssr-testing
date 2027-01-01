@@ -562,7 +562,7 @@ function shouldContribute(
  * - Recurring contributions (DCA - Dollar Cost Averaging)
  * - Various rebalancing strategies
  */
-function combinePortfolio(
+export function combinePortfolio(
   etfSeries: Array<{ weight: number; evolution: TimeSeriesPoint[] }>,
   initialAmount: number,
   rebalancing: RebalancingStrategy = 'yearly',
@@ -640,8 +640,11 @@ function combinePortfolio(
     if (etfValues.some((v) => v === null)) continue
 
     // Calculate new portfolio value based on holdings growth
+    // PRVNÍ DEN PORTFOLIA (oprava 1. 1. 2027): osa začíná už prvním dnem nejstarší složky, portfolio ale až dnem, kdy mají
+    // data všechny. Dřív se k tomuto dni připsal i růst starších složek za den PŘEDTÍM (`i > 0`), takže první bod nebyl
+    // vklad a totéž 60/40 dalo jiný výsledek podle toho, jestli zadaný začátek ležel před začátkem dat (rozdíl 0,2 %).
     let vahovyRust = 1 // růst cílového složení – pro marketNav, dokud portfolio nemá žádné peníze
-    if (i > 0) {
+    if (prevDate) {
       let newValue = 0
       vahovyRust = 0
       for (let j = 0; j < holdings.length; j++) {
@@ -655,7 +658,7 @@ function combinePortfolio(
     }
 
     // Market-only růst za tento krok (hodnota PŘED přičtením vkladu) = time-weighted výnos.
-    if (i > 0) {
+    if (prevDate) {
       marketNavValue = marketNavValue * (prevTotalValue > 0 ? portfolioValue / prevTotalValue : vahovyRust)
     }
 

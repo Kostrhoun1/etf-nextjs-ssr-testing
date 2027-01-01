@@ -74,6 +74,7 @@ export default function CisloInput({
   const desetinna = desetinnaProp || halere;
   const rozbor = (t: string) => (halere ? rozborCastky(t) : rozborCisla(t, desetinna, max));
   // Napsané minus v poli bez záporných čísel: dřív zmizelo beze slova („-5“ → 5). Hodnota je stejná, ale řekneme to.
+  const [, setPreskoceno] = useState(0); // vynutí návrat původního textu do pole
   const mazalMinus = useRef(false);
   // Klepnutí do pole označí celé číslo, psaní ho přepíše (test 1. 1. 2027: z 5 000 vzniklo 50 003 000). Druhé klepnutí
   // už jen umístí kurzor, takže jde opravit i jedna číslice.
@@ -102,6 +103,8 @@ export default function CisloInput({
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     mazalMinus.current = !zapornaOk && (/^\s*[-−]/.test(e.target.value) || (mazalMinus.current && e.target.value.trim() !== ''));
     let t = e.target.value.replace(zapornaOk ? /[^0-9\s  ,.\-]/g : /[^0-9\s  ,.]/g, '');
+    // Jen písmena („abc“): pole necháme beze změny a řekneme proč – dřív se vymazalo a počítalo se s nulou.
+    if (t.trim() === '' && e.target.value.trim() !== '' && !/^\s*[-−]\s*$/.test(e.target.value)) { onStav?.('neplatne'); setPreskoceno((x) => x + 1); return; }
     if (t.length > 20) t = t.slice(0, 20);
     setText(t);
     const { n, chyba } = rozbor(t);
