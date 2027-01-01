@@ -1698,3 +1698,16 @@ z burzy, očekávané dny ručně; hlídá i vypnutý přepínač). Ruční polo
 - Titulky průvodců, brokerů a „Nejlepší ETF“ berou dnešní rok (`ROK_TEXTU`); ostatní žebříčky rok dat, přepnou se samy.
 - Adresa `/nejlepsi-etf/nejlepsi-etf-2026` zůstává i s titulkem „Nejlepší ETF 2027“ (rozhodnutí majitele 1. 1. 2027) – kvůli Googlu neměnit.
 - Hlídá `scripts/rokDat.test.mjs` a blok „rok dat“ v `scripts/check-fund-data.mjs`.
+
+## Daně z ETF: postup do přiznání a zjednodušený backtest na mobilu (1. 1. 2027)
+
+- **Hranice 20 000 Kč (ne 40 000) pro zaměstnance je za rok 2026 správně.** 40 000 Kč platí až pro příjmy roku 2027
+  (zák. 180/2026 Sb., přechodné ustanovení). Ověřeno v obou zněních § 38g odst. 2.
+- **Oznámení nad 5 mil. Kč se posuzuje u každého příjmu zvlášť**, ne za rok v součtu (sdělení Finanční správy 26. 10. 2026).
+- **Do limitu 100 000 Kč kalkulačka počítá všechny prodeje cenných papírů**, i osvobozené po 3 letech – doslovné znění § 4 odst. 1
+  písm. t). Výslovné stanovisko FS nemáme.
+- **FIFO ani průměr stránka nepředepisuje** – zákon metodu neurčuje.
+- **Jednotný kurz za 2026 chybí záměrně**, dokud ho GFŘ nevydá (loni 14. 1.). Neodhadovat. Doplnit do `PRIZNANI` v `src/lib/danZProdeje.ts`;
+  denní kontrola to od 20. 1. 2027 připomíná.
+- **/backtest na mobilu má portfolia dvakrát**: rychlá volba nad výsledkem (5 nejznámějších + Vlastní) a všech osm v nastavení.
+  Na počítači je nastavení vedle výsledku, rychlá volba se tam nezobrazuje.

@@ -244,33 +244,33 @@ export default async function BacktestPreview() {
           <section data-sekce="prehled-portfolii" className="pb-10">
             <SectionHead title={`Kolik by dnes bylo ze ${kc(PREHLED_VKLAD)}`} desc={`Pět hotových portfolií na stejném období: jednorázový vklad ${den(prehled[0].od)}, stav k ${den(prehled[0].do)}. Vše v korunách, po poplatcích fondů, před daní a bez poplatků brokera.`} />
             <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
-              <table className="w-full text-sm">
+              <table className="w-full text-[13px] sm:text-sm">
                 <caption className="sr-only">Backtest pěti portfolií v korunách, vklad {kc(PREHLED_VKLAD)}, {den(prehled[0].od)} až {den(prehled[0].do)}</caption>
                 <thead>
                   <tr className="border-b border-slate-200 text-xs text-slate-500">
-                    <th scope="col" className="px-3 md:px-4 py-2.5 text-left font-medium">Portfolio</th>
-                    <th scope="col" className="px-2 md:px-4 py-2.5 text-right font-medium">Hodnota</th>
-                    <th scope="col" className="px-2 md:px-4 py-2.5 text-right font-medium">Ročně</th>
-                    <th scope="col" className="px-3 md:px-4 py-2.5 text-right font-medium">Největší pokles</th>
+                    <th scope="col" className="px-2.5 md:px-4 py-2.5 text-left font-medium">Portfolio</th>
+                    <th scope="col" className="px-1.5 md:px-4 py-2.5 text-right font-medium">Hodnota</th>
+                    <th scope="col" className="px-1.5 md:px-4 py-2.5 text-right font-medium">Ročně</th>
+                    <th scope="col" className="px-2.5 md:px-4 py-2.5 text-right font-medium"><span className="sm:hidden">Pokles</span><span className="hidden sm:inline">Největší pokles</span></th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {prehled.map((p) => (
                     <tr key={p.nazev} data-kontrola-backtest={p.kontrola}>
-                      <th scope="row" className="px-3 md:px-4 py-2.5 text-left font-normal">
-                        <a href={p.odkaz} className="font-medium text-teal-700 hover:underline">{p.nazev}</a>
+                      <th scope="row" className="px-2.5 md:px-4 py-2.5 text-left font-normal">
+                        <a href={p.odkaz} className="inline-flex min-h-11 items-center font-medium text-teal-700 hover:underline">{p.nazev}</a>
                         <span className="block text-xs text-slate-500 leading-snug">{p.slozeni}</span>
                       </th>
-                      <td className="px-2 md:px-4 py-2.5 text-right font-semibold tabular-nums whitespace-nowrap">{kc(p.hodnota)}</td>
-                      <td className="px-2 md:px-4 py-2.5 text-right tabular-nums whitespace-nowrap">{pct(p.cagr)}</td>
-                      <td className="px-3 md:px-4 py-2.5 text-right tabular-nums whitespace-nowrap">{pct(p.pokles)}</td>
+                      <td className="px-1.5 md:px-4 py-2.5 text-right font-semibold tabular-nums whitespace-nowrap">{kc(p.hodnota)}</td>
+                      <td className="px-1.5 md:px-4 py-2.5 text-right tabular-nums whitespace-nowrap">{pct(p.cagr)}</td>
+                      <td className="px-2.5 md:px-4 py-2.5 text-right tabular-nums whitespace-nowrap">{pct(p.pokles)}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
             <p className="mt-2 text-xs text-slate-500 leading-relaxed">
-              Období začíná dnem, od kterého má data fond celého světa. Začíná před krizí 2008–2009, proto zahrnuje i velký propad. Pořadí není žebříček ani doporučení; minulé výnosy nezaručují budoucí.
+              Období začíná dnem, od kterého má data fond celého světa. Trhy tehdy klesaly už od podzimu 2007, takže největší pokles je tu menší než při výpočtu z delší historie. Pořadí není žebříček ani doporučení; minulé výnosy nezaručují budoucí.
             </p>
           </section>
         )}

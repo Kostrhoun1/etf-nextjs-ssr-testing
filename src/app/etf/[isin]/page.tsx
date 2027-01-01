@@ -1105,6 +1105,29 @@ export default async function ETFDetailPreview(
           )}
         </section>
 
+        {/* CO DÁL (1. 1. 2027): z detailu klikne dál jen třetina lidí a podobné fondy (až na konci stránky) uvidí 28 % –
+            tři další kroky proto hned pod výnosy, které vidí 83 %. Bez čísel: nic, co by mohlo zastarat. */}
+        <section data-sekce="co-dal" className="pb-10">
+          <h2 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900">Co zjistit dál</h2>
+          <ul className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
+            {([
+              parHref && souper && tickerSouper && tickerSouper !== tkHlavni ? { href: parHref, nadpis: `Srovnat s ${tickerSouper}`, popis: 'Poplatek, velikost a výnos v Kč vedle sebe' } : null,
+              btCode && typ === 'akcie' ? { href: `/backtest?slozeni=${btCode}:80,eur_govt_bond:20&run=1`, nadpis: 'Jak by výsledek změnilo 20 % dluhopisů', popis: 'Historie indexu v Kč, poměr si změníte' } : null,
+              { href: '/dane-z-etf#kalkulacka', nadpis: 'Kolik zaplatíte na dani při prodeji', popis: 'Kalkulačka a postup do přiznání' },
+            ].filter(Boolean) as { href: string; nadpis: string; popis: string }[]).map((k) => (
+              <li key={k.href}>
+                <Link prefetch={false} href={k.href} className="flex min-h-11 items-center justify-between gap-3 px-4 py-3 hover:bg-slate-50">
+                  <span className="min-w-0">
+                    <span className="block font-semibold text-slate-900">{k.nadpis}</span>
+                    <span className="block text-sm text-slate-500">{k.popis}</span>
+                  </span>
+                  <ArrowRight className="h-4 w-4 shrink-0 text-teal-700" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         {/* CENA NÁKUPU – jen fond s eurovou burzou a mimo sídlo CH; bez kurzu ČNB se neukáže (CenaNakupu.tsx). */}
         {kurzNakupu && <CenaNakupu isin={etf.isin} nazev={hlavniTicker ?? `tento ${slovoFondu === 'fondu' ? 'fond' : 'produkt'}`} kurzy={kurzNakupu} />}
 

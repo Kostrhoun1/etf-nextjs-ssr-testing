@@ -35,7 +35,7 @@ export async function GET() {
 - ETF basics guide: ${B}/pruvodce
 - Videos in Czech (choosing ETFs, long-term data, CZK view) with chapters and full transcripts: ${B}/videa
 - How to start investing: ${B}/jak-zacit
-- Taxes on ETFs in the Czech Republic (time test, value test, dividends): ${B}/dane-z-etf
+- Taxes on ETFs in the Czech Republic (Daně z ETF): when a sale is tax-free, free tax calculator in CZK, step-by-step guide to the Czech tax return for 2026 (form lines, deadlines, exchange rates): ${B}/dane-z-etf
 - Methodology – data sources, CZK conversion, update frequency, error policy: ${B}/metodika
 
 ## Data studies (computed from the same data as the backtest, in CZK)

@@ -2050,6 +2050,20 @@ const main = async () => {
       }
       if (/data-odpoved="dane"/.test(t)) for (const f of [/3 (let|roky|letech)/, /100 000 Kč/, /dividendy 15 %/, /5 mil\. Kč/]) if (!f.test(popisek)) chyby.push(`popisek bez ${f}`);
       if (chyby.length) poplach.push({ co: '/dane-z-etf: popisek/OG neodpovídá ověřeným daňovým faktům', ukazka: chyby });
+      // DANĚ PŘIZNÁNÍ (1. 1. 2027): postup do přiznání nese úředně ověřená fakta a nesmí zastarat.
+      if (/data-sekce="priznani"/.test(t)) {
+        const tx = t.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<!-- -->/g, '').replace(/<[^>]+>/g, ' ').replace(/[\u00a0\s]+/g, ' ');
+        const rok = Number(tx.match(/Jak dát ETF do daňového přiznání za rok (\d{4})/)?.[1]);
+        const vady = [];
+        const FAKTA_PRIZNANI = { 2026: [/20 000 Kč/, /do 1\. 4\. 2027/, /do 3\. 5\. 2027/, /do 1\. 7\. 2027/, /Příloh[ay] č\. 2/, /401a/, /24,66/, /21,84/] };
+        for (const f of FAKTA_PRIZNANI[rok] ?? []) if (!f.test(tx)) vady.push(`chybí ověřený údaj ${f}`);
+        if (!FAKTA_PRIZNANI[rok]) vady.push(`rok přiznání „${rok}“ nemá v kontrole ověřená fakta – doplnit z tiskopisů FS a kalendáře MF`);
+        if (!/data-dan-vysledek[^>]*>9 000 Kč/.test(t.replace(/\u00a0/g, ' ').replace(/<!-- -->/g, ''))) vady.push('výsledek vzorového příkladu kalkulačky není 9 000 Kč');
+        if (vady.length) poplach.push({ co: '/dane-z-etf: postup do přiznání nesedí s ověřenými fakty', ukazka: vady });
+        const dnes = new Date();
+        if (rok && dnes > new Date(Date.UTC(rok + 1, 9, 1))) varovani.push({ co: `/dane-z-etf: postup je za rok ${rok}, lhůty minuly – připravit další rok (src/lib/danZProdeje.ts PRIZNANI)`, ukazka: [] });
+        if (rok === 2026 && dnes > new Date(Date.UTC(2027, 0, 20)) && /za rok 2026 Finanční správa k 1\. 1\. 2027 ještě nezveřejnila/.test(tx)) varovani.push({ co: '/dane-z-etf: doplnit jednotný kurz za rok 2026 (pokyn GFŘ ve Finančním zpravodaji, loni vyšel 14. 1.) do PRIZNANI.jednotnyKurz', ukazka: [] });
+      }
     } catch (e) {
       varovani.push({ co: `Kontrolu popisku /dane-z-etf (kolo6 seo) se nepodařilo provést: ${e.message}`, ukazka: [] });
     }

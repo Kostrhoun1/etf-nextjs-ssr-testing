@@ -36,7 +36,7 @@ export const DATA_CLANKU: Record<string, { publikovano: string; upraveno: string
   '/metodika': { publikovano: '2026-10-20', upraveno: '2026-10-23' }, // 21. 10.: „Data k“ = den konečných výnosů (c8169fa); 23. 10.: měsíční inflace ČSÚ od 1996, Sharpe podle měny
   // Statické průvodce a nástroje (SEO audit 6b, 21. 10. 2026): „Aktualizováno“ = datum úpravy TEXTU odsud, ne den dat
   // fondů (ten se posouval denně a tvrdil čerstvou úpravu, která neproběhla). První/poslední commit souboru stránky.
-  '/dane-z-etf': { publikovano: '2026-07-06', upraveno: '2026-10-21' },
+  '/dane-z-etf': { publikovano: '2026-07-06', upraveno: '2027-01-01' }, // 1. 1. 2027: postup do přiznání za 2026, kalkulačka, oznámení 5 mil. za každý příjem
   '/jak-zacit': { publikovano: '2026-07-03', upraveno: '2026-12-22' },
   '/jaky-sp500-etf': { publikovano: '2026-07-07', upraveno: '2026-10-21' },
   '/dip': { publikovano: '2026-07-18', upraveno: '2026-10-23' }, // 23. 10.: audit nástrojů (texty, předpoklady, zdroje)

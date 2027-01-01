@@ -720,6 +720,7 @@ export default async function CategoryDetailPreview(
   const tickery = tickeryBezDuplicit([...etfs, ...recos.map((r) => r.etf).filter((e) => !etfs.some((x) => x.isin === e.isin))]);
   const nazvy = kratkeNazvy(etfs.map((e) => ({ name: e.name, distribution_policy: e.distribution_policy, ticker: tickery.get(e.isin) ?? null })));
   const r1d = (v: unknown) => { const x = num(v as number | null); return x == null ? null : Math.round(x * 10) / 10; };
+  const nejvetsi = [...etfs].filter((e) => e.fund_size_numeric != null).sort((x, y) => Number(y.fund_size_numeric) - Number(x.fund_size_numeric)).slice(0, 3);
   const radky: RadekFondu[] = etfs.map((e, i) => {
     const k = distKind(e.distribution_policy);
     return {
@@ -1056,6 +1057,11 @@ export default async function CategoryDetailPreview(
             )}
             {/* Revize 22. 12. 2026: ze žebříčků šlo k nákupu nebo kvízu jen 0,7 % zobrazení (odkaz byl až na konci stránky). */}
             <p data-sekce="dalsi-krok" className="mt-3 flex flex-col gap-x-6 rounded-xl border border-slate-200 bg-white px-4 py-1.5 text-sm sm:flex-row">
+              {/* 1. 1. 2027: lidé přecházejí žebříček → fond → žebříček → další fond (GA4), na mobilu přitom porovnání nemělo žádný
+                  viditelný vstup. Jedna pevná adresa na žebříček (ne kombinace) → čtení ISR cache neroste. */}
+              {nejvetsi.length >= 2 && (
+                <Link prefetch={false} rel="nofollow" href={`/srovnani/porovnani?isins=${nejvetsi.map((e) => e.isin).join(',')}`} className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-teal-700 hover:text-teal-800">Porovnat {nejvetsi.length === 2 ? 'dva' : 'tři'} největší vedle sebe <ArrowRight className="h-4 w-4 shrink-0" /></Link>
+              )}
               <Link prefetch={false} href="/kde-koupit" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-teal-700 hover:text-teal-800">Kolik stojí nákup u brokera <ArrowRight className="h-4 w-4 shrink-0" /></Link>
               <Link prefetch={false} href="/vyber-etf" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-teal-700 hover:text-teal-800">Nevím, který vybrat: 4 otázky <ArrowRight className="h-4 w-4 shrink-0" /></Link>
             </p>

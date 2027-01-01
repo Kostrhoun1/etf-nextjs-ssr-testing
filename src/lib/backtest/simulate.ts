@@ -68,6 +68,12 @@ export function pripravPozadavek(raw: SimulateRequestBody): PripravenyPozadavek 
 
   if (!raw.startDate || !raw.endDate) return { ok: false, error: 'Chybí počáteční nebo koncové datum.' }
 
+  // Otočené nebo budoucí období = chyba zadání (400), ne výpadek (500 s radou „zkuste pozdější datum“ – test 1. 1. 2027).
+  const od = Date.parse(String(raw.startDate)), az = Date.parse(String(raw.endDate));
+  if (!Number.isFinite(od) || !Number.isFinite(az) || od >= az || od > Date.now()) {
+    return { ok: false, error: 'Počáteční datum musí být dřív než koncové a nesmí být v budoucnosti.' }
+  }
+
   // Váhy: jen konečná nezáporná čísla. Složky s vahou 0 engine vynechá (výsledek = portfolio bez nich);
   // dřív 0 % shodilo výsledek na null a UI ukázalo „0 Kč, ztráta −100 %“ (revize 19. 10. 2026).
   if (raw.portfolio.some((item) => typeof item.weight !== 'number' || !Number.isFinite(item.weight) || item.weight < 0)) {
