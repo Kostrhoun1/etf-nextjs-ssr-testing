@@ -7,7 +7,7 @@ import SiteNav from '@/components/design-preview/SiteNav';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { isinPlatny } from '@/lib/isin';
 import { uzavreneRoky } from '@/lib/kalendarniRoky';
-import { rokDatVynosu, popisekRokuDat } from '@/lib/rokDat';
+import { rokDatVynosu } from '@/lib/rokDat';
 import { supabaseAdmin } from '@/lib/supabase';
 import type { ETF } from '@/types/etf';
 import {
@@ -530,7 +530,6 @@ export default async function ETFDetailPreview(
   const ytdCol: CalCol = {
     year: rokDat,
     ytd: true,
-    popisek: popisekRokuDat(rokDat, today),
     vals: {
       EUR: num(r.return_ytd as number),
       // Bez přepočtu NEukazovat EUR jako Kč/USD (dřív tichý fallback – 172 mladých fondů).
@@ -1081,8 +1080,8 @@ export default async function ETFDetailPreview(
                 byCur={vynosySkryte ? { CZK: NEOVERENO, EUR: NEOVERENO, USD: NEOVERENO } : returnsByCur}
                 fundCurrency={etf.fund_currency}
                 short={vynosySkryte ? { m1: null, m3: null, m6: null } : shortPeriods}
-                popisekRoku={popisekRokuDat(rokDat, today)}
-                letos={fundUpdated ? `od 1.${NBSP}1.${NBSP}${fundUpdated.getFullYear()} do ${datumKratce(fundUpdated)}` : undefined}
+                rokDat={rokDat}
+                obdobiRoku={fundUpdated ? `od 1.${NBSP}1.${NBSP}${fundUpdated.getFullYear()} do ${datumKratce(fundUpdated)}` : undefined}
               >
                 {btCode && (
                   <Link href={`/backtest?fondy=${etf.isin}:100&run=1`} className="inline-flex items-center gap-1 font-medium text-teal-700 hover:text-teal-800">

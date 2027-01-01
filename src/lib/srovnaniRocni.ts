@@ -5,15 +5,14 @@
  */
 import { KALENDARNI_ROKY } from '@/lib/kalendarniRoky';
 import { datumVynosu, type SDatemVynosu } from '@/lib/datumVynosu';
-import { rokDatVynosu, popisekRokuDat } from '@/lib/rokDat';
+import { rokDatVynosu } from '@/lib/rokDat';
 import { rokNeovereny } from '@/lib/vynosNeovereny';
 import { supabaseAdmin } from '@/lib/supabase';
 import { nactiTrhy } from '@/lib/trhy';
 
 export type Mena = 'CZK' | 'EUR' | 'USD';
 export type RocniHodnoty = Record<Mena, number | null>;
-/** `popisek` u YTD: „letos“, nebo letopočet dat (src/lib/rokDat.ts). */
-export interface RokVynosu { rok: number; ytd?: boolean; popisek?: string; v: RocniHodnoty }
+export interface RokVynosu { rok: number; ytd?: boolean; v: RocniHodnoty }
 export interface DoplnekFondu {
   isin: string;
   roky: RokVynosu[];
@@ -54,7 +53,7 @@ export async function nactiDoplnkyFondu(isins: string[]): Promise<Record<string,
         v: rokNeovereny(isin, rok, num(radek[`return_${rok}`])) ? { EUR: null, CZK: null, USD: null }
           : { EUR: num(radek[`return_${rok}`]), CZK: num(radek[`return_${rok}_czk`]), USD: num(radek[`return_${rok}_usd`]) },
       }));
-      if (!odlehly) roky.push({ rok: rokDat, ytd: true, popisek: popisekRokuDat(rokDat), v: { EUR: num(radek.return_ytd), CZK: num(radek.return_ytd_czk), USD: num(radek.return_ytd_usd) } });
+      if (!odlehly) roky.push({ rok: rokDat, ytd: true, v: { EUR: num(radek.return_ytd), CZK: num(radek.return_ytd_czk), USD: num(radek.return_ytd_usd) } });
       const zeme = [1, 2, 3, 4, 5]
         .map((i) => ({ nazev: String(radek[`country_${i}_name`] ?? '').trim(), vaha: num(radek[`country_${i}_weight`]) ?? 0 }))
         .filter((z) => z.nazev && z.vaha > 0);

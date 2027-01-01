@@ -23,8 +23,7 @@ export default function SrovnaniRocniVynosy({ fondy }: { fondy: [{ label: string
       const ytd = k.endsWith('y');
       const rok = parseInt(k, 10);
       const hodnoty = fondy.map((f) => f.roky.find((r) => r.rok === rok && !!r.ytd === ytd)?.v[cur] ?? null);
-      const popisek = ytd ? fondy.flatMap((f) => f.roky).find((r) => r.ytd && r.rok === rok)?.popisek ?? 'letos' : String(rok);
-      return { rok, ytd, popisek, hodnoty };
+      return { rok, ytd, hodnoty };
     })
     .filter((r) => r.hodnoty.some((v) => v != null))
     .sort((a, b) => a.rok - b.rok || (a.ytd ? 1 : -1));
@@ -53,7 +52,7 @@ export default function SrovnaniRocniVynosy({ fondy }: { fondy: [{ label: string
       <div className="space-y-2.5">
         {radky.map((r) => (
           <div key={`${r.rok}${r.ytd}`} className="grid grid-cols-[3.25rem_1fr] items-center gap-3">
-            <span className="text-xs font-medium text-slate-500 tabular-nums">{r.popisek}</span>
+            <span className="text-xs font-medium text-slate-500 tabular-nums">{r.rok}</span>
             <div className="relative space-y-1">
               {/* nulová osa */}
               <span className="absolute inset-y-0 w-px bg-slate-300" style={{ left: `${nula}%` }} aria-hidden="true" />
@@ -61,7 +60,7 @@ export default function SrovnaniRocniVynosy({ fondy }: { fondy: [{ label: string
                 const w = v == null ? 0 : (Math.abs(v) / rozsah) * 100;
                 const kl = (v ?? 0) >= 0;
                 return (
-                  <div key={i} className="relative flex h-5 items-center" title={`${fondy[i].label} ${r.popisek}: ${pct(v)}`}>
+                  <div key={i} className="relative flex h-5 items-center" title={`${fondy[i].label} ${r.rok}: ${pct(v)}`}>
                     {v != null && (
                       <span className={`absolute h-4 ${kl ? 'rounded-r' : 'rounded-l'}`}
                         style={{ background: BARVY[i], opacity: r.ytd ? 0.7 : 1, width: `${Math.max(w, 0.6)}%`, left: kl ? `${nula}%` : `${nula - w}%` }} />

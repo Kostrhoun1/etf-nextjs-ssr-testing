@@ -6,11 +6,9 @@ import InfoTip from '@/components/design-preview/InfoTip';
 import { useCurrency, curLabel, type Currency } from '@/components/design-preview/currencyStore';
 
 type YearVals = Record<Currency, number | null>;
-/** Jeden sloupec grafu: kalendářní rok, nebo rok dat od začátku roku (YTD). `popisek` = „letos“, nebo letopočet, když data
- *  ještě nejsou z letoška (první dny ledna, src/lib/rokDat.ts). */
-export type CalCol = { year: number; vals: YearVals; ytd?: boolean; popisek?: string };
-const popisekSloupce = (c: CalCol) => (c.ytd ? c.popisek ?? 'letos' : String(c.year));
-const popisekCteci = (c: CalCol) => (c.ytd && popisekSloupce(c) === 'letos' ? `Letos (${c.year})` : String(c.year));
+/** Jeden sloupec grafu: kalendářní rok, nebo rok dat od začátku roku (YTD). Popisek je vždy rok, nikdy „letos“
+ *  (majitel 1. 1. 2027); `year` u YTD = rok dne výnosů (src/lib/rokDat.ts). */
+export type CalCol = { year: number; vals: YearVals; ytd?: boolean };
 
 // Jednotný formát (kolo 5): „−15,9 %“ s minusem a nezlomitelnou mezerou – src/lib/formatyCisel.ts.
 const pct = (v: number | null) => procenta(v);
@@ -42,8 +40,8 @@ export default function EtfCalendarReturns({ cols }: { cols: CalCol[] }) {
         {data.map((c, i) => {
           if (c.v == null) return (
             <div key={c.year} className="flex flex-col items-center justify-end py-1" title={`Přepočet do ${curLabel[cur]} za tento rok chybí`}>
-              <span className="text-sm text-slate-400" aria-label={`${popisekCteci(c)}: v ${curLabel[cur]} není k dispozici`}>—</span>
-              <span className="mt-1.5 text-xs text-slate-500 tabular-nums">{popisekSloupce(c)}</span>
+              <span className="text-sm text-slate-400" aria-label={`${c.year}: v ${curLabel[cur]} není k dispozici`}>—</span>
+              <span className="mt-1.5 text-xs text-slate-500 tabular-nums">{c.year}</span>
             </div>
           );
           const pos = c.v! >= 0;
@@ -51,7 +49,7 @@ export default function EtfCalendarReturns({ cols }: { cols: CalCol[] }) {
           const barva = pos ? (c.ytd ? 'bg-emerald-400' : 'bg-emerald-600') : (c.ytd ? 'bg-red-400' : 'bg-red-600');
           return (
             <button key={c.year} type="button" onMouseEnter={() => setAktivni(i)} onMouseLeave={() => setAktivni(null)} onFocus={() => setAktivni(i)} onBlur={() => setAktivni(null)}
-              aria-label={`${popisekCteci(c)}: ${pct(c.v)} v ${curLabel[cur]}`}
+              aria-label={`${c.year}: ${pct(c.v)} v ${curLabel[cur]}`}
               className={`flex flex-col items-center rounded-md py-1 transition-colors ${aktivni === i ? 'bg-slate-50' : ''}`}>
               {/* kladná část */}
               <div className="flex w-full flex-col items-center justify-end" style={{ height: hKl + 20 }}>
@@ -65,7 +63,7 @@ export default function EtfCalendarReturns({ cols }: { cols: CalCol[] }) {
                 {!pos && <div className={`w-full max-w-[44px] rounded-b ${barva}`} style={{ height: h }} />}
                 {!pos && <span className="mt-1 text-[11px] sm:text-sm font-semibold tabular-nums text-slate-800 whitespace-nowrap">{pct(c.v)}</span>}
               </div>
-              <span className="mt-1.5 text-xs text-slate-500 tabular-nums">{popisekSloupce(c)}</span>
+              <span className="mt-1.5 text-xs text-slate-500 tabular-nums">{c.year}</span>
             </button>
           );
         })}
@@ -73,7 +71,7 @@ export default function EtfCalendarReturns({ cols }: { cols: CalCol[] }) {
 
       <p className="mt-3 text-xs text-slate-400 leading-relaxed">
         <InfoTip label={`Výnos fondu za každý kalendářní rok ${cur === 'CZK' ? 'přepočtený do korun – zahrnuje pohyb kurzu' : cur === 'USD' ? 'v dolarech' : 'v eurech'}. Skutečná data fondu, ne indexu.`}>Výnos fondu v {curLabel[cur]}</InfoTip>
-        {' · '}{data[data.length - 1].ytd ? `${popisekSloupce(data[data.length - 1])} = od 1. 1. ${data[data.length - 1].year}${popisekSloupce(data[data.length - 1]) === 'letos' ? '' : ' do data výnosů'}` : 'kalendářní roky'}
+        {' · '}{data[data.length - 1].ytd ? `${data[data.length - 1].year} = od 1. 1. ${data[data.length - 1].year} do data výnosů` : 'kalendářní roky'}
       </p>
     </div>
   );
