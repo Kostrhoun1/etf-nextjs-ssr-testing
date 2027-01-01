@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import CisloInput from '@/components/CisloInput';
+import CisloInput, { CisloHlaska, type CisloStav } from '@/components/CisloInput';
 import { danZProdeje, HRANICE_23, LIMIT_HODNOTOVY } from '@/lib/danZProdeje';
 
 const kc = (v: number) => `${Math.round(v).toLocaleString('cs-CZ').replace('-', '−')}\u00a0Kč`;
@@ -13,6 +13,7 @@ export default function DanKalkulacka({ vychozi }: { vychozi: { nakup: number; p
   const [poplatky, setPoplatky] = useState<number | null>(vychozi.poplatky);
   const [ostatni, setOstatni] = useState<number | null>(0);
   const [pres3, setPres3] = useState(false);
+  const [stavy, setStavy] = useState<Record<string, CisloStav>>({});
   // null = nedopsané nebo neplatné číslo → žádný výsledek (pravidlo č. 1).
   const uplne = nakup != null && prodej != null && prodej > 0 && poplatky != null && ostatni != null;
   const v = uplne ? danZProdeje({ nakup, prodej, poplatky, ostatniProdeje: ostatni, pres3Roky: pres3 }) : null;
@@ -30,10 +31,11 @@ export default function DanKalkulacka({ vychozi }: { vychozi: { nakup: number; p
           <div key={id}>
             <label htmlFor={id} className="block text-sm font-medium text-slate-700">{popis}</label>
             <div className="relative mt-1">
-              <CisloInput id={id} value={hodnota} onValue={nastav} prazdne={id === 'dan-ostatni' || id === 'dan-poplatky' ? 0 : undefined} min={0} max={1_000_000_000} placeholder="0"
+              <CisloInput id={id} halere onStav={(s) => setStavy((p) => (p[id] === s ? p : { ...p, [id]: s }))} value={hodnota} onValue={nastav} prazdne={id === 'dan-ostatni' || id === 'dan-poplatky' ? 0 : undefined} min={0} max={1_000_000_000} placeholder="0"
                 className="w-full min-h-11 rounded-lg border border-slate-300 bg-white px-3 pr-10 text-base tabular-nums text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-600/20" />
               <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">Kč</span>
             </div>
+            <CisloHlaska stav={stavy[id] ?? 'ok'} rozsah={'0–1\u00a0000\u00a0000\u00a0000\u00a0Kč'} />
             {pozn && <p className="mt-1 text-xs text-slate-500">{pozn}</p>}
           </div>
         ))}
@@ -43,7 +45,7 @@ export default function DanKalkulacka({ vychozi }: { vychozi: { nakup: number; p
         </label>
       </div>
       <div aria-live="polite" className="rounded-lg bg-slate-50 p-4 md:p-5">
-        {!v ? <p className="text-sm text-slate-600">Doplňte nákupní a prodejní cenu.</p> : (
+        {!v ? <p className="text-sm text-slate-600">Doplňte nákupní a prodejní cenu. Když jsou vyplněné, zkontrolujte upozornění pod poli.</p> : (
           <>
             <p className="text-sm text-slate-600">Daň z prodeje</p>
             <p data-dan-vysledek className={`mt-0.5 text-3xl font-bold tabular-nums ${v.dan > 0 ? 'text-slate-900' : 'text-emerald-700'}`}>{v.nejmene ? 'nejméně ' : ''}{kc(v.dan)}</p>

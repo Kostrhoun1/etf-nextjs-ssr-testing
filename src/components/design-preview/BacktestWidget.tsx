@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import Link from '@/components/Odkaz';
 import InfoTip from '@/components/design-preview/InfoTip';
-import CisloInput from '@/components/CisloInput';
+import CisloInput, { CisloHlaska, type CisloStav } from '@/components/CisloInput';
 import { mer } from '@/lib/mereni';
 
 /**
@@ -389,6 +389,14 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
   const totalWeight = Math.round(selectedETFs.reduce((sum, etf) => sum + etf.weight, 0) * 100) / 100;
   const totalWeightText = totalWeight.toLocaleString('cs-CZ', { maximumFractionDigits: 2 });
   /* Nulové vklady = není co počítat → validační hláška místo výsledku (revize kola 4: 0 + 0 ukázalo výsledek). */
+  const [stavPocatecni, setStavPocatecni] = useState<CisloStav>('ok');
+  const [stavPravidelny, setStavPravidelny] = useState<CisloStav>('ok');
+  /* Chyba období se ukazuje U POLE a v dolní liště, ne jen nahoře u výsledku (test na telefonu 1. 1. 2027: hláška byla
+     mimo obrazovku a lišta donekonečna psala „Přepočítávám…“). */
+  const chybaData = !startDate ? 'Vyplňte počáteční datum.'
+    : !endDate ? 'Vyplňte koncové datum.'
+      : startDate > new Date().toISOString().split('T')[0] ? 'Počáteční datum je v budoucnosti. Zvolte dřívější.'
+        : startDate >= endDate ? 'Počáteční datum musí být dřív než koncové.' : null;
   const bezVkladu = !(initialAmount > 0) && !(contributionFrequency !== 'none' && contributionAmount > 0);
   // Vážený roční poplatek portfolia (TER) – kolik ročně stojí držení celého portfolia.
   const weightedTER = selectedETFs.reduce((sum, etf) => sum + (etf.weight / 100) * etf.ter, 0);
@@ -461,7 +469,18 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
 
   const removeETF = (id: string) => {
     setActivePreset(null);
-    setSelectedETFs((prev) => prev.filter((e) => idRadku(e) !== id));
+    setActiveStyle(null);
+    // Zbylé složky si rozdělí uvolněný podíl ve stejném poměru (dřív zůstal součet např. 66 % a nic se nespočítalo).
+    setSelectedETFs((prev) => {
+      const zbyle = prev.filter((e) => idRadku(e) !== id);
+      const pred = prev.reduce((a, e) => a + e.weight, 0), po = zbyle.reduce((a, e) => a + e.weight, 0);
+      if (!zbyle.length || Math.round(pred) !== 100 || po <= 0 || Math.round(po) === 100) return zbyle;
+      const cele = zbyle.map((e) => Math.floor((e.weight / po) * 100));
+      let chybi = 100 - cele.reduce((a, b) => a + b, 0);
+      const poradi = zbyle.map((e, i) => [(e.weight / po) * 100 - cele[i], i]).sort((a, b) => b[0] - a[0]);
+      for (const [, i] of poradi) { if (chybi-- <= 0) break; cele[i] += 1; }
+      return zbyle.map((e, i) => ({ ...e, weight: cele[i] }));
+    });
   };
 
   const setWeight = (id: string, weight: number) => {
@@ -516,11 +535,9 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
       setCekamNaUrl(false);
       return;
     }
-    const dnesni = new Date().toISOString().split('T')[0];
-    if (!startDate || !endDate || startDate >= endDate || startDate > dnesni) {
-      setError(startDate > dnesni ? 'Počáteční datum je v budoucnosti. Zvolte dřívější.' : 'Počáteční datum musí být dřív než koncové.');
+    if (chybaData) {
       setCekamNaUrl(false);
-      return;
+      return; // hláška je u pole s datem, v liště dole a místo výsledku
     }
     if (bezVkladu) {
       setCekamNaUrl(false);
@@ -660,6 +677,9 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
     const stylParam = p.get('styl');
     const style = stylParam ? FACTOR_STYLES.find((x) => x.slug === stylParam || x.code === stylParam) : null;
     if (style) applyFactor(style.code);
+    // ?porovnat=cely-svet,60-40 → srovnání s hotovými portfolii (odkaz z detailu fondu, sdílení).
+    const porovnat = (p.get('porovnat') ?? '').split(',').filter((x) => PRESET_PORTFOLIOS.some((pp) => pp.id === x)).slice(0, 2);
+    if (!style && porovnat.length) setCompareIds([...new Set(porovnat)]);
     const start = p.get('start');
     if (start && /^\d{4}-\d{2}-\d{2}$/.test(start)) setStartDate(start);
     const amount = p.get('amount');
@@ -715,7 +735,7 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
     // Je-li v URL jakékoli nastavení, výpočet se spustí sám (dřív jen s run=1 – sdílený odkaz bez
     // run=1 ukázal formulář bez výsledku). Spuštění odložíme na další tick, až se stavy propíšou;
     // ref hlídá jediné spuštění. Výsledek je nahoře, takže se nikam nescrolluje.
-    const NASTAVENI_V_URL = ['portfolio', 'styl', 'slozeni', 'fondy', 'start', 'do', 'amount', 'contrib', 'mena', 'freq', 'vyvazovani', 'vklad'];
+    const NASTAVENI_V_URL = ['portfolio', 'styl', 'slozeni', 'fondy', 'start', 'do', 'amount', 'contrib', 'mena', 'freq', 'vyvazovani', 'vklad', 'porovnat'];
     if (NASTAVENI_V_URL.some((k) => p.has(k))) {
       setCekamNaUrl(true);
       fondyPromise.then(() => setTimeout(() => {
@@ -762,9 +782,10 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
     if (contributionAmount !== 5000) p.set('vklad', String(contributionAmount));
     if (currency !== 'CZK') p.set('mena', currency);
     if (rebalancing !== 'yearly') p.set('vyvazovani', rebalancing);
+    if (!activeStyle && compareIds.length) p.set('porovnat', compareIds.join(','));
     const qs = p.toString();
     window.history.replaceState(null, '', qs ? `${window.location.pathname}?${qs}${window.location.hash}` : window.location.pathname + window.location.hash);
-  }, [activeStyle, activePreset, selectedETFs, startDate, endDate, initialAmount, contributionFrequency, contributionAmount, currency, rebalancing]);
+  }, [activeStyle, activePreset, selectedETFs, startDate, endDate, initialAmount, contributionFrequency, contributionAmount, currency, rebalancing, compareIds]);
 
   const availableToAdd = AVAILABLE_INDEXES.filter((i) => !selectedETFs.some((e) => !e.fond && e.indexCode === i.indexCode));
 
@@ -850,7 +871,9 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
     const nejpozdejsi = popisVysledku.kody
       .map((c) => INDEX_BY_CODE[c]).filter(Boolean)
       .sort((a, b) => (a.since < b.since ? 1 : -1))[0];
-    const duvod = nejpozdejsi && Date.parse(`${nejpozdejsi.since}T00:00:00Z`) > zadano
+    // Začátek výpočtu = začátek kurzů (30. 12. 1999)? Pak je důvodem kurz, i když složka začíná taky po zadaném dni.
+    const brzdiKurz = popisVysledku.mena !== 'USD' && Math.abs(Date.parse(prvni) - Date.UTC(2000, 0, 1)) < 15 * 864e5 && (!nejpozdejsi || nejpozdejsi.since < '1999-12-15');
+    const duvod = brzdiKurz ? 'kurzy koruny a eura máme až od konce roku 1999' : nejpozdejsi && Date.parse(`${nejpozdejsi.since}T00:00:00Z`) > zadano
       ? `${nejpozdejsi.name} má data až od ${fmtDen(nejpozdejsi.since)}`
       : popisVysledku.mena !== 'USD' && zadano < Date.UTC(2000, 0, 1)
         ? 'kurzy koruny a eura máme až od ledna 2000'
@@ -860,7 +883,7 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
   const zastaraly = !!result && vysledekPro !== konfig;
   /* AUTOMATICKÝ PŘEPOČET (revize kola 4): změna vkladu, období, porovnání… → po 0,8 s se spočítá sám, starý výsledek
      je mezitím zašedlý. Neplatné nastavení (součet vah ≠ 100 %, nulové vklady) nepočítá a říká proč. */
-  const lzePocitat = totalWeight === 100 && selectedETFs.some((e) => e.weight > 0) && !bezVkladu;
+  const lzePocitat = totalWeight === 100 && selectedETFs.some((e) => e.weight > 0) && !bezVkladu && !chybaData;
   // Chyba platí pro nastavení, se kterým vznikla – po změně se zkusí znovu (jinak by auto-přepočet stál).
   const prvniKonfig = useRef(konfig);
   useEffect(() => { if (konfig !== prvniKonfig.current) setError(null); }, [konfig]);
@@ -957,13 +980,19 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
               </button>
             </div>
           </div>
+          {chybaData && (
+            <div role="alert" data-chyba-data className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+              <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-amber-600" />
+              <span>{chybaData}{result ? ' Zašedlý výsledek níže patří k předchozímu nastavení.' : ''}</span>
+            </div>
+          )}
           {bezVkladu && (
             <div role="alert" className="flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
               <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-amber-600" />
               <span>Zadejte počáteční nebo pravidelný vklad – s nulovými vklady není co počítat.</span>
             </div>
           )}
-          {zastaraly && !cekamNaUrl && !bezVkladu && !error && (
+          {zastaraly && !cekamNaUrl && !bezVkladu && !error && !chybaData && (
             <div role="status" className={`${lzePocitat ? 'hidden lg:flex' : 'flex'} items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-600`}>
               {lzePocitat
                 ? <><Loader2 className="w-4 h-4 animate-spin text-teal-700" /> Přepočítávám pro nové nastavení…</>
@@ -1074,6 +1103,20 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
                   </p>
                 )}
 
+                {result.risk.maxDrawdown.depth < 0 && (
+                  <p data-propad-veta className="mt-1 text-sm text-slate-600">
+                    Největší propad <span className="font-semibold tabular-nums text-red-600">{fmtPct(result.risk.maxDrawdown.depth * 100)}</span>: klesat začal {fmtMes(result.risk.maxDrawdown.startDate)}, {result.risk.maxDrawdown.recovered && result.risk.maxDrawdown.endDate ? <>zpět na svém byl {fmtMes(result.risk.maxDrawdown.endDate)}</> : 'na předchozí vrchol se zatím nevrátil'}.
+                  </p>
+                )}
+                {comparison && comparison.length > 0 && (
+                  <div data-porovnani-strucne className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">
+                    {comparison.map((c) => (
+                      <p key={c.name}>{c.name} za stejných podmínek: <span className="font-semibold tabular-nums text-slate-900">{fmtMoney(c.result.summary.netAssetValue, resultCurrency)}</span>, největší propad {fmtPct(c.result.risk.maxDrawdown.depth * 100)}</p>
+                    ))}
+                    <a href="#porovnani" className="inline-flex min-h-11 items-center gap-1 font-medium text-teal-700 hover:text-teal-800">Zobrazit srovnání <ChevronDown className="h-4 w-4" /></a>
+                  </div>
+                )}
+
                 {/* Graf vývoje hodnoty */}
                 <div className="mt-5 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                   <p className="text-xs font-medium text-slate-700">Hodnota portfolia {jednotka(resultCurrency)}</p>
@@ -1165,7 +1208,7 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
                   </div>
                 </div>
                 <p className="mt-4 text-xs text-slate-500 leading-relaxed">
-                  Historie, ne předpověď. Poplatky fondů jsou v datech, poplatky brokera, spready ani daně ne.
+                  {popisVysledku && popisVysledku.vklad > 0 && popisVysledku.pocatecni > 0 && 'První pravidelný vklad přichází až v dalším období po počátečním. '}Historie, ne předpověď. Poplatky fondů jsou v datech, poplatky brokera, spready ani daně ne.
                 </p>
               </div>
             );
@@ -1400,7 +1443,7 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
               <label htmlFor="bt-initial" className="block text-sm text-slate-600 mb-1">Počáteční vklad</label>
               <div className="relative">
                 {/* Sdílené číselné pole (22. 10. 2026): dřív se čárka zahodila („5000,5“ → 50 005). Prázdné = 0 (zástupný text „0“). */}
-                <CisloInput id="bt-initial" value={initialAmount} prazdne={0} min={0} max={1_000_000_000} placeholder="0"
+                <CisloInput id="bt-initial" onStav={setStavPocatecni} value={initialAmount} prazdne={0} min={0} max={1_000_000_000} placeholder="0"
                   onValue={(v) => setInitialAmount(v ?? 0)}
                   className="w-full h-11 lg:h-10 rounded-lg border border-slate-200 bg-white px-3 text-base text-slate-900 tabular-nums focus:border-teal-500 focus:ring-2 focus:ring-teal-100 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
                 <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">{CURRENCIES.find((c) => c.code === currency)?.label}</span>
@@ -1410,7 +1453,7 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
             <div>
               <label htmlFor="bt-contrib" className="block text-sm text-slate-600 mb-1">Pravidelný vklad</label>
               <div className="relative">
-                <CisloInput id="bt-contrib" value={contributionAmount} prazdne={0} min={0} max={100_000_000} placeholder="0"
+                <CisloInput id="bt-contrib" onStav={setStavPravidelny} value={contributionAmount} prazdne={0} min={0} max={100_000_000} placeholder="0"
                   onValue={(v) => { const n = v ?? 0; setContributionAmount(n); if (n > 0 && contributionFrequency === 'none') setContributionFrequency('monthly'); }}
                   className="w-full h-11 lg:h-10 rounded-lg border border-slate-200 bg-white px-3 text-base text-slate-900 tabular-nums focus:border-teal-500 focus:ring-2 focus:ring-teal-100 focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none" />
                 <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">{CURRENCIES.find((c) => c.code === currency)?.label}</span>
@@ -1432,6 +1475,7 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
               </select>
             </div>
             </div>
+            {[stavPocatecni, stavPravidelny].map((st, i) => <CisloHlaska key={i} stav={st} />)}
             {(initialAmount >= 1_000_000_000 || contributionAmount >= 100_000_000) && <p className="text-xs text-amber-800">Počítáme nejvýš s miliardou na začátku a 100 miliony pravidelně, vyšší částku jsme snížili.</p>}
             {currency !== 'CZK' && <p className="text-xs text-slate-500">Částky jsou v {currency === 'EUR' ? 'eurech' : 'dolarech'}. Při přepnutí měny vklady převádíme jen přibližně, na kulatá čísla.</p>}
             {bezVkladu && <p className="text-xs text-amber-700">Zadejte počáteční nebo pravidelný vklad.</p>}
@@ -1439,7 +1483,7 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
 
           {/* Období jedním klepnutím (1. 1. 2027) – přesné datum zůstává v rozkliku níže */}
           <div className="mb-4">
-            <p className="mb-1 flex items-baseline justify-between gap-2 text-sm text-slate-600">Období <span className="text-xs text-slate-500 tabular-nums">od {fmtMes(startZobrazeny)}{posunStartu && !zastaraly && !loading ? ' – starší data nejsou' : ''}</span></p>
+            <p className="mb-1 flex items-baseline justify-between gap-2 text-sm text-slate-600">Období {!chybaData && <span className="text-xs text-slate-500 tabular-nums">od {fmtMes(startZobrazeny)}{posunStartu && !zastaraly && !loading ? ' – starší data nejsou' : ''}</span>}</p>
             <div role="group" aria-label="Délka období" className="grid grid-cols-3 gap-1.5">
               {([['10 let', zacatekPredLety(10)], ['20 let', zacatekPredLety(20)], ['Co nejdéle', currency === 'USD' ? '1993-01-29' : '2000-01-03']] as [string, string][]).map(([t, od]) => (
                 <button key={t} type="button" aria-pressed={startDate === od} data-track={`obdobi:${t}`}
@@ -1536,6 +1580,8 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
                   </div>
                 </div>
               </div>
+
+              {chybaData && <p className="-mt-1 flex items-start gap-1.5 text-sm font-medium text-amber-800"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />{chybaData}</p>}
 
               {/* Vyvažování */}
               <div>
@@ -1942,9 +1988,11 @@ export default function BacktestWidget({ defaultPreset, defaultStart, defaultAmo
         <div className="lg:hidden fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white px-4 py-2.5 shadow-[0_-4px_12px_rgba(15,23,42,0.06)]">
           {loading ? (
             <p className="flex min-h-[40px] items-center gap-2 text-sm text-slate-600"><Loader2 className="w-4 h-4 animate-spin text-teal-700" /> Počítám historický vývoj…</p>
+          ) : error && zastaraly ? (
+            <p className="flex min-h-[40px] items-center gap-2 text-sm text-red-700"><AlertTriangle className="h-4 w-4 shrink-0" /> {error}</p>
           ) : zastaraly || bezVkladu ? (
             <p className="flex min-h-[40px] items-center gap-2 text-sm text-slate-600">
-              {lzePocitat ? <><Loader2 className="w-4 h-4 animate-spin text-teal-700" /> Přepočítávám…</> : bezVkladu ? 'Zadejte počáteční nebo pravidelný vklad' : 'Součet vah musí být 100\u00a0%'}
+              {lzePocitat ? <><Loader2 className="w-4 h-4 animate-spin text-teal-700" /> Přepočítávám…</> : chybaData ? <><AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" /> {chybaData}</> : bezVkladu ? 'Zadejte počáteční nebo pravidelný vklad' : 'Součet vah musí být 100\u00a0%'}
             </p>
           ) : result ? (
             <button type="button" onClick={() => vysledekRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })} className="flex w-full items-center justify-between gap-3 text-left">

@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronUp, ChevronDown } from 'lucide-react';
+import { MEZERY, rozborCastky, rozborCisla, type CisloChyba } from '@/lib/cislo';
 
 /**
  * Číselné pole pro všechny kalkulačky (22. 10. 2026).
@@ -26,71 +27,8 @@ import { ChevronUp, ChevronDown } from 'lucide-react';
  * Automatická kontrola: scripts/qa-kalkulacky.mjs (vyprázdní pole, napíše novou hodnotu, ověří výsledek).
  */
 
-const MEZERY = /[\s  ]/g;
-
-/** Proč text není číslo: necele = desetinné číslo v poli pro celá čísla („2,5“ osoby),
- *  nejasne = „1.000“ v desetinném poli, kde může jít o 1 i o 1 000, neplatne = nesmysl („1,2,3“). */
-export type CisloChyba = 'necele' | 'nejasne' | 'neplatne';
-
-/**
- * Text → číslo (audit nástrojů 22. 10. 2026, V1: „15.000“ se četlo jako 15 Kč, „1.000.000“ jako prázdné).
- *
- * PRAVIDLA (ZAMERNA-ROZHODNUTI.md, „Audit nástrojů – kalkulačky“):
- *  - mezery se ignorují („22 000“),
- *  - tečka/čárka mezi skupinami po 3 číslicích („1.000“, „100.000“, „1.000.000“, „1,000“) = ODDĚLOVAČ TISÍCŮ:
- *      · v poli pro celá čísla (Kč, roky, osoby) vždy,
- *      · v desetinném poli (%, sazba) jen při ≥ 2 oddělovačích („1.000.000“); jeden oddělovač („1.000“)
- *        je tam nejednoznačný → když pole nepřipouští hodnoty ≥ 1 000 (max < 1 000, všechna procentní pole),
- *        bereme ho jako desetinnou tečku (1,000 = 1); jinak NEČÍSLO s hláškou „nejednoznačné“,
- *  - obě znaménka zároveň („1.000,5“, „1,000.5“): poslední = desetinné, první = tisíce (musí sedět po 3),
- *  - jinak tečka i čárka = desetinná („2,5“, „4.9“),
- *  - v poli pro celá čísla je desetinné číslo („2,5“) CHYBA s hláškou – žádné tiché zaokrouhlení na 3.
- * Raději žádné číslo než špatné (pravidlo č. 1). Nezávislé případy: scripts/qa-kalkulacky.mjs.
- */
-export function rozborCisla(text: string, desetinna = true, max?: number): { n: number | null; chyba?: CisloChyba } {
-  const t = text.replace(MEZERY, '');
-  if (t === '' || t === '-') return { n: null };
-  const m = /^(-?)([\d.,]+)$/.exec(t);
-  if (!m) return { n: null, chyba: 'neplatne' };
-  const [, znamenko, telo] = m;
-  const tisice = (s: string, sep: string) => new RegExp(`^[1-9]\\d{0,2}(\\${sep}\\d{3})+$`).test(s);
-  let cislo: string;
-  const tecek = (telo.match(/\./g) || []).length;
-  const carek = (telo.match(/,/g) || []).length;
-  if (tecek === 0 && carek === 0) {
-    cislo = telo;
-  } else if (tecek > 0 && carek > 0) {
-    const des = telo.lastIndexOf('.') > telo.lastIndexOf(',') ? '.' : ',';
-    const tis = des === '.' ? ',' : '.';
-    const i = telo.lastIndexOf(des);
-    const cela = telo.slice(0, i), zlomek = telo.slice(i + 1);
-    if ((des === '.' ? tecek : carek) !== 1 || !tisice(cela, tis) || !/^\d*$/.test(zlomek)) return { n: null, chyba: 'neplatne' };
-    cislo = `${cela.split(tis).join('')}.${zlomek || '0'}`;
-  } else {
-    const sep = tecek ? '.' : ',';
-    if ((tecek || carek) >= 2) {
-      if (!tisice(telo, sep)) return { n: null, chyba: 'neplatne' };
-      cislo = telo.split(sep).join('');
-    } else {
-      const [a, b] = telo.split(sep);
-      if (b === '') cislo = a || '0'; // nedopsané „15.“ / „15,“
-      else if (b.length === 3 && /^[1-9]\d{0,2}$/.test(a)) {
-        if (!desetinna) cislo = a + b; // celé číslo: „15.000“ = 15 000
-        else if (max != null && max < 1000) cislo = `${a}.${b}`; // procenta: „1.000“ = 1
-        else return { n: null, chyba: 'nejasne' };
-      } else cislo = `${a || '0'}.${b}`;
-    }
-  }
-  const n = Number(znamenko + cislo);
-  if (!Number.isFinite(n)) return { n: null, chyba: 'neplatne' };
-  if (!desetinna && !Number.isInteger(n)) return { n: null, chyba: 'necele' };
-  return { n };
-}
-
-/** Text → číslo, nebo null (prázdné / nedopsané / neplatné). Pravidla viz `rozborCisla`. */
-export function parseCislo(text: string, desetinna = true, max?: number): number | null {
-  return rozborCisla(text, desetinna, max).n;
-}
+/** Pravidla čtení čísel jsou v src/lib/cislo.ts (bez Reactu, ať je testují scripts/*.test.mjs). */
+export { parseCislo, rozborCastky, rozborCisla, type CisloChyba } from '@/lib/cislo';
 
 /** Může jít o nedopsaný oddělovač tisíců v celočíselném poli („2,5“ → „2,500“)? Pak během psaní chybu nehlásíme. */
 const moznaNedopsaneTisice = (text: string) => /^-?[1-9]\d{0,2}([.,]\d{3})*[.,]\d{0,2}$/.test(text.replace(MEZERY, ''));
@@ -123,13 +61,20 @@ export interface CisloInputProps
    *  prázdné pole pošle tuto hodnotu a ta se zobrazuje jako prázdné pole. Nedopsaný text během psaní
    *  nic neposílá (výpočet se spouští až tlačítkem / po opuštění pole). Jinde nepoužívat – prázdné = null = „—“. */
   prazdne?: number;
+  /** Částka, kde jsou běžné i haléře: „200000,50“ = 200 000,5, ale „260.000“ dál = 260 000 (tisíce, ne desetiny).
+   *  Kalkulačka daně 1. 1. 2027 – výpisy brokerů mají haléře a pole je odmítalo. */
+  halere?: boolean;
 }
 
-export type CisloStav = 'ok' | 'prazdne' | 'mimo' | 'orez' | CisloChyba;
+export type CisloStav = 'ok' | 'prazdne' | 'mimo' | 'orez' | 'zaporne' | CisloChyba;
 
 export default function CisloInput({
-  value, onValue, min, max, desetinna = false, tisice = true, onStav, prazdne, onBlur, onFocus, onKeyDown, className, ...rest
+  value, onValue, min, max, desetinna: desetinnaProp = false, tisice = true, onStav, prazdne, halere = false, onBlur, onFocus, onKeyDown, className, ...rest
 }: CisloInputProps) {
+  const desetinna = desetinnaProp || halere;
+  const rozbor = (t: string) => (halere ? rozborCastky(t) : rozborCisla(t, desetinna, max));
+  // Napsané minus v poli bez záporných čísel: dřív zmizelo beze slova („-5“ → 5). Hodnota je stejná, ale řekneme to.
+  const mazalMinus = useRef(false);
   const fmt = (v: number | null) => (prazdne != null && v === prazdne ? '' : formatCislo(v, desetinna, tisice));
   const [text, setText] = useState(() => fmt(value));
   // Poslední hodnota, kterou pole poslalo ven (nebo dostalo zvenku). Když se `value` změní na něco
@@ -152,14 +97,15 @@ export default function CisloInput({
   const zapornaOk = min != null && min < 0;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    mazalMinus.current = !zapornaOk && (/^\s*[-−]/.test(e.target.value) || (mazalMinus.current && e.target.value.trim() !== ''));
     let t = e.target.value.replace(zapornaOk ? /[^0-9\s  ,.\-]/g : /[^0-9\s  ,.]/g, '');
     if (t.length > 20) t = t.slice(0, 20);
     setText(t);
-    const { n, chyba } = rozborCisla(t, desetinna, max);
+    const { n, chyba } = rozbor(t);
     const platne = n != null && vRozsahu(n, min, max);
     // Chybu hlásíme už během psaní, jen když text nemůže být rozepsaným číslem s tisíci („2,5“ → „2,500“).
     const stavPsani: CisloStav = chyba && !(chyba === 'necele' && moznaNedopsaneTisice(t)) ? chyba : 'prazdne';
-    onStav?.(platne ? 'ok' : n != null ? 'mimo' : stavPsani);
+    onStav?.(platne ? (mazalMinus.current ? 'zaporne' : 'ok') : n != null ? 'mimo' : stavPsani);
     if (prazdne != null) {
       if (t.replace(MEZERY, '') === '') posli(prazdne);
       else if (platne) posli(n);
@@ -169,7 +115,7 @@ export default function CisloInput({
   };
 
   const potvrdit = () => {
-    const { n, chyba } = rozborCisla(text, desetinna, max);
+    const { n, chyba } = rozbor(text);
     if (n == null) {
       if (chyba && prazdne == null) {
         // Neplatné číslo („2,5“ osoby, „1,2,3“): text NECHÁME, ať uživatel vidí, co napsal, výsledek „—“ + hláška.
@@ -191,7 +137,7 @@ export default function CisloInput({
     if (min != null && v < min) v = min; // zaokrouhlení nesmí vrátit pod minimum
     if (max != null && v > max) v = max;
     setText(fmt(v));
-    onStav?.(Math.abs(v - n) > 1e-9 && !vRozsahu(n, min, max) ? 'orez' : 'ok');
+    onStav?.(Math.abs(v - n) > 1e-9 && !vRozsahu(n, min, max) ? 'orez' : mazalMinus.current ? 'zaporne' : 'ok');
     posli(v);
   };
 
@@ -266,8 +212,8 @@ export function CisloPole({
             max={max}
             desetinna={des}
             tisice={tisice}
-            aria-invalid={(stav !== 'ok' && stav !== 'prazdne' && stav !== 'orez') || undefined}
-            className={`w-full min-h-[44px] rounded-lg border ${stav !== 'ok' && stav !== 'prazdne' && stav !== 'orez' ? 'border-amber-400' : 'border-slate-200'} bg-white pl-3 ${suffix ? 'pr-12' : 'pr-3'} py-2.5 text-base text-slate-900 tabular-nums focus:border-teal-500 focus:ring-2 focus:ring-teal-100 focus:outline-none`}
+            aria-invalid={(stav !== 'ok' && stav !== 'prazdne' && stav !== 'orez' && stav !== 'zaporne') || undefined}
+            className={`w-full min-h-[44px] rounded-lg border ${stav !== 'ok' && stav !== 'prazdne' && stav !== 'orez' && stav !== 'zaporne' ? 'border-amber-400' : 'border-slate-200'} bg-white pl-3 ${suffix ? 'pr-12' : 'pr-3'} py-2.5 text-base text-slate-900 tabular-nums focus:border-teal-500 focus:ring-2 focus:ring-teal-100 focus:outline-none`}
           />
           {suffix && <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">{suffix}</span>}
         </div>
@@ -291,6 +237,7 @@ export function CisloHlaska({ stav, rozsah, className = '' }: { stav: CisloStav;
       : stav === 'orez' && rozsah ? `Upraveno do povoleného rozsahu ${rozsah}.`
         : stav === 'necele' ? 'Zadejte celé číslo, např. 15 000 (tečka nebo čárka jen mezi tisíci).'
           : stav === 'nejasne' ? 'Nejednoznačné číslo – napište ho bez teček (1000), nebo s desetinnou čárkou (1,5).'
+            : stav === 'zaporne' ? 'Záporné číslo sem zadat nejde, počítáme bez znaménka minus.'
             : stav === 'neplatne' ? 'Tohle není číslo – zkontrolujte tečky a čárky.'
               : null;
   if (!text) return null;

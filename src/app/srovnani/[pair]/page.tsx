@@ -283,7 +283,7 @@ export default async function PairComparePage(
               <SrovnaniSoubojKarta etf={etf2} ticker={cz2} podtitul={ix2 ?? etf2.name} barva={barvaFondu(1)} odlehly={!!dp2?.odlehly} />
             </div>
             {aliasy.map(([u, c, e]) => (
-              <p key={u} className="mt-3 flex items-start gap-1.5 text-xs text-slate-400 leading-relaxed">
+              <p key={u} className="mt-3 flex items-start gap-1.5 text-sm text-slate-200 leading-relaxed">
                 <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" aria-hidden="true" />
                 <span>{u} je tentýž fond jako <strong className="text-slate-200">{c}</strong> – pod tímto tickerem ho na XETRA nabízí většina českých brokerů, proto dál píšeme {c}.</span>
               </p>
