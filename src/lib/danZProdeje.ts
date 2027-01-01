@@ -48,9 +48,11 @@ export function danZProdeje(v: VstupProdeje): VysledekProdeje {
   if (v.pres3Roky) return { duvod: 'casovy', zisk, dan: 0, nejmene: false, oznamit: v.prodej > LIMIT_OZNAMENI, radky: null };
   if (v.prodej + v.ostatniProdeje <= LIMIT_HODNOTOVY) return { duvod: 'hodnotovy', zisk, dan: 0, nejmene: false, oznamit: false, radky: null };
   // Výdaje nejvýše do výše příjmů – ztráta se do dalších let nepřenáší (§ 10 odst. 4).
-  const r208 = Math.min(vydaje, v.prodej);
-  const r209 = v.prodej - r208;
-  return { duvod: r209 > 0 ? 'zdanit' : 'ztrata', zisk, dan: Math.min(r209, HRANICE_23) * SAZBA + Math.max(0, r209 - HRANICE_23) * SAZBA_VYSSI, nejmene: r209 > HRANICE_23, oznamit: false, radky: { r207: v.prodej, r208, r209 } };
+  // Řádky v celých korunách a rozdíl ze zaokrouhlených, ať 207 − 208 = 209 přesně sedí i s haléři.
+  const r207 = Math.round(v.prodej);
+  const r208 = Math.min(Math.round(vydaje), r207);
+  const r209 = r207 - r208;
+  return { duvod: r209 > 0 ? 'zdanit' : 'ztrata', zisk, dan: Math.min(r209, HRANICE_23) * SAZBA + Math.max(0, r209 - HRANICE_23) * SAZBA_VYSSI, nejmene: r209 > HRANICE_23, oznamit: false, radky: { r207, r208, r209 } };
 }
 
 /**

@@ -1111,7 +1111,8 @@ export default async function ETFDetailPreview(
           <h2 className="text-xl md:text-2xl font-bold tracking-tight text-slate-900">Co zjistit dál</h2>
           <ul className="mt-4 divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
             {([
-              parHref && souper && tickerSouper && tickerSouper !== tkHlavni ? { href: parHref, nadpis: `Srovnat s ${tickerSouper}`, popis: 'Poplatek, velikost a výnos v Kč vedle sebe' } : null,
+              // Soupeř se skrytým výnosem (neprošel kontrolou) → kurátorské srovnání, kde je co porovnat.
+              souper && souper.return_1y_czk == null && kuratorskaSrovnani.length ? { href: `/srovnani/${kuratorskaSrovnani[0]}`, nadpis: `Srovnání ${kuratorskaSrovnani[0].toUpperCase().replace('-VS-', ' vs ')}`, popis: 'Poplatek, velikost a výnos v Kč vedle sebe' } : parHref && souper && tickerSouper && tickerSouper !== tkHlavni ? { href: parHref, nadpis: `Srovnat s ${tickerSouper}`, popis: 'Poplatek, velikost a výnos v Kč vedle sebe' } : null,
               (btCode === 'sp500' || btCode === 'ftse_all_world') && typ === 'akcie' ? { href: `/backtest?slozeni=${btCode}:80,eur_govt_bond:20&porovnat=${btCode === 'sp500' ? 'sp500-100' : 'cely-svet'}&run=1`, nadpis: 'Jak by výsledek změnilo 20\u00a0% dluhopisů', popis: 'Historie v Kč vedle sebe: bez dluhopisů a s nimi' } : null,
               { href: '/dane-z-etf#kalkulacka', nadpis: 'Kolik zaplatíte na dani při prodeji', popis: 'Kalkulačka a postup do přiznání' },
             ].filter(Boolean) as { href: string; nadpis: string; popis: string }[]).map((k) => (

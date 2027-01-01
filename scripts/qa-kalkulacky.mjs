@@ -424,9 +424,12 @@ const TESTY = {
     // V1: „1.000“ = 1 000 (zlatý případ backtest-43; dřív 1 Kč a vloženo 250 261 Kč).
     await prepis(page, '#bt-contrib', '1.000');
     over(await pole(page, '#bt-contrib') === '1 000', 'backtest: „1.000“ = 1 000', await pole(page, '#bt-contrib'));
-    // Pole s „prázdné = 0“: neplatné „5000,5“ se smaže (pole ukáže zástupnou 0 = počítá se s 0), žádné tiché 5 001.
+    // Vklady berou haléře (1. 1. 2027): „5000,5“ = 5 000,5, žádné tiché 5 001 ani vynulování. Nesmysl zůstane v poli a zastaví výpočet.
     await prepis(page, '#bt-initial', '5000,5');
-    over(await pole(page, '#bt-initial') === '', 'backtest: „5000,5“ → pole prázdné (0), ne 5 001', await pole(page, '#bt-initial'));
+    over((await pole(page, '#bt-initial')).replace(/\s/g, '') === '5000,5', 'backtest: „5000,5“ = 5 000,5, ne 5 001 ani 0', await pole(page, '#bt-initial'));
+    await prepis(page, '#bt-initial', '1,2,3');
+    over((await pole(page, '#bt-initial')) === '1,2,3' && (await page.locator('[data-chyba-data]').count()) > 0, 'backtest: „1,2,3“ → zůstane, hláška a žádný výpočet', await pole(page, '#bt-initial'));
+    await prepis(page, '#bt-initial', '5000');
   },
   async '/kde-koupit'(page) {
     if (!(await page.locator('#naklady-castka').count())) { ok('kde koupit: pole částky není (bez kurzu ČNB)'); return; }

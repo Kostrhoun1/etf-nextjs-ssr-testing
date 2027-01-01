@@ -120,14 +120,14 @@ export default function CisloInput({
   const potvrdit = () => {
     const { n, chyba } = rozbor(text);
     if (n == null) {
-      if (chyba && prazdne == null) {
+      if (chyba) {
         // Neplatné číslo („2,5“ osoby, „1,2,3“): text NECHÁME, ať uživatel vidí, co napsal, výsledek „—“ + hláška.
         onStav?.(chyba);
         posli(null);
         return;
       }
-      // Prázdné pole zůstane prázdné → výsledek „—“. U polí s `prazdne` (prázdné = 0 vkladu) se neplatný text
-      // smaže, pole ukáže zástupnou „0“ a výpočet počítá s 0 – shodně s tím, co je vidět; stav nese hlášku.
+      // Prázdné pole zůstane prázdné → výsledek „—“, u polí s `prazdne` (prázdné = 0 vkladu) nula. Neplatný text se
+      // od 1. 1. 2027 nemaže ani tam: smazání znamenalo výpočet s nulou, který nikdo nezadal.
       if (text !== '') setText('');
       onStav?.(chyba ?? 'prazdne');
       posli(prazdne ?? null);

@@ -45,7 +45,7 @@ export default function DanKalkulacka({ vychozi }: { vychozi: { nakup: number; p
         </label>
       </div>
       <div aria-live="polite" className="rounded-lg bg-slate-50 p-4 md:p-5">
-        {!v ? <p className="text-sm text-slate-600">Doplňte nákupní a prodejní cenu. Když jsou vyplněné, zkontrolujte upozornění pod poli.</p> : (
+        {!v ? <p className="text-sm text-slate-600">{Object.values(stavy).some((x) => x === 'neplatne' || x === 'nejasne' || x === 'necele' || x === 'mimo') ? 'Opravte částku, u které je upozornění.' : 'Doplňte nákupní a prodejní cenu.'}</p> : (
           <>
             <p className="text-sm text-slate-600">Daň z prodeje</p>
             <p data-dan-vysledek className={`mt-0.5 text-3xl font-bold tabular-nums ${v.dan > 0 ? 'text-slate-900' : 'text-emerald-700'}`}>{v.nejmene ? 'nejméně ' : ''}{kc(v.dan)}</p>
