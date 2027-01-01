@@ -2,6 +2,7 @@
  * Server-side data fetching functions for ETF pages
  * These functions are used for SSG/ISR to pre-render pages with data
  */
+import { ROK_TEXTU } from '@/lib/rokDat';
 import { jeSvycarskyFond } from '@/lib/nazevFondu';
 import { cache as reactCache } from 'react';
 import { datumCen } from '@/lib/datumCen';
@@ -1604,11 +1605,11 @@ export const MIMO_CISTY_INDEX = [...BROAD_MARKET_EXCLUDES, ...INDEX_VARIANTY, ..
 export const categoryConfigs: Record<string, CategoryConfig> = {
   'nejlepsi-etf-2026': {
     slug: 'nejlepsi-etf-2026',
-    title: 'Nejlepší ETF 2026',
+    title: `Nejlepší ETF ${ROK_TEXTU}`,
     // Řazeno podle velikosti, ne podle vlastního „hodnocení“ (revize 18. 10. 2026: jsme srovnávač, ne poradce –
     // „podle našeho hodnocení“ šlo proti „nedáváme doporučení“).
     description: 'Největší ETF fondy napříč všemi třídami aktiv – poplatky, velikost a výnosy v Kč',
-    metaDescription: 'Největší ETF fondy roku 2026 napříč akciemi, dluhopisy i komoditami – srovnání poplatků, velikosti a výnosů v korunách.',
+    metaDescription: `Největší ETF fondy roku ${ROK_TEXTU} napříč akciemi, dluhopisy i komoditami – srovnání poplatků, velikosti a výnosů v korunách.`,
     filters: {
       minFundSize: 100,
     },

@@ -1,3 +1,4 @@
+import { ROK_TEXTU } from '@/lib/rokDat';
 import { Metadata } from 'next';
 import Link from '@/components/Odkaz';
 import HeaderSearch from '@/components/design-preview/HeaderSearch';
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
   // Self-canonical: na stránku vedou odkazy s parametry (FB, presety, přesměrování) – ty
   // nemají být samostatné URL ve vyhledávači (deep dive 17. 10. 2026).
   alternates: { canonical: '/pruvodce' },
-  title: titulek('Co jsou ETF? Jednoduchý průvodce pro začátečníky 2026'),
+  title: titulek(`Co jsou ETF? Jednoduchý průvodce pro začátečníky ${ROK_TEXTU}`),
   description:
     'ETF jednoduše vysvětleno: jak fungují, co je TER, akumulační vs distribuční, daně v ČR a výnosy přepočtené do korun. Průvodce pro začátečníky.',
 };

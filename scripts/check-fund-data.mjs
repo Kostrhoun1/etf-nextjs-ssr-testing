@@ -3992,7 +3992,8 @@ const main = async () => {
   await kontrolaPorovnaniCdn(poplach, varovani); // blok „porovnání z CDN“ (12. 11. 2026) – definice na konci souboru
   await kontrolaEgressSupabase(poplach); // blok „egress Supabase“ (19. 11. 2026) – definice na konci souboru
   await kontrolaVahyStranek(varovani); // blok „váha stránek“ (21. 11. 2026) – definice na konci souboru
-  await kontrolaSkokyIndexu(poplach, varovani); // blok „skoky indexů“ (split MTUM/QUAL, 11. 11. 2026) – definice na konci souboru
+  await kontrolaSkokyIndexu(poplach, varovani);
+  await kontrolaRokuDat(poplach, varovani); // blok „skoky indexů“ (split MTUM/QUAL, 11. 11. 2026) – definice na konci souboru
 
   // --- kolo8 zebricky --- (kolo 8, 22. 10. 2026; pravidlo č. 1, bod 4 – každá oprava má kontrolu)
   //  A) KATEGORIE ŽEBŘÍČKŮ: filtry názvem chytaly cizí fondy („US “ v „PLUS “/„Focus “, „Latin“ v „Accumulating“, S&P Global
@@ -5661,3 +5662,32 @@ async function kontrolaSkokyIndexu(poplach, varovani) {
   }
 }
 // --- konec skoky indexů ---
+
+// --- ROK DAT (1. 1. 2027) ---
+// Výnos „od začátku roku“ patří k roku dne výnosů, ne k dnešku (src/lib/rokDat.ts). 1. 1. 2027 by graf detailu s daty
+// k 29. 12. 2026 psal „letos = od 1. 1. 2027: +20,4 %“ → POPLACH. Loňský rok v titulcích = varování.
+// Pevná sada 2 detailů a 3 textových stránek (žádné nové zápisy ISR).
+async function kontrolaRokuDat(poplach, varovani) {
+  const chyby = [], texty = [];
+  try {
+    const text = async (c) => { const r = await fetch(`${WEB_URL}${c}`); if (!r.ok) throw new Error(`${c}: HTTP ${r.status}`); return (await r.text()).replace(/<!-- -->/g, '').replace(/&nbsp;|\u00a0/g, ' '); };
+    for (const isin of ['IE00B5BMR087', 'IE00BK5BQT80']) {
+      const html = await text(`/etf/${isin}`);
+      const den = html.match(/data-vynosy-k="(\d{4})-/)?.[1];
+      const roky = [...html.replace(/<script[\s\S]*?<\/script>/g, '').matchAll(/(?:letos|20\d\d) = od 1\. 1\. (\d{4})|od 1\. 1\. (\d{4}) do /g)].map((m) => m[1] ?? m[2]);
+      if (!den || !roky.length) { texty.push(`/etf/${isin}: den výnosů nebo období „od 1. 1.“ na stránce nenalezeno`); continue; }
+      for (const r of roky) if (r !== den) chyby.push(`/etf/${isin}: výnos od začátku roku označen rokem ${r}, data jsou z roku ${den}`);
+    }
+    const rok = Number(new Intl.DateTimeFormat('en', { timeZone: 'Europe/Prague', year: 'numeric' }).format(new Date()));
+    for (const c of ['/jak-zacit', '/pruvodce', '/srovnani-brokeru']) {
+      const t = (await text(c)).match(/<title>([^<]*)/)?.[1] ?? '';
+      const r = t.match(/\b20\d\d\b/)?.[0];
+      if (r && Number(r) < rok) texty.push(`${c}: titulek má rok ${r}`);
+    }
+    if (chyby.length) poplach.push({ co: 'Výnos od začátku roku má na webu letopočet, který neodpovídá dni dat', ukazka: chyby });
+    if (texty.length) varovani.push({ co: 'Přelom roku: loňský letopočet v titulku nebo nečitelné období výnosu', ukazka: texty });
+  } catch (e) {
+    varovani.push({ co: `Kontrola letopočtu dat neproběhla: ${e.message}`, ukazka: [] });
+  }
+}
+// --- konec rok dat ---

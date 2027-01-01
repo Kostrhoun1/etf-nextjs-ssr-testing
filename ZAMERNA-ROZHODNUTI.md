@@ -1692,3 +1692,9 @@ z burzy, očekávané dny ručně; hlídá i vypnutý přepínač). Ruční polo
 - Měření `hledani` u opraveného dotazu dál posílá počet 0 (+ `navrh: 1` oprava, `2` americký fond), aby slepé dotazy zůstaly v reportu vidět.
 - U amerických tickerů (VOO, SCHD…) web nabízí evropský fond. „Stejný index“ jen tam, kde to 26. 12. 2026 potvrdil emitent nebo SEC; jinak „podobné zaměření (jiné složení)“ – i DGRW, u něhož se shoda nepotvrdila. Když index evropského fondu v databázi přestane sedět, web obdobu neukáže a denní kontrola varuje.
 - Lišta „Výnosy · Cena nákupu · Složení · Riziko · Burzy“ na detailu je záměrně jen na mobilu (`md:hidden`).
+
+## Přelom roku: rok dat ≠ dnešní rok (1. 1. 2027)
+- Výnos „od začátku roku“ nese letopočet DNE VÝNOSŮ (`src/lib/rokDat.ts`). Než přijdou data z ledna, píše web „2026“ / „Rok 2026“ místo „letos“ – záměr. Sloupec uzavřeného roku 2026 se ukáže až s daty z roku 2027.
+- Titulky průvodců, brokerů a „Nejlepší ETF“ berou dnešní rok (`ROK_TEXTU`); ostatní žebříčky rok dat, přepnou se samy.
+- Adresa `/nejlepsi-etf/nejlepsi-etf-2026` zůstává i s titulkem „Nejlepší ETF 2027“ (rozhodnutí majitele 1. 1. 2027) – kvůli Googlu neměnit.
+- Hlídá `scripts/rokDat.test.mjs` a blok „rok dat“ v `scripts/check-fund-data.mjs`.

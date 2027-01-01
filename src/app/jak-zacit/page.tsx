@@ -1,3 +1,4 @@
+import { ROK_TEXTU } from '@/lib/rokDat';
 import { Metadata } from 'next';
 import Link from '@/components/Odkaz';
 import HeaderSearch from '@/components/design-preview/HeaderSearch';
@@ -22,7 +23,7 @@ import SouvisejiciZebricky from '@/components/design-preview/SouvisejiciZebricky
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: titulek('Jak začít investovat do ETF: 7 kroků pro začátečníky 2026'),
+  title: titulek(`Jak začít investovat do ETF: 7 kroků pro začátečníky ${ROK_TEXTU}`),
   description:
     'Praktická roadmapa pro úplného začátečníka: od finanční rezervy přes výběr fondu a brokera až po první nákup. 7 kroků, časté chyby a jak nepanikařit.',
   alternates: { canonical: '/jak-zacit' },

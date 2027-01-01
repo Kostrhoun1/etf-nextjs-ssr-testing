@@ -6,6 +6,7 @@ import SiteNav from '@/components/design-preview/SiteNav';
 import { TrendingUp, ArrowRight, HelpCircle, ChevronDown } from 'lucide-react';
 import AktualnostDat from '@/components/design-preview/AktualnostDat';
 import { getScreenerRows, buildInitialScreenerRows, getDataDatum, getETFCountLabel } from '@/lib/etf-data';
+import { popisekRokuDat, rokDatVynosu } from '@/lib/rokDat';
 import ScreenerUI from '@/components/design-preview/ScreenerUI';
 import PocetFondu from '@/components/design-preview/PocetFondu';
 import { COMPARE_MAX } from '@/components/design-preview/compareLimit';
@@ -127,7 +128,7 @@ export default async function SrovnaniScreenerPreview() {
 
         {/* SCREENER – hlavní obsah stránky (výpis fondů z databáze) */}
         <section id="screener" className="scroll-mt-16">
-          <ScreenerUI initialRows={initialRows} total={total} options={options} dataDate={dateStr} />
+          <ScreenerUI initialRows={initialRows} total={total} options={options} dataDate={dateStr} popisekRoku={popisekRokuDat(rokDatVynosu(dataDate))} />
         </section>
 
         {/* Nejhledanější kategorie – prolink na žebříčky (navigace + interní odkazy) */}

@@ -1,3 +1,4 @@
+import { ROK_TEXTU } from '@/lib/rokDat';
 import { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import Link from '@/components/Odkaz';
@@ -33,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
     // + USP „výnosy v Kč“ místo obecných frází; bez ★ znaků, které Google trestá přepsáním snippetu.
     title: `Srovnání ${pocet} ETF fondů, výnosy v Kč – ETF průvodce.cz`,
     description:
-      `Kolik reálně vydělaly ETF? Výnosy ${pocet} fondů přepočtené do korun, žebříčky pro rok 2026, backtest portfolia a investiční kalkulačky. Zdarma a česky.`,
+      `Kolik reálně vydělaly ETF? Výnosy ${pocet} fondů přepočtené do korun, žebříčky pro rok ${ROK_TEXTU}, backtest portfolia a investiční kalkulačky. Zdarma a česky.`,
     alternates: { canonical: '/' },
     // Vlastní openGraph (layout už og:url/title nedává – viz layout.tsx). Obrázek musí být i tady:
     // openGraph stránky nahrazuje celý openGraph layoutu.
@@ -86,7 +87,7 @@ const HERO_ZEBRICKY = [
   // „Oblíbené žebříčky“ = nejklikanější z homepage podle GA4 (90 dní). Dřív „Další žebříčky“ – v hero
   // nedávalo smysl, nad nimi žádné nejsou (majitel 18. 10. 2026).
   // SEO audit 6b: „Největší ETF 2026“ = nejnavštěvovanější žebříček z vyhledávačů (Bing), z homepage dřív bez odkazu.
-  { href: '/nejlepsi-etf/nejlepsi-etf-2026', label: 'Největší ETF 2026' },
+  { href: '/nejlepsi-etf/nejlepsi-etf-2026', label: `Největší ETF ${ROK_TEXTU}` },
   { href: '/nejlepsi-etf/nejlepsi-celosvetove-etf', label: 'Celosvětové ETF' },
   { href: '/nejlepsi-etf/nejlepsi-evropske-etf', label: 'Evropské ETF' },
   { href: '/nejlepsi-etf/nejlepsi-emerging-markets-etf', label: 'Rozvíjející se trhy' },

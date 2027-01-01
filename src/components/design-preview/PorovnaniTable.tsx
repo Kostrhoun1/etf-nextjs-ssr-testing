@@ -361,7 +361,7 @@ export default function PorovnaniTable({ etfs, rokDat }: { etfs: ComparisonETF[]
     {
       title: `Výkonnost (${curLabel[cur]})`,
       rows: [
-        perf('ytd', 'Od začátku roku'),
+        perf('ytd', `Od 1. 1. ${rokDat}`),
         perf('1y', '1 rok'),
         perf('3y', '3 roky celkem'),
         perf('5y', '5 let celkem'),

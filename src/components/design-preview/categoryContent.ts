@@ -1,3 +1,4 @@
+import { ROK_TEXTU } from '@/lib/rokDat';
 /* Per-kategorii REDAKČNÍ obsah pro detaily žebříčků (nový design).
  *
  * Cíl: každá kategorie má vlastní hodnotu (intro, verdikt, pro koho, rizika, FAQ),
@@ -756,7 +757,7 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
     "faqs": [
       {
-        "q": "Jaké jsou nejlepší finanční ETF pro rok 2026?",
+        "q": `Jaké jsou nejlepší finanční ETF pro rok ${ROK_TEXTU}?`,
         "a": "K velkým fondům kategorie patří iShares S&P 500 Financials Sector (IE00B4JNQZ49) pro americký finanční sektor, iShares STOXX Europe 600 Banks (DE000A0F5UJ7) a Amundi Euro Stoxx Banks (LU1829219390) pro evropské banky. Liší se hlavně regionem a šíří sektoru. Pořadí podle poplatků a velikosti je v tabulce výše; žebříček řadí fondy podle dat."
       },
       {
@@ -1163,7 +1164,7 @@ export const categoryContent: Record<string, CategoryContent> = {
     ],
     "faqs": [
       {
-        "q": "Jaké jsou v roce 2026 největší a nejlevnější robotika ETF?",
+        "q": `Jaké jsou v roce ${ROK_TEXTU} největší a nejlevnější robotika ETF?`,
         "a": "Velikosti i poplatky se mění, proto je v textu neuvádíme – aktuální pořadí je v tabulce výše (řazení „Největší“, „Nejlevnější“) s datem, ke kterému údaje platí. K hlavním fondům kategorie patří iShares Automation & Robotics (IE00BYZK4552), Amundi MSCI Robotics & AI (LU1861132840) a L&G ROBO Global Robotics and Automation (IE00BMW3QX54), přičemž poslední zmíněný má výrazně vyšší TER než první dva."
       },
       {
@@ -1460,7 +1461,7 @@ export const categoryContent: Record<string, CategoryContent> = {
     ]
   },
   "nejlepsi-etf-2026": {
-    "introTitle": "Co ukazuje žebříček ETF pro rok 2026",
+    "introTitle": `Co ukazuje žebříček ETF pro rok ${ROK_TEXTU}`,
     "intro": [
       "Žebříček neukazuje jeden fond, který „porazí ostatní“. Řadí fondy podle dat a na předních místech jsou typicky velké, široké akciové ETF, například iShares Core S&P 500 (IE00B5BMR087), iShares Core MSCI World (IE00B4L5Y983) a Vanguard FTSE All-World (IE00BK5BQT80).",
       "Liší se hlavně šíří záběru: S&P 500 pokrývá zhruba 500 velkých amerických firem, MSCI World zhruba 1 300 firem z vyspělých trhů a FTSE All-World přidává i rozvíjející se trhy. Aktuální poplatky a velikosti jsou v tabulce výše.",
@@ -1538,7 +1539,7 @@ export const categoryContent: Record<string, CategoryContent> = {
         "a": "Akumulační třída (např. VWCE) dividendy reinvestuje uvnitř fondu, takže se průběžně nic nedaní. Distribuční třída (např. VWRL) dividendy vyplácí na účet a v ČR se daní 15 %. Investoři ve fázi budování majetku častěji drží akumulační třídy, ve fázi čerpání distribuční."
       },
       {
-        "q": "Jak se v ČR v roce 2026 daní zisk z akciových ETF?",
+        "q": `Jak se v ČR v roce ${ROK_TEXTU} daní zisk z akciových ETF?`,
         "a": "U akciových ETF (cenných papírů) platí dva testy pro osvobození. Časový test: pokud fond držíte déle než 3 roky, je zisk z prodeje osvobozen – od roku 2026 bez horního limitu. Hodnotový test: pokud úhrn vašich příjmů z prodeje cenných papírů nepřesáhne 100 000 Kč za rok, je zisk osvobozen bez ohledu na dobu držby. Vyplacené dividendy z distribučních tříd se daní 15 %. Text není daňové poradenství."
       },
       {
@@ -1819,7 +1820,7 @@ export const categoryContent: Record<string, CategoryContent> = {
         "a": "Ne. Fondy jako iShares AI Infrastructure (IE000X59ZHE2) nebo First Trust Nasdaq Clean Edge Smart Grid Infrastructure (IE000J80JTL1) jsou tematické růstové fondy zaměřené na datová centra, elektrifikaci a AI hardware. Kolísají mnohem víc než klasická infrastruktura a překrývají se s technologickým sektorem."
       },
       {
-        "q": "Jak se infrastrukturní ETF daní v Česku v roce 2026?",
+        "q": `Jak se infrastrukturní ETF daní v Česku v roce ${ROK_TEXTU}?`,
         "a": "Jde o akciové UCITS fondy (cenné papíry), takže platí standardní pravidla. Zisk z prodeje je osvobozen po splnění časového testu (držení déle než 3 roky; od roku 2026 bez horního limitu), nebo pokud úhrn vašich prodejů za rok nepřesáhne 100 000 Kč (hodnotový test). Dividendy z distribučních tříd se daní 15 %. U akumulačních tříd se reinvestice uvnitř fondu v přiznání neřeší. Detaily najdete v našem daňovém přehledu."
       },
       {
@@ -1954,7 +1955,7 @@ export const categoryContent: Record<string, CategoryContent> = {
         "a": "Nejsou. WisdomTree Industrial Metals (GB00B15KYG56) a podobné produkty jsou komoditní ETC na průmyslové kovy (měď, hliník, zinek, nikl). Právně to nejsou akciové fondy, nesou riziko emitenta a mají odlišné daňové zacházení. Průmyslové akciové ETF drží akcie firem, ne kovy."
       },
       {
-        "q": "Jak se v Česku daní zisk z průmyslového ETF v roce 2026?",
+        "q": `Jak se v Česku daní zisk z průmyslového ETF v roce ${ROK_TEXTU}?`,
         "a": "U akciového ETF platí časový test: při držbě déle než 3 roky je zisk z prodeje od daně osvobozen, od roku 2026 bez horního limitu. Hodnotový test osvobozuje příjmy z prodeje cenných papírů do 100 000 Kč za rok. Dividendy z distribučních tříd (například Xtrackers MSCI USA Industrials 1D) se daní 15 %, u akumulačních tříd (například Xtrackers MSCI World Industrials 1C) se reinvestice uvnitř fondu v přiznání neřeší. Nejde o daňové poradenství; detaily jsou v daňovém průvodci."
       },
       {
@@ -2003,7 +2004,7 @@ export const categoryContent: Record<string, CategoryContent> = {
         "a": "Akumulační třída (např. Amundi FTSE EPRA NAREIT Global Acc, LU1437018838, nebo HSBC FTSE EPRA NAREIT Developed Acc, IE000G6GSP88) dividendy reinvestuje uvnitř fondu, takže je průběžně nedaníte. Distribuční třída (např. HSBC IE00B5L01S80 nebo VanEck NL0009690239) je vyplácí jako pravidelný příjem z nájmů a v ČR se daní 15 %."
       },
       {
-        "q": "Jak se realitní ETF daní v Česku v roce 2026?",
+        "q": `Jak se realitní ETF daní v Česku v roce ${ROK_TEXTU}?`,
         "a": "U zisku z prodeje podílu platí časový test: pokud fond držíte déle než 3 roky, je zisk osvobozen (od roku 2026 bez horního limitu), případně se uplatní hodnotový test do 100 000 Kč ročního úhrnu prodejů. Vyplacené dividendy z distribučních tříd jsou zdanitelný příjem vždy (15 %, se zápočtem zahraniční srážkové daně podle pravidel) – časový test se na ně nevztahuje. U akumulačních fondů se reinvestice uvnitř fondu v přiznání neřeší. Detaily najdete v našem daňovém rozcestníku."
       },
       {
@@ -2088,7 +2089,7 @@ export const categoryContent: Record<string, CategoryContent> = {
         "a": "Příklady podle sektoru – základní spotřeba: Xtrackers MSCI World Consumer Staples (IE00BM67HN09), iShares S&P 500 Consumer Staples Sector (IE00B40B8R38), iShares MSCI Europe Consumer Staples Sector (IE00BMW42074); cyklická spotřeba: iShares S&P 500 Consumer Discretionary Sector (IE00B4MCHD36), Xtrackers MSCI World Consumer Discretionary (IE00BM67HP23). Aktuální poplatky a velikosti fondů jsou v tabulce výše."
       },
       {
-        "q": "Jak se tyto ETF daní v roce 2026 pro českého investora?",
+        "q": `Jak se tyto ETF daní v roce ${ROK_TEXTU} pro českého investora?`,
         "a": "Jde o akciové fondy (cenné papíry), takže platí standardní pravidla. Zisk z prodeje je v ČR osvobozen, pokud fond držíte déle než 3 roky (časový test), nebo pokud úhrn příjmů z prodeje cenných papírů za rok nepřesáhne 100 000 Kč (hodnotový test); od roku 2026 bez horního limitu. Jinak se zisk daní jako ostatní příjem. Dividendy z distribučních tříd (např. Xtrackers MSCI USA Consumer Discretionary 1D) se daní 15 %; u akumulačních fondů (např. XDWS, ESIS) se reinvestice uvnitř fondu v přiznání neřeší. Text není daňové poradenství."
       },
       {
@@ -2220,7 +2221,7 @@ export const categoryContent: Record<string, CategoryContent> = {
         "a": "Ne. Třídy EUR Hedged nebo USD Hedged zajišťují jen do eura nebo dolaru, ne do koruny. Při nákupu za koruny nesete kurzové riziko vůči koruně vždy a zajištěné třídy navíc nesou náklady zajištění podle úrokového rozdílu mezi měnami. Mezi fondy v našem srovnání nejsou třídy zajištěné do koruny."
       },
       {
-        "q": "Jak se daní zisk z vládních dluhopisových ETF v Česku (2026)?",
+        "q": `Jak se daní zisk z vládních dluhopisových ETF v Česku (${ROK_TEXTU})?`,
         "a": "Státní dluhopisové ETF jsou cenné papíry-fondy, platí pro ně standardní pravidla. Časový test: při držení nad 3 roky je zisk z prodeje osvobozen (od 2026 bez horního limitu). Hodnotový test: úhrn prodejů do 100 000 Kč ročně je osvobozen. U distribučních tříd (např. iShares Core Euro Government Bond IE00B4WXJJ64) se vyplácené kupony daní jako příjem sazbou 15 %; u akumulačních tříd se reinvestice uvnitř fondu v přiznání neřeší. Podrobnosti vždy ověřte v daňovém hubu."
       },
       {

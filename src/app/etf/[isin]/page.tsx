@@ -7,6 +7,7 @@ import SiteNav from '@/components/design-preview/SiteNav';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { isinPlatny } from '@/lib/isin';
 import { uzavreneRoky } from '@/lib/kalendarniRoky';
+import { rokDatVynosu, popisekRokuDat } from '@/lib/rokDat';
 import { supabaseAdmin } from '@/lib/supabase';
 import type { ETF } from '@/types/etf';
 import {
@@ -506,9 +507,12 @@ export default async function ETFDetailPreview(
 
   // roční (kalendářní) výnosy – měnově citlivé (return_<rok>_czk/_usd v DB jsou)
   const currentYear = today.getFullYear();
+  // Rok VÝNOSŮ, ne dneška (1. 1. 2027): s daty k 29. 12. 2026 je výnos od začátku roku výnos za 2026 – src/lib/rokDat.ts.
+  const rokDat = rokDatVynosu(fundUpdated, today);
+  const uzavrene = uzavreneRoky(new Date(Date.UTC(rokDat, 6, 1)));
   // Chybný kalendářní rok u zdroje (seznam C v src/lib/vynosNeovereny.ts nebo rok ≤ −99,95 %) → „—“ ve všech měnách.
   const rokSkryt = (y: number) => rokNeovereny(isin, y, num(r[`return_${y}`] as number));
-  const calCols: CalCol[] = uzavreneRoky(today)
+  const calCols: CalCol[] = uzavrene
     .map((y) => ({
       year: y,
       vals: rokSkryt(y) ? { EUR: null, CZK: null, USD: null } : {
@@ -521,11 +525,12 @@ export default async function ETFDetailPreview(
     }))
     .filter((c) => c.skryty || c.vals.EUR != null || c.vals.CZK != null || c.vals.USD != null)
     .map(({ skryty: _s, ...c }) => c);
-  const nejakyRokSkryty = uzavreneRoky(today).some(rokSkryt);
+  const nejakyRokSkryty = uzavrene.some(rokSkryt);
   // letošní rok (YTD) jako poslední, viditelně odlišený sloupec
   const ytdCol: CalCol = {
-    year: currentYear,
+    year: rokDat,
     ytd: true,
+    popisek: popisekRokuDat(rokDat, today),
     vals: {
       EUR: num(r.return_ytd as number),
       // Bez přepočtu NEukazovat EUR jako Kč/USD (dřív tichý fallback – 172 mladých fondů).
@@ -1076,6 +1081,7 @@ export default async function ETFDetailPreview(
                 byCur={vynosySkryte ? { CZK: NEOVERENO, EUR: NEOVERENO, USD: NEOVERENO } : returnsByCur}
                 fundCurrency={etf.fund_currency}
                 short={vynosySkryte ? { m1: null, m3: null, m6: null } : shortPeriods}
+                popisekRoku={popisekRokuDat(rokDat, today)}
                 letos={fundUpdated ? `od 1.${NBSP}1.${NBSP}${fundUpdated.getFullYear()} do ${datumKratce(fundUpdated)}` : undefined}
               >
                 {btCode && (

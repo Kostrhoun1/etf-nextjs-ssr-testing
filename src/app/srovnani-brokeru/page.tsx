@@ -1,3 +1,4 @@
+import { ROK_TEXTU } from '@/lib/rokDat';
 import { Metadata } from 'next';
 import Link from '@/components/Odkaz';
 import HeaderSearch from '@/components/design-preview/HeaderSearch';
@@ -22,7 +23,7 @@ import { titulek } from '@/lib/seoTitulek';
 export const revalidate = 86400;
 
 export const metadata: Metadata = {
-  title: titulek('Srovnání brokerů pro ETF 2026 – poplatky, směna, ochrana, daně'),
+  title: titulek(`Srovnání brokerů pro ETF ${ROK_TEXTU} – poplatky, směna, ochrana, daně`),
   description:
     'Srovnání 5 brokerů pro ETF a robo-poradce Portu vedle sebe: poplatek za nákup, směna měny, ochrana hotovosti a cenných papírů, zdanění českých dividend.',
   alternates: { canonical: '/srovnani-brokeru' },
@@ -95,7 +96,7 @@ export default async function SrovnaniBrokeruPage() {
   };
   // Article: datum úpravy TEXTU a ceníků z redakce.ts (SEO audit kola 7: dřív dateModified = den dat fondů → každý den
   // „nově upraveno“, ačkoli ceníky byly ověřeny 18. 10.), obrázek, autor a vydavatel přes @id.
-  const articleSchema = clanekSchema({ cesta: '/srovnani-brokeru', nadpis: 'Srovnání brokerů pro ETF 2026', popis: String(metadata.description ?? '') });
+  const articleSchema = clanekSchema({ cesta: '/srovnani-brokeru', nadpis: `Srovnání brokerů pro ETF ${ROK_TEXTU}`, popis: String(metadata.description ?? '') });
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 antialiased">
@@ -126,7 +127,7 @@ export default async function SrovnaniBrokeruPage() {
         </nav>
 
         <section data-sekce="hero" className="pb-6">
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight leading-tight text-slate-900">Srovnání brokerů pro ETF 2026</h1>
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight leading-tight text-slate-900">Srovnání brokerů pro ETF {ROK_TEXTU}</h1>
           <p className="mt-2 max-w-2xl text-base text-slate-600 leading-relaxed">
             {brokeriAbecedne.length} brokerů vedle sebe: poplatky, směna měny, ochrana hotovosti i cenných papírů, daně a podpora.
             Kolik stojí konkrétní nákup, máme spočítané na stránce <Link href="/kde-koupit#naklady" className="text-teal-700 underline underline-offset-2 hover:text-teal-800">Kde koupit ETF</Link>.

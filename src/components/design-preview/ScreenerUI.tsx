@@ -116,7 +116,7 @@ const FACTORS: { value: string; label: string; match: string[]; exclude?: string
 const VYSVETLIVKY: Record<string, string> = {
   ter: 'TER = roční poplatek za správu fondu. Strhává se automaticky z hodnoty fondu, nikam ho neplatíte. Čím nižší, tím lépe. „0,00 %*“ = u ETC a krypto ETP jsou náklady mimo TER, proto jsou v řazení podle TER na konci.',
   size: 'Kolik peněz fond spravuje (v eurech). Větší fond = obvykle nižší náklady na obchodování a menší riziko, že ho emitent zruší.',
-  ytd: 'Výnos od 1. ledna letošního roku do data dat, přepočtený do zvolené měny.',
+  ytd: 'Výnos od 1. ledna roku, ve kterém jsou data, do data dat, přepočtený do zvolené měny.',
   r1: 'Výnos za posledních 12 měsíců, přepočtený do zvolené měny (v korunách včetně vlivu kurzu). Podtržená „—“ = výnos fondu se o víc než 1,5 p. b. liší od ostatních fondů na stejný trh (nejčastěji opožděná cena u zdroje dat), proto ho neukazujeme. Šedé „k 16. 10.“ u fondu = jeho výnosy platí k tomuto dni; při řazení podle výnosu jsou takové fondy až na konci.',
   r3: 'Výnos za poslední 3 roky celkem (ne za rok), přepočtený do zvolené měny.',
   r5: 'Výnos za posledních 5 let celkem (ne za rok), přepočtený do zvolené měny. Řekne o fondu víc než jeden rok.',
@@ -391,12 +391,15 @@ export default function ScreenerUI({
   total,
   options,
   dataDate = '',
+  popisekRoku = 'letos',
 }: {
   initialRows: ScreenerRow[];
   total: number;
   options: ScreenerOptions;
   /** Datum dat – jde do hlavičky exportovaného CSV, aby výstup šlo doložit. */
   dataDate?: string;
+  /** „letos“, nebo letopočet dat („2026“), když data ještě nejsou z letoška (src/lib/rokDat.ts) – ze serveru. */
+  popisekRoku?: string;
 }) {
   const [q, setQ] = useState('');
   const [category, setCategory] = useState('all');
@@ -807,7 +810,7 @@ export default function ScreenerUI({
     <select id={id} aria-label="Řadit podle" value={`${sortKey}:${sortDir}`} onChange={(e) => nastavRazeni(e.target.value)}
       className={panelovy ? selCls : 'vyber h-11 max-w-[13rem] rounded-lg border border-slate-200 bg-white pl-2 text-sm font-medium text-slate-700 focus:border-teal-500 focus:ring-2 focus:ring-teal-100 focus:outline-none'}>
       {!SORT_VOLBY.some((s) => s.v === `${sortKey}:${sortDir}`) && <option value={`${sortKey}:${sortDir}`}>{SORT_VOLBY.find((s) => s.v.startsWith(`${sortKey}:`))?.label ?? sortKey} ({sortDir === 'asc' ? 'vzestupně' : 'sestupně'})</option>}
-      {SORT_VOLBY.map((s) => <option key={s.v} value={s.v}>{s.label}</option>)}
+      {SORT_VOLBY.map((s) => <option key={s.v} value={s.v}>{s.v === 'ytd:desc' && popisekRoku !== 'letos' ? `Výnos za rok ${popisekRoku}` : s.label}</option>)}
     </select>
   );
 
@@ -943,7 +946,7 @@ export default function ScreenerUI({
               <th rowSpan={2} className={`py-2.5 px-2 font-medium text-center rounded-tr-xl ${POROVNAT_SLOUPEC} bg-slate-50`}><span className="sr-only">Porovnat</span></th>
             </tr>
             <tr className="bg-slate-50 text-slate-500 text-[11px] uppercase tracking-wide">
-              <SortH k="ytd" right tip="ytd" cls={`${SKUPINA} bg-teal-50 border-b border-slate-200`} sortKey={sortKey} sortDir={sortDir} toggleSort={toggleSort}>Letos</SortH>
+              <SortH k="ytd" right tip="ytd" cls={`${SKUPINA} bg-teal-50 border-b border-slate-200`} sortKey={sortKey} sortDir={sortDir} toggleSort={toggleSort}>{popisekRoku === 'letos' ? 'Letos' : popisekRoku}</SortH>
               <SortH k="r1" right tip="r1" cls="bg-teal-50 border-b border-slate-200" sortKey={sortKey} sortDir={sortDir} toggleSort={toggleSort}>1 rok</SortH>
               <SortH k="r3" right tip="r3" cls="bg-teal-50 border-b border-slate-200" sortKey={sortKey} sortDir={sortDir} toggleSort={toggleSort}>3 roky</SortH>
               <SortH k="r5" right tip="r5" cls="bg-teal-50 border-b border-slate-200" sortKey={sortKey} sortDir={sortDir} toggleSort={toggleSort}>5 let</SortH>
