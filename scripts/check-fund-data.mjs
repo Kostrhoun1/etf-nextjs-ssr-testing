@@ -357,7 +357,12 @@ const main = async () => {
   const falesneCerstve = fondy.filter((x) => x.scraping_date && dni(x) > 7 && dniUpd(x) <= 3);
   if (falesneCerstve.length > MAX_FALESNE_CERSTVE)
     poplach.push({ co: `${falesneCerstve.length} fondů má dnešní updated_at, ale data starší 7 dní – scraper nahrává stará data`, ukazka: ukazka(falesneCerstve, (x) => `${x.isin} ${String(x.name).slice(0, 30)} data z ${String(x.scraping_date).slice(0, 10)}`) });
-  const ter = fondy.filter((x) => x.ter_numeric != null && (Number(x.ter_numeric) < 0 || Number(x.ter_numeric) > 5));
+  // Záměrně ponechané (ZAMERNA-ROZHODNUTI.md „BGCROEX03189“, majitel 1. 1. 2027): jen varování, ne poplach.
+  const TER_ZNAME = new Set(['BGCROEX03189']);
+  const terVse = fondy.filter((x) => x.ter_numeric != null && (Number(x.ter_numeric) < 0 || Number(x.ter_numeric) > 5));
+  const ter = terVse.filter((x) => !TER_ZNAME.has(x.isin));
+  const terZname = terVse.filter((x) => TER_ZNAME.has(x.isin));
+  if (terZname.length) varovani.push({ co: `${terZname.length} fond se záměrně ponechaným TER > 5 % (BGCROEX03189, rozhodnutí majitele 1. 1. 2027)`, ukazka: ukazka(terZname, (x) => `${x.isin} TER ${x.ter_numeric}`) });
   // TER 0 % u akcií/dluhopisů = chyba v datech (srovnávač ho ukáže jako „—“, ale zdroj je špatně).
   const terNula = fondy.filter((x) => Number(x.ter_numeric) === 0 && ['Akcie', 'Dluhopisy'].includes(x.category));
   if (terNula.length) varovani.push({ co: `${terNula.length} akciových/dluhopisových fondů má TER 0 % (chyba u zdroje, web ukazuje „—“)`, ukazka: ukazka(terNula) });
